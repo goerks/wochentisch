@@ -312,3 +312,162 @@ Mit iOS 26 / iPadOS 26, Safari und installierter Web-App. Je Punkt: iPhone hoch,
 - Safari/WebKit wurde nicht automatisiert getestet (nur Chrome). Kamera, HEIC, AirPrint, Teilen-Menü und VoiceOver siehe Abschnitt 6 (R-08).
 - NFR-07 (≥ 98 % bei ≥ 300 Kärtchen) hat der Tester nicht mit einem eigenen Satz wiederholt; Stichprobe mit 7 eigenen Bildern siehe 4.3. Der Fixture-Satz der Entwicklung (`scan-set.e2e.mjs`) ist bestanden.
 - axe-core ist lokal nicht verfügbar (E-D21). Kontrast, Namen, Rollen und Touch-Ziele wurden mit eigenen Skripten gemessen (`tests/qa/qa-lib.mjs`).
+
+---
+
+## 8 Nachtest Iteration 2
+
+Stand: 7. Dez. 2026 · Code: `main`, Commit `f07858a` · Grundlage: `docs/anforderungen.md` 1.1.1, `docs/entscheide-entwicklung.md` (E-D24 … E-D35), Backlog B-07. Umgebung wie Kapitel 2 (Chrome, Playwright, V1/V2/V3, hell und dunkel, Uhr 9.12.2026 10:00).
+
+Neues Skript des Testers: `tests/qa/nachtest-it2.mjs` (Teile `tfix`, `f14`, `migration`, `update`, `doppelt`, `gross`, `eigen`; 780 Prüfungen, davon 19 fehlgeschlagen; alle gehören zu T-15 … T-20). Das Skript beendet sich mit Code 1, solange diese Fehler offen sind. Darum ist es nicht Teil von `run-all.mjs --qa`.
+
+### 8.1 Ergebnis in Kürze
+
+- **T-01 … T-14:** 13 behoben, 1 teilweise behoben (T-08).
+- **Neue Fehler:** 0 kritisch, 0 hoch, 2 mittel (T-15, T-16), 4 niedrig (T-17 … T-20).
+- **Testsuiten:** `node tests/run-all.mjs` grün (Unit 108/108, Unit New York 25/25, E2E 74/74). `node tests/run-all.mjs --qa` grün; die QA-Skripte haben 2774 Prüfungen ohne Fehler bestanden (11 min). Nach den Korrekturen in 8.6 wurde der Lauf wiederholt (Ergebnis in 8.7).
+- **Freigabe-Empfehlung für den Push auf `main`: nein.** Zuerst T-15 und T-16 beheben und nachtesten. Beide Korrekturen sind klein. T-17 … T-20 können ins Backlog.
+
+### 8.2 Nachtest T-01 … T-14
+
+Ausgeführt mit den ursprünglichen Reproduktionsschritten aus Kapitel 3 (`nachtest-it2.mjs tfix`), nicht mit den Tests der Entwicklung.
+
+| ID | Schwere | Viewports nachgetestet | Status | Befund im Nachtest |
+|---|---|---|---|---|
+| T-01 | hoch | V1, V2, V3 × hell/dunkel | behoben | Wochenbeginn Fr Abend, Di, So Abend, Mo Mittag → Woche: `scrollY` 0, Kopfzeile sichtbar, Tab-Leiste am unteren Rand. |
+| T-02 | mittel | V1, V2, V3 | behoben | Doppelklick, Touch-Doppeltipp (90 ms und 150 ms): nur Spaghetti Bolognese entfernt, «Rückgängig» stellt den Ausgangszustand her. Zwei getrennte Tipps (700 ms) werden nicht blockiert. |
+| T-03 | mittel | V1, V2, V3 | behoben | Doppelklick und Touch-Doppeltipp auf «Speichern»: 1 Gericht, danach kein Dialog offen. (Gleiches Muster an anderen Stellen: T-16.) |
+| T-04 | mittel | V1, V2, V3 | behoben | «Alle 14 Felder der KW 50 (4.–11. Dez.) leeren?». Bei Montag Mittag weiterhin ohne Bereich. |
+| T-05 | mittel | V1, V2, V3 × hell/dunkel | behoben | Die Druckleiste liegt beim Scrollen direkt über der Tab-Leiste (Abstand 0 px), und dazwischen sind keine Listeneinträge. Am Listenende bleibt sie unter der Liste stehen (sticky), und darunter folgt die Vorschau. |
+| T-06 | mittel | V1 | behoben | 200 %: kein horizontales Scrollen, Tab-Beschriftungen ohne Überlappung und im Bildschirm. |
+| T-07 | niedrig | V1, V2, V3 | behoben | «Montag 7. Dez. Mittag» bzw. «Freitag 4. Dez. Abend»; Zellen haben einen zugänglichen Namen (`cell`). |
+| T-08 | niedrig | V1, V2 | **teilweise** | «Neues Gericht» und «Gericht bearbeiten»: Der Hinweis «Langer Name …» erscheint ab 31 Zeichen und bei 30 Zeichen noch nicht (E-D26, akzeptiert). Beim Anlegen aus der Auswahl (US-04, häufigster Weg in F1) fehlt der Hinweis. Das Eingabefeld ist zudem nicht mit dem Hinweis verknüpft. Siehe T-17. |
+| T-09 | niedrig | V1, V2, V3 | behoben | «Zum Drucken» ≥ 44 × 44 px. |
+| T-10 | niedrig | V1, V2, V3 | behoben | `getByRole('button', { name: 'Wochenbeginn', exact: true })` findet genau 1; der Wert steht als Beschreibung. |
+| T-11 | niedrig | V1, V2, V3 | behoben | Knopf-Radiogruppen (Mahlzeit, «Was drucken?», «Woche kopieren») mit roving tabindex und Pfeiltasten. Der Wochentag nutzt native Radios mit Pfeiltasten und Umlauf (E-D25). |
+| T-12 | niedrig | V2, V3 (V1) | behoben | «Halte das Gerät über das Raster …» (in allen Viewports). |
+| T-13 | niedrig | V1, V2, V3 | behoben | 5 Kategorien als `h3`, Bereich mit `h1`. |
+| T-14 | niedrig | V1, V2, V3 | behoben | «Foto mit 4 erkannten Ecken und 12 Kärtchen, davon 1 ausserhalb der Felder». |
+
+### 8.3 Neue Fehler
+
+#### T-15 · mittel · Text «Nur Gerichte» löscht Planung, Vorlagen und Einstellungen, ohne dass die Bestätigung das sagt
+
+- **Flow/Anforderung:** F14 (B-07), US-30 AK1, E-D35
+- **Reproduktion:** Gerät A: «Mehr» → «Als Text kopieren» → «Nur Gerichte» → «Kopieren». Gerät B mit geplanter Woche, Vorlage «Beispielwoche», Wochenbeginn Freitag Abend und Mittag 11:45: «Mehr» → «Text einfügen» → Text einfügen → «Prüfen».
+- **Erwartet:** Ersetzen ist nach E-D35 zulässig, verlangt aber eine klare Bestätigung. Gerade bei «Nur Gerichte» muss sie sagen, dass die Planung, die Vorlagen und die Einstellungen (Wochenbeginn, Zeiten) **dieses Geräts** gelöscht bzw. zurückgesetzt werden. Der Text beim Kopieren («ohne Planung») soll ebenfalls darauf hinweisen.
+- **Tatsächlich:** Die Bestätigung gleicht der einer Vollsicherung: «37 Gerichte, 0 Wochen, 0 Vorlagen. Alle Daten auf diesem Gerät werden ersetzt.» Die Angabe «0 Wochen, 0 Vorlagen» lässt sich als «es werden keine Wochen übernommen» lesen. Nach «Importieren» sind 7 Mahlzeiten und 1 Vorlage weg, der Wochenbeginn steht auf Montag Mittag und Mittag auf 12:00. Es gibt keine Meldung und kein «Rückgängig». Wer nur die Gerichteliste weitergeben will (Hauptzweck von «Nur Gerichte»), verliert auf dem Zielgerät die Planung. «Zuerst sichern» und der Tipp mildern das ab; darum mittel und nicht hoch.
+- **Vorschlag:** Für `scope: "dishes"` einen eigenen Bestätigungstext verwenden, z. B. «Nur Gerichte: Die geplanten Mahlzeiten (n Wochen), Vorlagen (v) und Einstellungen auf diesem Gerät werden gelöscht.». Alternativ die Gerichte zusammenführen; das wäre ein Entscheid der PL.
+- **Screenshot:** `docs/qa/t15-nur-gerichte-bestaetigung-V1.jpg`
+
+#### T-16 · mittel · Doppeltipp-Schutz unvollständig: zweiter Tipp trifft einen Knopf im Folgedialog bzw. das nachgerückte Element
+
+- **Flow/Anforderung:** US-10 AK2, US-31 AK1/AK3, US-12 AK4; gleiche Fehlerklasse wie T-02/T-03 (E-D24 schützt nur «Entfernen» und das Schliessen eines Dialogs)
+- **Reproduktion (Touch-Doppeltipp, 90 ms, `nachtest-it2.mjs doppelt`):**
+  1. V1, KW 50 mit Pizza am Montag Mittag → «Wochenaktionen» → «Vorlage anwenden» → Doppeltipp auf «Beispielwoche». Nach dem ersten Tipp erscheint im selben Dialog die Frage «KW 50 ist nicht leer» mit «Ersetzen» genau unter dem Finger (y 401–445, Tipp bei y 407). Der zweite Tipp wählt «Ersetzen». Pizza ist weg; «Rückgängig» stellt sie wieder her.
+  2. V1, «Mehr» → Doppeltipp auf «Alle Daten löschen»: Der zweite Tipp trifft «Weiter». Der erste Schritt mit der Empfehlung «Zuerst exportieren» (US-31 AK3) wird übersprungen, und offen ist direkt «Wirklich alles löschen?». Ein dritter Tipp wird blockiert, und «Endgültig löschen» liegt nicht unter dem Finger. Daten gehen also nicht verloren.
+  3. V1 und V2, «Gerichte» → Abschnitt «Leere Kärtchen» → Doppeltipp auf «Nr. 36 freigeben»: Es wird nur eine Nummer freigegeben, aber der zweite Tipp öffnet «Gericht bearbeiten» (Gschwellti mit Käse); «Gericht löschen» liegt darin weiter unten. Die Meldung «Rückgängig» ist darunter verdeckt.
+- **Erwartet:** Der zweite Tipp eines Doppeltipps löst keine weitere Aktion aus («Doppeltipp-Schutz überall»).
+- **Tatsächlich:** wie oben. Nicht betroffen sind «Woche leeren» (Wochenaktionen), «Gericht löschen» (die Bestätigung bleibt offen), «Hinzufügen», «Übernehmen», «Ignorieren» in der Prüfansicht und «nach unten».
+- **Vorschlag:** Den Schutz auch nach Aktionen aktivieren, die den Inhalt unter dem Finger austauschen: «release», neue Dialoginhalte ohne Schliessen (Vorlage → Ersetzen/Ergänzen) und das Öffnen eines Bestätigungsdialogs.
+- **Screenshots:** `docs/qa/t16-vorlage-ersetzen-unter-finger-V1.jpg` (nach dem ersten Tipp), `docs/qa/t16-freigeben-oeffnet-gericht-V1.jpg`
+
+#### T-17 · niedrig · Hinweis «Langer Name» fehlt beim Anlegen aus der Auswahl und ist für VoiceOver nicht verknüpft
+
+- **Flow/Anforderung:** T-08/E-D26, US-04, NFR-17
+- **Reproduktion:** «Woche» → «Hinzufügen: Dienstag Mittag» → Suche «Ein sehr langer Gerichtname mit vielen Wörtern» (46 Zeichen) → «… neu anlegen».
+- **Erwartet:** derselbe Hinweis wie in «Neues Gericht». Das Namensfeld verweist per `aria-describedby` auf den Hinweis.
+- **Tatsächlich:** Es gibt keinen Hinweis, sondern nur «Wähle die Kategorie. Das Gericht bekommt die Kärtchen-Nummer 37.» In «Neues Gericht» hat der Hinweis (`…-lh`) weder eine Verknüpfung noch `aria-live`. VoiceOver liest ihn darum nur beim Durchwischen vor.
+
+#### T-18 · niedrig · Zu langer Text: Meldung spricht von «Datei»
+
+- **Flow/Anforderung:** F14, US-30 AK2 sinngemäss
+- **Reproduktion:** «Text einfügen» mit über 5 MB Text → «Prüfen».
+- **Erwartet:** «Der Text ist zu lang (über 5 MB). Es wurde nichts geändert.»
+- **Tatsächlich:** «Die Datei ist zu gross (über 5 MB). …» (`T.importTooBig` wird wiederverwendet).
+
+#### T-19 · niedrig · Text oder Datei ohne App-Kennung mit leerer Gerichteliste gilt als Sicherung
+
+- **Flow/Anforderung:** US-30 AK2 («fremde Datei … nichts geändert»), F14 «fremder Text»
+- **Reproduktion:** «Text einfügen» → `{"dishes":[]}` → «Prüfen» (der Datei-Import verhält sich gleich).
+- **Erwartet:** «Dieser Text ist keine Wochentisch-Sicherung.»
+- **Tatsächlich:** Es erscheint die Bestätigung «0 Gerichte, 0 Wochen, 0 Vorlagen. Alle Daten auf diesem Gerät werden ersetzt.» Mit «Importieren» ist danach alles leer. `parseImport` akzeptiert jedes Objekt mit `dishes`-Array ohne `app` als Schema 1. Andere fremde Texte (`{"hallo":1}`, `{"app":"rezepte",…}`, Array, Prosa, Chat-Vorspann) werden richtig abgelehnt. Vorschlag: Ohne `app` nur annehmen, wenn mindestens `weeks` bzw. `meals` vorhanden ist oder die Gerichte gültig sind; eine leere Liste ablehnen.
+
+#### T-20 · niedrig · Bereinigungszähler zählt nicht alle verworfenen Einträge
+
+- **Flow/Anforderung:** US-30 AK3 («Meldung nennt die Anzahl bereinigter Einträge»), E-D29
+- **Reproduktion:** `schema-1.json` mit zusätzlichem Slot `"9X"`, einem Verweis auf das unbekannte Gericht `"gibt-es-nicht"` und einer Woche `"kein-datum"` importieren (Text oder Datei).
+- **Erwartet:** «… 3 Einträge bereinigt».
+- **Tatsächlich:** «Daten importiert – 1 Eintrag bereinigt.» Ungültige Slot- bzw. Mahlzeitschlüssel (Schema 1 `9X`, Schema 2 `X`) und Verweise auf unbekannte Gerichte (in Mahlzeiten und Vorlagen) werden still verworfen. Die gültigen Daten bleiben vollständig erhalten.
+
+### 8.4 Flow-Ergebnis pro Viewport (hell und dunkel)
+
+Legende wie 1.1. Die Flows F1–F12 laufen mit `tests/qa/flows-a/b/c.mjs` (Lauf `run-all.mjs --qa`); F14 läuft mit `nachtest-it2.mjs f14`. Hell und dunkel ergaben dasselbe Ergebnis.
+
+| Flow | V1 iPhone 390×844 | V2 iPad quer 1180×820 | V3 iPad hoch 820×1180 | Bemerkung |
+|---|---|---|---|---|
+| F1 Erster Start, digital planen | ✔ | ✔ | ✔ | T-17 betrifft «neu anlegen» (ausserhalb der Flow-Schritte) |
+| F2 Vorlage speichern/anwenden | ✔ | ✔ | ✔ | T-16 nur bei Doppeltipp (V1) |
+| F3 Gerichte verwalten | ✔ | ✔ | ✔ | T-13 behoben |
+| F4 Drucken | ✔ | ✔ | ✔ | Masse unverändert (eigene PDF-Messung: Marker 7,96 mm, Linie 99,99 mm) |
+| F5 Foto-Import Normalfall | ✔ | ✔ | ✔ | T-07, T-12, T-14 behoben |
+| F6 Foto-Import Fehlerfälle | ✔ | ✔ | ✔ | |
+| F7 iCal (+F7b) | ✔ | ✔ | ✔ | |
+| F8 Daten sichern/importieren | ✔ | ✔ | ✔ | T-19 betrifft auch den Datei-Import (Sonderfall) |
+| F9 Offline | ✔ | ✔ | ✔ | Update-Hinweis siehe 8.5 |
+| F10 Woche kopieren/leeren | ✔ | ✔ | ✔ | T-04 behoben |
+| F11 Installation, Datenschutz, Zurücksetzen | ◐ | ✔ | ✔ | T-16 (Doppeltipp überspringt den ersten Löschschritt, V1) |
+| F12 Wochenbeginn Freitag Abend (+b/c/d) | ✔ | ✔ | ✔ | T-01 behoben; Schritt 10 weiter Phase 2 |
+| F13 | – | – | – | **nicht in `anforderungen.md`**. «F13» ist nur der Name der Regressionstests der Entwicklung (`f13-regression.e2e.mjs`). Ihren Inhalt deckt 8.2 ab. |
+| F14 Text-Export/-Import (B-07) | ◐ | ◐ | ◐ | Rundreise identisch, Zwischenablage verweigert/fehlend ✔, kaputter und fremder Text ✔, neuere Version ✔; T-15 (mittel), T-18, T-19 |
+
+**F14 im Detail (je Viewport und Farbschema 54 bzw. 53 Prüfungen + 6 für F14b):** Der Text enthält alle Nutzdaten byte-gleich: Gerichte, Mahlzeiten, Vorlagen, leere und stillgelegte Nummern sowie Einstellungen. Er ist 5,4 kB lang und ohne Gerätedaten. «Kopieren» füllt die Zwischenablage mit genau dem angezeigten Text und meldet das per `status`. Der Fokus kehrt danach auf «Als Text kopieren» zurück. Touch-Ziele und Kontrast im Dialog sind in Ordnung, und es gibt kein horizontales Scrollen. Bei verweigerter oder fehlender Zwischenablage (`NotAllowedError` bzw. kein `navigator.clipboard`) erscheint «Kopieren nicht möglich …», und der Text im Feld ist fokussiert und ganz markiert. Bei leerem, abgeschnittenem oder fremdem Text, Prosa, Array oder Chat-Vorspann erscheint die passende Meldung als `alert`, mit `aria-invalid`; der Text bleibt stehen, und die Daten bleiben byte-gleich. Bei `schema 99` erscheint «neueren Version». Wird ein vollständiger Text nach einer Änderung auf «Gerät B» eingefügt, zeigt die Bestätigung 37/…/1. «Zuerst sichern» lädt `wochentisch-daten-2026-12-09.json` herunter, und nach «Importieren» sind die Daten identisch. Leerzeichen und Zeilenumbrüche vor und nach dem Text stören nicht.
+
+### 8.5 Explorative Tests der neuen und geänderten Bereiche
+
+| Bereich | Ergebnis |
+|---|---|
+| Migration Schema 1 → 2 (`tests/fixtures/schema-1.json`) | Getestet im localStorage (V1, V2) sowie über den Import per Datei und per Text. Ergebnisse: Mahlzeiten pro Datum richtig (KW 49: Mo M Spaghetti + Salat, Fr A Pizza, So A Tomatensuppe; KW 50: Di M Reis, Mi A Spaghetti), Vorlage nach Positionen (0, 1, 13), Tomatensuppe «ohne Nr.», leere Nr. 40/41, stillgelegte Nr. 7, Einstellungen 12:15/19:00/60/«Familie», Wochenbeginn Vorgabe. Die Rohdaten liegen byte-gleich unter `wochentisch:backup-schema-1`; ein Neuladen ändert nichts, und die Sicherung wird nicht überschrieben. Beim Start erscheint keine Meldung «beschädigt». Danach Wochenbeginn Fr Abend: Die Daten bleiben gleich, und Pizza steht am 4.12. Abend in KW 50. Kann die Sicherung nicht gespeichert werden (Quota), wird die Migration trotzdem gespeichert. `_dropped` aus den Eingabedaten wird ignoriert. Zähler: T-20. |
+| Update-Hinweis (US-34 AK2, NFR-12), V1 und V3 | Die Seite wird mit `tests/tools/build-site.mjs` gebaut. Gleicher Inhalt ergibt denselben BUILD und keinen Hinweis. Für eine neue Version (geänderte CSS-Datei, neuer Inhalts-Hash) wurde ein Update ausgelöst, während der Dialog «Neues Gericht» mit halber Eingabe offen war: Der Hinweis erscheint (`status`, oben), es gibt keinen Neustart, und Dialog und Eingabe bleiben erhalten. «Neu laden» ist sichtbar und nicht verdeckt und hat Touch-Ziele ≥ 44 px. Es lädt genau einmal neu; danach ist nur der neue Cache vorhanden, die Daten sind byte-gleich und der Hinweis ist weg. |
+| Doppeltipp überall | Fehler siehe T-16. In Ordnung: «Entfernen», «Speichern», «Hinzufügen», «Woche leeren» (Wochenaktionen und Bestätigung), «Gericht löschen», «Übernehmen», «Ignorieren», «nach unten». Beobachtung: Ein Doppeltipp auf ein Gericht in der Auswahl fügt es zweimal ein. Das ist nach US-03 AK3/AK4 zulässig und sichtbar, siehe B-14. |
+| Text-Import 1 MB | 1 MB Unsinn: Einfügen 0,2 s, Meldung nach 0,6 s, keine Änderung. 1 MB gültige Sicherung (Füllfeld): Bestätigung nach 0,9 s, Import ok, unbekanntes Feld nicht gespeichert. Über 5 MB wird abgelehnt (Wortlaut T-18). Kein Hängen der Oberfläche. |
+| Emoji/HTML im Text | Namen «Kürbis 🎃 Risotto 👨‍👩‍👧» und `</textarea><img src=x onerror=…>&amp; "Zitat" \n`: Das Textfeld enthält gültiges JSON, `</textarea>` bricht nicht aus (escaped), und es wird kein Skript und kein `<img>` erzeugt. Die Rundreise ergibt identische Namen. Bei einem Fehler bleibt der HTML-Text unverändert im Feld. |
+| Eigenes Gericht drucken → synthetisches Foto → Scan (V1, V3) | Drei eigene Gerichte (Emoji, «Älplermagronen nach Grosis Art», HTML-Name) bekommen Nr. 36, 37, 38 (Hinweis «bekommt Nr. …» stimmt). Druck: «3 Kärtchen auf 1 Bogen»; das PDF mit OpenCV gelesen ergibt Marker 36/37/38 mit 7,96 mm und die Linie 99,99 mm. Das Foto wurde mit `make-fixtures.mjs` aus dem echten Druck-HTML erzeugt (22° geneigt, −8° gedreht, Rauschen, JPEG) und enthält 4 Kärtchen inkl. Pizza. Scan: «4 Kärtchen erkannt, davon 0 neu zu benennen». Mittwoch 9. Dez. Mittag enthält Emoji-Gericht und Älplermagronen in der richtigen Reihenfolge, Freitag 11. Dez. Abend den HTML-Namen als Text und Pizza. Nach «Übernehmen» stimmt die Woche. |
+
+### 8.6 Prüfung von E-D34 (Änderungen der Entwicklung an den QA-Skripten)
+
+| Änderung | Urteil | Begründung / Massnahme |
+|---|---|---|
+| Screenshots nach `tests/qa/out/shots/` (`qa-lib.mjs`) | berechtigt | Entspricht der Vorgabe (Screenshots nicht im Repo). |
+| Eszett-Prüfung über die Unicode-Schreibweise (U+00DF) statt des Zeichens (`flows-b.mjs`) | berechtigt | Gleichwertig, die Prüfung bleibt so streng wie vorher; nötig, weil der Unit-Test «kein Eszett» auch die Testskripte prüft. |
+| «Ignorieren»-Schleife (`explorativ.mjs doppelt`) | berechtigt | Echter Skriptfehler (veraltete Locators). Die Aussage bleibt gleich. |
+| `qa-unscharf`: «höchstens 1 übersehen» | berechtigt | Deckt sich mit B-09 (Kapitel 4.3, «akzeptabel nach NFR-08»). Die Prüfung «keine Falschlesung» bleibt unverändert streng. |
+| T-08: «nie abgeschnitten» → NFR-23 (30 Zeichen) + «kleinste Schrift» | **teilweise unberechtigt** | Die neue Grenze (E-D26) ist akzeptiert. Der Kommentar behauptete aber «Geprüft wird … der Hinweis», und diese Prüfung fehlte. Der Tester hat sie in `explorativ.mjs` (Teil `namen`) ergänzt: kein Hinweis bei 30 Zeichen, Hinweis bei 80. Sie ist grün. US-17 AK4 in `anforderungen.md` sagt weiter «nie abgeschnitten» (B-13). |
+| Erwartete CSP-Meldungen aus dem Fehlerprotokoll entfernen (`explorativ.mjs sicherheit`) | **zu breit** | Der Filter entfernte *alle* CSP- und 404-Meldungen des ganzen Teils, also auch echte Fehler vor der Probe (z. B. eine fehlende App-Datei). Der Tester hat ihn auf die Meldungen ab der CSP-Probe beschränkt; der Teil ist grün. |
+
+Sonst wurden keine Aussagen des Testers geändert. Mit `git diff 71bd877 HEAD -- tests/qa` geprüft: Betroffen sind nur die 3 Dateien und 6 Stellen oben.
+
+### 8.7 Testsuiten
+
+| Lauf | Ergebnis |
+|---|---|
+| `node tests/run-all.mjs` (vor den Korrekturen in 8.6) | grün: Unit 108/108, Unit New York 25/25, E2E 74/74 |
+| `node tests/run-all.mjs --qa` (vor den Korrekturen in 8.6) | grün, 11 min 14 s; QA 2774 Prüfungen, 0 Fehler (flows-a 728, flows-b 932, flows-c 666, explorativ 448) |
+| `node tests/run-all.mjs` nach den Korrekturen in 8.6 | grün: Unit 108/108, Unit New York 25/25, E2E 74/74 |
+| `node tests/run-all.mjs --qa` nach den Korrekturen in 8.6 | grün; QA 2780 Prüfungen, 0 Fehler (+6 durch 8.6). Dieser Lauf zeigte zuerst ein Eszett in diesem Kapitel an (Unit-Test «kein Eszett»); es ist behoben, danach waren die Unit-Tests wieder 108/108 und 25/25. |
+
+Hinweis: In `--qa` laufen die QA-Skripte ohne Argument, also F1–F12 in V1–V3 und hell/dunkel. Die Prüfungen sind weich, aber jedes Skript endet mit Code 1, sobald eine Prüfung fehlschlägt. «Grün» bedeutet darum 0 fehlgeschlagene Prüfungen.
+
+### 8.8 Beobachtungen (keine Fehler)
+
+- **B-12 Anforderungen fehlen für B-07:** `docs/anforderungen.md` hat weder eine User Story noch einen Flow F14 für den Text-Export/-Import, und F13 gibt es dort nicht. Getestet wurde gegen Backlog B-07, E-D35 und `dod-status.md`. Das RE sollte US/AK und F14 nachtragen (inkl. Verhalten «Nur Gerichte», T-15).
+- **B-13 US-17 AK4** («nie abgeschnitten über 2 Zeilen hinaus») widerspricht E-D26. Die Anforderung sollte angepasst werden (Vollständigkeit bis 30 Zeichen, Hinweis darüber).
+- **B-14 Doppeltipp in der Auswahl** fügt ein Gericht zweimal ein. Das ist zulässig (US-03 AK4), für Kinder aber eine häufige Ursache für Duplikate. Optional könnte man einen Doppeltipp innerhalb von 300 ms auf dasselbe Gericht ignorieren.
+- **B-15 Text kopieren auf iOS:** `textarea.select()` auf ein `readonly`-Feld markiert in Safari iOS unter Umständen nicht den ganzen Text. Auf dem Gerät prüfen (Checkliste Kapitel 6, neuer Punkt 19: «Als Text kopieren» in Safari und in der Web-App, Einfügen in eine Nachrichten-App und zurück).
+- **B-16 Kommentar in `sw.js`:** «wird beim Pages-Deploy durch den Commit-Hash ersetzt» ist seit E-D30 veraltet (es ist ein Inhalts-Hash). Das ist bewusst so belassen (E-D30), kann aber in die Irre führen.
+
+### 8.9 Freigabe-Empfehlung
+
+**Nein**: Der Push auf `main` wird jetzt nicht empfohlen. Alle 14 alten Fehler sind behoben bzw. teilweise behoben, und es gibt keinen kritischen oder hohen Fehler. Die neue Funktion B-07 hat aber mit T-15 einen Datenverlust-Pfad, dessen Bestätigung nicht klar genug ist. Der Doppeltipp-Schutz, der mit T-02/T-03 eingeführt wurde, greift zudem an drei weiteren Stellen nicht (T-16). Beide Korrekturen sind klein. Nach der Behebung und einem Nachtest (`node tests/qa/nachtest-it2.mjs f14 doppelt`) ist die Freigabe zu erwarten. T-17 … T-20 und B-12 … B-16 können ins Backlog.
+
+Neue Bilder in `docs/qa/` (JPEG, Qualität 60): `t15-nur-gerichte-bestaetigung-V1.jpg`, `t16-vorlage-ersetzen-unter-finger-V1.jpg`, `t16-freigeben-oeffnet-gericht-V1.jpg`.

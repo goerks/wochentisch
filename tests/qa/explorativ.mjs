@@ -39,6 +39,16 @@ if (want('namen'))
     });
     eq(LONG.length, 80, 'Testname hat 80 Zeichen');
     await step('80 Zeichen', async () => {
+      // (Tester, Iteration 2, Nachtest E-D34): Der Hinweis beim Anlegen ersetzt die Vollständigkeit (E-D26) und wird darum hier geprüft.
+      await navTo(p, 'Gerichte');
+      await B(p, 'Neues Gericht').click();
+      const nd = D(p, 'Neues Gericht');
+      await nd.getByRole('textbox').fill(LONG.slice(0, 30));
+      check(!/Langer Name/.test(await nd.innerText()), 'T-08: bei 30 Zeichen kein Hinweis «Langer Name»');
+      await nd.getByRole('textbox').fill(LONG);
+      check(/Langer Name/.test(await nd.innerText()) && /gekürzt/.test(await nd.innerText()), 'T-08 (E-D26): Hinweis «Langer Name … gekürzt» bei 80 Zeichen');
+      await p.keyboard.press('Escape');
+      await nd.waitFor({ state: 'detached' });
       await createDish(p, LONG + 'XYZ');
       const j = JSON.parse(await L.stored(p));
       const d = j.dishes.find((x) => x.name.startsWith('Grossmutters'));
@@ -787,6 +797,7 @@ if (want('sicherheit')) {
   check(!/https?:\/\//.test(csp), 'CSP ohne fremde Hosts');
   note('CSP: ' + csp);
   // Wirksamkeit: Inline-Skript, fremdes Bild, fremder fetch
+  const errBeforeCsp = a.log.errors.length; // (Tester, Iteration 2): nur Meldungen der CSP-Probe ausnehmen
   const r = await p.evaluate(async () => {
     const out = {};
     const s = document.createElement('script');
@@ -832,8 +843,10 @@ if (want('sicherheit')) {
   check(!/maximum-scale|user-scalable/.test(vpm), 'NFR-18: Zoom nicht gesperrt', vpm);
   // (Entwicklung, Iteration 2) Erwartete Meldungen der absichtlichen CSP-Prüfung oben nicht als Konsolenfehler zählen:
   // blockiertes Inline-Skript/-Handler, blockierter fremder fetch, 404 für das Testbild «x».
+  // (Tester, Iteration 2, Nachtest E-D34): Filter auf die Meldungen ab der CSP-Probe beschränkt; vorher auftretende
+  // CSP-Verstösse oder 404 (z. B. fehlende App-Dateien) zählen weiter als Fehler.
   const expected = /Content Security Policy|Refused to connect|example\.org|status of 404/;
-  a.log.errors.splice(0, a.log.errors.length, ...a.log.errors.filter((e) => !expected.test(e)));
+  a.log.errors.splice(errBeforeCsp, a.log.errors.length - errBeforeCsp, ...a.log.errors.slice(errBeforeCsp).filter((e) => !expected.test(e)));
   await a.close();
 }
 
