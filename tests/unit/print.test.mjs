@@ -44,6 +44,15 @@ test('rasterPage: 4 Eckmarker 240–243, 7 Tage, 14 Felder, Legende, Kontrolllin
   assert.ok(h.includes('Kärtchen ins Feld legen · Foto in der App importieren'));
   assert.ok(h.includes('100 mm'));
   assert.ok(h.includes('left:41mm'), 'gridX 41');
+  assert.ok(!h.includes('Wochenbeginn'));
+});
+
+test('rasterPage mit Wochenbeginn Freitag Abend: Spalten ab Freitag, Hinweis Folgewoche', () => {
+  const h = rasterPage({ day: 4, meal: 'A' });
+  const days = [...h.matchAll(/class="ab r-day"[^>]*>([^<]+)</g)].map((m) => m[1]);
+  assert.deepEqual(days, ['Freitag', 'Samstag', 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag']);
+  assert.ok(h.includes('Wochenbeginn: Freitag Abend'));
+  assert.ok(h.includes('Mittag der Folgewoche'));
 });
 
 test('nameFit-Grenzen und overviewFontPt', () => {

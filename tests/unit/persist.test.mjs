@@ -31,7 +31,7 @@ test('corrupt: Rohdaten gesichert, Beispieldaten, kein Absturz (S-02)', () => {
 });
 
 test('newer: nichts wird geschrieben', () => {
-  const raw = JSON.stringify({ app: 'wochentisch', schema: 2, dishes: [] });
+  const raw = JSON.stringify({ app: 'wochentisch', schema: 3, dishes: [] });
   const st = new FakeStorage({ [KEYS.data]: raw });
   const r = loadState(st);
   assert.equal(r.status, 'newer');
@@ -57,9 +57,16 @@ test('getItem wirft → unavailable mit Beispieldaten', () => {
   assert.equal(r.state.dishes.length, 36);
 });
 
+test('Schema 1 wird beim Laden migriert', () => {
+  const raw = { app: 'wochentisch', schema: 1, dishes: [{ id: 'a', name: 'A', card: 0 }], weeks: { '2026-12-07': { slots: { '1A': ['a'] } } }, templates: [] };
+  const r = loadState(new FakeStorage({ [KEYS.data]: JSON.stringify(raw) }));
+  assert.equal(r.status, 'ok');
+  assert.deepEqual(r.state.meals, { '2026-12-08': { A: ['a'] } });
+});
+
 test('cleaned wird gemeldet', () => {
   const s = sampleState();
-  const raw = { ...s, weeks: { '2026-13-99': { slots: {} } } };
+  const raw = { ...s, meals: { '2026-13-99': { M: [] } } };
   const r = loadState(new FakeStorage({ [KEYS.data]: JSON.stringify(raw) }));
   assert.equal(r.status, 'ok');
   assert.equal(r.cleaned, 1);

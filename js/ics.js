@@ -73,51 +73,50 @@ export function validDuration(v) {
   return Number.isInteger(v) && v >= 5 && v <= 240;
 }
 
-/** Dateiname mit ISO-Wochenjahr (D-02): wochentisch-KW50-2026.ics */
-export function icsFileName(weekIso) {
-  const d = parseIso(weekIso);
+/** Dateiname mit ISO-Woche und -Wochenjahr des Wochenbeginns (D-02): wochentisch-KW50-2026.ics */
+export function icsFileName(startIso) {
+  const d = parseIso(startIso);
   return `wochentisch-KW${isoWeek(d)}-${isoWeekYear(d)}.ics`;
 }
 
 /**
- * weekIso: 'YYYY-MM-DD' (Montag)
- * slotNames: { '0M': ['Name', …], … } – bereits aufgelöste Namen in Feldreihenfolge
+ * meals: [{ date: 'YYYY-MM-DD', meal: 'M'|'A', names: [...] }] – Mahlzeiten der Planwoche in Reihenfolge;
+ *        Mahlzeiten ohne Namen erzeugen keinen Termin (US-27 AK3).
  * settings: { lunch: 'HH:MM', dinner: 'HH:MM', duration: Minuten, calName }
  * → { text, count }; wirft RangeError bei ungültigen Werten (I-01).
  */
-export function buildIcs(weekIso, slotNames, settings, now = new Date()) {
-  if (!isValidIsoDate(weekIso)) throw new RangeError('Ungültige Woche');
+export function buildIcs(meals, settings, now = new Date()) {
   if (!validTime(settings.lunch) || !validTime(settings.dinner)) throw new RangeError('Ungültige Uhrzeit');
   if (!validDuration(settings.duration)) throw new RangeError('Ungültige Dauer');
-  const [y, m, d0] = weekIso.split('-').map(Number);
+  for (const m of meals) if (!isValidIsoDate(m.date) || (m.meal !== 'M' && m.meal !== 'A')) throw new RangeError('Ungültige Mahlzeit');
   const stamp = utcStamp(now);
   const sequence = Math.max(0, Math.floor((now.getTime() - EPOCH_2026) / 60000));
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wochentisch//Wochenplan//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   L.push(fold('X-WR-CALNAME:' + escapeText(settings.calName || 'Wochentisch')));
   L.push('X-WR-TIMEZONE:Europe/Zurich', ...TZ);
   let count = 0;
-  for (let day = 0; day < 7; day++) {
-    for (const meal of MEALS) {
-      const names = (slotNames && slotNames[day + meal.key]) || [];
-      if (!names.length) continue;
-      const [hh, mm] = (meal.key === 'M' ? settings.lunch : settings.dinner).split(':').map(Number);
-      const startMin = hh * 60 + mm;
-      const start = wallStamp(y, m - 1, d0 + day, startMin);
-      const end = wallStamp(y, m - 1, d0 + day, startMin + settings.duration);
-      L.push(
-        'BEGIN:VEVENT',
-        `UID:${start.slice(0, 8)}-${meal.key}@wochentisch`,
-        'DTSTAMP:' + stamp,
-        'LAST-MODIFIED:' + stamp,
-        'SEQUENCE:' + sequence,
-        'DTSTART;TZID=Europe/Zurich:' + start,
-        'DTEND;TZID=Europe/Zurich:' + end,
-        fold('SUMMARY:' + escapeText(`${meal.label}: ${names.join(', ')}`)),
-        'TRANSP:TRANSPARENT',
-        'END:VEVENT',
-      );
-      count++;
-    }
+  for (const m of meals) {
+    const names = m.names || [];
+    if (!names.length) continue;
+    const label = MEALS.find((x) => x.key === m.meal).label;
+    const [y, mo, d] = m.date.split('-').map(Number);
+    const [hh, mm] = (m.meal === 'M' ? settings.lunch : settings.dinner).split(':').map(Number);
+    const startMin = hh * 60 + mm;
+    const start = wallStamp(y, mo - 1, d, startMin);
+    const end = wallStamp(y, mo - 1, d, startMin + settings.duration);
+    L.push(
+      'BEGIN:VEVENT',
+      `UID:${start.slice(0, 8)}-${m.meal}@wochentisch`,
+      'DTSTAMP:' + stamp,
+      'LAST-MODIFIED:' + stamp,
+      'SEQUENCE:' + sequence,
+      'DTSTART;TZID=Europe/Zurich:' + start,
+      'DTEND;TZID=Europe/Zurich:' + end,
+      fold('SUMMARY:' + escapeText(`${label}: ${names.join(', ')}`)),
+      'TRANSP:TRANSPARENT',
+      'END:VEVENT',
+    );
+    count++;
   }
   L.push('END:VCALENDAR');
   return { text: L.join('\r\n') + '\r\n', count };

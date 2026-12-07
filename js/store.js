@@ -4,6 +4,7 @@ import { CARD_ID_MAX } from './layout.js';
 import { CATEGORY_KEYS, isCategory } from './categories.js';
 import { cleanName, DEFAULT_SETTINGS, uid } from './model.js';
 import { validDuration, validTime } from './ics.js';
+import { isValidWeekStart, periodMeals, PERIOD_LENGTH } from './planweek.js';
 
 export const clone = (o) => structuredClone(o);
 const lower = (s) => s.toLocaleLowerCase('de-CH');
@@ -85,30 +86,30 @@ export function setDishCategory(s, id, cat) {
   return true;
 }
 
-function stripSlots(slots, pred) {
-  for (const k of Object.keys(slots)) {
-    slots[k] = slots[k].filter((x) => !pred(x));
-    if (!slots[k].length) delete slots[k];
+function stripLists(day, pred) {
+  for (const k of Object.keys(day)) {
+    day[k] = day[k].filter((x) => !pred(x));
+    if (!day[k].length) delete day[k];
   }
 }
 
-/** Löschen: aus Wochen und Vorlagen entfernen, Nummer stilllegen (S-04, US-15). */
+/** Löschen: aus allen Mahlzeiten und Vorlagen entfernen, Nummer stilllegen (S-04, US-15). */
 export function deleteDish(s, id) {
   const d = dishById(s, id);
   if (!d) return false;
   s.dishes = s.dishes.filter((x) => x.id !== id);
   retire(s, d.card);
-  Object.values(s.weeks).forEach((w) => stripSlots(w.slots, (x) => x === id));
-  s.templates.forEach((t) => stripSlots(t.slots, (x) => x === id));
-  pruneEmptyWeeks(s);
+  Object.values(s.meals).forEach((day) => stripLists(day, (x) => x === id));
+  s.templates.forEach((t) => (t.meals = t.meals.map((l) => l.filter((x) => x !== id))));
+  pruneEmpty(s);
   return true;
 }
 
-/** Verwendung (E-04): fields = (Woche, Feld)-Paare, templates = Vorlagen mit dem Gericht. */
+/** Verwendung (E-04): fields = Mahlzeiten (Datum + Mittag/Abend) mit dem Gericht, templates = Vorlagen. */
 export function usage(s, id) {
   let fields = 0;
-  for (const w of Object.values(s.weeks)) for (const v of Object.values(w.slots)) if (v.includes(id)) fields++;
-  const templates = s.templates.filter((t) => Object.values(t.slots).some((v) => v.includes(id))).length;
+  for (const day of Object.values(s.meals)) for (const v of Object.values(day)) if (v.includes(id)) fields++;
+  const templates = s.templates.filter((t) => t.meals.some((v) => v.includes(id))).length;
   return { fields, templates };
 }
 
@@ -182,112 +183,124 @@ export function searchDishes(s, query, catKey = null) {
   );
 }
 
-// ---------- Wochen ----------
+// ---------- Mahlzeiten und Planwochen ----------
+// Gespeichert wird pro Datum: s.meals['2026-12-07'] = { M: [ids], A: [ids] }.
+// Eine Planwoche ist ein Fenster von 14 Mahlzeiten ab dem Wochenbeginn (planweek.js).
 
-const EMPTY = Object.freeze({});
+const EMPTY_LIST = Object.freeze([]);
 
-/** Nur lesen (S-07): legt keine Woche an. */
-export function getSlots(s, iso) {
-  return s.weeks[iso]?.slots ?? EMPTY;
+/** Nur lesen (S-07): legt nichts an. */
+export function getMeal(s, date, meal) {
+  return s.meals[date]?.[meal] ?? EMPTY_LIST;
 }
 
-export function isWeekEmpty(s, iso) {
-  return filledFieldCount(getSlots(s, iso)) === 0;
+const ws = (s) => s.settings.weekStart;
+
+/** Inhalte der Planwoche als 14 Listen (Positionen 0–13), Kopien. */
+export function getPeriodItems(s, start) {
+  return periodMeals(start, ws(s)).map((m) => [...getMeal(s, m.date, m.meal)]);
 }
 
-function week(s, iso) {
-  return (s.weeks[iso] ||= { slots: {} });
+export function isPeriodEmpty(s, start) {
+  return periodMeals(start, ws(s)).every((m) => getMeal(s, m.date, m.meal).length === 0);
 }
 
-export function addToSlot(s, iso, key, dishId) {
+export function filledCount(lists) {
+  return lists.filter((l) => l && l.length).length;
+}
+
+export function entryCount(lists) {
+  return lists.reduce((n, l) => n + (l ? l.length : 0), 0);
+}
+
+function list(s, date, meal) {
+  const day = (s.meals[date] ||= {});
+  return (day[meal] ||= []);
+}
+
+export function addToMeal(s, date, meal, dishId) {
   if (!dishById(s, dishId)) return false;
-  (week(s, iso).slots[key] ||= []).push(dishId);
+  list(s, date, meal).push(dishId);
   return true;
 }
 
-export function removeFromSlot(s, iso, key, index) {
-  const list = s.weeks[iso]?.slots[key];
-  if (!list || index < 0 || index >= list.length) return null;
-  const [id] = list.splice(index, 1);
-  if (!list.length) delete s.weeks[iso].slots[key];
-  pruneEmptyWeeks(s);
+export function removeFromMeal(s, date, meal, index) {
+  const l = s.meals[date]?.[meal];
+  if (!l || index < 0 || index >= l.length) return null;
+  const [id] = l.splice(index, 1);
+  pruneEmpty(s);
   return id;
 }
 
-export function moveInSlot(s, iso, key, from, to) {
-  const list = s.weeks[iso]?.slots[key];
-  if (!list || from < 0 || from >= list.length) return false;
-  const t = Math.max(0, Math.min(list.length - 1, to));
-  const [id] = list.splice(from, 1);
-  list.splice(t, 0, id);
+export function moveInMeal(s, date, meal, from, to) {
+  const l = s.meals[date]?.[meal];
+  if (!l || from < 0 || from >= l.length) return false;
+  const t = Math.max(0, Math.min(l.length - 1, to));
+  const [id] = l.splice(from, 1);
+  l.splice(t, 0, id);
   return true;
 }
 
-export function moveBetweenSlots(s, iso, fromKey, fromIndex, toKey, toIndex) {
-  if (fromKey === toKey) return moveInSlot(s, iso, fromKey, fromIndex, toIndex);
-  const src = s.weeks[iso]?.slots[fromKey];
+/** Verschieben zwischen zwei Mahlzeiten (Ziehen in ein anderes Feld, US-06 AK4). */
+export function moveBetweenMeals(s, from, fromIndex, to, toIndex) {
+  if (from.date === to.date && from.meal === to.meal) return moveInMeal(s, from.date, from.meal, fromIndex, toIndex);
+  const src = s.meals[from.date]?.[from.meal];
   if (!src || fromIndex < 0 || fromIndex >= src.length) return false;
   const [id] = src.splice(fromIndex, 1);
-  if (!src.length) delete s.weeks[iso].slots[fromKey];
-  const dst = (week(s, iso).slots[toKey] ||= []);
+  const dst = list(s, to.date, to.meal);
   dst.splice(Math.max(0, Math.min(dst.length, toIndex)), 0, id);
+  pruneEmpty(s);
   return true;
 }
 
-export function clearWeek(s, iso) {
-  delete s.weeks[iso];
+/** Planwoche leeren (US-07). */
+export function clearPeriod(s, start) {
+  for (const m of periodMeals(start, ws(s))) if (s.meals[m.date]) delete s.meals[m.date][m.meal];
+  pruneEmpty(s);
 }
 
-/** mode: 'replace' (Ziel zuerst leeren) | 'append' (anhängen). Unbekannte IDs werden übersprungen. */
-export function setWeekSlots(s, iso, slots, mode = 'replace') {
-  const w = week(s, iso);
-  if (mode === 'replace') w.slots = {};
-  for (const [k, v] of Object.entries(slots || {})) {
-    const list = (v || []).filter((id) => dishById(s, id));
-    if (!list.length) continue;
-    w.slots[k] = [...(mode === 'append' ? w.slots[k] || [] : []), ...list];
+/** 14 Listen in die Planwoche schreiben; mode 'replace' (vorher leeren) | 'append'. Unbekannte IDs werden übersprungen. */
+export function setPeriodItems(s, start, lists, mode = 'replace') {
+  const meals = periodMeals(start, ws(s));
+  if (mode === 'replace') clearPeriod(s, start);
+  meals.forEach((m, i) => {
+    const add = (lists[i] || []).filter((id) => dishById(s, id));
+    if (add.length) list(s, m.date, m.meal).push(...add);
+  });
+  pruneEmpty(s);
+}
+
+export function copyPeriod(s, fromStart, toStart, mode = 'replace') {
+  setPeriodItems(s, toStart, getPeriodItems(s, fromStart), mode);
+}
+
+export function pruneEmpty(s) {
+  for (const [k, day] of Object.entries(s.meals)) {
+    for (const m of Object.keys(day)) if (!day[m] || !day[m].length) delete day[m];
+    if (!Object.keys(day).length) delete s.meals[k];
   }
-  pruneEmptyWeeks(s);
-}
-
-export function copyWeek(s, fromIso, toIso, mode = 'replace') {
-  setWeekSlots(s, toIso, clone(getSlots(s, fromIso)), mode);
-}
-
-export function pruneEmptyWeeks(s) {
-  for (const [k, w] of Object.entries(s.weeks)) {
-    for (const sk of Object.keys(w.slots)) if (!w.slots[sk].length) delete w.slots[sk];
-    if (!Object.keys(w.slots).length) delete s.weeks[k];
-  }
-}
-
-export function filledFieldCount(slots) {
-  return Object.values(slots || {}).filter((v) => v && v.length).length;
-}
-
-export function entryCount(slots) {
-  return Object.values(slots || {}).reduce((n, v) => n + v.length, 0);
 }
 
 // ---------- Vorlagen ----------
 
 export const templateById = (s, id) => s.templates.find((t) => t.id === id);
 const templateByName = (s, name, exceptId) => s.templates.find((t) => t.id !== exceptId && lower(t.name) === lower(name));
+const norm14 = (lists) => Array.from({ length: PERIOD_LENGTH }, (_, i) => [...((lists && lists[i]) || [])]);
 
-/** → { template } | { error: 'empty'|'name'|'exists', existing? } */
-export function saveTemplate(s, name, slots, { overwrite = false } = {}) {
+/** lists: 14 Listen (Positionen ab Wochenbeginn). → { template } | { error: 'empty'|'name'|'exists', existing? } */
+export function saveTemplate(s, name, lists, { overwrite = false } = {}) {
   const n = cleanName(name, 60);
   if (!n) return { error: 'name' };
-  if (!filledFieldCount(slots)) return { error: 'empty' };
-  const copy = clone(slots);
+  if (!filledCount(lists)) return { error: 'empty' };
+  const copy = norm14(lists);
   const existing = templateByName(s, n);
   if (existing) {
     if (!overwrite) return { error: 'exists', existing };
-    existing.slots = copy;
+    existing.meals = copy;
     existing.name = n;
     return { template: existing };
   }
-  const template = { id: uid('t'), name: n, slots: copy };
+  const template = { id: uid('t'), name: n, meals: copy };
   s.templates.push(template);
   return { template };
 }
@@ -313,10 +326,10 @@ export function deleteTemplate(s, id) {
 }
 
 /** Gelöschte Gerichte sind bereits aus Vorlagen entfernt (US-10 AK4). */
-export function applyTemplate(s, templateId, iso, mode = 'replace') {
+export function applyTemplate(s, templateId, start, mode = 'replace') {
   const t = templateById(s, templateId);
   if (!t) return false;
-  setWeekSlots(s, iso, clone(t.slots), mode);
+  setPeriodItems(s, start, t.meals, mode);
   return true;
 }
 
@@ -335,6 +348,9 @@ export function validateSettings(input) {
       if (typeof v === 'string' && /^\d+$/.test(v.trim())) v = Number(v.trim());
       if (validDuration(v)) value[k] = v;
       else errors[k] = 'duration';
+    } else if (k === 'weekStart') {
+      if (isValidWeekStart(v)) value[k] = { day: v.day, meal: v.meal };
+      else errors[k] = 'weekStart';
     } else if (k === 'calName') {
       const n = cleanName(v, 41);
       if (n && Array.from(n).length <= 40) value[k] = n;

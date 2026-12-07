@@ -65,7 +65,7 @@ test('cellAt: Spalten, Zeilen, Toleranz, Zeilensplit (L-02)', () => {
 test('cardSlotPosition liegt mittig im Feld', () => {
   const p = cardSlotPosition(0, 'M', 0);
   assert.ok(Math.abs(p.x - 42.571) < 0.01);
-  assert.equal(p.y, 40);
+  assert.equal(p.y, 40.5);
   const q = cardSlotPosition(6, 'A', 3);
   assert.deepEqual(cellAt(q.x + 14.5, q.y + 7), { day: 6, meal: 'A' });
 });

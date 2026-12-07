@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as P from '../../js/planweek.js';
+
+const MON_M = { day: 0, meal: 'M' };
+const FRI_A = { day: 4, meal: 'A' };
+const SUN_A = { day: 6, meal: 'A' };
+const short = (list) => list.map((m) => `${m.date.slice(5)}${m.meal}`);
+
+test('Wochentag und Tagesnummer', () => {
+  assert.equal(P.weekdayIndex('2026-12-07'), 0);
+  assert.equal(P.weekdayIndex('2026-12-13'), 6);
+  assert.equal(P.addDaysIso('2026-12-28', 7), '2027-01-04');
+  assert.equal(P.addDaysIso('2024-02-28', 1), '2024-02-29');
+});
+
+test('periodStart Montag Mittag (Standard)', () => {
+  assert.equal(P.periodStart('2026-12-09', MON_M), '2026-12-07');
+  assert.equal(P.periodStart('2026-12-07', MON_M, 'M'), '2026-12-07');
+  assert.equal(P.periodStart('2026-12-13', MON_M, 'A'), '2026-12-07');
+  assert.equal(P.periodStart('2026-12-14', MON_M), '2026-12-14');
+  assert.equal(P.periodStart(new Date(2026, 11, 9, 10), MON_M), '2026-12-07');
+});
+
+test('periodStart Freitag Abend: Freitag Mittag gehört zur alten Woche', () => {
+  assert.equal(P.periodStart('2026-12-11', FRI_A, 'M'), '2026-12-04');
+  assert.equal(P.periodStart('2026-12-11', FRI_A, 'A'), '2026-12-11');
+  assert.equal(P.periodStart('2026-12-09', FRI_A, 'M'), '2026-12-04');
+  assert.equal(P.periodStart('2026-12-18', FRI_A, 'M'), '2026-12-11');
+});
+
+test('periodStart Sonntag Abend und currentPeriodStart nach Uhrzeit', () => {
+  assert.equal(P.periodStart('2026-12-13', SUN_A, 'M'), '2026-12-06');
+  assert.equal(P.periodStart('2026-12-13', SUN_A, 'A'), '2026-12-13');
+  assert.equal(P.periodStart('2026-12-07', SUN_A, 'M'), '2026-12-06');
+  assert.equal(P.currentPeriodStart(new Date(2026, 11, 13, 10), SUN_A), '2026-12-06');
+  assert.equal(P.currentPeriodStart(new Date(2026, 11, 13, 18), SUN_A), '2026-12-13');
+  assert.equal(P.currentPeriodStart(new Date(2026, 11, 9, 10), MON_M), '2026-12-07');
+});
+
+test('periodMeals: 14 Mahlzeiten ab Beginn', () => {
+  const a = P.periodMeals('2026-12-07', MON_M);
+  assert.equal(a.length, 14);
+  assert.deepEqual(short(a).slice(0, 3), ['12-07M', '12-07A', '12-08M']);
+  assert.deepEqual(short(a).slice(-1), ['12-13A']);
+  const f = P.periodMeals('2026-12-11', FRI_A);
+  assert.deepEqual(short(f).slice(0, 3), ['12-11A', '12-12M', '12-12A']);
+  assert.deepEqual(short(f).slice(-1), ['12-18M']);
+  assert.equal(P.mealIndex('2026-12-11', FRI_A, '2026-12-18', 'M'), 13);
+  assert.equal(P.mealIndex('2026-12-11', FRI_A, '2026-12-11', 'M'), -1);
+  assert.equal(P.periodDays('2026-12-11', FRI_A).length, 8);
+  assert.equal(P.periodDays('2026-12-07', MON_M).length, 7);
+});
+
+test('Sommerzeitwechsel: Fenster bleibt 14 Mahlzeiten, Daten lückenlos', () => {
+  // 28.3.2027 und 31.10.2027 sind Umstellungstage
+  for (const [start, ws] of [['2027-03-22', MON_M], ['2027-03-26', FRI_A], ['2027-10-31', SUN_A], ['2027-10-25', MON_M]]) {
+    const m = P.periodMeals(start, ws);
+    assert.equal(m.length, 14);
+    for (let i = 1; i < 14; i++) assert.equal(P.mealOrdinal(m[i].date, m[i].meal) - P.mealOrdinal(m[i - 1].date, m[i - 1].meal), 1);
+    assert.equal(P.addPeriods(start, 1), P.addDaysIso(start, 7));
+  }
+  assert.equal(P.periodStart(new Date(2027, 2, 28, 3, 30), MON_M), '2027-03-22');
+  assert.equal(P.periodStart(new Date(2027, 2, 29, 0, 30), MON_M), '2027-03-29');
+});
+
+test('periodLabel und periodShort', () => {
+  assert.equal(P.periodLabel('2026-12-07', MON_M), 'KW 50 · 7.–13. Dez. 2026');
+  assert.equal(P.periodLabel('2026-12-14', MON_M), 'KW 51 · 14.–20. Dez. 2026');
+  assert.equal(P.periodLabel('2026-12-28', MON_M), 'KW 53 · 28. Dez.–3. Jan. 2027');
+  assert.equal(P.periodLabel('2026-12-11', FRI_A), 'KW 50/51 · 11.–18. Dez. 2026');
+  assert.equal(P.periodShort('2026-12-06', SUN_A), 'KW 49/50');
+  assert.equal(P.weekStartLabel(FRI_A), 'Freitag Abend');
+  assert.equal(P.mealName('2026-12-18', 'M'), 'Freitag Mittag');
+});
+
+test('gridCells: Spalten ab Wochentag des Beginns, Bijektion', () => {
+  const g = P.gridCells('2026-12-11', FRI_A);
+  assert.equal(g.length, 14);
+  assert.equal(new Set(g.map((c) => c.col + c.meal)).size, 14);
+  assert.deepEqual(P.columnWeekdays(FRI_A), [4, 5, 6, 0, 1, 2, 3]);
+  assert.deepEqual(P.cellToMeal(0, 'A', '2026-12-11', FRI_A), { index: 0, date: '2026-12-11', meal: 'A' });
+  assert.deepEqual(P.cellToMeal(0, 'M', '2026-12-11', FRI_A), { index: 13, date: '2026-12-18', meal: 'M' });
+  assert.equal(g.find((c) => c.index === 13).wrapped, true);
+  assert.deepEqual(P.cellToMeal(3, 'M', '2026-12-07', MON_M), { index: 6, date: '2026-12-10', meal: 'M' });
+  assert.equal(P.gridCells('2026-12-07', MON_M).some((c) => c.wrapped), false);
+});
+
+test('isValidWeekStart', () => {
+  assert.equal(P.isValidWeekStart(FRI_A), true);
+  assert.equal(P.isValidWeekStart({ day: 7, meal: 'M' }), false);
+  assert.equal(P.isValidWeekStart({ day: 1, meal: 'X' }), false);
+  assert.equal(P.isValidWeekStart(null), false);
+});

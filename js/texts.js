@@ -287,6 +287,8 @@ export const T = {
   pTitle: 'Wochentisch',
   pWeekField: 'Woche vom ______________',
   pLegendHint: 'Kärtchen ins Feld legen · Foto in der App importieren',
+  pWeekStart: (l) => `Wochenbeginn: ${l}`,
+  pNextWeek: 'Mittag der Folgewoche',
   pControlRaster: '100 mm – mit Lineal prüfen (Druckgrösse 100 %) · Ecken-Codes frei lassen',
   pControl: '100 mm – mit Lineal prüfen',
   pControlShort: '100 mm',

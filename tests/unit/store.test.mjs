@@ -83,17 +83,17 @@ test('assignCard: bisherige Nummer → retired (F5: Lasagne 12 → 200)', () => 
 test('usage F3: «1 Feld», «1 Vorlage»; deleteDish entfernt überall (US-15)', () => {
   const s = sampleState();
   const sp = id(s, 'Spaghetti Bolognese');
-  St.addToSlot(s, W, '0M', sp);
+  St.addToMeal(s, W, 'M', sp);
   assert.deepEqual(St.usage(s, sp), { fields: 1, templates: 1 });
-  St.addToSlot(s, W, '0M', sp);
-  St.addToSlot(s, W, '1A', sp);
+  St.addToMeal(s, W, 'M', sp);
+  St.addToMeal(s, '2026-12-08', 'A', sp);
   assert.deepEqual(St.usage(s, sp), { fields: 2, templates: 1 });
   assert.deepEqual(St.usage(s, id(s, 'Polenta')), { fields: 0, templates: 0 });
   St.deleteDish(s, sp);
-  assert.equal(St.isWeekEmpty(s, W), true);
-  assert.deepEqual(s.weeks, {});
-  assert.ok(!Object.values(s.templates[0].slots).flat().includes(sp));
-  assert.deepEqual(s.templates[0].slots['0M'], [id(s, 'Gemischter Salat')]);
+  assert.equal(St.isPeriodEmpty(s, W), true);
+  assert.deepEqual(s.meals, {});
+  assert.ok(!s.templates[0].meals.flat().includes(sp));
+  assert.deepEqual(s.templates[0].meals[0], [id(s, 'Gemischter Salat')]);
   assert.deepEqual(s.retired, [0]);
   checkInvariants(s);
 });
@@ -117,63 +117,80 @@ test('rename, Kategorie, Suche, Sortierung', () => {
   checkInvariants(s);
 });
 
-test('Wochen: add/remove/move, getSlots ohne Seiteneffekt (S-07)', () => {
+test('Mahlzeiten: add/remove/move, getMeal ohne Seiteneffekt (S-07)', () => {
   const s = sampleState();
-  assert.equal(St.getSlots(s, W)['0M'], undefined);
-  assert.deepEqual(s.weeks, {});
+  assert.equal(St.getMeal(s, W, 'M').length, 0);
+  assert.deepEqual(s.meals, {});
   const [a, b, c] = ['Spaghetti Bolognese', 'Gemischter Salat', 'Pizza'].map((n) => id(s, n));
-  St.addToSlot(s, W, '0M', a);
-  St.addToSlot(s, W, '0M', b);
-  St.addToSlot(s, W, '0M', a); // Duplikat erlaubt (US-03 AK4)
-  St.moveInSlot(s, W, '0M', 1, 0);
-  assert.deepEqual(St.getSlots(s, W)['0M'], [b, a, a]);
-  St.moveBetweenSlots(s, W, '0M', 2, '4A', 0);
-  assert.deepEqual(St.getSlots(s, W)['4A'], [a]);
-  St.addToSlot(s, W, '4A', c);
-  St.moveBetweenSlots(s, W, '4A', 1, '4A', 0);
-  assert.deepEqual(St.getSlots(s, W)['4A'], [c, a]);
-  assert.equal(St.removeFromSlot(s, W, '0M', 0), b);
-  assert.equal(St.removeFromSlot(s, W, '0M', 5), null);
+  St.addToMeal(s, W, 'M', a);
+  St.addToMeal(s, W, 'M', b);
+  St.addToMeal(s, W, 'M', a); // Duplikat erlaubt (US-03 AK4)
+  St.moveInMeal(s, W, 'M', 1, 0);
+  assert.deepEqual(St.getMeal(s, W, 'M'), [b, a, a]);
+  St.moveBetweenMeals(s, { date: W, meal: 'M' }, 2, { date: '2026-12-11', meal: 'A' }, 0);
+  assert.deepEqual(St.getMeal(s, '2026-12-11', 'A'), [a]);
+  St.addToMeal(s, '2026-12-11', 'A', c);
+  St.moveBetweenMeals(s, { date: '2026-12-11', meal: 'A' }, 1, { date: '2026-12-11', meal: 'A' }, 0);
+  assert.deepEqual(St.getMeal(s, '2026-12-11', 'A'), [c, a]);
+  assert.equal(St.removeFromMeal(s, W, 'M', 0), b);
+  assert.equal(St.removeFromMeal(s, W, 'M', 5), null);
   checkInvariants(s);
-  St.clearWeek(s, W);
-  assert.equal(St.isWeekEmpty(s, W), true);
-  assert.equal(St.addToSlot(s, W, '0M', 'gibtsnicht'), false);
+  St.clearPeriod(s, W);
+  assert.equal(St.isPeriodEmpty(s, W), true);
+  assert.deepEqual(s.meals, {});
+  assert.equal(St.addToMeal(s, W, 'M', 'gibtsnicht'), false);
   checkInvariants(s);
 });
 
-test('setWeekSlots replace/append, copyWeek (F10)', () => {
+test('setPeriodItems replace/append, copyPeriod (F10)', () => {
   const s = sampleState();
   const N = '2026-12-14';
   St.applyTemplate(s, s.templates[0].id, W, 'replace');
-  assert.equal(St.filledFieldCount(St.getSlots(s, W)), 14);
-  St.addToSlot(s, N, '0M', id(s, 'Pizza'));
-  St.copyWeek(s, W, N, 'append');
-  assert.deepEqual(St.getSlots(s, N)['0M'].map((x) => St.dishById(s, x).name), ['Pizza', 'Spaghetti Bolognese', 'Gemischter Salat']);
-  St.copyWeek(s, W, N, 'replace');
-  assert.deepEqual(St.getSlots(s, N), St.getSlots(s, W));
-  St.setWeekSlots(s, N, {}, 'replace');
-  assert.equal(St.isWeekEmpty(s, N), true);
-  assert.equal(s.weeks[N], undefined);
+  assert.equal(St.filledCount(St.getPeriodItems(s, W)), 14);
+  St.addToMeal(s, N, 'M', id(s, 'Pizza'));
+  St.copyPeriod(s, W, N, 'append');
+  assert.deepEqual(St.getMeal(s, N, 'M').map((x) => St.dishById(s, x).name), ['Pizza', 'Spaghetti Bolognese', 'Gemischter Salat']);
+  St.copyPeriod(s, W, N, 'replace');
+  assert.deepEqual(St.getPeriodItems(s, N), St.getPeriodItems(s, W));
+  St.setPeriodItems(s, N, [], 'replace');
+  assert.equal(St.isPeriodEmpty(s, N), true);
+  assert.equal(s.meals[N], undefined);
+  checkInvariants(s);
+});
+
+test('Wochenbeginn Freitag Abend: Fenster, Leeren trifft nur die 14 Mahlzeiten', () => {
+  const s = sampleState();
+  s.settings.weekStart = { day: 4, meal: 'A' };
+  const F = '2026-12-11';
+  St.addToMeal(s, F, 'M', id(s, 'Reis')); // gehört zur Vorwoche
+  St.applyTemplate(s, s.templates[0].id, F, 'replace');
+  assert.deepEqual(St.getMeal(s, F, 'A').map((x) => St.dishById(s, x).name), ['Spaghetti Bolognese', 'Gemischter Salat']);
+  assert.deepEqual(St.getMeal(s, '2026-12-18', 'M').map((x) => St.dishById(s, x).name), ['Resteessen']);
+  St.clearPeriod(s, F);
+  assert.deepEqual(St.getMeal(s, F, 'M').map((x) => St.dishById(s, x).name), ['Reis']);
+  assert.equal(St.isPeriodEmpty(s, F), true);
+  assert.equal(St.isPeriodEmpty(s, '2026-12-04'), false);
   checkInvariants(s);
 });
 
 test('Vorlagen: speichern, überschreiben, umbenennen, löschen, anwenden nach Löschen (US-09–11)', () => {
   const s = sampleState();
   const sp = id(s, 'Spaghetti Bolognese');
-  St.addToSlot(s, W, '0M', sp);
-  assert.equal(St.saveTemplate(s, 'X', {}).error, 'empty');
-  assert.equal(St.saveTemplate(s, ' ', St.getSlots(s, W)).error, 'name');
-  const t = St.saveTemplate(s, 'Testwoche A', St.getSlots(s, W)).template;
-  assert.equal(St.saveTemplate(s, 'testwoche a', St.getSlots(s, W)).error, 'exists');
-  St.addToSlot(s, W, '1M', sp);
-  St.saveTemplate(s, 'Testwoche A', St.getSlots(s, W), { overwrite: true });
-  assert.equal(St.filledFieldCount(St.templateById(s, t.id).slots), 2);
+  St.addToMeal(s, W, 'M', sp);
+  assert.equal(St.saveTemplate(s, 'X', []).error, 'empty');
+  assert.equal(St.saveTemplate(s, ' ', St.getPeriodItems(s, W)).error, 'name');
+  const t = St.saveTemplate(s, 'Testwoche A', St.getPeriodItems(s, W)).template;
+  assert.equal(t.meals.length, 14);
+  assert.equal(St.saveTemplate(s, 'testwoche a', St.getPeriodItems(s, W)).error, 'exists');
+  St.addToMeal(s, '2026-12-08', 'M', sp);
+  St.saveTemplate(s, 'Testwoche A', St.getPeriodItems(s, W), { overwrite: true });
+  assert.equal(St.filledCount(St.templateById(s, t.id).meals), 2);
   assert.equal(St.renameTemplate(s, t.id, 'Beispielwoche').error, 'exists');
   assert.equal(St.renameTemplate(s, t.id, 'Testwoche B').template.name, 'Testwoche B');
   St.deleteDish(s, sp);
-  assert.equal(St.filledFieldCount(St.templateById(s, t.id).slots), 0);
+  assert.equal(St.filledCount(St.templateById(s, t.id).meals), 0);
   St.applyTemplate(s, t.id, W, 'replace');
-  assert.equal(St.isWeekEmpty(s, W), true);
+  assert.equal(St.isPeriodEmpty(s, W), true);
   assert.equal(St.deleteTemplate(s, t.id), true);
   assert.deepEqual(s.templates.map((x) => x.name), ['Beispielwoche']);
   checkInvariants(s);
@@ -182,7 +199,9 @@ test('Vorlagen: speichern, überschreiben, umbenennen, löschen, anwenden nach L
 test('Einstellungen validieren (US-28)', () => {
   const s = sampleState();
   assert.deepEqual(St.updateSettings(s, { lunch: '11:45', dinner: '19:00', duration: '60', calName: 'Familie; Essen' }), {});
-  assert.deepEqual(s.settings, { lunch: '11:45', dinner: '19:00', duration: 60, calName: 'Familie; Essen' });
+  assert.deepEqual(s.settings, { lunch: '11:45', dinner: '19:00', duration: 60, calName: 'Familie; Essen', weekStart: { day: 0, meal: 'M' } });
+  assert.deepEqual(St.updateSettings(s, { weekStart: { day: 4, meal: 'A' } }), {});
+  assert.deepEqual(St.validateSettings({ weekStart: { day: 8, meal: 'A' } }).errors, { weekStart: 'weekStart' });
   assert.deepEqual(St.updateSettings(s, { dinner: '25:00' }), { dinner: 'time' });
   assert.equal(s.settings.dinner, '19:00');
   assert.deepEqual(St.validateSettings({ duration: 4 }).errors, { duration: 'duration' });
@@ -195,15 +214,15 @@ test('Kapazität NFR-27: 240 Gerichte, 520 Wochen, 50 Vorlagen < 5 MB', () => {
   const s = emptyState();
   for (let i = 0; i < 240; i++) St.createDish(s, { name: 'Gericht mit etwas längerem Namen ' + i, cat: 'haupt' });
   const ids = s.dishes.map((d) => d.id);
-  const full = {};
-  for (let d = 0; d < 7; d++) for (const m of 'MA') full[d + m] = [0, 1, 2, 3].map((k) => ids[(d * 8 + k) % 240]);
-  let iso = '2017-01-02';
-  const { addWeeks } = { addWeeks: (x, n) => { const [y, mo, da] = x.split('-').map(Number); const t = new Date(Date.UTC(y, mo - 1, da + 7 * n)); return t.toISOString().slice(0, 10); } };
+  const full = Array.from({ length: 14 }, (_, i) => [0, 1, 2, 3].map((k) => ids[(i * 4 + k) % 240]));
+  let start = '2017-01-02';
   for (let w = 0; w < 520; w++) {
-    St.setWeekSlots(s, iso, full, 'replace');
-    iso = addWeeks(iso, 1);
+    St.setPeriodItems(s, start, full, 'replace');
+    const [y, mo, da] = start.split('-').map(Number);
+    start = new Date(Date.UTC(y, mo - 1, da + 7)).toISOString().slice(0, 10);
   }
   for (let t = 0; t < 50; t++) St.saveTemplate(s, 'Vorlage ' + t, full);
+  assert.equal(Object.keys(s.meals).length, 520 * 7);
   const size = JSON.stringify(s).length * 2; // UTF-16
   assert.ok(size < 5 * 1024 * 1024, 'zu gross: ' + size);
   checkInvariants(s);

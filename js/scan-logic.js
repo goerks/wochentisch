@@ -3,7 +3,8 @@
 import { CARD, CARD_ID_MAX, CORNER_IDS, MARKER_BLACK, RASTER, VALID_ID_MAX, cellAt, slotKey } from './layout.js';
 import { cardCenter, homography, invert, isConvexClockwise, markerFrame, polygonArea, quadCenter, quadSide } from './geometry.js';
 import { T, cornerList } from './texts.js';
-import { assignCard, createDish, dishByCard, dishById, findDishByName, nameBlank, setWeekSlots } from './store.js';
+import { assignCard, createDish, dishByCard, dishById, findDishByName, nameBlank, setPeriodItems } from './store.js';
+import { cellToMeal, PERIOD_LENGTH } from './planweek.js';
 
 export const SCAN_LEVELS = [1600, 2400, 1100]; // lange Bildseite in px; 1100 nur bei fehlender Ecke
 export const DISPLAY_MAX = 1600;
@@ -94,7 +95,8 @@ export function mapCards(markers, H) {
   return { placed, outside, rejected };
 }
 
-/** Reihenfolge im Feld nach Höhe (oben zuerst), bei Δy < 5 mm nach x. → { '0M': [id…] } */
+/** Reihenfolge im Feld nach Höhe (oben zuerst), bei Δy < 5 mm nach x. → { '0M': [id…] }
+ * Schlüssel = Rasterfeld (Spalte 0–6 + Mahlzeit); die Zuordnung zu Datum und Mahlzeit macht cellToMeal(). */
 export function slotsFromPlaced(placed) {
   const by = {};
   for (const p of placed) (by[p.slot] ||= []).push(p);
@@ -153,11 +155,12 @@ export function resolutionComplete(r) {
 }
 
 /**
- * Übernimmt die Prüfansicht in den Zustand (mutiert state).
+ * Übernimmt die Prüfansicht in die Planwoche ab start (mutiert state).
+ * Rasterfeld → Datum + Mahlzeit über cellToMeal() mit dem eingestellten Wochenbeginn.
  * resolutions: { [card]: { type: 'name'|'assign'|'new'|'ignore', … } }
  * → { added, ok } – ok=false, wenn noch Auflösungen fehlen (nichts geändert).
  */
-export function applyReview(state, review, resolutions, { weekIso, mode = 'replace' }) {
+export function applyReview(state, review, resolutions, { start, mode = 'replace' }) {
   const pending = toResolveOf(review.slots);
   if (!pending.every((c) => resolutionComplete(resolutions[c]))) return { ok: false, added: 0 };
   const map = new Map();
@@ -177,16 +180,16 @@ export function applyReview(state, review, resolutions, { weekIso, mode = 'repla
     const res = state.blanks.includes(card) ? nameBlank(state, card, r) : createDish(state, { name: r.name, cat: r.cat, card });
     if (res.dish) map.set(card, res.dish.id);
   }
-  const slots = {};
+  const lists = Array.from({ length: PERIOD_LENGTH }, () => []);
   let added = 0;
   for (const [k, entries] of Object.entries(review.slots)) {
+    const target = cellToMeal(Number(k[0]), k[1], start, state.settings.weekStart);
+    if (!target) continue;
     const ids = entries.map((e) => (e.kind === 'known' ? e.dishId : map.get(e.card))).filter((id) => id && dishById(state, id));
-    if (ids.length) {
-      slots[k] = ids;
-      added += ids.length;
-    }
+    lists[target.index].push(...ids);
+    added += ids.length;
   }
-  setWeekSlots(state, weekIso, slots, mode);
+  setPeriodItems(state, start, lists, mode);
   return { ok: true, added };
 }
 

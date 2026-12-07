@@ -9,18 +9,19 @@ export function checkInvariants(s) {
   for (const n of nums) assert.ok(Number.isInteger(n) && n >= 0 && n <= 239, 'Nummer ausserhalb: ' + n);
   const ids = new Set(s.dishes.map((d) => d.id));
   assert.equal(ids.size, s.dishes.length, 'doppelte Gericht-ID');
-  const slotsOk = (slots) => {
-    for (const [k, v] of Object.entries(slots)) {
-      assert.match(k, /^[0-6][MA]$/);
-      assert.ok(v.length > 0, 'leerer Slot ' + k);
+  for (const [k, day] of Object.entries(s.meals)) {
+    assert.match(k, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(Object.keys(day).length > 0, 'leerer Tag gespeichert ' + k);
+    for (const [m, v] of Object.entries(day)) {
+      assert.ok(m === 'M' || m === 'A', 'Mahlzeit ' + m);
+      assert.ok(v.length > 0, 'leere Mahlzeit ' + k + m);
       for (const id of v) assert.ok(ids.has(id), 'unbekannte ID ' + id);
     }
-  };
-  for (const [k, w] of Object.entries(s.weeks)) {
-    assert.ok(Object.keys(w.slots).length > 0, 'leere Woche gespeichert ' + k);
-    slotsOk(w.slots);
   }
-  for (const t of s.templates) slotsOk(t.slots);
+  for (const t of s.templates) {
+    assert.equal(t.meals.length, 14, 'Vorlage mit 14 Positionen');
+    for (const v of t.meals) for (const id of v) assert.ok(ids.has(id), 'unbekannte ID in Vorlage ' + id);
+  }
   assert.deepEqual([...s.blanks], [...s.blanks].sort((a, b) => a - b), 'blanks nicht aufsteigend');
 }
 

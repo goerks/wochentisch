@@ -118,6 +118,6 @@ export function cardSlotPosition(day, meal, pos) {
   const R = RASTER;
   return {
     x: R.gridX + day * R.colW + (R.colW - CARD.w) / 2,
-    y: R.rowTop[meal === 'M' ? 0 : 1] + 2 + pos * 15,
+    y: R.rowTop[meal === 'M' ? 0 : 1] + 2.5 + pos * 16.5, // unter den Legehilfen (RASTER.guides)
   };
 }

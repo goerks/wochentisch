@@ -1,19 +1,64 @@
 // Datenmodell: Schema, Beispieldaten, Normalisierung, Migration, Import und Export (S-01, S-03).
 // Rein, ohne DOM.
-import { isoDate, isWeekKey } from './dates.js';
+import { isoDate, isValidIsoDate, isWeekKey } from './dates.js';
+import { addDaysIso, DEFAULT_WEEK_START, isValidWeekStart, periodStart, PERIOD_LENGTH } from './planweek.js';
 import { CARD_ID_MAX } from './layout.js';
 import { isCategory } from './categories.js';
 import { SAMPLE_TEMPLATE_NAME } from './texts.js';
 
 export const APP_ID = 'wochentisch';
-export const SCHEMA = 1;
+export const SCHEMA = 2;
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
-export const MIGRATIONS = {}; // { [von]: (raw) => raw der Version von+1 }
+/** Position 0–13 eines alten Wochenfeldes '3A' bei Beginn Montag Mittag. */
+export const slotIndex = (key) => Number(key[0]) * 2 + (key[1] === 'A' ? 1 : 0);
 
-export const DEFAULT_SETTINGS = Object.freeze({ lunch: '12:00', dinner: '18:30', duration: 45, calName: 'Wochentisch' });
+/**
+ * Migrationen { [von]: (raw) => raw der Version von+1 } (NFR-26). Reine Funktionen, nichts wird verworfen;
+ * nicht umwandelbare Einträge werden in _dropped gezählt und von normalize() gemeldet.
+ */
+export const MIGRATIONS = {
+  // Schema 1 → 2: Wochen { Montag: { slots: { '0M': [...] } } } → Mahlzeiten pro Datum; Vorlagen → Positionen 0–13.
+  1: (raw) => {
+    const out = { ...raw };
+    let dropped = Number.isInteger(raw._dropped) ? raw._dropped : 0;
+    const meals = {};
+    const weeks = raw.weeks && typeof raw.weeks === 'object' && !Array.isArray(raw.weeks) ? raw.weeks : {};
+    for (const k of Object.keys(weeks)) {
+      const w = weeks[k];
+      if (!isWeekKey(k) || !w || typeof w !== 'object' || Array.isArray(w)) {
+        dropped++;
+        continue;
+      }
+      const slots = w.slots && typeof w.slots === 'object' ? w.slots : {};
+      for (const sk of Object.keys(slots)) {
+        if (!SLOT_RE.test(sk) || !Array.isArray(slots[sk])) continue;
+        const date = addDaysIso(k, Number(sk[0]));
+        (meals[date] ||= {})[sk[1]] = [...((meals[date] || {})[sk[1]] || []), ...slots[sk]];
+      }
+    }
+    delete out.weeks;
+    out.meals = meals;
+    if (Array.isArray(raw.templates)) {
+      out.templates = raw.templates.map((t) => {
+        if (!t || typeof t !== 'object' || Array.isArray(t)) return t;
+        const list = Array.from({ length: PERIOD_LENGTH }, () => []);
+        const slots = t.slots && typeof t.slots === 'object' ? t.slots : {};
+        for (const sk of Object.keys(slots)) if (SLOT_RE.test(sk) && Array.isArray(slots[sk])) list[slotIndex(sk)] = slots[sk];
+        const { slots: _s, ...rest } = t;
+        return { ...rest, meals: list };
+      });
+    }
+    out.settings = { ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}), weekStart: { ...DEFAULT_WEEK_START } };
+    out._dropped = dropped;
+    return out;
+  },
+};
+
+export const DEFAULT_SETTINGS = Object.freeze({ lunch: '12:00', dinner: '18:30', duration: 45, calName: 'Wochentisch', weekStart: DEFAULT_WEEK_START });
 export const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 export const SLOT_RE = /^[0-6][MA]$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MEAL_KEYS = ['M', 'A'];
 
 let counter = 0;
 export function uid(prefix = 'x') {
@@ -61,11 +106,11 @@ export function emptyState() {
     app: APP_ID,
     schema: SCHEMA,
     dishes: [],
-    weeks: {},
+    meals: {},
     templates: [],
     blanks: [],
     retired: [],
-    settings: { ...DEFAULT_SETTINGS },
+    settings: { ...DEFAULT_SETTINGS, weekStart: { ...DEFAULT_WEEK_START } },
   };
 }
 
@@ -76,9 +121,9 @@ export function sampleState() {
     for (const name of names) s.dishes.push({ id: uid('d'), name, cat: k, card: card++ });
   }
   const by = (n) => s.dishes.find((d) => d.name === n).id;
-  const slots = {};
-  for (const [k, names] of Object.entries(SAMPLE_WEEK)) slots[k] = names.map(by);
-  s.templates.push({ id: uid('t'), name: SAMPLE_TEMPLATE_NAME, slots });
+  const meals = Array.from({ length: PERIOD_LENGTH }, () => []);
+  for (const [k, names] of Object.entries(SAMPLE_WEEK)) meals[slotIndex(k)] = names.map(by);
+  s.templates.push({ id: uid('t'), name: SAMPLE_TEMPLATE_NAME, meals });
   return s;
 }
 
@@ -136,31 +181,27 @@ export function normalize(raw) {
     s.dishes.push({ id, name, cat: isCategory(d.cat) ? d.cat : 'haupt', card });
   }
 
-  const cleanSlots = (slots) => {
-    const out = {};
-    if (!isObj(slots)) return out;
-    for (const k of Object.keys(slots)) {
-      if (!SLOT_RE.test(k) || !Array.isArray(slots[k])) continue;
-      const list = slots[k].filter((x) => typeof x === 'string' && idMap.has(x)).map((x) => idMap.get(x));
-      if (list.length) out[k] = list;
-    }
-    return out;
-  };
+  const cleanList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && idMap.has(x)).map((x) => idMap.get(x)) : []);
 
-  // Wochen
-  if (isObj(raw.weeks)) {
-    for (const k of Object.keys(raw.weeks)) {
-      const w = raw.weeks[k];
-      if (!isWeekKey(k) || !isObj(w)) {
+  // Mahlzeiten pro Datum
+  if (isObj(raw.meals)) {
+    for (const k of Object.keys(raw.meals)) {
+      const day = raw.meals[k];
+      if (!isValidIsoDate(k) || !isObj(day)) {
         cleaned++;
         continue;
       }
-      const slots = cleanSlots(w.slots);
-      if (Object.keys(slots).length) s.weeks[k] = { slots };
+      const out = {};
+      for (const m of MEAL_KEYS) {
+        const list = cleanList(day[m]);
+        if (list.length) out[m] = list;
+      }
+      if (Object.keys(out).length) s.meals[k] = out;
     }
   }
+  if (Number.isInteger(raw._dropped) && raw._dropped > 0) cleaned += raw._dropped;
 
-  // Vorlagen
+  // Vorlagen (Positionen 0–13 ab Wochenbeginn)
   const tids = new Set();
   for (const t of Array.isArray(raw.templates) ? raw.templates : []) {
     const name = isObj(t) ? cleanName(t.name, 60) : '';
@@ -171,7 +212,8 @@ export function normalize(raw) {
     let id = typeof t.id === 'string' ? t.id : '';
     if (!ID_RE.test(id) || tids.has(id)) id = uid('t');
     tids.add(id);
-    s.templates.push({ id, name, slots: cleanSlots(t.slots) });
+    const src = Array.isArray(t.meals) ? t.meals : [];
+    s.templates.push({ id, name, meals: Array.from({ length: PERIOD_LENGTH }, (_, i) => cleanList(src[i])) });
   }
 
   // Leere Kärtchen und stillgelegte Nummern (E-03)
@@ -202,6 +244,7 @@ export function normalize(raw) {
     dinner: field('dinner', (v) => typeof v === 'string' && TIME_RE.test(v)),
     duration: field('duration', (v) => Number.isInteger(v) && v >= 5 && v <= 240),
     calName: field('calName', (v) => typeof v === 'string' && cleanName(v, 40).length > 0 && Array.from(v.trim()).length <= 40),
+    weekStart: (({ day, meal }) => ({ day, meal }))(field('weekStart', isValidWeekStart)),
   };
   if (s.settings.calName !== DEFAULT_SETTINGS.calName) s.settings.calName = cleanName(s.settings.calName, 40);
   return { state: s, cleaned };
@@ -209,11 +252,10 @@ export function normalize(raw) {
 
 /** Zusammenfassung für den Importdialog. */
 export function summarize(state) {
-  return {
-    dishes: state.dishes.length,
-    weeks: Object.values(state.weeks).filter((w) => Object.keys(w.slots).length).length,
-    templates: state.templates.length,
-  };
+  const ws = state.settings.weekStart;
+  const periods = new Set();
+  for (const [date, day] of Object.entries(state.meals)) for (const m of Object.keys(day)) periods.add(periodStart(date, ws, m));
+  return { dishes: state.dishes.length, weeks: periods.size, templates: state.templates.length };
 }
 
 /**
@@ -250,7 +292,7 @@ export function payload(state) {
     app: APP_ID,
     schema: SCHEMA,
     dishes: state.dishes,
-    weeks: state.weeks,
+    meals: state.meals,
     templates: state.templates,
     blanks: state.blanks,
     retired: state.retired,
@@ -267,7 +309,7 @@ export function serializeExport(state, { now = new Date(), appVersion = '' } = {
     appVersion,
     exportedAt: now.toISOString(),
     dishes: p.dishes,
-    weeks: p.weeks,
+    meals: p.meals,
     templates: p.templates,
     blanks: p.blanks,
     retired: p.retired,

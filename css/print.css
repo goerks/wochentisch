@@ -1,0 +1,84 @@
+/*
+ * Druckseiten (.pg). Masse stehen als mm-Positionen im HTML (aus js/layout.js);
+ * hier nur Typografie, Linien und Farben (docs/design.md Kapitel 7).
+ */
+.pg {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.2;
+  box-sizing: border-box;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+.pg.land { width: 297mm; height: 210mm; }
+.pg.port { width: 210mm; height: 297mm; }
+.pg, .pg * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+.pg .ab { position: absolute; margin: 0; }
+.pg svg.mk { display: block; }
+.pg .gl { width: 3mm; height: 3mm; flex: none; fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Kontrolllinie 100 mm (NFR-20) */
+.pg .ctrl { display: flex; align-items: flex-start; gap: 2mm; white-space: nowrap; font-size: 7pt; }
+.pg .ctrl .bar { display: block; flex: none; border: 0.3mm solid #000; border-top: 0; }
+.pg .ctrl .ctrl-t { line-height: 1; padding-top: 0.2mm; }
+.pg.land .ctrl { font-size: 8pt; }
+
+/* ---------- Wochenraster ---------- */
+.pg .r-title { display: flex; align-items: center; font-size: 18pt; font-weight: 700; }
+.pg .r-week { display: flex; align-items: flex-end; justify-content: flex-end; font-size: 10pt; }
+.pg .r-day { display: flex; align-items: center; justify-content: center; font-size: 11pt; font-weight: 700; }
+.pg .r-meal { display: flex; align-items: center; justify-content: center; }
+.pg .r-meal span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11pt; font-weight: 700; letter-spacing: 0.1em; }
+.pg .r-cell { border: 0.3mm solid #000; border-radius: 1.5mm; }
+.pg .r-guide { border-top: 0.15mm dotted #9a9a9a; }
+.pg .r-legend { display: flex; align-items: center; gap: 3.5mm; font-size: 8pt; white-space: nowrap; }
+.pg .r-legend span { display: inline-flex; align-items: center; gap: 1.2mm; }
+.pg .r-legend i { display: inline-block; width: 6mm; height: 3mm; border-radius: 0.6mm; border-top: 1mm solid; }
+.pg .r-legend b { margin-left: auto; font-weight: 600; }
+
+/* ---------- Kärtchen ---------- */
+.pg .card { overflow: hidden; }
+.pg .card::after { content: ""; position: absolute; inset: 0; border-right: 0.2mm dashed #8c8c8c; border-bottom: 0.2mm dashed #8c8c8c; pointer-events: none; }
+.pg .card.c0::after { border-left: 0.2mm dashed #8c8c8c; }
+.pg .card.r0::after { border-top: 0.2mm dashed #8c8c8c; }
+.pg .c-name { display: flex; align-items: center; padding-right: 0.4mm; font-weight: 600; line-height: 1.12; overflow: hidden; }
+.pg .c-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+.pg .c-name.n1 { font-size: 8pt; }
+.pg .c-name.n2 { font-size: 7pt; }
+.pg .c-name.n3 { font-size: 6pt; }
+.pg .c-no { display: flex; align-items: center; justify-content: space-between; font-size: 5.5pt; font-variant-numeric: tabular-nums; }
+.pg .c-gl { width: 2.2mm; height: 2.2mm; stroke-width: 2.4; }
+.pg .c-line { border-top: 0.15mm solid #000; }
+.pg .s-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 9pt; }
+.pg .s-head span { font-weight: 400; }
+
+/* ---------- Wochenübersicht ---------- */
+.pg.ov .ov-in h1 { margin: 0 0 5mm; font-size: 20pt; font-weight: 700; display: flex; align-items: baseline; gap: 5mm; }
+.pg.ov .ov-in h1 small { font-size: 10pt; font-weight: 400; color: #444; }
+.pg.ov table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pg.ov th, .pg.ov td { border: 0.3mm solid #000; vertical-align: top; padding: 2mm; }
+.pg.ov thead th { font-size: 11pt; text-align: left; }
+.pg.ov thead th span { display: block; font-weight: 400; font-size: 9pt; }
+.pg.ov tbody th { vertical-align: middle; padding: 0; }
+.pg.ov .ov-meal span { display: block; margin: 0 auto; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10pt; font-weight: 700; }
+.pg.ov td { padding: 2mm; }
+.pg.ov .ov-cell { overflow: hidden; }
+.pg.ov .ov-d { font-size: var(--ov-pt, 10pt); font-weight: 600; border-top: 1.2mm solid; padding: 1.4mm 1.6mm 1.6mm; margin-bottom: 1.8mm; border-radius: 0.8mm; display: flex; gap: 1.4mm; align-items: flex-start; line-height: 1.2; }
+.pg.ov.dense .ov-d { padding: 0.7mm 0.8mm 0.8mm; margin-bottom: 0.9mm; }
+.pg.ov .ov-d span { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.pg.ov .ov-d .gl { width: 3.2mm; height: 3.2mm; margin-top: 0.3mm; }
+
+/* ---------- Druck ---------- */
+@media print {
+  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; height: auto !important; overflow: visible !important; }
+  body > :not(#print-root) { display: none !important; }
+  #print-root { display: block !important; }
+  #print-root .pg { break-after: page; page-break-after: always; box-shadow: none !important; }
+  #print-root .pg:last-child { break-after: auto; page-break-after: auto; }
+}
+.pg .r-start { font-size: 8pt; color: #333; }
+.pg .r-wrap { display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #555; }
+.pg.ov .ov-note { font-size: 7pt; color: #444; }

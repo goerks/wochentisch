@@ -1,6 +1,8 @@
 # Anforderungen: Wochentisch (Phase 1)
 
-Status: Entwurf 1.0 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+Status: Entwurf 1.1 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+
+Änderungen 1.1: einstellbarer Wochenbeginn (markiert «(ergänzt: Wochenbeginn)»), Anleitung Drucken und Scannen («(ergänzt: Druckanleitung)»), Anzahl Exemplare pro Gericht beim Kärtchen-Druck («(ergänzt: Mehrfachdruck)»).
 
 Verbindlichkeit: «muss» = Pflicht für Phase 1, «soll» = erwünscht, Abweichung im Testbericht begründen.
 Alle Beispieldaten in diesem Dokument sind frei erfunden.
@@ -54,14 +56,18 @@ grosse Touch-Ziele und klare Symbole helfen.
 
 | Begriff | Bedeutung |
 |---|---|
-| Woche | Montag bis Sonntag, identifiziert durch das ISO-Datum des Montags (`YYYY-MM-DD`), Anzeige als «KW n · d.–d. Monat JJJJ». |
-| Feld | Kombination Tag (Mo–So) × Mahlzeit (Mittag/Abend); 14 Felder pro Woche, Schlüssel `0M` … `6A`. |
+| Mahlzeit | Kalenderdatum × Mittag/Abend, z. B. «Fr 4. Dez. 2026 Abend». Gerichte werden pro Mahlzeit (Datum + Mittag/Abend) gespeichert, nicht pro Woche. (ergänzt: Wochenbeginn) |
+| Wochenbeginn | Einstellung Wochentag (Mo–So) × Mahlzeit (Mittag/Abend), Vorgabe **Montag Mittag**. Legt fest, mit welcher Mahlzeit eine Planwoche beginnt. (ergänzt: Wochenbeginn) |
+| Woche (Planwoche) | Fenster von **14 aufeinanderfolgenden Mahlzeiten** ab dem Wochenbeginn; bei Vorgabe Montag Mittag = Montag Mittag bis Sonntag Abend. Bei Wochenbeginn Freitag Abend z. B. Fr 4. Dez. Abend bis Fr 11. Dez. Mittag. Anzeige als «KW n · d.–d. Monat JJJJ» (Regel US-37). Wo dieses Dokument «Woche» sagt, ist die Planwoche gemeint. (geändert: Wochenbeginn) |
+| Position | Platz einer Mahlzeit in der Planwoche, 0 (erste Mahlzeit ab Wochenbeginn) bis 13. (ergänzt: Wochenbeginn) |
+| Feld | Eine Mahlzeit innerhalb der angezeigten Planwoche; 14 Felder pro Woche. Innerhalb einer Planwoche kommt jede Kombination Wochentag × Mahlzeit genau einmal vor, darum bleibt die Bezeichnung «Freitag Abend» eindeutig. (geändert: Wochenbeginn) |
 | Gericht | Name (1–80 Zeichen), Kategorie, Kärtchen-Nummer 0–239 oder «ohne Nr.». |
 | Kategorie | Hauptgericht, Beilage, Gemüse & Salat, Kalt & einfach, Spezial (je eine Farbe). |
 | Kärtchen | Gedrucktes Gericht 29 × 14 mm mit ArUco-Marker (Wörterbuch ARUCO_MIP_36h12) der Kärtchen-Nummer. |
 | Leeres Kärtchen | Kärtchen mit reservierter Nummer ohne Gericht, zum Selbstbeschriften. |
 | Raster | Wochenraster A4 quer mit Eckmarkern 240 (oben links), 241 (oben rechts), 242 (unten links), 243 (unten rechts). |
-| Vorlage | Gespeicherte Belegung der 14 Felder mit Name, unabhängig vom Datum. |
+| Vorlage | Gespeicherte Belegung der 14 Felder mit Name, unabhängig vom Datum; gespeichert nach Position 0–13 (nicht nach Wochentag). (geändert: Wochenbeginn) |
+| Exemplare | Anzahl gedruckter Kärtchen desselben Gerichts; alle Exemplare tragen dieselbe Kärtchen-Nummer. (ergänzt: Mehrfachdruck) |
 | Ersetzen / Ergänzen | Ersetzen: Ziel-Woche wird zuerst geleert. Ergänzen: Gerichte werden an bestehende Felder angehängt. |
 
 ---
@@ -73,20 +79,21 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 ### 4.1 Woche
 
 **US-01 Woche anzeigen** – Als Elternteil möchte ich die aktuelle Woche mit allen 14 Feldern sehen, damit ich den Plan überblicke.
-- AK1: Beim Start wird die Woche angezeigt, die das heutige Datum enthält (lokale Zeit, Wochenbeginn Montag).
-- AK2: Kopfzeile zeigt die Wochenbezeichnung, z. B. «KW 50 · 7.–13. Dez. 2026».
-- AK3: Jeder Tag zeigt Wochentag und Datum («Montag 7. Dez.»); der heutige Tag ist hervorgehoben (nicht nur über Farbe).
+- AK1: Beim Start wird die aktuelle Planwoche angezeigt (lokale Zeit; Regel bei abweichendem Wochenbeginn: US-37 AK3). (geändert: Wochenbeginn)
+- AK2: Kopfzeile zeigt die Wochenbezeichnung, z. B. «KW 50 · 7.–13. Dez. 2026» (Bildungsregel US-37 AK1). (geändert: Wochenbeginn)
+- AK3: Jedes Feld ist eindeutig einem Kalenderdatum zugeordnet, sichtbar mit Wochentag und Datum («Montag 7. Dez.»); alle Felder mit dem heutigen Datum sind hervorgehoben (nicht nur über Farbe). (geändert: Wochenbeginn)
 - AK4: Jedes Feld zeigt seine Gerichte in gespeicherter Reihenfolge mit Kategoriefarbe; leere Felder zeigen eine Hinzufügen-Schaltfläche.
-- AK5: iPad quer (1180×820): alle 14 Felder ohne Scrollen sichtbar (Raster 7 Spalten × 2 Zeilen). iPhone (390×844) und iPad hoch: vertikal scrollbare Tagesliste, kein horizontales Scrollen der Seite.
+- AK5: iPad quer (1180×820): alle 14 Felder ohne Scrollen sichtbar (Raster 7 Spalten × 2 Zeilen; Darstellung bei Wochenbeginn mitten am Tag: Design-Anforderung DA-01 in 4.1.1). iPhone (390×844) und iPad hoch: vertikal scrollbare Liste, kein horizontales Scrollen der Seite. (geändert: Wochenbeginn)
+- AK6: Die Felder erscheinen in Positionsreihenfolge 0–13 (zeitlich), beginnend mit der Mahlzeit des Wochenbeginns. (ergänzt: Wochenbeginn)
 
 **US-02 Woche navigieren** – Als Elternteil möchte ich zu vorherigen/nächsten Wochen wechseln, damit ich vorausplanen kann.
-- AK1: Schaltflächen «Vorherige Woche» und «Nächste Woche» wechseln um genau 7 Tage.
-- AK2: «Heute» springt zur aktuellen Woche zurück; nur sichtbar/aktiv, wenn eine andere Woche angezeigt wird.
-- AK3: Jahreswechsel korrekt: Woche ab 28.12.2026 wird als «KW 53 · 28. Dez.–3. Jan. 2027» angezeigt.
+- AK1: Schaltflächen «Vorherige Woche» und «Nächste Woche» verschieben das Fenster um genau 14 Mahlzeiten (= 7 Tage); der Wochenbeginn bleibt erhalten. (geändert: Wochenbeginn)
+- AK2: «Heute» springt zur aktuellen Planwoche (US-37 AK3) zurück; nur sichtbar/aktiv, wenn eine andere Woche angezeigt wird. (geändert: Wochenbeginn)
+- AK3: Jahreswechsel korrekt: Woche ab 28.12.2026 wird als «KW 53 · 28. Dez.–3. Jan. 2027» angezeigt (Wochenbeginn Montag Mittag; für andere Wochenbeginne siehe US-37 AK2).
 - AK4: Die zuletzt angezeigte Woche bleibt bei Neuladen nicht erhalten; Start immer in der aktuellen Woche.
 
 **US-03 Gericht zu Feld hinzufügen** – Als Elternteil möchte ich einem Feld ein bestehendes Gericht zuordnen.
-- AK1: Antippen von «Hinzufügen» in einem Feld öffnet einen Auswahldialog mit Titel «Montag Mittag» (Tag + Mahlzeit des Feldes).
+- AK1: Antippen von «Hinzufügen» in einem Feld öffnet einen Auswahldialog mit Titel «Montag Mittag» (Tag + Mahlzeit des Feldes); das Datum des Feldes ist im Dialog sichtbar («7. Dez.»). (geändert: Wochenbeginn)
 - AK2: Der Dialog hat ein Suchfeld (Teilstring, ohne Gross-/Kleinschreibung, Umlaute exakt) und eine nach Kategorie gruppierte Liste.
 - AK3: Antippen eines Gerichts fügt es am Ende des Feldes an und speichert sofort; der Dialog bleibt für weitere Auswahlen offen, bis «Fertig» gewählt wird.
 - AK4: Dasselbe Gericht darf mehrfach im selben Feld und in mehreren Feldern stehen.
@@ -110,7 +117,7 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 - AK4 (soll): Ziehen in ein anderes Feld verschiebt das Gericht.
 
 **US-07 Woche leeren** – Als Elternteil möchte ich alle Felder der angezeigten Woche auf einmal leeren.
-- AK1: Aktion «Woche leeren» fragt nach: «Alle 14 Felder der KW n leeren?» mit «Leeren» / «Abbrechen».
+- AK1: Aktion «Woche leeren» fragt nach: «Alle 14 Felder der KW n leeren?» mit «Leeren» / «Abbrechen»; bei abweichendem Wochenbeginn nennt die Frage zusätzlich den Datumsbereich («Alle 14 Felder der KW 50 (4.–11. Dez.) leeren?»). Geleert werden genau die 14 Mahlzeiten der Planwoche, keine anderen Mahlzeiten derselben Kalendertage. (geändert: Wochenbeginn)
 - AK2: Nach «Leeren» sind alle Felder leer; Meldung mit «Rückgängig» stellt den vorherigen Stand wieder her.
 - AK3: Bei bereits leerer Woche ist die Aktion deaktiviert.
 
@@ -118,6 +125,7 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 - AK1: Aktion «Woche kopieren» bietet als Ziel die nächste Woche an (Vorgabe) und erlaubt die Wahl einer anderen Woche (±52 Wochen).
 - AK2: Ist die Ziel-Woche nicht leer, muss «Ersetzen» oder «Ergänzen» gewählt werden; bei leerer Ziel-Woche entfällt die Frage.
 - AK3: Nach dem Kopieren bietet die App «Zur Woche wechseln» an.
+- AK4: Kopiert wird positionsweise: Position p der Quell-Planwoche → Position p der Ziel-Planwoche (Datum + 7 Tage × Wochenabstand, gleiche Mahlzeit). Ziele werden als Planwochen mit Bezeichnung nach US-37 angeboten; «Ersetzen» leert nur die 14 Mahlzeiten der Ziel-Planwoche. (ergänzt: Wochenbeginn)
 
 ### 4.2 Vorlagen
 

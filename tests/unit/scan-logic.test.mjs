@@ -118,15 +118,16 @@ test('buildReview + applyReview F5 (Ersetzen, Zuordnen, Rückgängig per Snapsho
   assert.equal(r.slots['3M'][0].kind, 'blank');
   assert.equal(r.slots['5M'][0].kind, 'unknown');
   const before = structuredClone(s);
-  assert.equal(applyReview(s, r, {}, { weekIso: '2026-12-07' }).ok, false);
+  assert.equal(applyReview(s, r, {}, { start: '2026-12-07' }).ok, false);
   assert.deepEqual(s, before);
   const lasagne = s.dishes.find((d) => d.name === 'Lasagne').id;
-  const res = applyReview(s, r, { 36: { type: 'name', name: 'Kürbissuppe', cat: 'haupt' }, 200: { type: 'assign', dishId: lasagne } }, { weekIso: '2026-12-07', mode: 'replace' });
+  const res = applyReview(s, r, { 36: { type: 'name', name: 'Kürbissuppe', cat: 'haupt' }, 200: { type: 'assign', dishId: lasagne } }, { start: '2026-12-07', mode: 'replace' });
   assert.deepEqual(res, { ok: true, added: 11 });
-  const names = (k) => St.getSlots(s, '2026-12-07')[k].map((id) => St.dishById(s, id).name);
-  assert.deepEqual(names('0M'), ['Spaghetti Bolognese', 'Gemischter Salat']);
-  assert.deepEqual(names('3M'), ['Kürbissuppe']);
-  assert.deepEqual(names('5M'), ['Lasagne']);
+  const names = (date, m) => St.getMeal(s, date, m).map((id) => St.dishById(s, id).name);
+  assert.deepEqual(names('2026-12-07', 'M'), ['Spaghetti Bolognese', 'Gemischter Salat']);
+  assert.deepEqual(names('2026-12-10', 'M'), ['Kürbissuppe']);
+  assert.deepEqual(names('2026-12-12', 'M'), ['Lasagne']);
+  assert.deepEqual(names('2026-12-13', 'A'), ['Resteessen']);
   assert.equal(St.dishById(s, lasagne).card, 200);
   assert.ok(s.retired.includes(12));
   assert.equal(s.dishes.find((d) => d.name === 'Kürbissuppe').card, 36);
@@ -136,18 +137,29 @@ test('buildReview + applyReview F5 (Ersetzen, Zuordnen, Rückgängig per Snapsho
 
 test('applyReview: neues Gericht, Ignorieren, Ergänzen, Nummer doppelt nur einmal', () => {
   const s = sampleState();
-  St.addToSlot(s, '2026-12-14', '0M', s.dishes[3].id);
+  St.addToMeal(s, '2026-12-14', 'M', s.dishes[3].id);
   const review = {
     slots: { '0M': [{ card: 200, dishId: null, kind: 'unknown' }], '1M': [{ card: 201, dishId: null, kind: 'unknown' }, { card: 200, dishId: null, kind: 'unknown' }] },
   };
   assert.deepEqual(toResolveOf(review.slots), [200, 201]);
-  const res = applyReview(s, review, { 200: { type: 'new', name: 'Gemüsestrudel', cat: 'haupt' }, 201: { type: 'ignore' } }, { weekIso: '2026-12-14', mode: 'append' });
+  const res = applyReview(s, review, { 200: { type: 'new', name: 'Gemüsestrudel', cat: 'haupt' }, 201: { type: 'ignore' } }, { start: '2026-12-14', mode: 'append' });
   assert.equal(res.added, 2);
   const g = s.dishes.find((d) => d.name === 'Gemüsestrudel');
   assert.equal(g.card, 200);
-  assert.deepEqual(St.getSlots(s, '2026-12-14')['0M'], [s.dishes[3].id, g.id]);
-  assert.deepEqual(St.getSlots(s, '2026-12-14')['1M'], [g.id]);
+  assert.deepEqual(St.getMeal(s, '2026-12-14', 'M'), [s.dishes[3].id, g.id]);
+  assert.deepEqual(St.getMeal(s, '2026-12-15', 'M'), [g.id]);
   assert.equal(cardKind(s, 201), 'unknown');
+  checkInvariants(s);
+});
+
+test('Wochenbeginn Freitag Abend: Rasterfeld → Datum + Mahlzeit', () => {
+  const s = sampleState();
+  s.settings.weekStart = { day: 4, meal: 'A' };
+  const review = { slots: { '0A': [{ card: 3, dishId: s.dishes[3].id, kind: 'known' }], '0M': [{ card: 0, dishId: s.dishes[0].id, kind: 'known' }], '3M': [{ card: 16, dishId: s.dishes[16].id, kind: 'known' }] } };
+  applyReview(s, review, {}, { start: '2026-12-11', mode: 'replace' });
+  assert.deepEqual(St.getMeal(s, '2026-12-11', 'A'), [s.dishes[3].id]);
+  assert.deepEqual(St.getMeal(s, '2026-12-18', 'M'), [s.dishes[0].id]);
+  assert.deepEqual(St.getMeal(s, '2026-12-14', 'M'), [s.dishes[16].id]); // Spalte 3 = Montag
   checkInvariants(s);
 });
 

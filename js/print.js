@@ -5,6 +5,7 @@ import { markerSvg } from './markers.js';
 import { BLANK, CATEGORIES, cat } from './categories.js';
 import { esc } from './html.js';
 import { T } from './texts.js';
+import { columnWeekdays, DEFAULT_WEEK_START, isDefaultWeekStart, weekStartLabel } from './planweek.js';
 
 const r2 = (v) => Math.round(v * 1000) / 1000;
 const at = (x, y, w, h) => `left:${r2(x)}mm;top:${r2(y)}mm;width:${r2(w)}mm;height:${r2(h)}mm`;
@@ -24,16 +25,20 @@ export function controlLine(pos, text = T.pControl) {
   );
 }
 
-export function rasterPage() {
+/** Leeres Wochenraster; Spalten beginnen beim Wochentag des Wochenbeginns (setting). */
+export function rasterPage(setting = DEFAULT_WEEK_START) {
   const R = RASTER;
+  const cols = columnWeekdays(setting);
+  const custom = !isDefaultWeekStart(setting);
   let h = `<section class="pg land raster">`;
   R.corners.forEach((c, i) => {
     h += `<div class="ab mkbox" data-marker="${CORNER_IDS[i]}" style="${at(c.x - R.marker / 2, c.y - R.marker / 2, R.marker, R.marker)}">${markerSvg(CORNER_IDS[i], R.marker + 'mm')}</div>`;
   });
   h += `<div class="ab r-title" style="${at(R.title.x, R.title.y, R.title.w, R.title.h)}">${esc(T.pTitle)}</div>`;
   h += `<div class="ab r-week" style="${at(R.weekField.x, R.weekField.y, R.weekField.w, R.weekField.h)}">${esc(T.pWeekField)}</div>`;
-  DAYS.forEach((d, i) => {
-    h += `<div class="ab r-day" style="${at(R.gridX + i * R.colW, R.headTop, R.colW, R.headH)}">${esc(d)}</div>`;
+  if (custom) h += `<div class="ab r-start" style="${at(R.title.x, R.title.y + R.title.h, R.title.w, 4)}">${esc(T.pWeekStart(weekStartLabel(setting)))}</div>`;
+  cols.forEach((wd, i) => {
+    h += `<div class="ab r-day" style="${at(R.gridX + i * R.colW, R.headTop, R.colW, R.headH)}">${esc(DAYS[wd])}</div>`;
   });
   MEALS.forEach((m, r) => {
     const top = R.rowTop[r];
@@ -42,6 +47,9 @@ export function rasterPage() {
       const x = R.gridX + d * R.colW + R.gap / 2;
       const w = R.colW - R.gap;
       h += `<div class="ab r-cell" data-slot="${d}${m.key}" style="${at(x, top, w, R.rowH)}"></div>`;
+      if (custom && d === 0 && m.key === 'M' && setting.meal === 'A') {
+        h += `<div class="ab r-wrap" style="${at(x, top + R.rowH - 4.5, w, 4)}">${esc(T.pNextWeek)}</div>`;
+      }
       for (const g of R.guides) {
         h += `<div class="ab r-guide" style="${at(x + R.guideInset, top + g, w - 2 * R.guideInset, 0)}"></div>`;
       }
@@ -111,7 +119,7 @@ export function overviewFontPt(maxPerField) {
 
 /**
  * Wochenübersicht zum Aufhängen (ohne Marker).
- * columns: [{ day: 'Montag', date: '7. Dez.', M: [{ name, cat }], A: [...] }]
+ * columns: [{ day: 'Montag', date: '7. Dez.', M: [{ name, cat }], A: [...], noteM?, noteA? }] (Spalten der Planwoche)
  */
 export function weekOverviewPage(title, columns) {
   const O = OVERVIEW;
@@ -132,7 +140,7 @@ export function weekOverviewPage(title, columns) {
               const k = cat(d.cat);
               return `<div class="ov-d" style="border-top-color:${k.color};background:${k.tint}">${glyph(k.key)}<span>${esc(d.name)}</span></div>`;
             })
-            .join('')}</div></td>`,
+            .join('')}${c['note' + m.key] ? `<div class="ov-note">${esc(c['note' + m.key])}</div>` : ''}</div></td>`,
       )
       .join('');
     h += `</tr>`;
@@ -147,7 +155,7 @@ export function weekOverviewPage(title, columns) {
  * kind 'raster' | 'cards' (data.items) | 'overview' (data.title, data.columns)
  */
 export function printJob(kind, data = {}) {
-  if (kind === 'raster') return { kind, orientation: 'landscape', pages: [rasterPage()], count: 1 };
+  if (kind === 'raster') return { kind, orientation: 'landscape', pages: [rasterPage(data.weekStart)], count: 1 };
   if (kind === 'cards') {
     const items = data.items || [];
     return { kind, orientation: 'portrait', pages: cardPages(items), count: items.length };

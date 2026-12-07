@@ -1,0 +1,11 @@
+# Backlog
+
+Neue Anforderungen des Auftraggebers werden hier gesammelt und nach Abschluss der
+laufenden Iteration durch das Team umgesetzt (Requirements → Architektur/Design →
+Entwicklung → Test/Review).
+
+| ID | Eingang | Anforderung | Status |
+|---|---|---|---|
+| B-01 | 7.12.2026 | Einstellbarer Wochenumbruch (Wochentag + Mahlzeit, z. B. Beginn Freitag Abend) | in Iteration 1 aufgenommen |
+| B-02 | 7.12.2026 | Anleitung zum Drucken und Scannen in der App (Papier, Laminieren, Legen, Fotografieren) | in Iteration 1 aufgenommen |
+| B-03 | 7.12.2026 | Mehrfachdruck einzelner Gerichte (Anzahl pro Gericht, aus Woche/Vorlage übernehmen) | in Iteration 1 aufgenommen |
