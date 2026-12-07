@@ -1,7 +1,8 @@
 # Anforderungen: Wochentisch (Phase 1)
 
-Status: Entwurf 1.1 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+Status: Entwurf 1.2 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
 
+Änderungen 1.2 (Iteration 2, Nachtrag RE nach Testbericht Kapitel 8, B-12): Text-Export/-Import B-07 (markiert «(ergänzt: Text-Export)»): Abschnitt 4.7.1 mit US-42 … US-44 (Entscheid Projektleitung «Nur Gerichte» = Abgleich statt Ersetzen, T-15), US-30 AK5/AK6, NFR-34 Doppeltipp-Schutz (T-16), Flows F13 und F14, Tabelle 4.8, A-01, O-02, O-16/O-17, Kapitel 8.
 Änderungen 1.1.1 (Iteration 2, Entwicklung im Auftrag der Projektleitung): A-03, A-04, US-40 AK4/AK5 (Papier 160–250 g/m², Abstand 30–40 cm, Entscheide D-06/D-08), F8 (`meals` statt `weeks`).
 Änderungen 1.1: einstellbarer Wochenbeginn (markiert «(ergänzt: Wochenbeginn)»), Anleitung Drucken und Scannen («(ergänzt: Druckanleitung)»), Anzahl Exemplare pro Gericht beim Kärtchen-Druck («(ergänzt: Mehrfachdruck)»).
 
@@ -340,6 +341,8 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK2: Ungültiges JSON oder fremde Datei: «Die Datei konnte nicht gelesen werden. Es wurde nichts geändert.»
 - AK3: Teilweise beschädigte Daten werden bereinigt (ungültige Einträge verworfen, doppelte Nummern entfernt); Meldung nennt die Anzahl bereinigter Einträge.
 - AK4: Neuere Schema-Version als die App kennt: Import abgelehnt mit Hinweis «Bitte App aktualisieren».
+- AK5 (soll, ergänzt: Text-Export): Auch der Datei-Import legt vor dem Ersetzen die interne Sicherung an und bietet danach «Rückgängig» wie US-43 AK4 (ein Ablauf für Datei und Text).
+- AK6 (ergänzt: Text-Export): Eine Datei mit `scope: "dishes"` (Inhalt «Nur Gerichte», US-42 AK3) ersetzt nie alle Daten, sondern wird wie ein Text «Nur Gerichte» abgeglichen (US-44). Eine Datei ohne App-Kennung `"app": "wochentisch"` gilt nur dann als Sicherung, wenn sie mindestens ein gültiges Gericht enthält; `{"dishes":[]}` ist eine fremde Datei (AK2).
 
 **US-31 Daten zurücksetzen** – Als Elternteil möchte ich alle Daten löschen.
 - AK1: «Alle Daten löschen» verlangt eine zweite Bestätigung (Eingabe oder zweiter Schritt «Endgültig löschen»).
@@ -364,6 +367,57 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK1: Seite «Datenschutz» (aus «Mehr» erreichbar (geändert durch Design)) erklärt: Daten nur auf diesem Gerät (localStorage), Fotos werden nicht gespeichert und nicht übertragen, kein Tracking, keine Konten; Löschen über «Alle Daten löschen» oder Entfernen der Web-App.
 - AK2: Hinweis, dass iOS Website-Daten bei Nichtnutzung löschen kann und regelmässiger Export empfohlen ist.
 - AK3: Link zum Quellcode und zur Lizenz (MIT) sowie Angabe der Fremdbibliothek js-aruco2.
+
+### 4.7.1 Daten als Text (ergänzt: Text-Export)
+
+Hintergrund (Auftraggeber, Backlog B-07): Die Familie will ihre Daten ohne Datei weitergeben können, z. B. als Text in einen Chat kopieren, damit die Daten ausserhalb der App übernommen, gelesen oder bearbeitet und wieder eingefügt werden können (anderes Gerät, andere Person, Hilfe beim Ergänzen der Gerichteliste). Entscheid Projektleitung (7.12.2026, nach Testbericht T-15): Ein vollständiger Text ersetzt alle Daten nach Bestätigung (wie der Datei-Import), mit automatischer interner Sicherung und «Rückgängig». Ein Text «Nur Gerichte» ersetzt nichts, sondern gleicht nur die Gerichteliste ab; Planung, Vorlagen, Einstellungen und nicht enthaltene Gerichte bleiben unverändert. Damit ist E-D35 («Nur Gerichte» ersetzt ebenfalls alle Daten) überholt.
+
+Begriffe dieses Abschnitts:
+- **Vollständiger Text**: Text mit allen Daten (Inhalt wie die Exportdatei, US-29 AK2), ohne `scope` oder mit `scope: "all"`.
+- **Text «Nur Gerichte»**: Text mit `scope: "dishes"`, der nur die Gerichteliste enthält (US-42 AK3).
+- **Zielgerät**: das Gerät, auf dem der Text eingefügt wird.
+
+**US-42 Daten als Text kopieren** (ergänzt: Text-Export) – Als Elternteil möchte ich meine Daten oder nur meine Gerichteliste als Text kopieren, damit ich sie ohne Datei, z. B. per Chat, weitergeben oder ausserhalb der App bearbeiten kann.
+- AK1: Im Bereich «Mehr», Abschnitt Daten, öffnet die Schaltfläche «Als Text kopieren» den Dialog «Als Text kopieren». Er enthält die Auswahl «Umfang» mit «Alle Daten» (Vorgabe) und «Nur Gerichte», einen Hinweis zum Inhalt, ein mehrzeiliges, schreibgeschütztes Textfeld «Daten als Text» mit dem fertigen Text, die Schaltfläche «Kopieren» und «Fertig». Der Text steht beim Öffnen sofort im Feld; ein Wechsel des Umfangs aktualisiert Feld und Hinweis sofort.
+- AK2: «Alle Daten»: Der Text ist gültiges JSON mit App-Kennung `"app": "wochentisch"`, `schema` und denselben Nutzdaten wie die Exportdatei (US-29 AK2: Gerichte, Mahlzeiten, Vorlagen, reservierte leere und stillgelegte Nummern, Einstellungen inkl. Wochenbeginn), lesbar eingerückt. Keine Geräte- oder Personendaten (NFR-14). Hinweis: «Der Text enthält alle Gerichte mit Kategorie und Kärtchen-Nummer, die Mahlzeiten pro Datum, die Vorlagen und die Einstellungen.»
+- AK3: «Nur Gerichte»: Der Text enthält App-Kennung, `schema`, `scope: "dishes"` und die Gerichte (Name, Kategorie, Kärtchen-Nummer bzw. «ohne Nr.»); keine Mahlzeiten, keine Vorlagen, keine Einstellungen. Hinweis sinngemäss: «Der Text enthält nur die Gerichte mit Kategorie und Kärtchen-Nummer, ohne Planung. Beim Einfügen wird nur die Gerichteliste abgeglichen; die Planung bleibt erhalten.» (Reservierte leere und stillgelegte Nummern dürfen enthalten sein, werden beim Einfügen aber nicht übernommen, US-44 AK6.)
+- AK4: «Kopieren» schreibt genau den angezeigten Text in die Zwischenablage und meldet «Text kopiert. Du kannst ihn jetzt einfügen, z. B. in einen Chat.» (Statusmeldung, `aria-live`).
+- AK5: Ist die Zwischenablage nicht verfügbar oder wird der Zugriff verweigert, erscheint «Kopieren nicht möglich. Markiere den Text im Feld und kopiere ihn von Hand.»; der Fokus liegt im Textfeld und der ganze Text ist markiert (auch in Safari iOS, Prüfung auf dem Gerät, Testbericht B-15). Keine unbehandelte Ausnahme.
+- AK6: Kopieren ändert keine Daten. «Fertig» oder Escape schliesst den Dialog; der Fokus kehrt auf «Als Text kopieren» zurück (NFR-17).
+- AK7: Rundreise: Ein mit «Alle Daten» kopierter Text, auf einem Gerät im Zustand S0 eingefügt und bestätigt (US-43), ergibt Nutzdaten, die mit denen des Quellgeräts identisch sind (`JSON.stringify` gleich). Gerichtnamen mit Sonderzeichen, Anführungszeichen, Emoji und HTML (`</textarea>`, `<img …>`) bleiben unverändert erhalten und werden im Feld als Text angezeigt (NFR-33).
+
+**US-43 Text einfügen und prüfen (vollständiger Text)** (ergänzt: Text-Export) – Als Elternteil möchte ich einen kopierten Text in die App einfügen, damit ich alle Daten auf diesem Gerät übernehme, ohne eine Datei zu übertragen.
+- AK1: Im Bereich «Mehr», Abschnitt Daten, öffnet «Text einfügen» den Dialog «Text einfügen» mit Hinweis, dem Textfeld «Text der Sicherung» (Fokus beim Öffnen), «Prüfen» und «Abbrechen». Einfügen und «Prüfen» ändern noch keine Daten.
+- AK2: «Prüfen» bewertet den Text; Leerraum und Zeilenumbrüche vor und nach dem JSON sind erlaubt. Fehlerfälle zeigen die Meldung im Dialog als `alert`, das Feld erhält `aria-invalid`, der eingefügte Text bleibt im Feld, die gespeicherten Daten bleiben byte-gleich:
+  - leer oder nur Leerraum: «Bitte zuerst einen Text einfügen.»
+  - kein gültiges JSON (z. B. abgeschnitten), Prosa, Text mit Vorspann oder Nachsatz (z. B. «Hier sind meine Daten: {…}»), JSON-Array, Objekt ohne App-Kennung und ohne gültiges Gericht (z. B. `{"hallo":1}`, `{"dishes":[]}`), andere App-Kennung: «Dieser Text ist keine Wochentisch-Sicherung. Es wurde nichts geändert.»
+  - neuere Schema-Version: «Diese Sicherung stammt von einer neueren Version. Bitte App aktualisieren. Es wurde nichts geändert.»
+  - länger als 5 MB: «Der Text ist zu lang (über 5 MB). Es wurde nichts geändert.» (nicht «Datei», Testbericht T-18)
+- AK3: Gültiger vollständiger Text: Bestätigung «Daten importieren?» mit der Zusammenfassung wie US-30 AK1 («37 Gerichte, 2 Wochen, 2 Vorlagen. Alle Daten auf diesem Gerät werden ersetzt.»), Tipp zum Sichern, «Zuerst sichern» (Datei-Export nach US-29, Bestätigung bleibt offen), «Importieren» und «Abbrechen». «Abbrechen» ändert nichts.
+- AK4: Vor dem Ersetzen speichert die App automatisch eine interne Sicherung des bisherigen Datenstands auf dem Gerät (ohne Download, nicht Teil des Exports; es gibt höchstens eine, der nächste Import überschreibt sie; sie übersteht ein Neuladen). Nach «Importieren» zeigt die App den Bereich «Woche» und die Meldung «Daten importiert» bzw. «Daten importiert – n Einträge bereinigt.» (US-30 AK3) mit «Rückgängig» (mind. 10 s sichtbar); zusätzlich ist «Import rückgängig» im Dialog «Wochenaktionen» bis zur nächsten Datenänderung erreichbar, auch nach Neuladen (wie US-26 AK1).
+- AK5: «Rückgängig» bzw. «Import rückgängig» stellt den gesamten Datenstand vor dem Import byte-gleich wieder her (Gerichte, Mahlzeiten, Vorlagen, Reservierungen, Einstellungen inkl. Wochenbeginn) und meldet «Rückgängig gemacht».
+- AK6: Kann die interne Sicherung nicht gespeichert werden (Speicher voll), sagt die Bestätigung das zusätzlich («Rückgängig ist nur bis zum Neuladen möglich. Zuerst sichern empfohlen.»); der Import bleibt möglich.
+
+**US-44 Text «Nur Gerichte» einfügen: Gerichteliste abgleichen** (ergänzt: Text-Export) – Als Elternteil möchte ich eine weitergegebene oder ausserhalb der App bearbeitete Gerichteliste einfügen, damit meine Gerichte ergänzt und aktualisiert werden, ohne dass meine Planung verloren geht.
+- AK1: Ein gültiger Text mit `scope: "dishes"` (Prüfung wie US-43 AK1/AK2) ersetzt nie alle Daten. Statt «Daten importieren?» erscheint die Bestätigung «Gerichte abgleichen?».
+- AK2: Zuordnung: Ein Gericht im Text gehört zu dem Gericht des Zielgeräts mit gleichem Namen (getrimmt, ohne Gross-/Kleinschreibung, Umlaute exakt wie US-03 AK2); ohne gleichnamiges Gericht ist es **neu**. Die Kärtchen-Nummer dient nicht der Zuordnung, sondern wird übernommen (AK3). Interne IDs im Text werden für die Zuordnung nicht verwendet; Gerichte ohne `id` (z. B. im Chat ergänzt) sind zulässig. Begründung: Zwei Geräte vergeben für eigene Gerichte unabhängig dieselben freien Nummern (z. B. Nr. 36); eine Zuordnung über die Nummer würde ein fremdes Gericht umbenennen und damit die Planung verändern.
+- AK3: Ergebnis (der Text gewinnt):
+  - **neu**: wird mit Name, Kategorie und Kärtchen-Nummer aus dem Text angelegt (neue ID); «ohne Nr.» im Text: kleinste freie Nummer wie US-13 AK2.
+  - zugeordnet, Name (exakte Schreibweise), Kategorie und Nummer gleich: **unverändert**.
+  - zugeordnet mit Unterschied in Schreibweise, Kategorie oder Nummer: **geändert**; die Werte kommen aus dem Text (bei «ohne Nr.» im Text behält das Gericht seine Nummer). Das Gericht behält seine ID; Mahlzeiten und Vorlagen zeigen danach die neue Schreibweise bzw. Kategorie (wie US-14 AK1).
+  - **Nummernkonflikt**: Beansprucht ein Gericht des Textes eine Nummer, die auf dem Zielgerät ein anderes Gericht trägt, bekommt der Text die Nummer. Das andere Gericht erhält die kleinste freie Nummer (nicht reserviert, nicht stillgelegt, nicht im Text verwendet; bei mehreren in der Reihenfolge ihrer bisherigen Nummer), sonst «ohne Nr.» (US-13 AK2), und zählt als geändert. Steht dieses Gericht selbst im Text, bekommt es die Nummer aus dem Text.
+  - Gerichte des Zielgeräts, die nicht im Text stehen, bleiben unverändert und werden nicht gelöscht (ausser Nummernkonflikt).
+  - Nach dem Abgleich gibt es keine doppelten Namen und keine doppelten Kärtchen-Nummern. Enthält der Text selbst doppelte Namen oder Nummern, wird er wie US-30 AK3 bereinigt (der erste Eintrag gilt), und die Bestätigung nennt die Anzahl bereinigter Einträge.
+  - Hinweis: Ein im Text umbenanntes Gericht ergibt ein neues Gericht; das bisherige bleibt (mit neuer Nummer, falls der Text seine Nummer beansprucht). Umbenennen ohne neues Gericht geht in der App (US-14).
+- AK4: Konflikte werden in der Bestätigung als Liste «Konflikte» einzeln mit Nummer und Namen angezeigt, jeweils mit der Auflösung zugunsten des Textes:
+  - Nummer belegt durch ein anderes Gericht: «Nr. 36: Hörnli mit Ghackets bekommt Nr. 42, Nr. 36 wird Kürbis «Spezial» & Co.»
+  - Gericht bekommt eine andere Nummer: «Lasagne: Nr. 12 wird Nr. 40 (Kärtchen neu drucken).»
+  - Nummer ist hier als leeres Kärtchen reserviert oder stillgelegt: «Nr. 40: Reservierung aufgehoben, Nr. 40 wird Lasagne.»
+  Reine Änderungen von Kategorie oder Schreibweise sind keine Konflikte, zählen aber als geändert.
+- AK5: Die Bestätigung nennt die Zahlen in der Form «X neu, Y geändert, Z unverändert, Planung bleibt erhalten.» (Beispiel: «1 neu, 3 geändert, 34 unverändert, Planung bleibt erhalten.»), darunter «Vorlagen und Einstellungen bleiben ebenfalls unverändert.», die Liste «Konflikte» (falls vorhanden) und die Schaltflächen «Abgleichen» und «Abbrechen». X + Z + (geänderte Gerichte aus dem Text) = Anzahl Gerichte im Text; Y enthält auch Zielgerichte, die nur eine neue Nummer erhalten. «Abbrechen» ändert nichts. Sind X und Y 0, zeigt der Dialog «Keine Änderungen nötig: alle n Gerichte sind schon gleich.» nur mit «Fertig».
+- AK6: Nach «Abgleichen» sind Mahlzeiten (alle Daten, alle Einträge, Reihenfolge; Bezug per ID), Vorlagen und Einstellungen (inkl. Wochenbeginn und Kalender-Einstellungen) des Zielgeräts byte-gleich wie vorher. Reservierungen und stillgelegte Nummern des Zielgeräts bleiben, ausser ein Gericht des Textes beansprucht die Nummer; Reservierungen und stillgelegte Nummern aus dem Text werden nicht übernommen.
+- AK7: Vor dem Abgleich wird die interne Sicherung angelegt (US-43 AK4/AK6). Danach Meldung «Gerichte abgeglichen: X neu, Y geändert» mit «Rückgängig» (mind. 10 s) und «Import rückgängig» in «Wochenaktionen» wie US-43 AK4; Rückgängig stellt den Datenstand byte-gleich wieder her (US-43 AK5). Die App bleibt im Bereich, in dem eingefügt wurde, und wechselt nicht die Woche.
+- AK8: Gerichte, die neu angelegt wurden oder eine neue Nummer haben, sind sofort druckbar (US-17, US-41) und werden beim Scan mit ihrer Nummer erkannt (US-23).
 
 ### 4.8 Verbindliche Bedienelemente für Tests
 
@@ -392,6 +446,12 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 | Leere Kärtchen (Kärtchen-Druck) | checkbox, spinbutton, button | checkbox «Leere Kärtchen»; spinbutton «Anzahl leere Kärtchen»; button «Weniger leere Kärtchen», «Mehr leere Kärtchen» (ergänzt durch Design) |
 | Anzahl pro Gericht (Kärtchen-Druck) | spinbutton, button | spinbutton «Anzahl <Gericht>»; button «<Gericht> weniger», «<Gericht> mehr» (ersetzt «Weniger Kopien»/«Mehr Kopien») (ergänzt: Mehrfachdruck) |
 | Komfortfunktionen Kärtchen-Druck | button | «Alle auf 1», «Alle auf 0», «Anzahl aus Woche oder Vorlage übernehmen» (öffnet dialog «Anzahl übernehmen» mit Auswahl Woche/Vorlage und «Übernehmen») (ergänzt: Mehrfachdruck) |
+| Daten als Text (Mehr, Abschnitt Daten) | button | «Als Text kopieren», «Text einfügen» (ergänzt: Text-Export; Namen aus `js/texts.js`) |
+| Als Text kopieren | dialog, radiogroup, textbox, button, status | dialog «Als Text kopieren»; radiogroup «Umfang» mit radio «Alle Daten», «Nur Gerichte»; textbox «Daten als Text» (schreibgeschützt); button «Kopieren», «Fertig»; status mit «Text kopiert. …» bzw. «Kopieren nicht möglich. …» (Inhalt, kein fester Name) (ergänzt: Text-Export) |
+| Text einfügen | dialog, textbox, button, alert | dialog «Text einfügen»; textbox «Text der Sicherung»; button «Prüfen», «Abbrechen»; Fehlermeldung als `alert`, Feld mit `aria-invalid` und `aria-describedby` auf die Meldung (ergänzt: Text-Export) |
+| Bestätigung vollständiger Text | dialog, button | dialog «Daten importieren?» (wie Datei-Import) mit «Zuerst sichern», «Importieren», «Abbrechen» (ergänzt: Text-Export) |
+| Bestätigung «Nur Gerichte» | dialog, list, button | dialog «Gerichte abgleichen?»; list «Konflikte» (nur wenn vorhanden); button «Abgleichen», «Abbrechen»; ohne Änderungen nur «Fertig» (ergänzt: Text-Export; neu festgelegt, in Iteration 2 noch nicht umgesetzt) |
+| Rückgängig nach Import | button | «Rückgängig» in der Meldung; «Import rückgängig» im Dialog «Wochenaktionen» (ergänzt: Text-Export) |
 
 ---
 
@@ -701,6 +761,98 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 - F12d Datenexport/-import: Nach Schritt 2 exportiert, in Kontext S0 importiert → Wochenbeginn Freitag Abend übernommen, Woche wie Schritt 3. «Alle Daten löschen» → Wochenbeginn wieder Montag Mittag, Vorschau «Deine Woche: Mo Mittag – So Abend».
 - Unit-Tests (Fachlogik, alle 14 Wochenbeginne): Fenster enthält jede Kombination Wochentag × Mahlzeit genau einmal; Fenster aufeinanderfolgender Wochen überlappen nie und lassen keine Mahlzeit aus; Bezeichnung nach US-37 AK1 für jeden Wochenbeginn um den Jahreswechsel 2026/27.
 
+### F13 Regression Iteration 1: Doppeltipp, Neuladen, Layout (ergänzt: Text-Export)
+
+Zweck: verhindert, dass die Fehler T-01 … T-14 aus dem Test der Iteration 1 (Testbericht Kapitel 3) und die gleiche Fehlerklasse T-16 wieder auftreten; prüft NFR-34. Der Flow fasst die Regressionstests der Entwicklung (`tests/e2e/f13-regression.e2e.mjs`) und die Nachtests des Testers (`tests/qa/nachtest-it2.mjs`, Teile `tfix`, `doppelt`) als verbindliche Anforderung zusammen.
+
+Vorbedingung: S0 (5.1), sofern nicht anders angegeben; jeder Teil in einem eigenen Browser-Kontext. Ausgangszustand «S13»: S0, Vorlage «Beispielwoche» auf KW 50 angewendet (Mo M [Spaghetti Bolognese, Gemischter Salat]), Leere Kärtchen Nr. 36–41 reserviert (wie F4 Schritt 3).
+Testdaten Doppeltipp: **Touch-Doppeltipp** = zwei Tipps an derselben Stelle im Abstand von 90 ms und (zweiter Lauf) 150 ms; **Doppelklick** = `dblclick` der Maus (V2); **getrennte Tipps** = zwei Tipps im Abstand von 700 ms. Die Stelle des zweiten Tipps ist die des ersten, auch wenn dort inzwischen ein anderes Element liegt.
+
+Teil A Doppeltipp (NFR-34; V1, V2, V3; Ausgangszustand S13):
+1. Montag Mittag: Touch-Doppeltipp auf «Spaghetti Bolognese entfernen»; dann «Rückgängig». Danach getrennte Tipps auf «Spaghetti Bolognese entfernen» und «Gemischter Salat entfernen».
+2. «Gerichte» → «Neues Gericht» → Name «Doppelgericht» → Touch-Doppeltipp auf «Speichern».
+3. «Woche» → «Wochenaktionen» → «Vorlage anwenden» → Touch-Doppeltipp auf «Beispielwoche» (Woche nicht leer, die Frage «Ersetzen»/«Ergänzen» erscheint unter dem Finger); dann «Abbrechen».
+4. «Mehr» → Touch-Doppeltipp auf «Alle Daten löschen»; dann «Abbrechen».
+5. «Gerichte» → Abschnitt «Leere Kärtchen» → Touch-Doppeltipp auf «Nr. 36 freigeben».
+6. «Woche» → «Wochenaktionen» → Touch-Doppeltipp auf «Woche leeren» → in der Bestätigung Touch-Doppeltipp auf «Leeren»; dann «Rückgängig».
+7. Gegenprobe (Mehrfachauslösung zulässig): «Hinzufügen: Dienstag Mittag» → Touch-Doppeltipp auf «Pizza» → «Fertig». «Drucken» → «Kärtchen» → Touch-Doppeltipp auf «Reis mehr».
+8. Text-Import (US-43, US-44): mit dem vollständigen Text aus F14 Schritt 1 «Text einfügen» → «Prüfen» → Touch-Doppeltipp auf «Importieren»; dann einmal «Rückgängig». Ebenso mit dem Text «TN» aus F14 Schritt 9 und Touch-Doppeltipp auf «Abgleichen».
+
+Teil B Neuladen und zweiter Tab (V1, V3):
+9. Wochenbeginn Freitag Abend, dann Bereich «Woche»; danach Wochenbeginn Dienstag Mittag, Bereich «Woche» (T-01).
+10. Bei Wochenbeginn Freitag Abend und Sa 5.12. M [Pizza]: «Wochenaktionen» → «Woche leeren»; «Abbrechen». Wochenbeginn Montag Mittag mit Di 8.12. M [Pizza]: «Woche leeren»; «Abbrechen» (T-04).
+11. «Gerichte» → «Neues Gericht», Name «Halb eingegeben» tippen, ohne zu speichern die Seite neu laden.
+12. Text-Import nach F14 Schritt 6 ausführen, dann die Seite neu laden und «Wochenaktionen» öffnen (US-43 AK4).
+13. Zwei Tabs derselben App (V2): in Tab 2 Wochenbeginn Freitag Abend wählen und einen Eintrag entfernen; in Tab 1 (Bereich «Drucken» → «Wochenübersicht» geöffnet) zur Woche wechseln (R-01).
+
+Teil C Layout und Zugänglichkeit (V1, V2, V3, hell und dunkel; Ausgangszustand S13):
+14. «Drucken» → «Kärtchen», bis ans Listenende scrollen (T-05). Text auf 200 % vergrössern, Bereiche «Woche», «Gerichte», «Mehr» öffnen (T-06).
+15. «Gerichte» → «Neues Gericht» → Name mit 30 bzw. 31 Zeichen; «Woche» → «Hinzufügen: Dienstag Mittag» → Suche mit 46 Zeichen → «… neu anlegen» (T-08, T-17).
+16. «Scannen»: «Anleitung Scannen» lesen, schliessen, Link «Noch kein Raster? Zum Drucken» messen (T-09, T-12); Foto `scan-schraeg.jpg` bis zur Prüfansicht (T-07, T-14).
+17. «Mehr»: «Wochenbeginn» (Name und Beschreibung), Radiogruppen per Pfeiltasten (T-10, T-11); «Gerichte»: Überschriften der Kategorien (T-13).
+
+Erwartetes Ergebnis:
+- Schritt 1: Nach dem Doppeltipp ist nur Spaghetti Bolognese entfernt, Montag Mittag = [Gemischter Salat]; «Rückgängig» stellt [Spaghetti Bolognese, Gemischter Salat] her. Getrennte Tipps werden nicht blockiert: Montag Mittag danach leer.
+- Schritt 2: genau 1 Gericht «Doppelgericht»; danach ist kein Dialog offen (`dialog[open]` = 0).
+- Schritt 3: Nach dem Doppeltipp ist die Frage «Ersetzen»/«Ergänzen» offen; KW 50 unverändert (Mo M [Spaghetti Bolognese, Gemischter Salat]); nach «Abbrechen» localStorage byte-gleich wie vor dem Schritt.
+- Schritt 4: Offen ist der erste Schritt «Alle Daten löschen?» mit «Zuerst exportieren» und «Weiter», nicht «Wirklich alles löschen?»; Daten unverändert.
+- Schritt 5: genau Nr. 36 freigegeben (Nr. 37–41 weiter reserviert); kein Dialog «Gericht bearbeiten» offen; die Meldung mit «Rückgängig» ist sichtbar und nicht verdeckt.
+- Schritt 6: Der erste Doppeltipp öffnet genau eine Bestätigung «Alle 14 Felder der KW 50 leeren?»; der zweite Doppeltipp leert die Woche genau einmal und öffnet nichts darunter. «Rückgängig» stellt S13 her.
+- Schritt 7: Dienstag Mittag = [Pizza, Pizza] (zulässig nach US-03 AK3/AK4, Testbericht B-14); «Anzahl Reis» um 2 erhöht.
+- Schritt 8: genau ein Import bzw. Abgleich; ein einziges «Rückgängig» stellt den Datenstand vor dem Import byte-gleich her (kein zweiter Import im Verlauf).
+- Schritt 9: `window.scrollY` = 0, Kopfzeile sichtbar, Tab-Leiste am unteren Rand; zuletzt «KW 50 · 8.–14. Dez. 2026».
+- Schritt 10: Titel «Alle 14 Felder der KW 50 (4.–11. Dez.) leeren?» bzw. bei Montag Mittag «Alle 14 Felder der KW 50 leeren?».
+- Schritt 11: Nach dem Neuladen startet die App im Bereich «Woche» ohne offenen Dialog und ohne Fehlermeldung; kein Gericht «Halb eingegeben»; localStorage byte-gleich wie vor Schritt 11 (ausser Merkern, die nicht zu den Nutzdaten gehören).
+- Schritt 12: «Import rückgängig» ist nach dem Neuladen vorhanden und stellt den Stand vor dem Import her.
+- Schritt 13: Tab 1 zeigt die Planwoche nach dem neuen Wochenbeginn (Wochenübersicht mit Titel nach US-37 AK1); das «Rückgängig» aus Tab 1 ist verworfen; keine Konsolenfehler.
+- Schritt 14: Die Druckleiste liegt direkt über der Tab-Leiste (Abstand ≤ 1 px), am Listenende darunter die Vorschau; bei 200 % kein horizontales Scrollen, Tab-Beschriftungen nicht abgeschnitten und nicht überlappend.
+- Schritt 15: Hinweis «Langer Name …» erst ab 31 Zeichen, in «Neues Gericht» und beim Anlegen aus der Auswahl; das Namensfeld verweist per `aria-describedby` auf den Hinweis.
+- Schritt 16: Anleitung enthält «Halte das Gerät über das Raster» (nicht «iPhone»); Link ≥ 44 × 44 px; Prüfansicht mit Zellen «Montag 7. Dez. Mittag» (`cell`) und Overlay-Beschreibung «Foto mit 4 erkannten Ecken und 12 Kärtchen, davon 1 ausserhalb der Felder».
+- Schritt 17: genau ein button «Wochenbeginn», Wert («Montag Mittag») als Beschreibung; Knopf-Radiogruppen mit roving tabindex, Pfeiltasten wählen und speichern; 5 Kategorien als `h3`, Bereich mit `h1`.
+
+### F14 Text-Export und Text-Import (ergänzt: Text-Export)
+
+Vorbedingung: V1, V2, V3 (Varianten V2 genügt, sofern nicht anders angegeben), Uhr wie 5.1. Zwischenablage im Test erlaubt (`clipboard-read`, `clipboard-write`), sofern nicht anders angegeben.
+- **Gerät A** (Kontext 1): S0; Wochenbeginn Freitag Abend; Vorlage «Beispielwoche» auf KW 50 (4.–11. Dez.) angewendet; neues Gericht «Kürbis «Spezial» & Co.» (Spezial, erhält Nr. 36) in «Mittwoch Abend» (9. Dez.); 2 leere Kärtchen reserviert (Nr. 37, 38); Mittag 11:45.
+- **Gerät B** (Kontext 2): S0; KW 50 (Wochenbeginn Montag Mittag) Mo M [Pizza]; Mittag 12:15.
+- **Gerät C** (Kontext 3): S0; neues Gericht «Hörnli mit Ghackets» (Hauptgericht, erhält Nr. 36); 4 leere Kärtchen reserviert (Nr. 37–40); Wochenbeginn Freitag Abend; Mahlzeiten Mo 7.12. M [Lasagne, Pizza], Mi 9.12. A [Hörnli mit Ghackets], Fr 11.12. M [Reis]; Mittag 11:45. Vorlage «Beispielwoche» vorhanden.
+- **Text TN** («Nur Gerichte», wie nach Bearbeitung in einem Chat): Text aus Schritt 2 (Gerät A), von Hand geändert: «Pizza» (Nr. 3) heisst «Pizza Margherita»; «Reis» (Nr. 16) hat die Kategorie Hauptgericht statt Beilage; «Lasagne» hat Nr. 40 statt Nr. 12; zusätzlich «Hirsotto» (Beilage, Nr. 12, ohne `id`). TN enthält damit 38 Gerichte: 33 unveränderte Beispielgerichte, «Pizza Margherita», «Reis», «Lasagne», «Kürbis «Spezial» & Co.» (Spezial, Nr. 36) und «Hirsotto». Als Datei `tests/fixtures/text-nur-gerichte-konflikt.json` abzulegen.
+- **Fremde Texte**: «Hallo, das ist kein Export»; `{"hallo":1}`; `{"dishes":[]}`; `[1,2,3]`; `{"app":"rezepte","schema":2,"dishes":[{"name":"Pizza","cat":"haupt","card":3}]}`; «Hier sind meine Daten:» + Zeilenumbruch + Text aus Schritt 1. Kaputter Text: Text aus Schritt 1 ohne die letzten 20 Zeichen. Zukunft: Text aus Schritt 1 mit `"schema": 99`.
+
+1. Gerät A: «Mehr» → «Als Text kopieren»: Text im Feld lesen → «Kopieren» → Zwischenablage lesen.
+2. Gerät A: Umfang «Nur Gerichte» → Text lesen → «Kopieren» → «Fertig».
+3. Gerät B: «Mehr» → «Text einfügen» → ohne Text «Prüfen».
+4. Gerät B: kaputten Text einfügen → «Prüfen»; nacheinander jeden fremden Text → «Prüfen»; dann den Zukunfts-Text → «Prüfen».
+5. Gerät B: Text aus Schritt 1 einfügen, mit zwei Leerzeilen davor und danach → «Prüfen» → Bestätigung lesen → «Zuerst sichern» → «Importieren».
+6. Gerät B: Daten und Woche prüfen.
+7. Gerät B: «Rückgängig».
+8. Gerät B: Schritte 5 und 6 wiederholen, Seite neu laden, «Wochenaktionen» → «Import rückgängig».
+9. Gerät C: «Text einfügen» → TN → «Prüfen» → Bestätigung lesen → «Abgleichen».
+10. Gerät C: Gerichteliste, Woche (KW 50 · 4.–11. Dez. 2026), Vorlage und Einstellungen prüfen; «Drucken» → «Kärtchen» → Vorschau.
+11. Gerät C: «Rückgängig».
+12. Gerät C: «Als Text kopieren» → «Nur Gerichte» → «Kopieren» → «Fertig» → «Text einfügen» → diesen Text → «Prüfen».
+
+Erwartetes Ergebnis:
+- Schritt 1: Text beginnt mit `{` und enthält `"app": "wochentisch"`, `"schema": 2`, `dishes` (37), `meals`, `templates`, `blanks` (37, 38), `settings` mit Wochenbeginn Freitag Abend und Mittag 11:45; kein Gerätename, keine Benutzerdaten. Hinweis «Der Text enthält alle Gerichte …». Nach «Kopieren»: Meldung «Text kopiert. Du kannst ihn jetzt einfügen, z. B. in einen Chat.» (`status`); Zwischenablage = Feldinhalt (zeichengleich). Daten von A byte-gleich.
+- Schritt 2: Text enthält `"scope": "dishes"` und 37 Gerichte, aber keine `meals`, `templates`, `settings`; Hinweis enthält «ohne Planung» und «Planung bleibt erhalten». Nach «Fertig» Fokus auf «Als Text kopieren».
+- Schritt 3: «Bitte zuerst einen Text einfügen.» als `alert`; Feld `aria-invalid="true"`.
+- Schritt 4: Kaputter Text und jeder fremde Text: «Dieser Text ist keine Wochentisch-Sicherung. Es wurde nichts geändert.» (auch `{"dishes":[]}`, T-19); Zukunfts-Text: «… neueren Version. Bitte App aktualisieren …». Jeweils `alert`, Text bleibt im Feld, keine Bestätigung, localStorage von B byte-gleich, keine Konsolenfehler.
+- Schritt 5: Bestätigung «Daten importieren?» mit «37 Gerichte», «Alle Daten auf diesem Gerät werden ersetzt.»; «Zuerst sichern» lädt `wochentisch-daten-2026-12-09.json` (Daten von B) herunter, die Bestätigung bleibt offen. Nach «Importieren»: Bereich «Woche», Meldung «Daten importiert» mit «Rückgängig».
+- Schritt 6: Nutzdaten von B = Nutzdaten von A (`JSON.stringify` gleich); Überschrift «KW 50 · 4.–11. Dez. 2026»; «Mittwoch Abend» (9. Dez.) enthält «Kürbis «Spezial» & Co.» als Text; Mo M [Pizza] von B ist ersetzt; Mittag 11:45.
+- Schritt 7: Datenstand von B byte-gleich wie vor Schritt 5 (Mo M [Pizza], Wochenbeginn Montag Mittag, Mittag 12:15); Meldung «Rückgängig gemacht».
+- Schritt 8: Nach dem Neuladen ist «Import rückgängig» vorhanden; danach Datenstand wie Schritt 7.
+- Schritt 9: Bestätigung «Gerichte abgleichen?» mit «3 neu, 4 geändert, 33 unverändert, Planung bleibt erhalten.» und «Vorlagen und Einstellungen bleiben ebenfalls unverändert.» (neu: Pizza Margherita, Kürbis «Spezial» & Co., Hirsotto; geändert: Reis, Lasagne aus dem Text sowie Pizza und Hörnli mit Ghackets wegen Nummernkonflikt). Liste «Konflikte» mit genau 4 Einträgen: «Nr. 3: Pizza bekommt Nr. 41, Nr. 3 wird Pizza Margherita.»; «Nr. 36: Hörnli mit Ghackets bekommt Nr. 42, Nr. 36 wird Kürbis «Spezial» & Co.»; «Lasagne: Nr. 12 wird Nr. 40 …»; «Nr. 40: Reservierung aufgehoben …». Keine Bestätigung «Daten importieren?», kein Text «werden ersetzt». Nach «Abgleichen» Meldung «Gerichte abgeglichen: 3 neu, 4 geändert» mit «Rückgängig».
+- Schritt 10: 40 Gerichte; «Pizza Margherita» Nr. 3, «Pizza» Nr. 41, «Hörnli mit Ghackets» Nr. 42, «Reis» unter Hauptgericht Nr. 16, «Lasagne» Nr. 40, «Hirsotto» unter Beilage Nr. 12, «Kürbis «Spezial» & Co.» unter Spezial Nr. 36; keine doppelte Nummer, kein doppelter Name. Leere Kärtchen: Nr. 37–39. Mahlzeiten, Vorlagen und Einstellungen byte-gleich wie vorher: Woche «KW 50 · 4.–11. Dez. 2026» zeigt Montag Mittag [Lasagne, Pizza], Mittwoch Abend [Hörnli mit Ghackets], Freitag Mittag [Reis]; Wochenbeginn Freitag Abend, Mittag 11:45. Kärtchen-Vorschau: «Pizza» mit Nr. 41, «Hörnli mit Ghackets» mit Nr. 42, «Pizza Margherita» mit Nr. 3.
+- Schritt 11: Datenstand von C byte-gleich wie vor Schritt 9 (Lasagne Nr. 12, Hörnli Nr. 36, Reservierung Nr. 37–40).
+- Schritt 12: «Keine Änderungen nötig: alle 37 Gerichte sind schon gleich.» nur mit «Fertig»; Daten unverändert.
+
+Varianten:
+- F14b Zwischenablage verweigert (V1, V2, V3): Gerät A ohne Berechtigung (`NotAllowedError`) bzw. ohne `navigator.clipboard`: «Als Text kopieren» → «Kopieren» → «Kopieren nicht möglich. Markiere den Text im Feld und kopiere ihn von Hand.»; Fokus im Feld «Daten als Text», ganzer Text markiert (`selectionStart` 0, `selectionEnd` = Textlänge); keine Konsolenfehler; Daten unverändert. Auf dem Gerät (Safari iOS, Web-App): Markieren, Kopieren in eine Nachrichten-App und zurück einfügen ergibt einen gültigen Text (manuell, B-15).
+- F14c Eigenes Gericht drucken und scannen (V1, V3): Gericht «Kürbisrisotto» (Hauptgericht) anlegen → «bekommt Nr. 36»; «Drucken» → «Kärtchen»: Kärtchen Nr. 36 im Bogen; synthetisches Foto (Raster und Kärtchen aus dem Druck-HTML, wie F5) mit Nr. 36 in «Mittwoch Mittag» → Prüfansicht «Mittwoch 9. Dez. Mittag» [Kürbisrisotto] → «Übernehmen». Ebenso nach Schritt 10 mit «Hörnli mit Ghackets» (Nr. 42) (US-44 AK8).
+- F14d Grosse Texte (V2): 1 MB ungültiger Text → Meldung in < 2 s, keine Änderung, Oberfläche bleibt bedienbar; Text über 5 MB → «Der Text ist zu lang (über 5 MB). Es wurde nichts geändert.»
+- F14e Sonderzeichen (V2): Gerichtnamen «Kürbis 🎃 Risotto» und `</textarea><img src=x onerror=alert(1)>` → Rundreise wie Schritte 1, 5, 6 ergibt identische Namen; kein Skript ausgeführt, kein `<img>` erzeugt (NFR-33).
+- F14f Datei «Nur Gerichte» (V2): TN als Datei über «Daten importieren» → gleiche Bestätigung und gleiches Ergebnis wie Schritt 9/10 (US-30 AK6).
+
 ---
 
 ## 6 Nicht-funktionale Anforderungen
@@ -740,6 +892,7 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 | NFR-31 | Lizenz | Repository unter MIT (`LICENSE` im Wurzelverzeichnis); Lizenz und Herkunft von js-aruco2 erhalten (`vendor/js-aruco2/LICENSE.txt`, `SOURCE.txt`); Hinweis in App (US-35) und README. | Review |
 | NFR-32 | Sprache | Alle Texte Deutsch (Schweiz), kein Eszett (U+00DF), Datumsformat «9. Dez. 2026», Zeit 24 h; Texte zentral gesammelt (spätere Übersetzung). | Suche nach U+00DF im Repo |
 | NFR-33 | Sicherheit | Gerichtnamen werden überall escaped (HTML, Druck, iCal); Eingabe `<img src=x onerror=alert(1)>` als Gerichtname wird als Text angezeigt. | Playwright |
+| NFR-34 | Robustheit | Doppeltipp-Schutz (ergänzt: Text-Export): Jede bestätigende oder auslösende Aktion löst bei einem Doppeltipp genau einmal aus. Gemeint sind Schaltflächen, die Daten ändern (z. B. «Entfernen», «Speichern», «Leeren», «Importieren», «Abgleichen», «Übernehmen», «freigeben», «Endgültig löschen»), einen Dialog öffnen oder schliessen oder dessen Inhalt austauschen (Folgefrage, nächster Schritt). Der zweite Tipp löst auch kein anderes Element aus, das nach dem ersten Tipp an dieselbe Stelle gelangt ist (Folgedialog, neuer Dialoginhalt, nachgerückter Listeneintrag). Doppeltipp = zweiter Tipp ≤ 300 ms (Touch) bzw. ≤ 500 ms (Doppelklick) nach dem ersten, ≤ 40 px entfernt. Nicht blockiert werden getrennte Tipps (≥ 500 ms), Tastatur und VoiceOver. Ausgenommen sind Aktionen, bei denen jeder Tipp zählt: Auswahl eines Gerichts im Dialog «Hinzufügen» (US-03 AK3/AK4, Testbericht B-14) und Stepper «mehr»/«weniger». | F13 Teil A (Touch-Doppeltipp 90 ms und 150 ms, Doppelklick), Unit-Test `tapguard` |
 
 ---
 
@@ -747,7 +900,7 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 
 ### 7.1 Annahmen
 
-- A-01: Die Familie nutzt ein gemeinsames Hauptgerät; mehrere Geräte werden per Export/Import abgeglichen (letzter Import gewinnt, kein Zusammenführen).
+- A-01: Die Familie nutzt ein gemeinsames Hauptgerät; mehrere Geräte werden per Export/Import abgeglichen (letzter Import gewinnt, kein Zusammenführen). Ausnahme: Ein Text oder eine Datei «Nur Gerichte» gleicht die Gerichteliste ab (US-44). (geändert: Text-Export)
 - A-02: Gedruckt wird auf einem AirPrint- oder Desktop-Drucker mit A4; der Nutzer wählt «Tatsächliche Grösse» bzw. 100 %.
 - A-03: Das Raster wird auf normales Papier (80–120 g/m²) gedruckt, die Kärtchen auf dickeres Papier oder dünnen Karton (160–250 g/m²); nicht laminiert oder matt laminiert. (geändert: Entscheid D-06)
 - A-04: Fotos werden aus etwa 30–40 cm Abstand mit der Rückkamera gemacht (das A4-Raster füllt das Bild fast ganz); das Raster liegt flach. (geändert: Entscheid D-08)
@@ -758,7 +911,7 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 ### 7.2 Offene Punkte (Entscheid Auftraggeber/Architektur)
 
 - O-01: Erkennung mit nur 3 Eckmarkern (Homographie aus den Marker-Ecken) zulassen? Phase 1 verlangt 4 (US-22); 3 wäre robuster gegen abgedeckte Ecken.
-- O-02: Daten-Import nur «Ersetzen» (Phase 1) oder zusätzlich «Zusammenführen» (Gerichte nach Nummer/Name abgleichen)?
+- O-02: Daten-Import nur «Ersetzen» (Phase 1) oder zusätzlich «Zusammenführen» (Gerichte nach Nummer/Name abgleichen)? Teilweise entschieden (Projektleitung, 7.12.2026): «Nur Gerichte» wird abgeglichen (US-44), vollständige Daten werden ersetzt (US-43). Offen bleibt das Zusammenführen von Planung und Vorlagen (Phase 2, B-05). (geändert: Text-Export)
 - O-03: Wiederverwendung von Kärtchen-Nummern gelöschter Gerichte: sofort (heutiges `nextFreeCard`) oder erst, wenn alle anderen Nummern vergeben sind? Empfehlung: gelöschte Nummern zuletzt vergeben, damit alte Kärtchen nicht falsch zugeordnet werden.
 - O-04: Nummernvergabe bei Kategorie: fortlaufend (heute) oder Nummernbereiche pro Kategorie?
 - O-05: Soll die zuletzt angezeigte Woche beim Neustart erhalten bleiben (US-02 AK4 sagt nein)?
@@ -772,6 +925,8 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 - O-13 (Auftraggeber, ergänzt: Wochenbeginn): Umschaltzeit 14:00 für die «aktuelle Mahlzeit» am Umbruchtag (US-37 AK3) bestätigen; Alternative: Ende des Mittagstermins gemäss Kalender-Einstellungen (Vorgabe 12:45).
 - O-14 (Design, ergänzt: Wochenbeginn): Darstellung der Planwoche bei Beginn mitten am Tag (DA-01).
 - O-15 (Auftraggeber, ergänzt: Mehrfachdruck): Obergrenze 20 Exemplare pro Gericht ausreichend (US-41 AK1)?
+- O-16 (Auftraggeber, ergänzt: Text-Export): Zuordnung bei «Nur Gerichte» nur über den Namen (US-44 AK2). Folge: Ein im Chat umbenanntes Gericht wird als neues Gericht angelegt, das bisherige bleibt. Alternative wäre eine Zuordnung über die interne ID (nur sicher, wenn beide Geräte aus derselben Sicherung stammen). Bestätigen?
+- O-17 (Design, ergänzt: Text-Export): Chat-Programme setzen kopierten Text teils in einen Codeblock (drei Backticks) oder ersetzen Anführungszeichen durch typografische. Soll «Prüfen» einen umschliessenden Codeblock tolerieren? Heute (US-43 AK2) gilt jeder Text vor oder nach dem JSON als fremd.
 
 ### 7.3 Risiken
 
@@ -788,6 +943,8 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 | R-09 | Nummernwiederverwendung (O-03). | Altes Kärtchen ergibt falsches Gericht | Entscheid O-03, Hinweis beim Löschen (US-15 AK4). |
 | R-10 | Nach Änderung des Wochenbeginns wird ein altes Raster fotografiert (ergänzt: Wochenbeginn). | Gerichte landen auf falschen Tagen | Maschinenlesbarer Wochenbeginn (US-39 AK4/AK5, O-11), Datumsbeschriftung in der Prüfansicht, Hinweis «neues Wochenraster» (US-36 AK4), Rückgängig (US-26). |
 | R-11 | Mehrere Exemplare derselben Nummer im Foto (ergänzt: Mehrfachdruck). | Erkennung verwirft Duplikate oder ordnet falsch zu | US-23 AK5, Fixture `scan-fr-abend.jpg` (F12) mit doppelter Nr. 22. |
+| R-12 | Ein Text wird auf dem falschen Gerät oder mit falschem Umfang eingefügt; ein vollständiger Text ersetzt die Planung (ergänzt: Text-Export). | Datenverlust | Getrennte Bestätigungen «Daten importieren?» / «Gerichte abgleichen?» (US-43, US-44), interne Sicherung und «Rückgängig» auch nach Neuladen, «Zuerst sichern». |
+| R-13 | Daten werden als Klartext in einen Chat kopiert und liegen damit bei einem fremden Dienst (ergänzt: Text-Export). | Datenschutz (Essensplan der Familie) | Bewusste Handlung der Nutzerin; der Text enthält keine Geräte- oder Personendaten (US-42 AK2); «Nur Gerichte» als sparsame Variante. |
 
 ---
 
@@ -836,5 +993,10 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 | US-39 | Foto-Import mit Wochenbeginn (ergänzt: Wochenbeginn) | F12 (Schritte 8–10) |
 | US-40 | Anleitung Drucken und Scannen (ergänzt: Druckanleitung) | F4 (Schritt 0), F5 (Schritt 1), alle Flows mit «Drucken»/«Scannen» (5.1) |
 | US-41 | Anzahl Exemplare pro Gericht (ergänzt: Mehrfachdruck) | F4 (Schritte 2, 3, 3b, 3c), F12 (Schritt 9, doppelte Nr. 22) |
+| US-42 | Daten als Text kopieren (ergänzt: Text-Export) | F14 (Schritte 1, 2, 12), F14b, F14e |
+| US-43 | Text einfügen und prüfen, vollständiger Text (ergänzt: Text-Export) | F14 (Schritte 3–8), F14d, F14e, F13 (Schritte 8, 12) |
+| US-44 | Text «Nur Gerichte» abgleichen (ergänzt: Text-Export) | F14 (Schritte 9–12), F14c, F14f, F13 (Schritt 8) |
 
-NFR-Abdeckung durch Flows: NFR-03/16/17 in allen Flows (V1–V3, `getByRole`), NFR-05/07–09 in F5, NFR-11/13 in F9 und allen Flows (Request-Log), NFR-20–23 in F4, NFR-24 in F6/F8, NFR-33 als Zusatzschritt in F3.
+Ergänzend (ergänzt: Text-Export): US-30 AK5/AK6 → F14f, F14 Schritt 4 (`{"dishes":[]}`); US-03, US-05, US-07, US-10, US-12, US-13, US-31 (Doppeltipp) → F13 Teil A; US-04 (Hinweis langer Name) → F13 Schritt 15; US-36/US-37 → F13 Schritte 9, 10, 13; US-13, US-17, US-23 für eigene Gerichte → F14c. Backlog B-07 → US-42 … US-44, F14.
+
+NFR-Abdeckung durch Flows: NFR-03/16/17 in allen Flows (V1–V3, `getByRole`), NFR-05/07–09 in F5, NFR-11/13 in F9 und allen Flows (Request-Log), NFR-20–23 in F4, NFR-24 in F6/F8/F14 (Schritt 4, F14d), NFR-33 als Zusatzschritt in F3 und in F14e, NFR-34 in F13 Teil A, NFR-03/15/18 zusätzlich in F13 Teil C.
