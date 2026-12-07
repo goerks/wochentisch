@@ -68,8 +68,19 @@ test('periodLabel und periodShort', () => {
   assert.equal(P.periodLabel('2026-12-07', MON_M), 'KW 50 · 7.–13. Dez. 2026');
   assert.equal(P.periodLabel('2026-12-14', MON_M), 'KW 51 · 14.–20. Dez. 2026');
   assert.equal(P.periodLabel('2026-12-28', MON_M), 'KW 53 · 28. Dez.–3. Jan. 2027');
-  assert.equal(P.periodLabel('2026-12-11', FRI_A), 'KW 50/51 · 11.–18. Dez. 2026');
-  assert.equal(P.periodShort('2026-12-06', SUN_A), 'KW 49/50');
+  assert.equal(P.periodLabel('2026-12-04', FRI_A), 'KW 50 · 4.–11. Dez. 2026');
+  assert.equal(P.periodLabel('2026-12-11', FRI_A), 'KW 51 · 11.–18. Dez. 2026');
+  assert.equal(P.periodLabel('2026-11-27', FRI_A), 'KW 49 · 27. Nov.–4. Dez. 2026');
+  assert.equal(P.periodLabel('2026-12-25', FRI_A), 'KW 53 · 25. Dez.–1. Jan. 2027');
+  assert.equal(P.periodLabel('2027-01-01', FRI_A), 'KW 1 · 1.–8. Jan. 2027');
+  assert.deepEqual(P.periodWeek('2026-12-25', FRI_A), { week: 53, year: 2026 });
+  assert.deepEqual(P.periodWeek('2027-01-01', FRI_A), { week: 1, year: 2027 });
+  assert.equal(P.periodShort('2026-12-06', SUN_A), 'KW 50');
+  assert.equal(P.weekStartSpan(MON_M), 'Mo Mittag – So Abend');
+  assert.equal(P.weekStartSpan({ day: 4, meal: 'M' }), 'Fr Mittag – Do Abend');
+  assert.equal(P.weekStartSpan(FRI_A), 'Fr Abend – Fr Mittag');
+  assert.equal(P.weekStartSpan({ day: 0, meal: 'A' }), 'Mo Abend – Mo Mittag');
+  assert.equal(P.periodSpan('2026-12-04', FRI_A), 'KW 50 · Fr 4. Dez. Abend – Fr 11. Dez. Mittag');
   assert.equal(P.weekStartLabel(FRI_A), 'Freitag Abend');
   assert.equal(P.mealName('2026-12-18', 'M'), 'Freitag Mittag');
 });
@@ -91,4 +102,22 @@ test('isValidWeekStart', () => {
   assert.equal(P.isValidWeekStart({ day: 7, meal: 'M' }), false);
   assert.equal(P.isValidWeekStart({ day: 1, meal: 'X' }), false);
   assert.equal(P.isValidWeekStart(null), false);
+});
+
+test('alle 14 Wochenbeginne: Bijektion, lückenlos, Bezeichnung um den Jahreswechsel', () => {
+  for (let day = 0; day < 7; day++) {
+    for (const meal of ['M', 'A']) {
+      const ws = { day, meal };
+      let start = P.periodStart('2026-12-20', ws, meal);
+      for (let w = 0; w < 4; w++) {
+        const m = P.periodMeals(start, ws);
+        assert.equal(new Set(m.map((x) => P.weekdayIndex(x.date) + x.meal)).size, 14);
+        const next = P.addPeriods(start, 1);
+        const n0 = P.periodMeals(next, ws)[0];
+        assert.equal(P.mealOrdinal(n0.date, n0.meal) - P.mealOrdinal(m[13].date, m[13].meal), 1, 'lückenlos');
+        assert.match(P.periodLabel(start, ws), /^KW \d{1,2} · \d{1,2}\./);
+        start = next;
+      }
+    }
+  }
 });

@@ -6,6 +6,7 @@ import {
   addPeriods,
   currentPeriodStart,
   gridCells,
+  isDefaultWeekStart,
   mealName,
   MEAL_LABEL,
   periodDays,
@@ -93,13 +94,29 @@ function chipList(date, meal, ids, raster) {
   });
 }
 
-function field(date, meal, { raster = false, today = false, style = '', note = '' } = {}) {
+function pill(kind, date, isToday) {
+  if (!kind) return '';
+  const d = dayLabel(parseIso(date));
+  const text = isToday ? `${T.todayBadge} · ${d}` : `${kind === 'start' ? T.startMark : T.endMark} · ${d}`;
+  return html`<span class="pill-mark ${kind}">${kind === 'start' ? '▶' : '■'} ${text}</span>`;
+}
+
+/** Start-/Ende-Marke (bei jedem Wochenbeginn ausser Montag Mittag) */
+function markOf(index) {
+  if (isDefaultWeekStart(ws())) return null;
+  return index === 0 ? 'start' : index === 13 ? 'end' : null;
+}
+
+function field(date, meal, { raster = false, today = false, style = '', index = -1 } = {}) {
   const ids = effectiveMeal(app.state, date, meal);
   const name = mealName(date, meal);
   const cls = raster ? 'cell' : 'field';
-  return html`<section class="${cls}${ids.length ? '' : ' empty'}${today ? ' today' : ''}" role="group" aria-label="${name}" data-field="1" data-date="${date}" data-meal="${meal}" ${style ? html`style="${style}"` : ''}>
+  const mark = markOf(index);
+  const descId = 'dt-' + date + meal;
+  return html`<section class="${cls}${ids.length ? '' : ' empty'}${today ? ' today' : ''}${mark ? ' mark-' + mark : ''}" role="group" aria-label="${name}" aria-describedby="${descId}" data-field="1" data-date="${date}" data-meal="${meal}" ${style ? html`style="${style}"` : ''}>
+    <span class="vh" id="${descId}">${dayLabel(parseIso(date))}${mark ? ', ' + (mark === 'start' ? T.startMark : T.endMark) : ''}</span>
     ${raster ? '' : html`<div class="meal-l" aria-hidden="true">${MEAL_LABEL[meal]}</div>`}
-    ${note ? html`<div class="cell-note">${note}</div>` : ''}
+    ${raster && mark ? pill(mark, date, today) : ''}
     <ul class="chips">${chipList(date, meal, ids, raster)}</ul>
     ${ids.length > 4 ? html`<p class="over-hint">${ic('i-warn', 's')}<span>${T.tooMany}</span></p>` : ''}
     <button type="button" class="add-btn" data-action="add" data-date="${date}" data-meal="${meal}" aria-label="${T.addTo(name)}" data-focus-key="${'add-' + key(date, meal)}">${ic('i-plus', 's')}<span>${T.add}</span></button>
@@ -127,16 +144,25 @@ function welcomeBody(id) {
 function listBody(start) {
   const t = todayIso();
   const regular = app.ui.layout === 'regular';
+  const days = periodDays(start, ws());
+  const def = isDefaultWeekStart(ws());
   return html`<div class="days${regular ? ' two' : ''}">
-    ${periodDays(start, ws()).map((day) => {
+    ${days.map((day, di) => {
       const isToday = day.date === t;
       const d = parseIso(day.date);
-      return html`<section class="day${isToday ? ' today' : ''}${day.meals.length === 1 ? ' single' : ''}" aria-labelledby="${'d-' + day.date}" data-day="${day.date}">
+      const first = di === 0;
+      const last = di === days.length - 1;
+      const mark = def ? null : first ? 'start' : last ? 'end' : null;
+      const fields = [];
+      if (day.meals.length === 1 && day.meals[0].meal === 'A') fields.push(html`<p class="half-hint">${ic('i-info', 's')}<span>${T.lunchPrevWeek(periodShort(addPeriods(start, -1), ws()))}</span></p>`);
+      for (const m of day.meals) fields.push(field(m.date, m.meal, { index: m.index }));
+      if (day.meals.length === 1 && day.meals[0].meal === 'M') fields.push(html`<p class="half-hint">${ic('i-info', 's')}<span>${T.dinnerNextWeek(periodShort(addPeriods(start, 1), ws()))}</span></p>`);
+      return html`<section class="day${isToday ? ' today' : ''}" aria-labelledby="${'d-' + day.date}" data-day="${day.date}">
         <div class="day-h">
           <h2 id="${'d-' + day.date}" aria-label="${WEEKDAYS[day.weekday] + ' ' + dayLabel(d) + (isToday ? ', heute' : '')}">${WEEKDAYS[day.weekday]} <span class="date">${dayLabel(d)}</span></h2>
-          ${isToday ? html`<span class="badge-today" aria-hidden="true">${T.todayBadge}</span>` : ''}
+          <span class="day-badges">${mark ? pill(mark, day.date, false) : ''}${isToday ? html`<span class="badge-today" aria-hidden="true">${T.todayBadge}</span>` : ''}</span>
         </div>
-        <div class="meals">${day.meals.map((m) => field(m.date, m.meal))}</div>
+        <div class="meals">${fields}</div>
       </section>`;
     })}
   </div>`;
@@ -145,18 +171,23 @@ function listBody(start) {
 function rasterBody(start) {
   const t = todayIso();
   const cells = gridCells(start, ws());
-  let parts = [];
+  const parts = [];
   for (let col = 0; col < 7; col++) {
-    const colDate = periodMeals(start, ws())[0].date;
-    const date = new Date(parseIso(colDate).getFullYear(), parseIso(colDate).getMonth(), parseIso(colDate).getDate() + col);
-    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    const isToday = iso === t;
-    parts.push(html`<h2 class="g-day${isToday ? ' today' : ''}" style="grid-column:${col + 2};grid-row:1"><b>${WEEKDAYS[weekdayIndex(iso)]}</b><span>${isToday ? T.todayShort(dayLabel(date)) : dayLabel(date)}</span></h2>`);
-    for (const meal of ['M', 'A']) {
-      const c = cells.find((x) => x.col === col && x.meal === meal);
-      const note = c.wrapped ? `${WEEKDAYS_SHORT[c.weekday]} ${dayLabel(parseIso(c.date))}` : '';
-      parts.push(field(c.date, meal, { raster: true, today: c.date === t, style: `grid-column:${col + 2};grid-row:${meal === 'M' ? 2 : 3}`, note }));
-    }
+    const colCells = cells.filter((c) => c.col === col);
+    const dates = [...new Set(colCells.map((c) => c.date))].sort();
+    const wd = colCells[0].weekday;
+    const isToday = dates.length === 1 && dates[0] === t;
+    let sub;
+    if (dates.length === 2) {
+      const a = parseIso(dates[0]);
+      const b = parseIso(dates[1]);
+      sub = a.getMonth() === b.getMonth() ? `${a.getDate()}. + ${dayLabel(b)}` : `${dayLabel(a)} + ${dayLabel(b)}`;
+    } else sub = isToday ? T.todayShort(dayLabel(parseIso(dates[0]))) : dayLabel(parseIso(dates[0]));
+    parts.push(html`<h2 class="g-day${isToday ? ' today' : ''}" style="${'grid-column:' + (col + 2) + ';grid-row:1'}"><b>${WEEKDAYS[wd]}</b><span>${sub}</span></h2>`);
+  }
+  // Felder in Positionsreihenfolge 0–13 (VoiceOver chronologisch), Lage per Grid
+  for (const c of [...cells].sort((a, b) => a.index - b.index)) {
+    parts.push(field(c.date, c.meal, { raster: true, today: c.date === t, index: c.index, style: `grid-column:${c.col + 2};grid-row:${c.meal === 'M' ? 2 : 3}` }));
   }
   parts.push(html`<div class="g-meal" aria-hidden="true" style="grid-column:1;grid-row:2">${T.lunch}</div><div class="g-meal" aria-hidden="true" style="grid-column:1;grid-row:3">${T.dinner}</div>`);
   return html`<div class="grid">${parts}</div>`;
@@ -267,8 +298,11 @@ export const actions = {
   },
   add: (el) => {
     const { date, meal } = slotOf(el);
+    const idx = periodMeals(app.ui.start, ws()).find((m) => m.date === date && m.meal === meal)?.index;
+    const mark = markOf(idx);
     openDishPicker({
       title: mealName(date, meal),
+      dateLine: dayLabel(parseIso(date)) + (mark ? ' · ' + (mark === 'start' ? T.startMark : T.endMark) : ''),
       date,
       meal,
       allowCreate: true,
@@ -355,7 +389,7 @@ export function exportIcs(start = app.ui.start) {
   if (isPeriodEmpty(s, start)) return;
   const meals = periodMeals(start, ws()).map((m) => ({ ...m, names: effectiveMeal(s, m.date, m.meal).map((id) => dishById(s, id)?.name).filter(Boolean) }));
   const { text } = buildIcs(meals, s.settings, new Date());
-  const name = icsFileName(start);
+  const name = icsFileName(start, ws());
   const file = new File([text], name, { type: 'text/calendar' });
   platform.shareOrDownload(file).then((r) => {
     if (r !== 'cancelled') toast(T.icsDone(name));

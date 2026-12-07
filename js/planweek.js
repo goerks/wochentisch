@@ -142,17 +142,18 @@ const parts = (iso) => {
   return { d: t.getUTCDate(), m: t.getUTCMonth(), y: t.getUTCFullYear() };
 };
 
-/** ISO-Woche und -Jahr des Beginns (Dateiname). */
-export function periodWeek(startIso) {
-  return isoWeekOf(startIso);
+/**
+ * KW der Planwoche (US-37 AK1): ISO-Kalenderwoche der Mahlzeit an Position 7 – sie liegt immer in der
+ * Kalenderwoche mit den meisten Mahlzeiten des Fensters (bei Gleichstand 7/7 in der späteren).
+ * → { week, year } (year = ISO-Jahr, für Dateinamen)
+ */
+export function periodWeek(startIso, setting = DEFAULT_WEEK_START) {
+  return isoWeekOf(periodMeals(startIso, setting)[7].date);
 }
 
-/** «KW 50» bzw. «KW 50/51», wenn die Planwoche zwei Kalenderwochen berührt. */
+/** «KW 50» */
 export function periodShort(startIso, setting = DEFAULT_WEEK_START) {
-  const meals = periodMeals(startIso, setting);
-  const a = isoWeekOf(meals[0].date).week;
-  const b = isoWeekOf(meals[meals.length - 1].date).week;
-  return a === b ? `KW ${a}` : `KW ${a}/${b}`;
+  return `KW ${periodWeek(startIso, setting).week}`;
 }
 
 /** «7.–13. Dez. 2026», «28. Dez.–3. Jan. 2027», «11.–18. Dez. 2026» */
@@ -190,4 +191,24 @@ export function mealName(date, meal) {
 export function isDefaultWeekStart(setting) {
   const ws = weekStartOf({ weekStart: setting });
   return ws.day === 0 && ws.meal === 'M';
+}
+
+/** Spanne der Einstellung als Kurzform: «Fr Abend – Fr Mittag» (US-36 AK2) */
+export function weekStartSpan(setting = DEFAULT_WEEK_START) {
+  const ws = weekStartOf({ weekStart: setting });
+  const lastMeal = ws.meal === 'M' ? 'A' : 'M';
+  const lastDay = ws.meal === 'M' ? (ws.day + 6) % 7 : ws.day;
+  return `${WEEKDAYS_SHORT[ws.day]} ${MEAL_LABEL[ws.meal]} – ${WEEKDAYS_SHORT[lastDay]} ${MEAL_LABEL[lastMeal]}`;
+}
+
+/** «Fr 4. Dez. Abend» */
+export function mealShortDate(date, meal) {
+  const p = parts(date);
+  return `${WEEKDAYS_SHORT[weekdayIndex(date)]} ${p.d}. ${MONTHS[p.m]} ${MEAL_LABEL[meal]}`;
+}
+
+/** Spanne einer Planwoche mit Mahlzeiten: «KW 50 · Fr 4. Dez. Abend – Fr 11. Dez. Mittag» (US-39 AK2) */
+export function periodSpan(startIso, setting = DEFAULT_WEEK_START) {
+  const m = periodMeals(startIso, setting);
+  return `${periodShort(startIso, setting)} · ${mealShortDate(m[0].date, m[0].meal)} – ${mealShortDate(m[13].date, m[13].meal)}`;
 }

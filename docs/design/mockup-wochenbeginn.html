@@ -102,6 +102,8 @@
 .dlg-b { padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
 .dlg-f { display: flex; gap: 10px; justify-content: flex-end; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
 .sheet .dlg-b { flex: 1; }
+#mf-dlg-iphone .sheet-h { grid-template-columns: 96px 1fr 96px; }
+#mf-dlg-iphone .sheet-h h2 { font-size: var(--text-base); }
 .sheet .dlg-f { padding-bottom: calc(var(--sa-bottom) + 8px); }
 .wkpick { display: flex; align-items: center; gap: 4px; background: var(--surface-2); border-radius: var(--radius-pill); }
 .wkpick b { flex: 1; text-align: center; font-size: var(--text-base); }
@@ -405,7 +407,7 @@ function druckenIpad() {
         <div class="sumbar">${summary()}<button class="btn primary" style="min-width:150px">${ic('i-drucken', 'ic s')}Drucken</button></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
-        <section class="preview" aria-label="Vorschau" style="flex:1"><span class="cap">Vorschau · A4 hoch</span><div class="pgnav">Bogen 1 von 1</div><div style="margin-top:22px">${previewSheet(0.58)}</div></section>
+        <section class="preview" aria-label="Vorschau" style="flex:1"><span class="cap">Vorschau · A4 hoch</span><div class="pgnav">Bogen 1 von 1</div><div style="margin-top:22px">${previewSheet(0.44)}</div></section>
         <div class="note warn">${ic('i-warn', 'ic s')}<span><b>Druckgrösse 100 %, nicht anpassen.</b> Im Druckdialog «Tatsächliche Grösse» wählen. Danach die 100-mm-Linie mit einem Lineal prüfen.</span></div>
       </div>
     </div></main>${tabbar('drucken')}`);
@@ -424,8 +426,6 @@ function dialogIphone() {
       <p class="lead">Jedes Gericht bekommt so viele Kärtchen, wie es dort vorkommt. Alle anderen Gerichte kommen auf 0.</p>
       <div class="seg" role="radiogroup" aria-label="Übernehmen aus"><button role="radio" aria-checked="true">Woche</button><button role="radio" aria-checked="false">Vorlage</button></div>
       <div class="wkpick"><button class="icon-btn" aria-label="Vorherige Woche">${ic('i-chev-l')}</button><b>KW 50 · 7.–13. Dez. 2026<small>14 Felder belegt · 26 Einträge</small></b><button class="icon-btn" aria-label="Nächste Woche">${ic('i-chev-r')}</button></div>
-      <div class="sec-t" style="margin-top:6px">Oder eine Vorlage</div>
-      <div class="radiolist" role="radiogroup" aria-label="Vorlage" style="opacity:.55"><div class="opt"><span class="rd"></span><span>Beispielwoche<small>14 Felder belegt · 26 Einträge</small></span></div><div class="opt"><span class="rd"></span><span>Testwoche A<small>3 Felder belegt · 4 Einträge</small></span></div></div>
       <p class="result">${ic('i-info', 'ic s')}Ergibt 26 Kärtchen für 23 Gerichte.</p>
       <p class="hint-s">Deine bisherigen Anzahlen werden ersetzt. Leere Kärtchen bleiben, wie sie sind.</p>
     </div>
@@ -446,12 +446,12 @@ const STEPS_PRINT = [
 ];
 const TIPS_PRINT = [
   'Laminieren: Glänzende Folie spiegelt und kann die Codes unlesbar machen. Wenn überhaupt, dann matte Folie.',
-  'Kärtchen erst ausschneiden, dann laminieren und rundum etwa 3 mm Folienrand stehen lassen.',
+  'Kärtchen erst ausschneiden, dann laminieren. Den Folienrand danach auf etwa 1 mm zurückschneiden – sonst passt das Kärtchen nicht mehr ins Feld.',
   'Statt laminieren: Kärtchen auf matte Magnetfolie kleben – dann halten sie auf dem Raster am Kühlschrank.',
   'Raster mit Magneten aufhängen, aber nie auf die vier Ecken-Codes.',
 ];
 const STEPS_SCAN = [
-  ['Kärtchen legen', 'Leg jedes Kärtchen ganz in ein Feld, Code nach oben. Höchstens 4 pro Feld, untereinander zwischen die gepunkteten Linien – die Reihenfolge von oben nach unten wird übernommen.'],
+  ['Kärtchen legen', 'Leg jedes Kärtchen ganz in ein Feld, Code nach oben. Höchstens 4 untereinander – die Reihenfolge von oben nach unten wird übernommen.'],
   ['Nicht überlappen', 'Kärtchen dürfen sich nicht überlappen und nicht über die Feldlinien ragen. Jeder Code muss ganz zu sehen sein.'],
   ['Raster flach', 'Leg das Raster flach auf den Tisch oder häng es glatt an den Kühlschrank. Die vier Ecken-Codes bleiben frei.'],
   ['Gutes Licht', 'Hell und gleichmässig, am besten Tageslicht. Blitz aus, keine Schatten und keine Spiegelungen auf dem Blatt.'],

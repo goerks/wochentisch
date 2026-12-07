@@ -1,5 +1,5 @@
 // Meldung mit optionaler Aktion (design.md 6.6). Nur ein Toast gleichzeitig; Timer pausiert bei Fokus/Berührung.
-import { html } from '../html.js';
+import { html, toMarkup } from '../html.js';
 import { ic } from './icons.js';
 
 let timer = null;
@@ -24,7 +24,7 @@ export function toast(text, { action = null, onAction = null, ms = 6000, kind = 
   clearTimeout(timer);
   const id = Symbol('toast');
   current = { id, onAction, ms, remaining: ms, started: Date.now() };
-  r.innerHTML = String(html`<div class="toast${kind === 'warn' ? ' warn' : ''}">${ic(kind === 'warn' ? 'i-warn' : 'i-check', 's')}<span class="t">${text}</span>${
+  r.innerHTML = toMarkup(html`<div class="toast${kind === 'warn' ? ' warn' : ''}">${ic(kind === 'warn' ? 'i-warn' : 'i-check', 's')}<span class="t">${text}</span>${
     action ? html`<button type="button" class="btn toast-btn" data-toast-action>${action}</button>` : ''
   }</div>`);
   const start = () => {

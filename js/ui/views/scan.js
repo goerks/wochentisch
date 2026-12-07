@@ -1,10 +1,10 @@
 // Scannen (design.md 5.5): Anleitung → Fortschritt → Fehler | Prüfansicht → Übernehmen.
-import { html } from '../../html.js';
+import { html, toMarkup } from '../../html.js';
 import { CATEGORIES, cat } from '../../categories.js';
 import { CORNER_IDS } from '../../layout.js';
 import { analyze, applyReview, buildReview, errorMessage, mergeDetections, resolutionComplete, toResolveOf } from '../../scan-logic.js';
 import { dishByCard, dishById, filledCount, getPeriodItems } from '../../store.js';
-import { addPeriods, cellToMeal, columnWeekdays, MEAL_LABEL, periodLabel, WEEKDAYS_SHORT } from '../../planweek.js';
+import { addPeriods, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealShortDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
 import { T, CORNER_LABELS } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { app, commit, requestRender } from '../state.js';
@@ -16,6 +16,7 @@ import { glyph, ic } from '../icons.js';
 import { navigate } from '../router.js';
 import { seg, weekPicker, weekPickerActions } from './week.js';
 import { openDialog } from '../dialogs.js';
+import { autoGuide, openGuide } from '../guide.js';
 
 const MAX_BYTES = 80 * 1024 * 1024;
 const ws = () => app.state.settings.weekStart;
@@ -125,7 +126,7 @@ async function run(file) {
 
 function updateProgress() {
   const el = document.querySelector('[data-region="progress"]');
-  if (el) el.innerHTML = String(progressList(sc().phase));
+  if (el) el.innerHTML = toMarkup(progressList(sc().phase));
 }
 
 // ---------- Darstellung ----------
@@ -149,7 +150,7 @@ function idleView() {
       <button type="button" class="btn secondary" data-action="photos" data-focus-key="photos">${ic('i-fotos', 's')}${T.pickPhoto}</button>
     </div>
     <p class="foot">${ic('i-schloss', 's')}<span>${T.photoPrivacy}</span></p>
-    <p class="foot"><a href="#/drucken/raster">${T.toPrint}</a> · <a href="#/mehr/anleitung">${T.guideLink}</a></p>
+    <p class="foot"><a href="#/drucken/raster">${T.toPrint}</a></p>
   </div>`;
 }
 
@@ -183,6 +184,7 @@ function errorView() {
       <button type="button" class="btn primary" data-action="again" data-focus-key="again">${ic('i-kamera', 's')}${T.newPhoto}</button>
       <button type="button" class="btn secondary" data-action="cancel" data-focus-key="cancel">${T.cancel}</button>
     </div>
+    <button type="button" class="btn ghost" data-action="tips" data-focus-key="tips">${ic('i-info', 's')}${T.photoTips}</button>
   </div>`;
 }
 
@@ -271,8 +273,10 @@ function weekTable() {
   const cell = (col, meal) => {
     const key = `${col}${meal}`;
     const entries = s.review.slots[key] || [];
-    if (!entries.length) return html`<span class="empty-d">${T.noEntries}</span>`;
-    return html`${entries.map((e, i) => {
+    const target = cellToMeal(col, meal, start, ws());
+    const dl = html`<small class="cell-date">${mealShortDate(target.date, target.meal)}${target.index === 0 && !isDefaultWeekStart(ws()) ? ' · ' + T.startMark : ''}${target.index === 13 && !isDefaultWeekStart(ws()) ? ' · ' + T.endMark : ''}</small>`;
+    if (!entries.length) return html`${dl}<span class="empty-d">${T.noEntries}</span>`;
+    return html`${dl}${entries.map((e, i) => {
       const l = labelFor(e.card);
       const d = e.kind === 'known' ? dishById(app.state, e.dishId) : null;
       return html`<span class="mini${l.unknown ? ' q' : ''}" ${d ? html`data-cat="${d.cat}"` : ''}>${l.unknown ? html`<span class="qbadge sm" aria-hidden="true">?</span>` : ''}<span>${l.text}</span><button type="button" class="mini-x" aria-label="${T.removeEntry(l.text)}" data-action="drop" data-slot="${key}" data-index="${i}">${ic('i-x', 'xs')}</button></span>`;
@@ -299,6 +303,7 @@ function panel() {
     <div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${T.cornersOk}</p></div>
     ${toName.length ? html`<h2 class="sec-t">${T.toName}</h2>${toName.map(resolveCard)}` : ''}
     <h2 class="sec-t">${T.recognizedWeek}</h2>
+    <p class="hint span-l">${periodSpan(start, ws())}</p>
     ${weekTable()}
     <div class="formrow"><span class="lbl">${T.targetWeek}</span>
       ${seg('target', T.targetWeek, [['this', T.thisWeek], ['next', T.nextShort], ['other', T.otherShort]], s.target, 'target')}
@@ -347,7 +352,7 @@ export function render() {
     };
   }
   return {
-    header: html`<div class="page-h"><h1 tabindex="-1">${T.scanTitle}</h1></div>`,
+    header: html`<div class="page-h"><h1 tabindex="-1">${T.scanTitle}</h1><div class="spacer"></div><button type="button" class="btn ghost" data-action="guide" data-focus-key="guide">${ic('i-frage', 's')}<span>${T.guideBtn}</span></button></div>`,
     main: s.state === 'working' ? workingView() : s.state === 'error' ? errorView() : idleView(),
   };
 }
@@ -356,6 +361,7 @@ export const regions = { actionbar: () => actionbar() };
 
 export function afterRender() {
   const s = sc();
+  if (s.state === 'idle') autoGuide('scan');
   if (s.state === 'review') {
     const c = document.getElementById('scan-canvas');
     if (c && s.display) drawOverlay(c, s.display, s.size, s.analysis, labelFor);
@@ -375,6 +381,8 @@ function setRes(card, r) {
 }
 
 export const actions = {
+  guide: () => openGuide('scan'),
+  tips: () => openGuide('scan', { returnKey: 'tips' }),
   camera: () => pick('camera'),
   photos: () => pick('photos'),
   again: () => pick(sc().lastPick || 'photos'),

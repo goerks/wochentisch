@@ -2,7 +2,7 @@
 import { html } from '../../html.js';
 import { longDate, parseIso, WEEKDAYS } from '../../dates.js';
 import { MAX_IMPORT_BYTES, parseImport, sampleState, serializeExport } from '../../model.js';
-import { currentPeriodStart, weekStartLabel } from '../../planweek.js';
+import { currentPeriodStart, weekStartLabel, weekStartSpan } from '../../planweek.js';
 import { resetAll } from '../../persist.js';
 import { validateSettings, updateSettings } from '../../store.js';
 import { T } from '../../texts.js';
@@ -15,6 +15,7 @@ import { toast } from '../toast.js';
 import { ic } from '../icons.js';
 import { navigate } from '../router.js';
 import { seg } from './week.js';
+import { guideBody } from '../guide.js';
 
 export const SOURCE_URL = 'https://github.com/goerks/wochentisch';
 
@@ -153,6 +154,7 @@ function mainPage() {
   const last = app.prefs.lastExportAt;
   return html`<div class="content narrow">
     ${m.msg ? html`<div class="banner ${m.msg.kind}" role="alert">${ic('i-warn')}<p>${m.msg.text}</p></div>` : ''}
+    ${m.wsChanged ? html`<div class="banner info" role="status">${ic('i-info')}<div><p>${T.weekStartChanged}</p><div class="btn-row"><a class="btn secondary small" href="#/drucken/raster">${T.printNewRaster}</a></div></div></div>` : ''}
     <h2 class="sec-l">${T.secCalendar}</h2>
     <div class="box">
       ${fieldRow('lunch', T.lunch, 'text', s.lunch, { inputmode: 'numeric', placeholder: 'HH:MM', max: 5 })}
@@ -164,16 +166,7 @@ function mainPage() {
 
     <h2 class="sec-l">${T.secPlanning}</h2>
     <div class="box">
-      <div class="opt input-row">
-        <label for="set-wsday">${T.weekStart}</label>
-        <div class="in-wrap">
-          <select id="set-wsday" class="input" data-input="ws-day" data-focus-key="ws-day">
-            ${WEEKDAYS.map((d, i) => html`<option value="${i}" ${ws.day === i ? html`selected` : ''}>${d}</option>`)}
-          </select>
-          ${seg('wsmeal', T.weekStartMeal, [['M', T.lunch], ['A', T.dinner]], ws.meal, 'ws-meal')}
-        </div>
-        <p class="hint">${T.weekStartHint(weekStartLabel(ws))}</p>
-      </div>
+      <button type="button" class="opt act" data-action="week-start" data-focus-key="week-start">${ic('i-woche')}<span>${T.weekStart}</span><span class="n">${weekStartLabel(ws)}</span>${ic('i-chev-r', 's')}</button>
       <a class="opt nav" href="#/vorlagen"><span>${T.templatesRow}</span><span class="n">${app.state.templates.length}</span>${ic('i-chev-r', 's')}</a>
     </div>
 
@@ -221,12 +214,8 @@ function aboutPage() {
   </div>`;
 }
 
-export function guideHtml() {
-  return html`${T.guide.map((sec) => html`<section class="guide-sec"><h2>${sec.title}</h2><ul>${sec.items.map((i) => html`<li>${i}</li>`)}</ul></section>`)}`;
-}
-
 function guidePage() {
-  return html`<div class="content prose guide">${guideHtml()}
+  return html`<div class="content prose guide"><h2>${T.guidePrint.title}</h2>${guideBody(T.guidePrint)}<h2>${T.guideScan.title}</h2>${guideBody(T.guideScan)}
     <div class="btn-row"><a class="btn secondary" href="#/drucken/raster">${ic('i-drucken', 's')}${T.printTitle}</a><a class="btn secondary" href="#/scannen">${ic('i-scannen', 's')}${T.scanTitle}</a></div>
   </div>`;
 }
@@ -266,25 +255,63 @@ export const inputs = {
     m.saved = key;
     commit((s) => updateSettings(s, { [key]: v }), { focusKey: 'set-' + key });
   },
-  'ws-day': (el, ev, type) => {
-    if (type !== 'change') return;
-    setWeekStart({ ...app.state.settings.weekStart, day: Number(el.value) });
-  },
 };
 
 function setWeekStart(wsNew) {
-  commit((s) => updateSettings(s, { weekStart: wsNew }), { toastText: T.weekStartSaved(weekStartLabel(wsNew)) });
+  const cur = app.state.settings.weekStart;
+  if (cur.day === wsNew.day && cur.meal === wsNew.meal) return;
+  commit((s) => updateSettings(s, { weekStart: wsNew }));
   app.ui.start = currentPeriodStart(today(), wsNew);
+  mu().wsChanged = true;
+}
+
+function openWeekStart() {
+  openDialog({
+    kind: 'sheet',
+    className: 'week-start',
+    data: { saved: false },
+    render: (ctl) => {
+      const ws = app.state.settings.weekStart;
+      return html`
+        <div class="sheet-h"><span></span><h2 id="${ctl.titleId}" tabindex="-1">${T.weekStart}</h2><button type="button" class="btn ghost" data-action="dlg-close">${T.done}</button></div>
+        <div class="form-body">
+          ${ctl.data.saved ? html`<p class="saved center" role="status">${ic('i-check', 'xs')}${T.saved}</p>` : ''}
+          <div class="catpick" role="radiogroup" aria-label="${T.weekStartDay}">
+            ${WEEKDAYS.map((d, i) => html`<label class="catopt"><input type="radio" name="${ctl.id + '-wd'}" value="${i}" data-input="ws-day" ${ws.day === i ? html`checked` : ''}><span>${d}</span><span class="radio" aria-hidden="true"></span></label>`)}
+          </div>
+          <span class="lbl">${T.weekStartMeal}</span>
+          ${seg('wsmeal', T.weekStartMeal, [['M', T.lunch], ['A', T.dinner]], ws.meal, 'ws-meal')}
+          <div class="card ws-preview" role="status" aria-live="polite"><b>${T.yourWeek(weekStartSpan(ws))}</b>
+            <span class="dots" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i class="${i === 0 ? 'first' : i === 13 ? 'last' : ''}"></i>`)}</span></div>
+          <p class="hint">${T.weekStartHint(weekStartLabel(ws))}</p>
+        </div>`;
+    },
+    inputs: {
+      'ws-day': (el, ev, ctl, type) => {
+        if (type !== 'change') return;
+        setWeekStart({ ...app.state.settings.weekStart, day: Number(el.value) });
+        ctl.data.saved = true;
+        ctl.render();
+        ctl.el.querySelector('input:checked')?.focus();
+      },
+    },
+    actions: {
+      'ws-meal': (el, ev, ctl) => {
+        setWeekStart({ ...app.state.settings.weekStart, meal: el.dataset.value });
+        ctl.data.saved = true;
+        ctl.render();
+        ctl.el.querySelector(`[data-action="ws-meal"][data-value="${el.dataset.value}"]`)?.focus();
+      },
+    },
+    onClose: () => requestRender(),
+  });
 }
 
 export const actions = {
   export: () => exportData(),
   import: () => importData(),
   reset: () => resetData(),
-  'ws-meal': (el) => {
-    app.ui.focusKey = 'wsmeal-' + el.dataset.value;
-    setWeekStart({ ...app.state.settings.weekStart, meal: el.dataset.value });
-  },
+  'week-start': () => openWeekStart(),
   install: () => {
     const where = platform.isIpad() ? T.where.top : T.where.bottom;
     openDialog({

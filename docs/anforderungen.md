@@ -387,7 +387,8 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 | Vorschau Wochenbeginn | status | Text «Deine Woche: Fr Abend – Fr Mittag» (Inhalt, kein fester Name) (ergänzt: Wochenbeginn) |
 | Feld, Hinzufügen (bei jedem Wochenbeginn) | group/region, button | Namen unverändert «Freitag Abend» bzw. «Hinzufügen: Freitag Abend» (eindeutig, da jede Kombination Wochentag × Mahlzeit genau einmal pro Planwoche vorkommt); das Datum ist sichtbar und als Beschreibung (`aria-describedby`) zugänglich, aber nicht Teil des Namens (ergänzt: Wochenbeginn) |
 | Wochenbezeichnung | heading | Text «KW 50 · 4.–11. Dez. 2026» (US-37 AK1) (ergänzt: Wochenbeginn) |
-| Anleitung | button | «Anleitung» (in «Drucken» und «Scannen»), «Anleitung schliessen»; dialog/region «Anleitung Drucken», «Anleitung Scannen» (ergänzt: Druckanleitung) |
+| Anleitung | button | «Anleitung» (in «Drucken» und «Scannen»), «Anleitung schliessen»; dialog/region «Anleitung Drucken», «Anleitung Scannen» (ergänzt: Druckanleitung). Zusätzlich «Alles klar» (schliesst ebenfalls) und in Fehlermeldungen der Erkennung «Tipps fürs Foto» (öffnet «Anleitung Scannen», US-40 AK2) (ergänzt durch Design) |
+| Leere Kärtchen (Kärtchen-Druck) | checkbox, spinbutton, button | checkbox «Leere Kärtchen»; spinbutton «Anzahl leere Kärtchen»; button «Weniger leere Kärtchen», «Mehr leere Kärtchen» (ergänzt durch Design) |
 | Anzahl pro Gericht (Kärtchen-Druck) | spinbutton, button | spinbutton «Anzahl <Gericht>»; button «<Gericht> weniger», «<Gericht> mehr» (ersetzt «Weniger Kopien»/«Mehr Kopien») (ergänzt: Mehrfachdruck) |
 | Komfortfunktionen Kärtchen-Druck | button | «Alle auf 1», «Alle auf 0», «Anzahl aus Woche oder Vorlage übernehmen» (öffnet dialog «Anzahl übernehmen» mit Auswahl Woche/Vorlage und «Übernehmen») (ergänzt: Mehrfachdruck) |
 

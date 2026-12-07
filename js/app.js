@@ -1,5 +1,5 @@
 // Start, Router, Render-Schleife, Ereignis-Delegation (Architektur 3.3–3.5).
-import { html } from './html.js';
+import { html, toMarkup } from './html.js';
 import { loadState, loadUi, KEYS } from './persist.js';
 import { currentPeriodStart } from './planweek.js';
 import { T } from './texts.js';
@@ -41,7 +41,7 @@ function regionRefresher(view) {
     if (!node || !view.regions?.[region]) return requestRender();
     const active = document.activeElement;
     const key = node.contains(active) ? active?.dataset?.focusKey : null;
-    node.innerHTML = String(view.regions[region](app.ui.route));
+    node.innerHTML = toMarkup(view.regions[region](app.ui.route));
     if (key) node.querySelector(`[data-focus-key="${CSS.escape(key)}"]`)?.focus();
   };
 }
@@ -97,10 +97,10 @@ function render() {
   document.body.dataset.layout = app.ui.layout;
   if (route.name !== 'scannen') delete document.body.dataset.scanState;
   const out = view.render(route);
-  top.innerHTML = String(out.header);
-  main.innerHTML = String(out.main);
-  $('banners').innerHTML = String(bannersHtml());
-  $('install-slot').innerHTML = String(installHint());
+  top.innerHTML = toMarkup(out.header);
+  main.innerHTML = toMarkup(out.main);
+  $('banners').innerHTML = toMarkup(bannersHtml());
+  $('install-slot').innerHTML = toMarkup(installHint());
   for (const a of document.querySelectorAll('.tabbar a')) {
     if (a.dataset.tab === TAB_OF[route.name]) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -191,10 +191,6 @@ function onRoute() {
   const prev = app.ui.route;
   if (prev.name === 'scannen' && r.name !== 'scannen') scan.leave();
   if (prev.name !== r.name || prev.parts.join('/') !== r.parts.join('/')) closeAllDialogs();
-  if (r.name === 'mehr' && r.parts[0] === 'anleitung' && !app.prefs.guideSeen) {
-    app.prefs.guideSeen = true;
-    savePrefs();
-  }
   app.ui.route = r;
   app.ui.selected = null;
   renderNow();

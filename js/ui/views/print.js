@@ -4,9 +4,9 @@ import { CATEGORIES } from '../../categories.js';
 import { SHEET } from '../../layout.js';
 import { printJob } from '../../print.js';
 import { dayLabel, parseIso, WEEKDAYS } from '../../dates.js';
-import { addDaysIso, addPeriods, gridCells, periodLabel, WEEKDAYS_SHORT } from '../../planweek.js';
+import { addDaysIso, addPeriods, gridCells, isDefaultWeekStart, periodLabel, periodShort, weekStartLabel, WEEKDAYS_SHORT } from '../../planweek.js';
 import { dishById, effectiveMeal, freeCardCount, getPeriodItems, isPeriodEmpty, previewBlanks, reserveBlanks, sortedDishes } from '../../store.js';
-import { T, rangeList } from '../../texts.js';
+import { T, rangeList, q } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { app, commit, requestRender } from '../state.js';
 import { openDialog } from '../dialogs.js';
@@ -14,7 +14,9 @@ import { runPrint } from '../print-run.js';
 import { toast } from '../toast.js';
 import { glyph, ic } from '../icons.js';
 import { navigate } from '../router.js';
+import { autoGuide, openGuide } from '../guide.js';
 import { seg, weekPicker } from './week.js';
+import { filterPills } from '../picker.js';
 
 const KINDS = { raster: 'raster', kaertchen: 'cards', uebersicht: 'overview' };
 const ROUTE = { raster: 'raster', cards: 'kaertchen', overview: 'uebersicht' };
@@ -52,14 +54,18 @@ function overviewData(start) {
   const columns = [];
   for (let col = 0; col < 7; col++) {
     const date = addDaysIso(start, col);
-    const c = { day: WEEKDAYS[(ws().day + col) % 7], date: dayLabel(parseIso(date)) };
+    const colDates = [...new Set(cells.filter((x) => x.col === col).map((x) => x.date))].sort();
+    const c = { day: WEEKDAYS[(ws().day + col) % 7], date: colDates.length === 2 ? `${parseIso(colDates[0]).getDate()}. + ${dayLabel(parseIso(colDates[1]))}` : dayLabel(parseIso(date)) };
     for (const meal of ['M', 'A']) {
       const cell = cells.find((x) => x.col === col && x.meal === meal);
       c[meal] = effectiveMeal(app.state, cell.date, meal)
         .map((id) => dishById(app.state, id))
         .filter(Boolean)
         .map((d) => ({ name: d.name, cat: d.cat }));
-      if (cell.wrapped) c['note' + meal] = `${T.lunch}: ${WEEKDAYS_SHORT[cell.weekday]} ${dayLabel(parseIso(cell.date))}`;
+      if (!isDefaultWeekStart(ws()) && (cell.index === 0 || cell.index === 13)) {
+        const d = `${WEEKDAYS_SHORT[cell.weekday]} ${dayLabel(parseIso(cell.date))}`;
+        c['note' + meal] = cell.index === 0 ? T.ovStart(d) : T.ovEnd(d);
+      }
     }
     columns.push(c);
   }
@@ -73,42 +79,32 @@ function currentJob(p) {
   return { ...printJob('cards', { items: cardItems(p, blanks) }), blanks };
 }
 
-function stepper(label, value, min, max, actionKey, data, names) {
+function stepper(label, value, min, max, actionKey, data, names, { inputName, inputKey, disabled = false } = {}) {
+  const fk = (x) => `${actionKey}-${x}-${label}`;
   return html`<div class="stepper" role="group" aria-label="${label}">
-    <button type="button" aria-label="${names[0]}" data-action="${actionKey}" data-delta="-1" ${data} ${value <= min ? html`disabled` : ''} data-focus-key="${actionKey + '-dec-' + label}">${ic('i-minus', 's')}</button>
-    <output aria-live="polite">${value}</output>
-    <button type="button" aria-label="${names[1]}" data-action="${actionKey}" data-delta="1" ${data} ${value >= max ? html`disabled` : ''} data-focus-key="${actionKey + '-inc-' + label}">${ic('i-plus', 's')}</button>
+    <button type="button" aria-label="${names[0]}" data-action="${actionKey}" data-delta="-1" ${data} ${value <= min || disabled ? html`disabled` : ''} data-focus-key="${fk('dec')}">${ic('i-minus', 's')}</button>
+    <input type="number" class="num-in${value >= 2 && actionKey === 'count' ? ' many' : ''}" inputmode="numeric" min="${min}" max="${max}" step="1" value="${value}" aria-label="${inputName}" data-input="${inputKey}" ${data} ${disabled ? html`disabled` : ''} data-focus-key="${fk('in')}">
+    <button type="button" aria-label="${names[1]}" data-action="${actionKey}" data-delta="1" ${data} ${value >= max || disabled ? html`disabled` : ''} data-focus-key="${fk('inc')}">${ic('i-plus', 's')}</button>
   </div>`;
 }
 
+const lower = (x) => x.toLocaleLowerCase('de-CH');
+
 function cardsOptions(p, job) {
-  const list = sortedDishes(app.state);
   const free = freeCardCount(app.state);
   const blanksPreview = job.blanks;
-  const rows = (d) => {
-    if (d.card === null)
-      return html`<div class="opt dish-opt disabled" data-cat="${d.cat}"><span class="sw" aria-hidden="true"></span><span class="nm">${d.name}</span><span class="n">${T.notPrintable}</span></div>`;
-    const n = p.counts[d.id] || 0;
-    return html`<div class="opt dish-opt${n ? '' : ' zero'}" data-cat="${d.cat}"><span class="sw" aria-hidden="true"></span><span class="nm">${d.name}<small>${T.cardNo(d.card)}</small></span>
-      ${stepper(d.name, n, 0, MAX_COPIES, 'count', raw(`data-id="${d.id}"`), [T.fewerOf(d.name), T.moreOf(d.name)])}</div>`;
-  };
+  const q = (p.query || '').trim();
   return html`
-    <div class="quick" role="group" aria-label="${T.copiesQuick}">
-      <button type="button" class="btn secondary small" data-action="all" data-n="1">${T.allTo(1)}</button>
-      <button type="button" class="btn secondary small" data-action="all" data-n="0">${T.allTo(0)}</button>
-      <button type="button" class="btn secondary small" data-action="from-week" ${isPeriodEmpty(app.state, app.ui.start) ? html`disabled` : ''}>${T.fromWeek}</button>
-      <button type="button" class="btn secondary small" data-action="from-template" ${app.state.templates.length ? '' : html`disabled`}>${T.fromTemplate}</button>
+    <div class="quick">
+      <button type="button" class="btn secondary" data-action="all" data-n="1" data-focus-key="all-1">${T.allTo(1)}</button>
+      <button type="button" class="btn secondary" data-action="all" data-n="0" data-focus-key="all-0">${T.allTo(0)}</button>
+      <button type="button" class="btn secondary wide" data-action="take-counts" data-focus-key="take-counts">${ic('i-vorlage', 's')}${T.takeCounts}</button>
     </div>
-    <div class="box dish-counts" role="group" aria-label="${T.copiesPerDish}">
-      ${CATEGORIES.map((c) => {
-        const l = list.filter((d) => d.cat === c.key);
-        return l.length ? html`<div class="l-sec" data-cat="${c.key}">${glyph(c.key)}<span>${c.label}</span></div>${l.map(rows)}` : '';
-      })}
-    </div>
+    ${p.filter || q ? html`<p class="hint">${T.appliesToAll}</p>` : ''}
     <div class="box">
-      <div class="opt">
+      <div class="opt blanks-row">
         <label class="check"><input type="checkbox" data-input="blanks-on" ${p.blanksOn ? html`checked` : ''}><span>${T.blanks}</span></label>
-        ${stepper(T.blankCount, p.blankCount, 1, SHEET.perPage, 'blanks', '', [T.fewerBlanks, T.moreBlanks])}
+        ${stepper(T.blanks, p.blankCount, 1, SHEET.perPage, 'blanks', '', [T.fewerBlanks, T.moreBlanks], { inputName: T.blankCount, inputKey: 'blank-count', disabled: !p.blanksOn })}
       </div>
     </div>
     ${
@@ -116,7 +112,116 @@ function cardsOptions(p, job) {
         ? html`<div class="note info">${glyph('blank')}<span>${T.blankInfo(rangeList(blanksPreview))}${free < 20 ? ' ' + T.fewFree(free) : ''}</span></div>`
         : ''
     }
-    ${p.reserved ? html`<p class="note ok" role="status">${ic('i-check', 's')}<span>${T.reserved(rangeList(p.reserved))}</span></p>` : ''}`;
+    ${p.reserved ? html`<p class="note ok">${ic('i-check', 's')}<span>${T.reserved(rangeList(p.reserved))}</span></p>` : ''}
+    <div class="search">${ic('i-suche', 's')}<input type="search" aria-label="${T.search}" placeholder="${T.search}" data-input="psearch" data-focus-key="psearch" autocomplete="off" value="${p.query || ''}"></div>
+    ${filterPills(p.filter)}
+    <div class="box dish-counts" data-region="counts">${countsList(p)}</div>`;
+}
+
+function countsList(p) {
+  const q = lower((p.query || '').trim());
+  const visible = sortedDishes(app.state).filter((d) => (!p.filter || d.cat === p.filter) && (!q || lower(d.name).includes(q)));
+  const rows = (d) => {
+    if (d.card === null)
+      return html`<div class="opt dish-opt disabled" data-cat="${d.cat}" aria-disabled="true"><span class="sw" aria-hidden="true"></span><span class="nm">${d.name}</span><span class="n">${T.notPrintable}</span></div>`;
+    const n = p.counts[d.id] || 0;
+    return html`<div class="opt dish-opt${n ? '' : ' zero'}" data-cat="${d.cat}"><span class="sw" aria-hidden="true"></span><span class="nm">${d.name}<small>${T.cardNo(d.card)}</small></span>
+      ${stepper(d.name, n, 0, MAX_COPIES, 'count', raw(`data-id="${d.id}"`), [T.fewerOf(d.name), T.moreOf(d.name)], { inputName: T.countOf(d.name), inputKey: 'count' })}</div>`;
+  };
+  return html`${CATEGORIES.map((c) => {
+    const l = visible.filter((d) => d.cat === c.key);
+    const cards = l.reduce((n, d) => n + (d.card !== null ? p.counts[d.id] || 0 : 0), 0);
+    return l.length ? html`<h3 class="l-sec" data-cat="${c.key}">${glyph(c.key)}<span>${c.label}</span><span class="n">${T.secCount(l.length, cards)}</span></h3>${l.map(rows)}` : '';
+  })}${visible.length ? '' : html`<p class="empty-t">${T.noResult}</p>`}`;
+}
+
+function countsFrom(lists) {
+  const counts = {};
+  for (const d of printable()) counts[d.id] = 0;
+  let noCard = 0;
+  for (const l of lists) for (const id of l) {
+    if (id in counts) counts[id] = Math.min(MAX_COPIES, counts[id] + 1);
+    else if (dishById(app.state, id)) noCard++;
+  }
+  return { counts, noCard, total: Object.values(counts).reduce((a, b) => a + b, 0), dishes: Object.values(counts).filter(Boolean).length };
+}
+
+/** Anzahlen setzen mit Toast «Rückgängig» (die Anzahlen sind Handarbeit). */
+function setCounts(next, text) {
+  const p = pu();
+  const prev = { ...p.counts };
+  p.counts = next;
+  requestRender();
+  toast(text, {
+    action: T.undo,
+    onAction: () => {
+      pu().counts = prev;
+      requestRender();
+    },
+  });
+}
+
+function openTakeCounts() {
+  openDialog({
+    kind: 'sheet',
+    className: 'take-counts',
+    data: { src: 'week', week: app.ui.start, weekMin: addPeriods(app.ui.start, -52), weekMax: addPeriods(app.ui.start, 52), tpl: app.state.templates[0]?.id || null },
+    render: (ctl) => {
+      const d = ctl.data;
+      const lists = d.src === 'week' ? getPeriodItems(app.state, d.week) : app.state.templates.find((t) => t.id === d.tpl)?.meals || [];
+      const r = countsFrom(lists);
+      const entries = lists.reduce((n, l) => n + l.length, 0);
+      const filled = lists.filter((l) => l.length).length;
+      const empty = entries === 0;
+      return html`
+        <div class="sheet-h"><button type="button" class="btn ghost" data-action="dlg-close">${T.cancel}</button><h2 id="${ctl.titleId}" tabindex="-1">${T.takeCountsTitle}</h2><span></span></div>
+        <div class="form-body">
+          <p class="dlg-text">${T.takeCountsText}</p>
+          ${seg('src', T.takeCountsSrc, [['week', T.overviewWeek], ['tpl', T.templateWord]], d.src, 'src')}
+          ${
+            d.src === 'week'
+              ? html`<div class="weekpick">
+                  <button type="button" class="icon-btn" aria-label="${T.prevWeek}" data-action="tc-week" data-delta="-1" ${d.week <= d.weekMin ? html`disabled` : ''}>${ic('i-chev-l')}</button>
+                  <span class="wp-l" aria-live="polite">${periodLabel(d.week, ws())}</span>
+                  <button type="button" class="icon-btn" aria-label="${T.nextWeek}" data-action="tc-week" data-delta="1" ${d.week >= d.weekMax ? html`disabled` : ''}>${ic('i-chev-r')}</button>
+                </div>`
+              : html`<div class="catpick" role="radiogroup" aria-label="${T.templateWord}">${app.state.templates.map(
+                  (t) => html`<label class="catopt"><input type="radio" name="${ctl.id + '-tpl'}" value="${t.id}" data-input="tc-tpl" ${t.id === d.tpl ? html`checked` : ''}><span>${t.name}<small class="sub">${T.filledEntries(filled && t.id === d.tpl ? filled : t.meals.filter((l) => l.length).length, t.meals.reduce((n, l) => n + l.length, 0))}</small></span><span class="radio" aria-hidden="true"></span></label>`,
+                )}</div>`
+          }
+          ${d.src === 'week' ? html`<p class="hint">${T.filledEntries(filled, entries)}</p>` : ''}
+          <p class="result" role="status"><b>${empty ? (d.src === 'week' ? T.weekEmpty : T.templateEmpty) : T.takeCountsResult(r.total, r.dishes)}</b></p>
+          ${r.noCard ? html`<p class="hint">${T.noCardNotPrinted(r.noCard)}</p>` : ''}
+          <p class="hint">${T.takeCountsFoot}</p>
+          <button type="button" class="btn primary block" data-action="tc-apply" ${empty ? html`disabled` : ''}>${T.apply}</button>
+        </div>`;
+    },
+    actions: {
+      src: (el, ev, ctl) => {
+        ctl.data.src = el.dataset.value;
+        ctl.render();
+      },
+      'tc-week': (el, ev, ctl) => {
+        ctl.data.week = addPeriods(ctl.data.week, Number(el.dataset.delta));
+        ctl.render();
+      },
+      'tc-apply': (el, ev, ctl) => {
+        const d = ctl.data;
+        const lists = d.src === 'week' ? getPeriodItems(app.state, d.week) : app.state.templates.find((t) => t.id === d.tpl)?.meals || [];
+        const r = countsFrom(lists);
+        const from = d.src === 'week' ? periodShort(d.week, ws()) : q(app.state.templates.find((t) => t.id === d.tpl).name);
+        ctl.close('ok');
+        setCounts(r.counts, T.takenFrom(from, r.total));
+      },
+    },
+    inputs: {
+      'tc-tpl': (el, ev, ctl, type) => {
+        if (type !== 'change') return;
+        ctl.data.tpl = el.value;
+        ctl.render();
+      },
+    },
+  });
 }
 
 export function render(route) {
@@ -128,16 +233,26 @@ export function render(route) {
   const empty = p.kind === 'overview' && isPeriodEmpty(app.state, p.overviewStart);
   const disabled = (p.kind === 'cards' && job.count === 0) || empty || !platform.canPrint();
   let summary;
-  if (p.kind === 'cards') summary = T.cardsSummary(job.count, pages);
+  let summary2 = '';
+  if (p.kind === 'cards') {
+    summary = job.count ? T.cardsSummary(job.count, pages) : T.zeroCards;
+    const dishesN = printable().filter((d) => p.counts[d.id] > 0).length;
+    summary2 = job.count ? T.cardsSummary2(dishesN, job.blanks.length) : T.zeroCardsWhy;
+    if (pages >= 4) summary2 += ' ' + T.manySheets(pages);
+  }
   else if (p.kind === 'raster') summary = T.rasterSummary;
   else summary = periodLabel(p.overviewStart, ws());
   const orient = job.orientation === 'portrait' ? T.a4port : T.a4land;
 
   const header = html`<div class="page-h"><h1 tabindex="-1">${T.printTitle}</h1>
-    <div class="spacer"></div><a class="btn ghost" href="#/mehr/anleitung">${ic('i-info', 's')}<span>${T.guideShort}</span></a></div>`;
+    <div class="spacer"></div><button type="button" class="btn ghost" data-action="guide" data-focus-key="guide">${ic('i-frage', 's')}<span>${T.guideBtn}</span></button></div>`;
   const opts = html`
     ${seg('kind', T.printWhat, [['raster', T.kindRaster], ['cards', T.kindCards], ['overview', T.kindOverview]], p.kind, 'kind')}
-    ${p.kind === 'raster' ? html`<p class="lead">${T.rasterText}</p>` : ''}
+    ${
+      p.kind === 'raster'
+        ? html`<p class="lead">${isDefaultWeekStart(ws()) ? T.rasterText : T.rasterTextWs(weekStartLabel(ws()))}</p><p class="note info">${ic('i-info', 's')}<span>${T.rasterNewHint}</span></p>`
+        : ''
+    }
     ${p.kind === 'cards' ? cardsOptions(p, job) : ''}
     ${
       p.kind === 'overview'
@@ -151,7 +266,7 @@ export function render(route) {
     }
     ${platform.canPrint() ? '' : html`<div class="banner error" role="alert">${ic('i-warn')}<p>${T.printUnavailable}</p></div>`}
     <div class="actionbar print-bar">
-      <span class="why sum" aria-live="polite">${summary}</span>
+      <span class="why sum" role="status"><b>${summary}</b>${summary2 ? html`<small>${summary2}</small>` : ''}</span>
       <button type="button" class="btn primary" data-action="print" ${disabled ? html`disabled` : ''} data-focus-key="print">${ic('i-drucken', 's')}${T.print}</button>
     </div>`;
   const preview = html`<section class="preview" aria-label="${T.preview}">
@@ -169,7 +284,10 @@ export function render(route) {
   return { header, main: html`<div class="print-layout"><div class="opts">${opts}</div>${preview}</div>` };
 }
 
+export const regions = { counts: () => countsList(pu()) };
+
 export function afterRender() {
+  autoGuide('print');
   const stage = document.querySelector('.pv-stage');
   const page = stage?.querySelector('.pv-page');
   if (!stage || !page) return;
@@ -186,6 +304,7 @@ export function afterRender() {
 }
 
 export const actions = {
+  guide: () => openGuide('print'),
   kind: (el) => {
     pu().kind = el.dataset.value;
     pu().sheet = 0;
@@ -200,34 +319,20 @@ export const actions = {
     requestRender();
   },
   all: (el) => {
-    const p = pu();
-    for (const d of printable()) p.counts[d.id] = Number(el.dataset.n);
+    const n = Number(el.dataset.n);
+    const next = {};
+    for (const d of printable()) next[d.id] = n;
+    app.ui.focusKey = el.dataset.focusKey;
+    setCounts(next, n ? T.allSet(1) : T.allSet(0));
+  },
+  'take-counts': () => openTakeCounts(),
+  filter: (el) => {
+    pu().filter = el.dataset.cat || null;
     requestRender();
-  },
-  'from-week': () => {
-    const p = pu();
-    setCountsFrom(getPeriodItems(app.state, app.ui.start));
-    void p;
-  },
-  'from-template': () => {
-    openDialog({
-      kind: 'dialog',
-      render: (ctl) => html`<h2 class="dlg-title" id="${ctl.titleId}" tabindex="-1">${T.fromTemplate}</h2>
-        <div class="rows">${app.state.templates.map((t) => html`<button type="button" class="row tpl" data-action="tpl" data-id="${t.id}"><span class="nm">${t.name}</span>${ic('i-chev-r', 's')}</button>`)}</div>
-        <div class="dlg-actions"><button type="button" class="btn tonal" data-action="dlg-close">${T.cancel}</button></div>`,
-      actions: {
-        tpl: (el, ev, ctl) => {
-          const t = app.state.templates.find((x) => x.id === el.dataset.id);
-          ctl.close('ok');
-          setCountsFrom(t.meals);
-        },
-      },
-    });
   },
   blanks: (el) => {
     const p = pu();
     p.blankCount = Math.max(1, Math.min(SHEET.perPage, p.blankCount + Number(el.dataset.delta)));
-    p.blanksOn = true;
     app.ui.focusKey = el.dataset.focusKey;
     requestRender();
   },
@@ -259,14 +364,26 @@ export const actions = {
   },
 };
 
-function setCountsFrom(lists) {
-  const p = pu();
-  for (const d of printable()) p.counts[d.id] = 0;
-  for (const l of lists) for (const id of l) if (id in p.counts || dishById(app.state, id)?.card != null) p.counts[id] = Math.min(MAX_COPIES, (p.counts[id] || 0) + 1);
-  requestRender();
-}
-
 export const inputs = {
+  count: (el, ev, type) => {
+    if (type !== 'change') return;
+    const v = el.value.trim() === '' ? 0 : Math.round(Number(el.value));
+    pu().counts[el.dataset.id] = Number.isFinite(v) ? Math.max(0, Math.min(MAX_COPIES, v)) : 0;
+    app.ui.focusKey = el.dataset.focusKey;
+    requestRender();
+  },
+  'blank-count': (el, ev, type) => {
+    if (type !== 'change') return;
+    const v = Math.round(Number(el.value));
+    pu().blankCount = Number.isFinite(v) ? Math.max(1, Math.min(SHEET.perPage, v)) : 6;
+    app.ui.focusKey = el.dataset.focusKey;
+    requestRender();
+  },
+  psearch: (el, ev, type, refresh) => {
+    if (type !== 'input') return;
+    pu().query = el.value;
+    refresh('counts');
+  },
   'blanks-on': (el, ev, type) => {
     if (type !== 'change') return;
     pu().blanksOn = el.checked;

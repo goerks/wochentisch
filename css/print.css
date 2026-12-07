@@ -79,6 +79,7 @@
   #print-root .pg { break-after: page; page-break-after: always; box-shadow: none !important; }
   #print-root .pg:last-child { break-after: auto; page-break-after: auto; }
 }
-.pg .r-start { font-size: 8pt; color: #333; }
-.pg .r-wrap { display: flex; align-items: center; justify-content: center; font-size: 6pt; color: #555; }
-.pg.ov .ov-note { font-size: 7pt; color: #444; }
+.pg .r-start { font-size: 9pt; display: flex; align-items: center; }
+.pg .r-cell.start { border-width: 0.8mm; }
+.pg .r-mark { display: flex; align-items: center; justify-content: center; font-size: 6.5pt; font-weight: 700; }
+.pg.ov .ov-note { font-size: 8pt; font-weight: 700; margin-bottom: 1.5mm; }

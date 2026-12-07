@@ -28,3 +28,6 @@ export function html(strings, ...vals) {
 
 /** Nur für vertrauenswürdige, intern erzeugte Strings (Marker-SVG, Druck-HTML aus print.js). */
 export const raw = (s) => new SafeHtml(String(s));
+
+/** Für innerHTML: nur Ergebnisse von html`…`/raw() werden als Markup übernommen, alles andere escaped. */
+export const toMarkup = (v) => (v instanceof SafeHtml ? v.s : esc(v ?? ''));

@@ -36,7 +36,8 @@ export function rasterPage(setting = DEFAULT_WEEK_START) {
   });
   h += `<div class="ab r-title" style="${at(R.title.x, R.title.y, R.title.w, R.title.h)}">${esc(T.pTitle)}</div>`;
   h += `<div class="ab r-week" style="${at(R.weekField.x, R.weekField.y, R.weekField.w, R.weekField.h)}">${esc(T.pWeekField)}</div>`;
-  if (custom) h += `<div class="ab r-start" style="${at(R.title.x, R.title.y + R.title.h, R.title.w, 4)}">${esc(T.pWeekStart(weekStartLabel(setting)))}</div>`;
+  // D-05: Zeile «Wochenbeginn: …» immer drucken
+  h += `<div class="ab r-start" style="${at(R.title.x, R.title.y + R.title.h, R.title.w, 4)}">${esc(T.pWeekStart(weekStartLabel(setting)))}</div>`;
   cols.forEach((wd, i) => {
     h += `<div class="ab r-day" style="${at(R.gridX + i * R.colW, R.headTop, R.colW, R.headH)}">${esc(DAYS[wd])}</div>`;
   });
@@ -46,10 +47,12 @@ export function rasterPage(setting = DEFAULT_WEEK_START) {
     for (let d = 0; d < 7; d++) {
       const x = R.gridX + d * R.colW + R.gap / 2;
       const w = R.colW - R.gap;
-      h += `<div class="ab r-cell" data-slot="${d}${m.key}" style="${at(x, top, w, R.rowH)}"></div>`;
-      if (custom && d === 0 && m.key === 'M' && setting.meal === 'A') {
-        h += `<div class="ab r-wrap" style="${at(x, top + R.rowH - 4.5, w, 4)}">${esc(T.pNextWeek)}</div>`;
-      }
+      // Start-/Ende-Feld (Variante A, design.md 7.2): Position 0 = Spalte 0 beim Beginn-Mahlzeit, Position 13 = davor
+      const isStart = custom && d === 0 && m.key === setting.meal;
+      const isEnd = custom && (setting.meal === 'A' ? d === 0 && m.key === 'M' : d === 6 && m.key === 'A');
+      h += `<div class="ab r-cell${isStart ? ' start' : ''}" data-slot="${d}${m.key}" style="${at(x, top, w, R.rowH)}"></div>`;
+      if (isStart) h += `<div class="ab r-mark" style="${at(x, top + R.rowH - 4.6, w, 4)}">${esc(T.pStart)}</div>`;
+      if (isEnd) h += `<div class="ab r-mark" style="${at(x, top + R.rowH - 4.6, w, 4)}">${esc(setting.meal === 'A' ? T.pEndNext(DAYS[setting.day]) : T.pEnd)}</div>`;
       for (const g of R.guides) {
         h += `<div class="ab r-guide" style="${at(x + R.guideInset, top + g, w - 2 * R.guideInset, 0)}"></div>`;
       }
@@ -135,12 +138,12 @@ export function weekOverviewPage(title, columns) {
     h += columns
       .map(
         (c) =>
-          `<td><div class="ov-cell" style="height:${O.rowH - 4}mm">${(c[m.key] || [])
+          `<td><div class="ov-cell" style="height:${O.rowH - 4}mm">${c['note' + m.key] ? `<div class="ov-note">${esc(c['note' + m.key])}</div>` : ''}${(c[m.key] || [])
             .map((d) => {
               const k = cat(d.cat);
               return `<div class="ov-d" style="border-top-color:${k.color};background:${k.tint}">${glyph(k.key)}<span>${esc(d.name)}</span></div>`;
             })
-            .join('')}${c['note' + m.key] ? `<div class="ov-note">${esc(c['note' + m.key])}</div>` : ''}</div></td>`,
+            .join('')}</div></td>`,
       )
       .join('');
     h += `</tr>`;

@@ -1,6 +1,7 @@
 // iCalendar-Export (RFC 5545) für eine Woche.
 // Zeiten werden rein arithmetisch berechnet (I-02): unabhängig von der Zeitzone des Geräts.
-import { isoWeek, isoWeekYear, isValidIsoDate, pad, parseIso } from './dates.js';
+import { isValidIsoDate, pad } from './dates.js';
+import { DEFAULT_WEEK_START, periodWeek } from './planweek.js';
 import { MEALS } from './layout.js';
 
 const TZ = [
@@ -73,10 +74,10 @@ export function validDuration(v) {
   return Number.isInteger(v) && v >= 5 && v <= 240;
 }
 
-/** Dateiname mit ISO-Woche und -Wochenjahr des Wochenbeginns (D-02): wochentisch-KW50-2026.ics */
-export function icsFileName(startIso) {
-  const d = parseIso(startIso);
-  return `wochentisch-KW${isoWeek(d)}-${isoWeekYear(d)}.ics`;
+/** Dateiname mit KW und ISO-Jahr der Planwoche (D-02, US-37 AK1/AK2): wochentisch-KW50-2026.ics */
+export function icsFileName(startIso, setting = DEFAULT_WEEK_START) {
+  const { week, year } = periodWeek(startIso, setting);
+  return `wochentisch-KW${week}-${year}.ics`;
 }
 
 /**

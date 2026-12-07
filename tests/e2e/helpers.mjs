@@ -157,11 +157,15 @@ export async function weekAction(page, name) {
   await d.getByRole('button', { name, exact: true }).click();
 }
 
+const VIEW = { Woche: 'woche', Gerichte: 'gerichte', Scannen: 'scannen', Drucken: 'drucken', Mehr: 'mehr' };
 export async function nav(page, name) {
   await page.getByRole('navigation', { name: 'Hauptbereiche' }).getByRole('link', { name, exact: true }).click();
+  await page.waitForSelector(`body[data-view="${VIEW[name]}"]`);
 }
 
 export async function heading1(page) {
+  await page.waitForTimeout(0);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
   return (await page.locator('h1').first().textContent()).trim();
 }
 
@@ -229,3 +233,43 @@ export async function chooseFile(page, buttonName, file) {
 }
 
 export const fixture = (n) => path.join(FIXTURES, n);
+
+/**
+ * Vorbedingung herstellen (S0 + Operationen), ohne Oberfläche. ops:
+ * ['add', date, meal, name] · ['template', name, start] · ['dish', name, cat] · ['blanks', n] · ['setting', key, value] · ['saveTemplate', name, start]
+ */
+export async function seedState(page, ops, prefs = { welcomeDone: true, installHintUntil: '2099-01-01', guidePrintSeen: true, guideScanSeen: true }) {
+  await page.evaluate(
+    async ({ ops, prefs }) => {
+      const model = await import('/js/model.js');
+      const St = await import('/js/store.js');
+      const s = model.sampleState();
+      const id = (n) => s.dishes.find((d) => d.name === n).id;
+      for (const [op, ...a] of ops) {
+        if (op === 'add') St.addToMeal(s, a[0], a[1], id(a[2]));
+        else if (op === 'template') St.applyTemplate(s, s.templates.find((t) => t.name === a[0]).id, a[1], 'replace');
+        else if (op === 'dish') St.createDish(s, { name: a[0], cat: a[1] });
+        else if (op === 'blanks') St.reserveBlanks(s, a[0]);
+        else if (op === 'setting') St.updateSettings(s, { [a[0]]: a[1] });
+        else if (op === 'saveTemplate') St.saveTemplate(s, a[0], St.getPeriodItems(s, a[1]));
+      }
+      localStorage.setItem('wochentisch:data', JSON.stringify(s));
+      localStorage.setItem('wochentisch:ui', JSON.stringify(prefs));
+    },
+    { ops, prefs },
+  );
+  await page.reload();
+  await page.waitForSelector('body[data-view]');
+}
+
+/** Namen aller belegten Felder der angezeigten Woche { 'Montag Mittag': [...] } */
+export async function weekContent(page) {
+  return page.evaluate(() => {
+    const out = {};
+    for (const f of document.querySelectorAll('[data-field]')) {
+      const names = [...f.querySelectorAll('li.chip .nm')].map((e) => (e.firstChild ? e.firstChild.textContent : e.textContent).trim());
+      if (names.length) out[f.getAttribute('aria-label')] = names;
+    }
+    return out;
+  });
+}

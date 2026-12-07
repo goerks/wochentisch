@@ -100,11 +100,12 @@ export function openDishPicker(opts) {
         <h2 id="${ctl.titleId}" tabindex="-1">${opts.title}</h2>
         <button type="button" class="btn ghost" data-action="dlg-close" data-result="done">${T.done}</button>
       </div>
+      ${opts.dateLine ? html`<p class="sheet-date">${opts.dateLine}</p>` : ''}
       ${opts.date ? html`<p class="sheet-sub" aria-live="polite" data-region="summary">${summary()}</p>` : ''}
       <div class="search">${ic('i-suche', 's')}<input type="search" aria-label="${T.search}" placeholder="${T.search}" data-input="search" data-focus-key="search" autocomplete="off" enterkeyhint="search" value="${ctl.data.query}"><button type="button" class="icon-btn clear" aria-label="${T.clearSearch}" data-action="clear-search">${ic('i-x', 's')}</button></div>
       <div data-region="pills">${filterPills(ctl.data.filter)}</div>
       <div class="list" data-region="list">${list(ctl)}</div>`,
-    regions: { list, summary: () => summary(), pills: (ctl) => filterPills(ctl.data.filter) },
+    regions: { list, summary: () => html`${summary()}`, pills: (ctl) => filterPills(ctl.data.filter) },
     inputs: {
       search: (el, ev, ctl, type) => {
         if (type !== 'input') return;

@@ -103,6 +103,8 @@ test('icsFileName mit ISO-Wochenjahr (D-02)', () => {
   assert.equal(icsFileName('2026-12-07'), 'wochentisch-KW50-2026.ics');
   assert.equal(icsFileName('2026-12-28'), 'wochentisch-KW53-2026.ics');
   assert.equal(icsFileName('2029-12-31'), 'wochentisch-KW1-2030.ics');
+  assert.equal(icsFileName('2026-12-25', { day: 4, meal: 'A' }), 'wochentisch-KW53-2026.ics');
+  assert.equal(icsFileName('2027-01-01', { day: 4, meal: 'A' }), 'wochentisch-KW1-2027.ics');
 });
 
 test('Sonderzeichen und XSS-Name werden nur escaped', () => {

@@ -1,6 +1,8 @@
 # Design: Wochentisch (Phase 1)
 
-Status: Entwurf 1.0 · Rolle: Design (UI/UX und Druck) · Grundlage: `docs/PROJEKT-BRIEF.md`, `docs/anforderungen.md`
+Status: Entwurf 1.1 · Rolle: Design (UI/UX und Druck) · Grundlage: `docs/PROJEKT-BRIEF.md`, `docs/anforderungen.md` (Version 1.1)
+
+Änderungen 1.1 (markiert «(ergänzt: …)»): Darstellung bei Wochenbeginn mitten am Tag, Entscheid DA-01 (§ 5.1.1, 7.2, 7.4); Anleitung Drucken und Scannen, US-40 (§ 5.9, 8.9); Anzahl Kärtchen pro Gericht, US-41 (§ 5.6, 8.6). Mockups dazu in `mockup-wochenbeginn.html`.
 
 Begleitdateien in `docs/design/`:
 
@@ -15,6 +17,15 @@ Begleitdateien in `docs/design/`:
 | `drucken-ipad.png` | Drucken: Kärtchen + leere Kärtchen mit Vorschau |
 | `erststart-iphone.png` | Willkommenshinweis und Installationshinweis |
 | `druck-raster.png`, `druck-kaertchen.png`, `druck-uebersicht.png` | Druckgestaltung Raster A4 quer, Kärtchen (4-fach vergrössert), Wochenübersicht |
+| `mockup-wochenbeginn.html` | Mockups 1.1 (ergänzt: Wochenbeginn, Druckanleitung, Mehrfachdruck). Über HTTP öffnen (`python3 -m http.server` im Projektordner, dann `/docs/design/mockup-wochenbeginn.html`); übernimmt Stile und Icons aus `mockup.html`, Druckseiten direkt aus `js/print.js` + `css/print.css`. |
+| `wochenbeginn-ipad-a.png` | DA-01, empfohlene Variante A: iPad-Raster, Wochenbeginn Freitag Abend, KW 50 · 4.–11. Dez. 2026 |
+| `wochenbeginn-ipad-varianten.png` | DA-01, verworfene Varianten B (8 Tagesspalten) und C (2 × 7 in Zeitfolge) |
+| `wochenbeginn-iphone-varianten.png` | DA-01, Listen: L1 (empfohlen, Anfang und Ende), L2, L3 |
+| `wochenbeginn-druck-a.png` | DA-01, Wochenraster A4 quer für Freitag Abend (Variante A, echte Geometrie aus `layout.js`) |
+| `wochenbeginn-druck-b.png`, `wochenbeginn-druck-c.png` | DA-01, verworfene Druckvarianten B und C mit Begründung im Bild |
+| `wochenbeginn-druck-uebersicht.png` | DA-01, Wochenübersicht A4 quer mit Datum, Start und Ende |
+| `drucken-mehrfach-ipad.png`, `drucken-mehrfach-iphone.png` | US-41: Kärtchen mit Anzahl pro Gericht (iPad; iPhone oben, Liste, Dialog «Anzahl übernehmen») |
+| `anleitung-drucken-iphone.png`, `anleitung-scannen-ipad.png` | US-40: Anleitungen als Sheet (iPhone) bzw. Dialog (iPad) |
 
 Marker in den Mockups sind Platzhaltermuster; die echten Codes liefert `js/markers.js`.
 Alle Beispieldaten stammen aus `js/store.js`.
@@ -286,6 +297,57 @@ Bei leerer Woche sind «In Kalender exportieren», «Als Vorlage speichern» und
 - **Vorlage anwenden**: Dialog «Vorlage anwenden», Liste der Vorlagen (Name, darunter «14 Felder belegt»); Antippen → bei nicht leerer Woche Frage im selben Dialog «KW 51 ist nicht leer.» mit «Ersetzen» / «Ergänzen» (und «Abbrechen»); bei leerer Woche sofort anwenden. Toast «Vorlage „Testwoche A“ angewendet» + «Rückgängig».
 - **In Kalender exportieren**: kein eigener Dialog; iOS-Teilen-Menü bzw. Download. Danach Toast «Kalenderdatei erstellt: wochentisch-KW50-2026.ics».
 
+### 5.1.1 Wochenbeginn mitten am Tag – Entscheid DA-01 (ergänzt: Wochenbeginn)
+
+Mockups: `wochenbeginn-ipad-a.png`, `wochenbeginn-ipad-varianten.png`, `wochenbeginn-iphone-varianten.png`, `wochenbeginn-druck-a.png`, `wochenbeginn-druck-b.png`, `wochenbeginn-druck-c.png`, `wochenbeginn-druck-uebersicht.png`. Beispiel überall: Wochenbeginn **Freitag Abend**, Planwoche KW 50 = Fr 4. Dez. Abend (Position 0) … Fr 11. Dez. Mittag (Position 13), Vorlage «Beispielwoche» angewendet, heute Mi 9. Dez.
+
+**Problem.** Beginnt die Woche mit dem Abendessen, liegen 8 Kalendertage im Fenster; der erste und der letzte Tag haben nur je eine Mahlzeit, und derselbe Wochentag (Freitag) kommt zweimal vor (Abend am Anfang, Mittag am Ende). Beginnt sie mit dem Mittagessen an einem anderen Tag als Montag, ist es nur eine Drehung der Spalten (7 volle Tage) – das ist unkritisch.
+
+**Geprüfte Varianten**
+
+| | Idee | Raster (iPad quer, Druck) | Ergebnis |
+|---|---|---|---|
+| **A** | 7 Spalten = Wochentage ab dem Beginntag (Fr … Do), Zeilen wie bisher Mittag oben, Abend unten. Die Spalte des Beginntags enthält unten den **Start** (Fr 4. Dez. Abend) und oben das **Ende** (Fr 11. Dez. Mittag, «Umlauf»). | Geometrie identisch mit dem Standard-Raster | **empfohlen** |
+| A′ | Wie A, aber Zeilen getauscht («Abend» oben, «Mittag» unten), damit die Lesereihenfolge spaltenweise stimmt. | Geht nur auf, wenn eine Spalte Abend von Tag d **und** Mittag von Tag d+1 enthält (Fr Abend / Sa Mittag, Sa Abend / So Mittag …). Dann gehört keine Spalte mehr zu einem Wochentag; Kopf «Fr/Sa» o. ä.; Mittag unten widerspricht dem Standard-Raster. | verworfen: Kinder finden «Samstag» in zwei Spalten |
+| B | 8 Tagesspalten (Fr 4. … Fr 11.), erste Spalte nur Abend, letzte nur Mittag, Rest-Halbfelder schraffiert. | Druck: 8 × 32,14 mm = 257 mm nötig, zwischen den Ruhezonen der Eckmarker stehen 235 mm (x 31–266) zur Verfügung → Feld 26,6 mm < Kärtchen 29 mm. Nach links/rechts ausweichen geht nicht (Ruhezonen, Abend-Zeile reicht bis y 182). App: Spalten 127 statt 146 px. | verworfen (passt nicht aufs Papier) |
+| C | Zeile 1 = Positionen 0–6, Zeile 2 = 7–13, jedes Feld beschriftet. | Mittag/Abend wechseln innerhalb der Zeilen; für Zeile 2 gibt es auf dem Papier keinen Platz für Köpfe (Lücke 2 mm) → nur 6-pt-Beschriftung im Feld; der Standard (Mo Mittag) sähe anders aus als bisher, ausser mit Sonderfall. | verworfen |
+
+**Bewertung** (++ sehr gut … −− schlecht)
+
+| Kriterium | A | A′ | B | C |
+|---|---|---|---|---|
+| Eindeutig: welches Datum / welche Mahlzeit | + (Start/Ende-Marken, Datum je Feld in der Umlauf-Spalte) | o | ++ | + |
+| Für Kinder erkennbar (gedrucktes Raster ohne Datum) | ++ (Spalte = Wochentag, Zeile = Mahlzeit, wie immer) | −− | – (gibt es nicht) | −− |
+| Platz (Kärtchenbreite, iPad ohne Scrollen) | ++ (unverändert 30,64 mm Feld, 0,8 mm Luft je Seite) | ++ | −− | ++ |
+| Scan-Robustheit | ++ (`cellAt()` und Feldgeometrie unverändert, nur Spalte → Wochentag verschoben) | ++ | −− | ++ |
+| Zeitliche Reihenfolge sichtbar | o (Start/Ende markiert; sonst Tag für Tag) | ++ | ++ | ++ |
+| Standard Mo Mittag wie bisher | ++ (identisch) | + | ++ | – |
+
+**Entscheid:** Variante **A** für alle Raster-Darstellungen (iPad quer, gedrucktes Wochenraster, Wochenübersicht, «Erkannte Woche» in der Prüfansicht, Vorlagen-Vorschau). Für die **Listen** (iPhone, iPad hoch) die zeitliche Darstellung **L1** (Tageskarten nach Kalenderdatum), weil eine Liste von oben nach unten gelesen wird und dort die Halbtage ohne Platzproblem darstellbar sind. Begründung: Für das Legen der Kärtchen zählt nur «Wochentag × Mahlzeit», und diese Kombination kommt pro Planwoche genau einmal vor – darum stimmt in A das Feld «Freitag Mittag» immer, egal ob man es als «diesen» oder «nächsten» Freitag versteht. Die Geometrie bleibt exakt die des bisherigen Rasters (NFR-09), und bei Montag Mittag ist A identisch mit dem Bisherigen. Die Daten liefert schon `gridCells()` / `periodDays()` aus `js/planweek.js`.
+
+**Regeln für Variante A (alle Raster)**
+- Spalten beginnen beim Wochentag des Wochenbeginns (`columnWeekdays()`); Zeilen immer Mittag oben, Abend unten.
+- Nur wenn der Wochenbeginn ein **Abend** ist, gibt es die **Umlauf-Spalte** (Spalte 0): unten das erste Feld (Position 0), oben das letzte (Position 13).
+- **Start-Marke** am Feld Position 0, **Ende-Marke** am Feld Position 13 – bei *jedem* Wochenbeginn ausser Montag Mittag (dort bleibt alles wie bisher, ohne Marken). Bildschirm: Pille oben im Feld – Start: Fläche `--text`, Schrift `--surface`, gefülltes Dreieck ▶, «Start · 4. Dez.»; Ende: Kontur 1,5 px `--text`, gefülltes Quadrat ■, «Ende · 11. Dez.». Keine Akzentfarbe (die gehört «Heute»).
+- Kopf der Umlauf-Spalte: «Freitag» und darunter «4. + 11. Dez.»; die Kopfzelle wird nie als Ganzes «Heute» eingefärbt, auch wenn eines der beiden Daten heute ist – dann trägt nur das betroffene Feld den Heute-Rand und in der Pille «Heute · 11. Dez.» statt des Datums (US-37 AK4).
+- Feld-Namen unverändert («Freitag Mittag», «Hinzufügen: Freitag Abend»); das Datum der Pille ist per `aria-describedby` am Feld zugänglich (4.8). DOM-Reihenfolge im Raster = **Positionsreihenfolge 0–13** (Fr Abend, Sa Mittag, … Do Abend, Fr Mittag), damit VoiceOver chronologisch liest; die Darstellung legt `grid-column`/`grid-row` fest. (Bei Montag Mittag ergibt das die bisherige tagweise Reihenfolge.)
+
+**Liste L1 (iPhone, iPad hoch)**
+- Tageskarten nach Kalenderdatum, 7 oder 8 Karten (`periodDays()`).
+- Erste Karte bei Beginn Abend: Kopf «Freitag 4. Dez.» mit Start-Pille rechts; statt eines Mittag-Feldes eine Hinweiszeile ohne Rahmen und ohne «Hinzufügen» (`i-info`, sm, `--text-2`): «Mittag gehört zur Vorwoche (KW 49)». Letzte Karte: Ende-Pille, Hinweis «Abend gehört zur nächsten Woche (KW 51)». So wirkt die fehlende Mahlzeit nicht wie ein leeres Feld (US-37 AK5).
+- Bei Beginn Mittag an einem anderen Tag: 7 Karten ab diesem Tag, Start-Pille auf der ersten, Ende-Pille auf der letzten Karte; keine Hinweiszeilen.
+- Heute: wie bisher (Rand + Badge); am Umbruchtag trägt die Karte des heutigen Tages Badge «Heute» und die Start- bzw. Ende-Pille.
+- iPad hoch (zwei Spalten Mittag | Abend): Bei Halbtagen steht die Hinweiszeile in der fehlenden Spalte, gleiche Höhe wie ein Etikett, damit Abend immer rechts bleibt.
+
+**Verworfene Listen-Varianten** (`wochenbeginn-iphone-varianten.png`): L2 (Karten wie Rasterspalten – Freitag-Karte mit zwei Daten, Mittag 11. vor Abend 4.; widerspricht der Leserichtung einer Liste), L3 (14 nummerierte Mahlzeiten ohne Tagesgruppen – eindeutig, aber doppelt so lang und anders als der Standard).
+
+**Weitere Orte**
+- *Kopfzeile:* unverändert «KW 50 · 4.–11. Dez. 2026» (US-37).
+- *Gericht-Auswahl:* Titel «Freitag Mittag», darunter das Datum «11. Dez.» (US-03 AK1) und bei Position 0/13 zusätzlich «· Start» bzw. «· Ende».
+- *Vorlagen-Vorschau:* Variante A ohne Datum; Pillen nur «Start» / «Ende».
+- *Prüfansicht «Erkannte Woche»:* Tabelle wie bisher Zeilen = Rasterspalten (wie das fotografierte Blatt), Zeilenkopf Wochentag; jedes Feld hat oben eine Zeile mit Datum und Mahlzeit der Ziel-Planwoche («Fr 4. Dez. Abend», US-39 AK3), die Umlauf-Zeile zusätzlich Start/Ende. Über der Tabelle die Spanne «KW 50 · Fr 4. Dez. Abend – Fr 11. Dez. Mittag». Hinweis bei abweichend gedrucktem Raster (US-39 AK4) als Hinweisbanner (Info) über der Ziel-Auswahl.
+- *Druck:* siehe 7.2 (Raster) und 7.4 (Wochenübersicht).
+
 ### 5.2 Gericht-Auswahl (Sheet)
 
 Mockups: `auswahl-iphone.png`, `auswahl-neu-iphone.png`.
@@ -326,7 +388,7 @@ Mockup Prüfansicht: `scannen-pruefen-ipad.png`. Ablauf: **Anleitung → Fortsch
 
 **A Anleitung (Start)**
 - `h1` «Scannen», Satz «Fotografiere das gelegte Wochenraster. Die App erkennt die Kärtchen.»
-- Drei nummerierte Schritte mit kleinen Strichillustrationen: 1 «Raster flach hinlegen, gut beleuchtet, ohne Spiegelungen.» 2 «Von oben fotografieren – alle vier Ecken-Codes müssen sichtbar sein.» 3 «Ergebnis prüfen und übernehmen.»
+- Drei nummerierte Schritte mit kleinen Strichillustrationen: 1 «Raster flach hinlegen, gut beleuchtet, ohne Spiegelungen.» 2 «Von oben fotografieren – alle vier Ecken-Codes müssen sichtbar sein.» 3 «Ergebnis prüfen und übernehmen.» Diese Kurzfassung bleibt; die vollständige «Anleitung Scannen» öffnet sich beim ersten Besuch automatisch und danach über den Knopf «Anleitung» rechts im Seitenkopf (§ 5.9). (ergänzt: Druckanleitung)
 - Knöpfe: «Foto aufnehmen» (primär, `i-kamera`; `<input type="file" accept="image/*" capture="environment">`), «Aus Fotos wählen» (sekundär, `i-fotos`; ohne `capture`). Beide in voller Breite auf dem iPhone, nebeneinander (max. 720 px) auf dem iPad.
 - Fussnote: «Das Foto bleibt auf diesem Gerät und wird nicht gespeichert.» Link «Noch kein Raster? Zum Drucken» → `#/drucken/raster`.
 
@@ -339,6 +401,7 @@ Mockup Prüfansicht: `scannen-pruefen-ipad.png`. Ablauf: **Anleitung → Fortsch
 - Fehlerbanner (6.8) `role="alert"`, Titel = erster Satz der Meldung (8.5), Text = Lösungshinweis.
 - Bei fehlenden Ecken zusätzlich eine **Ecken-Skizze**: Rechteck mit den vier Ecken; gefundene mit Haken (`--success`), fehlende mit Kreuz (`--danger`) und Beschriftung «fehlt». Damit ist ohne Lesen klar, wo das Problem liegt.
 - Knöpfe «Neues Foto» (primär, öffnet direkt die Auswahl wie zuletzt benutzt: Kamera oder Fotos) und «Abbrechen».
+- Zusätzlich Textknopf «Tipps fürs Foto» (`i-info`) unter den Knöpfen: öffnet die «Anleitung Scannen» (US-40 AK2). Bewusst nicht «Anleitung» genannt, damit der Name nicht mit dem Kopfknopf «Anleitung» kollidiert. (ergänzt: Druckanleitung)
 
 **D Prüfansicht** (US-23–25)
 - *iPad quer:* zwei Spalten – links das **Foto mit Overlay** (Fläche `#2B2824`, Bild eingepasst, Doppeltippen/Zwei-Finger-Zoom), unten eine Legende; rechts ein 440 px breites Panel, das scrollt, mit fester Aktionsleiste unten.
@@ -363,14 +426,22 @@ Mockup Prüfansicht: `scannen-pruefen-ipad.png`. Ablauf: **Anleitung → Fortsch
 
 Mockup: `drucken-ipad.png`; Druckseiten: `druck-raster.png`, `druck-kaertchen.png`, `druck-uebersicht.png`.
 
-- **Wahl der Art:** Segmented Control (Radiogruppe «Was drucken?») mit **«Wochenraster» · «Kärtchen» · «Wochenübersicht»**. Leere Kärtchen gehören zu «Kärtchen», weil sie auf denselben Bögen gedruckt werden (US-18 AK5); wer nur leere Kärtchen will, wählt bei Gerichte «Keine (nur leere Kärtchen)».
+- **Wahl der Art:** Segmented Control (Radiogruppe «Was drucken?») mit **«Wochenraster» · «Kärtchen» · «Wochenübersicht»**. Leere Kärtchen gehören zu «Kärtchen», weil sie auf denselben Bögen gedruckt werden (US-18 AK5); wer nur leere Kärtchen will, wählt «Alle auf 0» und hakt «Leere Kärtchen» an (geändert: Mehrfachdruck).
 - **Wochenraster:** Text «Ein Blatt A4 quer. Darauf legt ihr die Kärtchen und fotografiert es danach.» Keine Optionen. Zusammenfassung «1 Blatt A4 quer».
-- **Kärtchen:**
-  - Gruppe «Gerichte» (Radiogruppe): «Alle Gerichte» (Anzahl rechts), «Gerichte der angezeigten Woche» (Anzahl der verschiedenen Gerichte; deaktiviert mit «0», wenn die Woche leer ist), «Selbst auswählen …» (öffnet Sheet mit Checkboxliste, Suche, Kategoriegruppen mit «Alle in Hauptgericht»; Gerichte «ohne Nr.» deaktiviert mit Zusatz «ohne Nr. – nicht druckbar»), «Keine (nur leere Kärtchen)».
-  - «Kopien pro Gericht» mit Stepper (− 1 +, 1–10; Knöpfe «Weniger Kopien» / «Mehr Kopien»).
-  - Checkbox «Leere Kärtchen» mit Stepper Anzahl (1–108, Vorgabe 6; «Weniger leere Kärtchen» / «Mehr leere Kärtchen»). Hinweis darunter: «Für die leeren Kärtchen werden beim Drucken die Nummern 36–41 reserviert. Beim ersten Scan fragt die App nach dem Namen.» Nach dem Drucken: «Reserviert: Nr. 36–41».
-  - Zusammenfassung links neben «Drucken»: «42 Kärtchen auf 1 Bogen» (Plural «Bögen»).
-- **Wochenübersicht:** Zeile mit Wochenwähler (‹ KW 50 · 7.–13. Dez. 2026 ›, Vorgabe angezeigte Woche). Leere Woche: Hinweis «Diese Woche ist noch leer.» und «Drucken» deaktiviert.
+- **Kärtchen – Anzahl pro Gericht** (geändert: Mehrfachdruck; ersetzt die Radiogruppe «Gerichte», das Sheet «Selbst auswählen …» und den globalen Stepper «Kopien pro Gericht»). Mockups `drucken-mehrfach-ipad.png`, `drucken-mehrfach-iphone.png`.
+  - **Komfortleiste** oben: zwei gleich breite sekundäre Knöpfe «Alle auf 1» · «Alle auf 0», darunter in voller Breite «Anzahl aus Woche oder Vorlage übernehmen» (`i-vorlage`). Alle drei wirken auf **alle druckbaren Gerichte**, auch wenn Suche oder Filter einen Teil ausblenden; ist ein Filter aktiv, steht darunter «Gilt für alle Gerichte, auch ausgeblendete.» (xs, `--text-2`). Jede der drei Aktionen zeigt danach einen Toast mit «Rückgängig» (die Anzahlen sind Handarbeit): «Alle auf 1 gesetzt» / «Alle auf 0 gesetzt» / «Anzahl aus KW 50 übernommen: 26 Kärtchen» bzw. «… aus „Beispielwoche“ …».
+  - **Leere Kärtchen** (eine Zeile, Karte): Checkbox «Leere Kärtchen» + Stepper (1–108, Vorgabe 6; «Weniger leere Kärtchen» / «Mehr leere Kärtchen», Zahlenfeld «Anzahl leere Kärtchen»); Stepper deaktiviert, solange die Checkbox aus ist. Reservierungs-Hinweis wie bisher darunter, nur wenn angehakt. Steht vor der Gerichteliste, weil die Liste lang ist.
+  - **Suche und Filter:** Suchfeld «Gericht suchen» (wie US-12) und Kategorie-Pillen «Alle», «Hauptgericht», … (Einfachauswahl, `aria-pressed`, wie 5.2). Sie blenden nur Zeilen aus, ändern keine Anzahl.
+  - **Liste** (gruppiert wie 5.3, innerhalb alphabetisch): Abschnittskopf mit Symbol, Kategoriename in `--cat-text`, rechts «16 Gerichte · 10 Kärtchen» (live). Zeile ≥ 52 px: Farbstreifen 6 px · Name (base, umbrechend) mit «Nr. 16» darunter (xs) · **Stepper** rechts: «−» (44 × 40, Name «Reis weniger») · Zahlenfeld 40 × 36 (`<input type="number" inputmode="numeric" min="0" max="20">`, Rolle `spinbutton`, Name «Anzahl Reis») · «+» («Reis mehr»). Bei 0 ist «−» deaktiviert, bei 20 «+». Zustände ohne nur Farbe: Anzahl 0 → Name und Zahl in `--text-2`, Streifen 35 % Deckkraft; Anzahl ≥ 2 → Zahlenfeld mit 2-px-Akzentrand (die Zahl selbst sagt es). Direkteingabe: Werte ausserhalb 0–20 werden beim Verlassen auf die Grenze gesetzt, leer → 0; Pfeiltasten hoch/runter ändern um 1 (native `spinbutton`).
+  - **Gerichte «ohne Nr.»:** Zeile deaktiviert (`aria-disabled`), statt Stepper Text «ohne Nr. – nicht druckbar» (US-17 AK5).
+  - **Vorgabe beim Öffnen** des Bereichs: alle druckbaren Gerichte 1, leere Kärtchen aus. Die Anzahlen bleiben erhalten, solange die App offen ist (Wechsel zwischen Druckarten und Bereichen), werden aber nicht gespeichert (US-41 AK2).
+  - **Zusammenfassung** (live, `role="status"`, Ansage für VoiceOver 600 ms nach der letzten Änderung, damit schnelles Tippen auf «+» nicht jede Zahl vorliest): Zeile 1 fett «27 Kärtchen auf 1 Bogen» (Plural «Bögen»; exakt diese Form, Tests), Zeile 2 `--text-2` «23 Gerichte · 0 leere». Bei 0: «0 Kärtchen», «Drucken» deaktiviert (`aria-disabled`, Begründung «Stelle bei mindestens einem Gericht eine Anzahl ein.»). Ab 4 Bögen zusätzlich Warnhinweis «Das sind 5 Bögen. Prüfe die Anzahlen vor dem Drucken.»
+  - **Druckreihenfolge:** Gerichte nach Kärtchen-Nummer, alle Exemplare eines Gerichts direkt hintereinander (nebeneinander auf dem Bogen, US-41 AK6), danach die leeren Kärtchen.
+  - **Dialog «Anzahl übernehmen»** (iPhone Sheet, iPad Dialog 480 px; `drucken-mehrfach-iphone.png` rechts): Kopf «Abbrechen» | Titel «Anzahl übernehmen». Satz «Jedes Gericht bekommt so viele Kärtchen, wie es dort vorkommt. Alle anderen Gerichte kommen auf 0.» Segmented Control «Woche» (Vorgabe) / «Vorlage». *Woche:* Planwochen-Wähler ‹ «KW 50 · 7.–13. Dez. 2026» › (Vorgabe angezeigte Woche, ±52 Wochen, Namen «Vorherige Woche»/«Nächste Woche» wie in der Woche), darunter «14 Felder belegt · 26 Einträge». *Vorlage:* Radioliste der Vorlagen mit «14 Felder belegt · 26 Einträge». Ergebniszeile (fett, live) «Ergibt 26 Kärtchen für 23 Gerichte.»; Fussnote «Deine bisherigen Anzahlen werden ersetzt. Leere Kärtchen bleiben, wie sie sind.» Enthält die Auswahl Gerichte «ohne Nr.»: «1 Gericht ohne Nr. wird nicht gedruckt.» Knopf «Übernehmen» (primär, unten volle Breite); deaktiviert bei 0 Einträgen mit «Diese Woche ist noch leer.» bzw. «Diese Vorlage ist leer.» Gezählt wird jeder Eintrag in allen 14 Feldern (US-41 AK3).
+  - *iPad quer:* linke Spalte 470 px (Art, Komfortleiste, Suche, Pillen, Liste scrollt in einer Karte, Leere Kärtchen, Zusammenfassung + «Drucken» unten fest), rechts Vorschau und darunter der Druckgrössen-Hinweis. *iPad hoch:* eine Spalte max. 720 px, Vorschau unter der Liste, Leiste mit Zusammenfassung + «Drucken» unten fixiert. *iPhone:* eine Spalte, die Seite scrollt; Leiste mit Zusammenfassung + «Drucken» über der Tab-Leiste fixiert; Vorschau (280 px, «Vorschau vergrössern») am Ende der Seite.
+- **Wochenübersicht:** Zeile mit Wochenwähler (‹ KW 50 · 7.–13. Dez. 2026 ›, Vorgabe angezeigte Woche; Planwochen nach Wochenbeginn, ergänzt: Wochenbeginn). Leere Woche: Hinweis «Diese Woche ist noch leer.» und «Drucken» deaktiviert.
+- **Wochenraster bei abweichendem Wochenbeginn** (ergänzt: Wochenbeginn): Text unter der Art «Ein Blatt A4 quer für den Wochenbeginn Freitag Abend.» und Info «Druck ein neues Raster, wenn du den Wochenbeginn änderst.» (immer sichtbar, nicht nur nach einer Änderung).
+- **Seitenkopf:** rechts Textknopf «Anleitung» (`i-frage`), öffnet «Anleitung Drucken» (§ 5.9). (ergänzt: Druckanleitung)
 - **Druckgrössen-Hinweis** (immer sichtbar bei Raster und Kärtchen, Warnstil): «**Druckgrösse 100 %, nicht anpassen.** Im Druckdialog «Tatsächliche Grösse» wählen. Danach die 100-mm-Linie mit einem Lineal prüfen.» Bei Wochenübersicht nicht nötig.
 - **Vorschau:** `<section aria-label="Vorschau">`, immer sichtbar, zeigt die echte Druckseite (dasselbe HTML aus `js/print.js`), mit `transform: scale()` eingepasst, Grund `--surface-sunken`, Blatt mit leichtem Schatten. Bei mehreren Bögen oben rechts «Bogen 1 von 2» mit Pfeilen («Vorheriger Bogen», «Nächster Bogen»).
 - **«Drucken»** (primär, `i-drucken`): reserviert ggf. die leeren Nummern, rendert die Druckseiten in `#print-root` und ruft `window.print()` auf. Danach Toast «Reserviert: Nr. 36–41» (nur bei leeren Kärtchen).
@@ -382,7 +453,7 @@ Mockup: `drucken-ipad.png`; Druckseiten: `druck-raster.png`, `druck-kaertchen.pn
 Gruppierte Liste (iOS-Stil, Abschnittsetiketten in Grossbuchstaben), iPad max. 720 px zentriert.
 
 1. **KALENDER**: Felder «Mittag» (`type="time"`, Vorgabe 12:00), «Abend» (18:30), «Dauer» (Zahl, Einheit «Minuten», 5–240), «Kalendername» (1–40 Zeichen). Gespeichert wird bei `change`, wenn gültig; kurz «Gespeichert» (`aria-live`) neben dem Feld. Ungültig: Feld mit 2-px-`--danger`-Rand, Fehlertext darunter mit `i-warn`, `aria-invalid`, `aria-describedby`; der gespeicherte Wert bleibt.
-2. **PLANUNG**: Zeile «Vorlagen» (→ `#/vorlagen`, rechts Anzahl).
+2. **PLANUNG**: Zeile «Vorlagen» (→ `#/vorlagen`, rechts Anzahl). Zeile «Wochenbeginn» (Knopf, rechts aktueller Wert «Freitag Abend», `i-chev-r`; ergänzt: Wochenbeginn) öffnet Sheet/Dialog «Wochenbeginn»: Radiogruppe «Wochenbeginn Wochentag» (7 Zeilen Montag … Sonntag, 44 px) und Segmented Control «Wochenbeginn Mahlzeit» (Mittag | Abend), darunter die Vorschau als `role="status"`-Karte «Deine Woche: Fr Abend – Fr Mittag» mit einer Mini-Zeile aus 14 Punkten (erster Punkt ▶, letzter ■) als Bild der Spanne (dekorativ). Gespeichert wird bei jeder Wahl; «Gespeichert» kurz neben dem Titel; nach einer Änderung Hinweisbanner (Info) mit dem Text aus US-36 AK4 und Textknopf «Neues Wochenraster drucken» (→ `#/drucken/raster`).
 3. **DATEN**: «Daten exportieren» (`i-export`), «Daten importieren» (`i-import`), «Alle Daten löschen» (`i-leeren`, `--danger`). Darunter Fussnote: «Sichere regelmässig – iOS kann Website-Daten löschen, wenn die App länger nicht benutzt wird.» und «Zuletzt exportiert: 2. Dez. 2026» bzw. «Noch nie exportiert».
 4. **APP**: «Zum Home-Bildschirm» (`i-home`; nur wenn nicht installiert; öffnet Sheet mit 3 Schritten: «1 Unten in Safari auf Teilen [Symbol] tippen. 2 «Zum Home-Bildschirm» wählen. 3 «Hinzufügen» tippen.»), «Datenschutz» (`i-schloss`), «Über Wochentisch & Lizenzen» (`i-frage`). Fusszeile «Version 1.0.0».
 
@@ -407,6 +478,17 @@ Mockup: `erststart-iphone.png`.
 - **Willkommenskarte** (US-32 AK2) über der Tagesliste bzw. über dem Raster (iPad quer: als Dialog 480 px zentriert, damit das Raster nicht verschoben wird): `h2` «Willkommen bei Wochentisch», Satz, zwei Wege mit Symbol (`i-woche`: «Direkt hier in der App», `i-scannen`: «Mit Kärtchen auf Papier»), Satz zu Beispieldaten, Knopf «Los geht’s» (primär) und Schliessknopf «Willkommen schliessen». Beide schliessen dauerhaft.
 - **Installationshinweis** (US-33): schwebende Karte über der Tab-Leiste, nur in Safari ohne `display-mode: standalone`: `i-home`, Text «Als App installieren: unten auf Teilen [i-teilen] tippen, dann «Zum Home-Bildschirm».», Schliessknopf «Installationshinweis schliessen» (30 Tage Ruhe). iPad: Teilen-Knopf ist oben – Text dort «oben auf Teilen». Erscheint erst, wenn der Willkommenshinweis geschlossen ist (nie zwei Hinweise gleichzeitig).
 - **Update-Hinweis** (US-34 AK2): Banner oben unter der Kopfzeile, Infostil: «Neue Version verfügbar.» Knopf «Neu laden».
+
+### 5.9 Anleitung Drucken und Anleitung Scannen (ergänzt: Druckanleitung)
+
+Mockups: `anleitung-drucken-iphone.png`, `anleitung-scannen-ipad.png`. Texte: § 8.9.
+
+- **Form:** `<dialog>` mit `showModal()`, Name = sichtbarer Titel «Anleitung Drucken» bzw. «Anleitung Scannen». iPhone: Sheet (6.4), iPad: zentrierter Dialog 560 px, Inhalt scrollt, Kopf fest.
+- **Aufbau:** Titel · Schliessknopf oben rechts (Symbol `i-x`, Name «Anleitung schliessen») · ein Einleitungssatz · nummerierte Schritte als `<ol>` (Nummer im 30-px-Kreis `--accent-soft`, fetter Kurztitel, darunter 1–2 Sätze in `--text-2`) · abgesetzter Kasten «… (freiwillig)» (`--surface-2`, `<section>` mit eigenem Titel) für Tipps · Fussleiste mit primärem Knopf «Alles klar» (schliesst ebenfalls; anderer Name, damit «Anleitung schliessen» eindeutig bleibt).
+- **Erstes Mal:** Beim ersten Öffnen des Bereichs «Drucken» bzw. «Scannen» öffnet sich die Anleitung nach dem Rendern automatisch (ohne Animation bei reduzierter Bewegung). Schliessen (Knopf, «Alles klar», Escape) setzt den Merker des Bereichs (`prefs`, nicht im Datenexport; «Alle Daten löschen» setzt zurück). Erscheint gleichzeitig der Willkommens- oder Installationshinweis, hat die Anleitung Vorrang; die anderen warten.
+- **Danach:** Knopf «Anleitung» (Textknopf, `i-frage`) rechts im Seitenkopf beider Bereiche, auf allen Geräten sichtbar beschriftet. In Fehlermeldungen der Erkennung zusätzlich «Tipps fürs Foto» (5.5 C).
+- **Fokus:** beim Öffnen auf den Titel; beim Schliessen auf den Knopf «Anleitung» – auch beim automatischen Öffnen (dann gibt es kein auslösendes Element; F4 erwartet den Fokus dort). Aus «Tipps fürs Foto» geöffnet: zurück auf «Tipps fürs Foto».
+- **Offline:** reine Texte und Inline-SVG, keine Bilder aus dem Netz. Optionale Strichillustrationen (wie 5.5 A) mit `alt`/`aria-label`, z. B. «Kärtchen liegen untereinander in einem Feld».
 
 ---
 
@@ -532,6 +614,19 @@ Grundsätze:
 | Legende | 8 pt; pro Kategorie Mini-Kärtchen 6 × 3 mm (Tönung + 1 mm Streifen oben) + Symbol 3 mm + Name; rechts fett «Kärtchen ins Feld legen · Foto in der App importieren» |
 | Kontrolllinie | Box (51\|197) – Linie x 51–151, 2 mm hoch; Text 8 pt «100 mm – mit Lineal prüfen (Druckgrösse 100 %)»; endet vor y 200 (≥ 10 mm Rand) |
 
+**Raster für einen anderen Wochenbeginn (Variante A, DA-01; `wochenbeginn-druck-a.png`)** (ergänzt: Wochenbeginn) – Masse, Felder, Legehilfen, Marker und Legende unverändert; nur:
+
+| Element | Gestaltung |
+|---|---|
+| Tagesnamen | ab dem Wochentag des Beginns (`columnWeekdays()`), z. B. Freitag … Donnerstag; ohne Datum (wiederverwendbar, US-39 AK1) |
+| «Wochenbeginn: Freitag Abend» | 9 pt, 400, Box (31\|23) 120 × 4 mm unter dem Titel; nur bei abweichendem Wochenbeginn (bei Montag Mittag entfällt die Zeile, damit das Blatt exakt wie bisher aussieht – F4 prüft den Text dort trotzdem: **offener Punkt D-05**) |
+| Start-Feld (Position 0) | Rahmen 0,8 mm statt 0,3 mm; unten im Feld (Streifen 4 mm ab 4,6 mm über der Feldunterkante, unterhalb des 4. Kärtchenplatzes, der bei 66 mm endet) «▶ Start der Woche», 6,5 pt 700, zentriert |
+| Ende-Feld (Position 13) | normaler Rahmen; unten im Feld «■ Ende · Freitag danach» (bei Beginn Abend: der Freitag eine Woche später) bzw. «■ Ende der Woche» (bei Beginn Mittag, wo Position 13 einfach der letzte Abend ist), 6,5 pt 700 |
+| bisheriger Text `pNextWeek` «Mittag der Folgewoche» | ersetzt durch die Ende-Marke (eine Aussage statt zwei) |
+| Maschinenlesbarer Wochenbeginn (O-11) | Platz-Reserve **x 206–266, y 24–29** (unter «Woche vom»): ausserhalb aller Felder, Tagesköpfe ab y 31, ≥ 3 mm zur Ruhezone des Markers 241 (Box bis x 269 → Reserve endet x 266). Reicht für zwei 5-mm-Codes oder einen Strichcode; für 10-mm-Codes (wie Kärtchen) wäre der Kopf zu niedrig → Architektur entscheidet, ggf. Titelzeile verkleinern. Im Mockup gestrichelt angedeutet, wird nicht gedruckt. |
+
+Text im Feld stört die Erkennung nicht (es wird nur nach Markern gesucht, `cellAt()` nutzt Koordinaten); ein Kärtchen, das den Text verdeckt, ist ebenfalls unkritisch.
+
 ### 7.3 Kärtchen-Bogen A4 hoch (`druck-kaertchen.png`)
 
 | Element | Gestaltung |
@@ -557,6 +652,7 @@ Grundsätze:
 | Mehr als 4 Gerichte | Schrift pro Feld schrittweise 9 → 8 → 7 pt (min. 7 pt), Innenabstände halbiert; Blatt bleibt einseitig (Zeilenhöhe fix ≈ 70 mm) |
 | Kontrolllinie | (14\|197), nur «100 mm» |
 | Keine Marker | ✓ |
+| Abweichender Wochenbeginn (ergänzt: Wochenbeginn; `wochenbeginn-druck-uebersicht.png`) | Variante A wie das Raster: Spalten ab dem Beginntag, Kopf mit Datum; Umlauf-Spalte «Freitag» / «4. + 11. Dez.». In den Feldern Position 0 und 13 oben eine Zeile 8 pt 700 «▶ Start · Fr 4. Dez.» bzw. «■ Ende · Fr 11. Dez.» (vor den Gerichten, `noteM`/`noteA` von `weekOverviewPage()` an den Anfang des Feldes stellen). Titel = Wochenbezeichnung nach US-37. |
 
 ---
 
@@ -592,6 +688,7 @@ Ton: Du-Form, kurz, freundlich, konkret. Kein Eszett (U+00DF), Anführungszeiche
 | Vorlage anwenden | Titel: Vorlage anwenden · 14 Felder belegt · KW 51 ist nicht leer. · [Ersetzen] [Ergänzen] · Toast: Vorlage „Testwoche A“ angewendet · [Rückgängig] |
 | Kalender | Kalenderdatei erstellt: wochentisch-KW50-2026.ics · Fehler: Die Kalenderdatei konnte nicht geteilt werden. Sie wurde stattdessen heruntergeladen. |
 | Rückgängig erledigt | Rückgängig gemacht |
+| Wochenbeginn (ergänzt: Wochenbeginn) | Start · 4. Dez. · Ende · 11. Dez. · Heute · 11. Dez. · Kopf Umlauf-Spalte: Freitag 4. + 11. Dez. · Liste: Mittag gehört zur Vorwoche (KW 49) · Abend gehört zur nächsten Woche (KW 51) |
 
 ### 8.3 Gericht-Auswahl
 
@@ -644,6 +741,7 @@ Ton: Du-Form, kurz, freundlich, konkret. Kein Eszett (U+00DF), Anführungszeiche
 | Keine Kärtchen | Keine Kärtchen im Raster erkannt. Liegen die Kärtchen mit dem Code nach oben in den Feldern? |
 | Zu klein (R-04) | Die Codes sind zu klein im Bild. Geh näher heran, sodass das Raster fast das ganze Foto füllt. |
 | Ecken-Skizze | gefunden · fehlt |
+| Hilfe (ergänzt: Druckanleitung) | [Anleitung] im Kopf · [Tipps fürs Foto] in jeder Fehlermeldung |
 | Prüfansicht | Erkannten Plan prüfen · 12 Kärtchen erkannt, davon 2 neu zu benennen · 1 Kärtchen ausserhalb der Felder · 4 von 4 Ecken gefunden |
 | Legende | erkannt · neu zu benennen · ausserhalb (ignoriert) · Zum Vergrössern zweimal tippen |
 | Leeres Kärtchen | Kärtchen Nr. 36: Was steht darauf? · Name · Kategorie |
@@ -662,9 +760,13 @@ Ton: Du-Form, kurz, freundlich, konkret. Kein Eszett (U+00DF), Anführungszeiche
 |---|---|
 | Arten | Wochenraster · Kärtchen · Wochenübersicht |
 | Raster | Ein Blatt A4 quer. Darauf legt ihr die Kärtchen und fotografiert es danach. · 1 Blatt A4 quer |
-| Gerichte | Alle Gerichte · Gerichte der angezeigten Woche · Selbst auswählen … · Keine (nur leere Kärtchen) |
-| Auswahl-Sheet | Gerichte auswählen · Alle in Hauptgericht · ohne Nr. – nicht druckbar · [Fertig] · 12 ausgewählt |
-| Optionen | Kopien pro Gericht · Leere Kärtchen · Weniger Kopien / Mehr Kopien · Weniger leere Kärtchen / Mehr leere Kärtchen |
+| Anzahl pro Gericht (geändert: Mehrfachdruck; ersetzt «Alle Gerichte · Gerichte der angezeigten Woche · Selbst auswählen … · Keine (nur leere Kärtchen)», das Auswahl-Sheet und «Kopien pro Gericht») | [Alle auf 1] · [Alle auf 0] · [Anzahl aus Woche oder Vorlage übernehmen] · Gilt für alle Gerichte, auch ausgeblendete. · Gericht suchen · Abschnitt: 16 Gerichte · 10 Kärtchen · Zeile: Reis · Nr. 16 · Namen: Reis weniger / Anzahl Reis / Reis mehr · ohne Nr. – nicht druckbar |
+| Komfort-Toasts | Alle auf 1 gesetzt · Alle auf 0 gesetzt · Anzahl aus KW 50 übernommen: 26 Kärtchen · Anzahl aus „Beispielwoche“ übernommen: 26 Kärtchen · [Rückgängig] |
+| Dialog Anzahl übernehmen | Titel: Anzahl übernehmen · Jedes Gericht bekommt so viele Kärtchen, wie es dort vorkommt. Alle anderen Gerichte kommen auf 0. · Woche / Vorlage · KW 50 · 7.–13. Dez. 2026 · 14 Felder belegt · 26 Einträge · Ergibt 26 Kärtchen für 23 Gerichte. · Deine bisherigen Anzahlen werden ersetzt. Leere Kärtchen bleiben, wie sie sind. · 1 Gericht ohne Nr. wird nicht gedruckt. · Diese Woche ist noch leer. · Diese Vorlage ist leer. · [Abbrechen] [Übernehmen] |
+| Leere Kärtchen | Leere Kärtchen · Weniger leere Kärtchen / Anzahl leere Kärtchen / Mehr leere Kärtchen |
+| Zusammenfassung Zeile 2 | 23 Gerichte · 6 leere · bei 0: Stelle bei mindestens einem Gericht eine Anzahl ein. · ab 4 Bögen: Das sind 5 Bögen. Prüfe die Anzahlen vor dem Drucken. |
+| Raster, Wochenbeginn (ergänzt: Wochenbeginn) | Ein Blatt A4 quer für den Wochenbeginn Freitag Abend. · Druck ein neues Raster, wenn du den Wochenbeginn änderst. · Papier: Wochenbeginn: Freitag Abend · ▶ Start der Woche · ■ Ende · Freitag danach · ■ Ende der Woche |
+| Anleitung (ergänzt: Druckanleitung) | [Anleitung] · Texte § 8.9 |
 | Reservierung | Für die leeren Kärtchen werden beim Drucken die Nummern 36–41 reserviert. Beim ersten Scan fragt die App nach dem Namen. · danach: Reserviert: Nr. 36–41 · Nur noch 3 Nummern frei. |
 | Zusammenfassung | 42 Kärtchen auf 1 Bogen · 114 Kärtchen auf 2 Bögen |
 | Druckgrösse | Druckgrösse 100 %, nicht anpassen. Im Druckdialog «Tatsächliche Grösse» wählen. Danach die 100-mm-Linie mit einem Lineal prüfen. |
@@ -707,6 +809,65 @@ Ton: Du-Form, kurz, freundlich, konkret. Kein Eszett (U+00DF), Anführungszeiche
 | Unbekannter Fehler | Da ist etwas schiefgelaufen. Deine Daten sind unverändert. · [Neu laden] |
 | Datenschutz (Seite) | Titel: Datenschutz · «Deine Daten bleiben nur auf diesem Gerät. Wochentisch speichert Gerichte, Wochen, Vorlagen und Einstellungen im Speicher des Browsers (localStorage).» · «Fotos werden nicht gespeichert und nicht übertragen. Sie werden nur kurz im Speicher ausgewertet und danach verworfen.» · «Es gibt kein Tracking, keine Werbung, keine Konten und keine Verbindung zu einem Server.» · «Löschen: über Mehr → Alle Daten löschen oder indem du die Web-App vom Home-Bildschirm entfernst.» · «iOS kann Website-Daten löschen, wenn die App länger nicht benutzt wird. Exportiere deshalb regelmässig (Mehr → Daten exportieren).» · «Quellcode und Lizenz (MIT): [Link]. Marker-Erkennung: js-aruco2 (MIT) [Link].» |
 
+### 8.9 Anleitungen – vollständige Texte (ergänzt: Druckanleitung)
+
+Darstellung § 5.9. Fett = Kurztitel des Schritts. Je Schritt eine Handlung, höchstens 2 Sätze (US-40 AK3). Für Nutzer heisst der Marker «Code».
+
+**Anleitung Drucken** (8 Schritte)
+
+Einleitung: So druckst du Raster und Kärtchen, damit die App sie sicher erkennt.
+
+1. **Papier fürs Raster** – Normales Papier mit 80–100 g/m² reicht. Dickeres mit 120–160 g/m² liegt flacher und hält länger.
+2. **Papier für die Kärtchen** – Nimm dünnen Karton mit 160–250 g/m², matt und nicht glänzend. Schau nach, wie dick dein Drucker schafft.
+3. **Grösse 100 %** – Wähle im Druckdialog «Tatsächliche Grösse» bzw. 100 %, nie «An Seite anpassen». Schalte Spar- und Entwurfsmodus aus.
+4. **Nachmessen** – Miss die Linie «100 mm» auf dem Blatt mit einem Lineal. Ist sie nicht genau 10 cm lang, druck nochmals mit 100 %.
+5. **Farbe oder Schwarzweiss** – Farbe zeigt die Kategorien. Schwarzweiss funktioniert für die Erkennung genauso gut.
+6. **Ausschneiden** – Schneide die Kärtchen genau auf der gestrichelten Linie aus. Lass den weissen Rand um den Code stehen.
+7. **Codes schonen** – Code nicht knicken, nicht bemalen, nicht überkleben. Leere Kärtchen beschriftest du nur auf der Linie neben dem Code.
+8. **Neues Raster bei neuem Wochenbeginn** – Hast du den Wochenbeginn geändert, druck ein neues Wochenraster. Das alte passt nur zum bisherigen Wochenbeginn.
+
+Kasten «Schützen und aufhängen (freiwillig)»:
+- Laminieren: Glänzende Folie spiegelt und kann die Codes unlesbar machen. Wenn überhaupt, dann matte Folie.
+- Kärtchen erst ausschneiden, dann laminieren. Den Folienrand danach auf etwa 1 mm zurückschneiden – sonst passt das Kärtchen nicht mehr ins Feld.
+- Statt laminieren: Kärtchen auf matte Magnetfolie kleben – dann halten sie auf dem Raster am Kühlschrank.
+- Raster mit Magneten aufhängen, aber nie auf die vier Ecken-Codes.
+
+**Anleitung Scannen** (6 Schritte)
+
+Einleitung: So klappt die Erkennung schon beim ersten Foto.
+
+1. **Kärtchen legen** – Leg jedes Kärtchen ganz in ein Feld, Code nach oben. Höchstens 4 untereinander – die Reihenfolge von oben nach unten wird übernommen.
+2. **Nicht überlappen** – Kärtchen dürfen sich nicht überlappen und nicht über die Feldlinien ragen. Jeder Code muss ganz zu sehen sein.
+3. **Raster flach** – Leg das Raster flach auf den Tisch oder häng es glatt an den Kühlschrank. Die vier Ecken-Codes bleiben frei.
+4. **Gutes Licht** – Hell und gleichmässig, am besten Tageslicht. Blitz aus, keine Schatten und keine Spiegelungen auf dem Blatt.
+5. **Foto von oben** – Halte das iPhone über das Raster: alle vier Ecken im Bild, das Raster füllt das Bild fast ganz (etwa 30–40 cm Abstand). Tippe aufs Raster zum Scharfstellen und halte still.
+6. **Prüfen** – Kontrolliere in der Prüfansicht, ob alles stimmt. Fehlt etwas, trag es nach oder mach ein neues Foto.
+
+Kasten «Wenn es nicht klappt (freiwillig)»:
+- Fällt dein Schatten aufs Blatt, geh etwas zur Seite und fotografiere leicht schräg – das klappt auch.
+- Glänzt eine Folie, kipp das iPhone leicht, bis der helle Fleck weg ist – oder nimm das Raster aus der Hülle.
+
+Pflichtwörter für F4/F5 enthalten: «100 %», «Tatsächliche Grösse», «g/m²», «matt», «gestrichelt»; «vier Ecken», «Blitz», «Schatten», «überlappen».
+
+**Plausibilitätsprüfung der Aussagen**
+
+| Aussage | Prüfung |
+|---|---|
+| Raster 80–100 g/m² reicht, 120–160 g/m² besser | Das Raster wird nur fotografiert; Stärke beeinflusst die Erkennung nicht. Schwereres Papier wellt sich weniger (Feuchte, Tinte) → flacher, was der Homographie hilft. 120–160 g/m² verarbeiten praktisch alle Bürodrucker. ✓ (US-40 AK4 nennt 80–120 g/m² – kein Widerspruch). |
+| Kärtchen 160–250 g/m² | Mit Haushaltsschere gut schneidbar; formstabil. Viele Drucker sind laut Datenblatt nur bis ca. 200–220 g/m² freigegeben – deshalb der Satz «Schau nach, wie dick dein Drucker schafft». Abweichung: A-03 nennt 80–160 g/m² (offener Punkt D-06). |
+| Nicht glänzend / glänzende Folie spiegelt | Glanzlichter löschen Teile des Codes (weiss überstrahlt) → Code nicht lesbar. Matte Folie streut, ist aber nicht getestet → bewusst nur «wenn überhaupt, dann matt», kein Erkennungsversprechen (AK6). ✓ |
+| Erst ausschneiden, dann laminieren mit Rand | Ausgeschnittenes Papier rundum eingeschweisst bleibt dicht (Feuchte am Kühlschrank). **Aber:** Mit üblichem 3-mm-Rand wird das Kärtchen 35 × 20 mm breit, das Feld ist nur 30,6 mm (0,8 mm Luft je Seite) → ragt über die Feldlinien und widerspricht Schritt 2 der Anleitung Scannen. Darum Rand auf ≈ 1 mm zurückschneiden (31 × 16 mm): Mittelpunkt sicher im Feld, zwischen Nachbarspalten bleibt ≈ 1 mm. Nicht getestet → offener Punkt D-07. |
+| Magnetfolie | Matte Magnetfolie (0,3–0,8 mm) ändert die Code-Ebene kaum; Kärtchen halten nur, wenn das Raster am Kühlschrank (Metall) hängt – so formuliert. ✓ |
+| Weisser Rand um den Code | Der Code braucht seine weisse Ruhezone (1 mm im Kärtchen + 0,7 mm bis zur Schnittlinie). Innen schneiden kann sie entfernen. ✓ |
+| Nicht beschriften/knicken | Striche im Code ändern Bits (bis 5 Bitfehler korrigierbar, ADR-04), ein Knick verzerrt das Quadrat. ✓ |
+| 100 % / Kontrolllinie | NFR-20: Abweichung ≤ 1 mm auf 100 mm. «nicht genau 10 cm» ist bewusst streng formuliert; Toleranz 1 mm erwähnen wir nicht (Lineal-Ablesen ist ungenauer). ✓ |
+| Schwarzweiss funktioniert | NFR-22 verlangt es und wird mit Graustufen-Fixture getestet. ✓ |
+| Spar-/Entwurfsmodus aus | Blasse Codes = weniger Kontrast. ✓ (US-40 AK4) |
+| Tageslicht, Blitz aus, keine Schatten | Blitz erzeugt einen hellen Fleck in der Bildmitte; harte Schatten über einem Code können ihn teilen. ✓ |
+| Leicht schräg geht | NFR-07: bis 30° Kamera-Neigung. ✓ |
+| **30–40 cm Abstand** (statt 40–80 cm aus US-40 AK5 / A-04) | iPhone-Hauptkamera (26 mm KB, 4:3): horizontaler Bildwinkel ≈ 67°. Bei 40 cm erfasst das Bild ≈ 53 cm Breite → das 29,7 cm breite Raster füllt nur ≈ 56 %; bei 80 cm ≈ 28 %. NFR-07 verlangt ≥ 60 % der Bildbreite, R-04 ≈ 4 px je Code-Bit (bei 12 MP und 80 cm nur ≈ 3,7 px). Für ≥ 60 % braucht es ≤ 37 cm, bei 30 cm ≈ 74 %. Darum «etwa 30–40 cm» und vor allem die Regel «Raster füllt das Bild fast ganz». **Abweichung von US-40 AK5 / A-04 → offener Punkt D-08.** |
+| Kärtchen nicht überlappen, max. 4 | Überdeckter Code = nicht erkannt; 4 × 14 mm in 71 mm Feld mit Legehilfen; Reihenfolge nach Höhe ab 5 mm Abstand (NFR-09). ✓ |
+
 ---
 
 ## 9 Barrierefreiheit
@@ -718,7 +879,8 @@ Landmarken pro Seite: `header` (Kopf) → `main` → Toast-Region → `nav` «Ha
 **Woche (Liste):** `h1` Wochenbezeichnung → «Heute» (falls da) → «Vorherige Woche» → «Nächste Woche» → «Wochenaktionen» → je Tag: `h2` «Montag 7. Dez.» → Gruppe «Montag Mittag»: Einträge (Name → nach oben → nach unten → entfernen) → «Hinzufügen: Montag Mittag» → Gruppe «Montag Abend» …
 **Woche (Raster):** DOM-Reihenfolge **tagweise** (Montag Mittag, Montag Abend, Dienstag Mittag …), Darstellung per CSS-Grid (`grid-row`/`grid-column` explizit). So ist die Reihenfolge in Liste und Raster gleich. Die Tagesköpfe sind `h2`, die Mahlzeit-Etiketten `aria-hidden` (der Gruppenname enthält sie).
 **Prüfansicht:** Zusammenfassung → Neu zu benennen → Erkannte Woche → Ziel → Modus → Begründung → «Übernehmen». Das Overlay-Bild ist `role="img"` mit Name «Foto mit 4 erkannten Ecken und 12 Kärtchen»; die Information steht vollständig in der Liste.
-**Drucken:** Art → Optionen → Hinweise → Zusammenfassung → «Drucken» → Vorschau (`region`, als Bild der Seite: `role="img"` mit Name «Vorschau: 42 Kärtchen auf 1 Bogen A4 hoch»).
+**Woche bei abweichendem Wochenbeginn (ergänzt: Wochenbeginn):** Liste und Raster in Positionsreihenfolge 0–13; Start/Ende-Pillen sind Text im Feld und werden mitgelesen («Freitag Abend, Start, 4. Dez.»); die Hinweiszeilen der Halbtage sind normaler Text in der Tageskarte.
+**Drucken (geändert: Mehrfachdruck):** Kopf («Anleitung») → Art → Komfortleiste → Leere Kärtchen → Suche → Filter → Liste (je Abschnittskopf `h3`, je Zeile Name → «weniger» → «Anzahl» → «mehr») → Hinweise → Zusammenfassung → «Drucken» → Vorschau. Bisher: Art → Optionen → Hinweise → Zusammenfassung → «Drucken» → Vorschau (`region`, als Bild der Seite: `role="img"` mit Name «Vorschau: 42 Kärtchen auf 1 Bogen A4 hoch»).
 
 ### 9.2 Namen und Beschreibungen
 
@@ -746,6 +908,8 @@ Landmarken pro Seite: `header` (Kopf) → `main` → Toast-Region → `nav` «Ha
 | Rückgängig ausgeführt | Fokus auf das wiederhergestellte Element bzw. das Feld |
 | Scan-Fehler | auf den Titel des Fehlerbanners |
 | Prüfansicht erscheint | auf den Titel «Erkannten Plan prüfen» |
+| Anleitung schliessen (ergänzt: Druckanleitung) | auf «Anleitung» im Seitenkopf (auch nach automatischem Öffnen); aus «Tipps fürs Foto» geöffnet: zurück dorthin |
+| «Alle auf 1/0», «Anzahl übernehmen» (ergänzt: Mehrfachdruck) | bleibt auf dem Knopf bzw. nach dem Dialog auf «Anzahl aus Woche oder Vorlage übernehmen»; Zusammenfassung wird angesagt |
 | Übernehmen | nach Wechsel zur Woche auf `h1`, Toast angesagt |
 
 ### 9.4 Grösse, Zoom, Bewegung, Kontrast
@@ -765,6 +929,8 @@ Landmarken pro Seite: `header` (Kopf) → `main` → Toast-Region → `nav` «Ha
 - Kategorie-Symbole auch im Druck verwenden (gleiches SVG, Strich schwarz).
 - `print.js`: Kontrolllinie je Seite ergänzen (Positionen 7.2–7.4), `.ov-d` mit Streifen oben, optional Symbol auf Kärtchen; Masse in `layout.js` bleiben unverändert.
 - Für die Flows gilt: Wochenaktionen über «Wochenaktionen» öffnen; im Raster (V2) Verschieben über «<Gericht> verschieben»; Bereiche heissen «Scannen» und «Mehr» (siehe `anforderungen.md` 5.1).
+- Wochenbeginn (ergänzt: Wochenbeginn): `week.js` setzt Variante A schon fast um; noch nötig: Start/Ende-Pillen (statt der Notiz «Fr 11. Dez.» im Umlauf-Feld), Kopf «4. + 11. Dez.» der Umlauf-Spalte, DOM-Reihenfolge des Rasters nach Position, Hinweiszeilen der Halbtage in der Liste. `print.js`: `pNextWeek` durch die Start-/Ende-Marken aus § 7.2 ersetzen; Wochenübersicht nach § 7.4.
+- Mockups 1.1 neu rendern: Server im Projektordner starten, `docs/design/mockup-wochenbeginn.html` laden, auf `window.READY` warten, Brett-Elemente (`#wb-ipad`, `#wb-ipad-var`, `#wb-iphone`, `#wb-druck-a|b|c|ov`, `#mf-ipad-b`, `#mf-iphone-b`, `#anl-b`, `#anl-scan-b`) einzeln als Screenshot speichern (DPR 2).
 - Mockups neu rendern: `node` mit Playwright, `mockup.html#<screen-id>` bei der jeweiligen Viewport-Grösse (IDs: `woche-iphone`, `woche-iphone-toast`, `woche-ipad`, `auswahl-iphone`, `auswahl-neu-iphone`, `scan-ipad`, `drucken-ipad`, `erststart-iphone`, `druck-raster`, `druck-kaertchen`, `druck-uebersicht`).
 
 ## 11 Offene Punkte (Design)
@@ -773,3 +939,9 @@ Landmarken pro Seite: `header` (Kopf) → `main` → Toast-Region → `nav` «Ha
 - D-02: Legehilfen (gepunktete Linien) im Raster und Kategorie-Symbol auf Kärtchen sind «soll» – vor der Umsetzung kurz mit der Erkennung (Fixture-Satz) gegenprüfen.
 - D-03: Mit Dynamic Type > 120 % passt das iPad-Raster nicht mehr ohne Scrollen; AK5 gilt bei Standardgrösse. Alternativ könnte ab dieser Grösse automatisch die Tagesliste verwendet werden – bitte im Test beurteilen.
 - D-04: App-Icon (180/192/512 px) ist noch nicht gestaltet: Vorschlag Aubergine-Fläche mit drei weissen Kärtchen-Umrissen in einem 7-Spalten-Raster; folgt mit der Umsetzung des Manifests.
+- D-05 (ergänzt: Wochenbeginn): F4 Schritt 1 erwartet auch beim Standard den Text «Wochenbeginn: Montag Mittag» auf dem Raster, DA-01 verlangt, dass der Standard aussieht wie bisher. Vorschlag Design: Zeile immer drucken (sie stört nicht, unter dem Titel ist Platz) – dann ist F4 erfüllt; `print.js` druckt sie heute nur bei abweichendem Beginn. Entscheid RE/Entwicklung.
+- D-06 (ergänzt: Druckanleitung): A-03 nennt Kärtchenpapier 80–160 g/m², die Anleitung empfiehlt 160–250 g/m² (Auftrag). Für die Erkennung von oben ist die Stärke unerheblich; A-03 sollte auf «80–250 g/m², matt» erweitert und eine Fixture mit dickem Karton (Schattenkante) ergänzt werden.
+- D-07 (ergänzt: Druckanleitung): Laminierte Kärtchen (matt, Rand ≈ 1 mm) und Magnetfolie sind nicht getestet; die Anleitung verspricht daher nichts, sondern rät nur von Glanz ab. Bitte im Test mit je einem Foto prüfen.
+- D-08 (ergänzt: Druckanleitung): US-40 AK5 Punkt 4 und A-04 nennen 40–80 cm Abstand; mit der 1×-Kamera füllt das Raster dann nur 28–56 % der Bildbreite, NFR-07 verlangt ≥ 60 %. Die Anleitung sagt deshalb «etwa 30–40 cm» und «füllt das Bild fast ganz» (§ 8.9). RE bitte A-04 und US-40 AK5 angleichen.
+- D-09 (ergänzt: Wochenbeginn): Platz für den maschinenlesbaren Wochenbeginn (O-11) ist im Kopf knapp (Reserve x 206–266, y 24–29, § 7.2). Für 10-mm-Codes müsste der Titel kleiner werden; Entscheid Architektur.
+- D-10 (ergänzt: Mehrfachdruck): Namen wie «Anzahl Brot» sind Teilstrings von «Anzahl Brot & Käse», «Alle» (Filter) von «Alle auf 1». Tests müssen `getByRole(…, { exact: true })` verwenden.

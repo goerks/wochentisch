@@ -1,5 +1,5 @@
 // <dialog>-Verwaltung (Architektur 3.6, design.md 6.4): showModal, Titel als Name, Escape, Fokusrückgabe.
-import { html } from '../html.js';
+import { html, toMarkup } from '../html.js';
 import { T } from '../texts.js';
 
 let seq = 0;
@@ -35,7 +35,7 @@ export function openDialog(spec) {
     render() {
       const active = document.activeElement;
       const key = el.contains(active) ? active?.dataset?.focusKey : null;
-      el.innerHTML = `<div class="dlg-in">${String(spec.render(ctl))}</div>`;
+      el.innerHTML = `<div class="dlg-in">${toMarkup(spec.render(ctl))}</div>`;
       if (key) el.querySelector(`[data-focus-key="${CSS.escape(key)}"]`)?.focus();
     },
     refresh(region) {
@@ -44,7 +44,7 @@ export function openDialog(spec) {
       if (!node || !spec.regions?.[region]) return ctl.render();
       const active = document.activeElement;
       const key = node.contains(active) ? active?.dataset?.focusKey : null;
-      node.innerHTML = String(spec.regions[region](ctl));
+      node.innerHTML = toMarkup(spec.regions[region](ctl));
       if (key) node.querySelector(`[data-focus-key="${CSS.escape(key)}"]`)?.focus();
     },
     close(result) {
