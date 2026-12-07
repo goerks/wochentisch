@@ -1,6 +1,8 @@
 # Design: Wochentisch (Phase 1)
 
-Status: Entwurf 1.1 · Rolle: Design (UI/UX und Druck) · Grundlage: `docs/PROJEKT-BRIEF.md`, `docs/anforderungen.md` (Version 1.1)
+Status: Entwurf 1.2 · Rolle: Design (UI/UX und Druck) · Grundlage: `docs/PROJEKT-BRIEF.md`, `docs/anforderungen.md` (Version 1.2), `docs/usability-review.md`
+
+Änderungen 1.2 (markiert «(ergänzt: Usability iPhone/iPad)» bzw. «(geändert: Usability iPhone/iPad)»): beschlossene Änderungen aus dem Usability-Review iPhone/iPad (B-18), § 12; Fokusregel der Gericht-Auswahl (§ 9.3); Verweise in § 5.1, 5.2, 5.5. Mockups `ux-*.png`.
 
 Änderungen 1.1 (markiert «(ergänzt: …)»): Darstellung bei Wochenbeginn mitten am Tag, Entscheid DA-01 (§ 5.1.1, 7.2, 7.4); Anleitung Drucken und Scannen, US-40 (§ 5.9, 8.9); Anzahl Kärtchen pro Gericht, US-41 (§ 5.6, 8.6). Mockups dazu in `mockup-wochenbeginn.html`.
 
@@ -26,6 +28,8 @@ Begleitdateien in `docs/design/`:
 | `wochenbeginn-druck-uebersicht.png` | DA-01, Wochenübersicht A4 quer mit Datum, Start und Ende |
 | `drucken-mehrfach-ipad.png`, `drucken-mehrfach-iphone.png` | US-41: Kärtchen mit Anzahl pro Gericht (iPad; iPhone oben, Liste, Dialog «Anzahl übernehmen») |
 | `anleitung-drucken-iphone.png`, `anleitung-scannen-ipad.png` | US-40: Anleitungen als Sheet (iPhone) bzw. Dialog (iPad) |
+| `ux-woche-iphone.png`, `ux-auswahl-iphone.png`, `ux-woche-ipad.png`, `ux-kalender-iphone.png`, `ux-scannen-iphone.png` | Usability iPhone/iPad, § 12 (ergänzt: Usability iPhone/iPad) |
+| `ux-ist-zustand.jpg` | Ist-Zustand vor dem Review, Kacheln S1–S12 (`docs/usability-review.md`) |
 
 Marker in den Mockups sind Platzhaltermuster; die echten Codes liefert `js/markers.js`.
 Alle Beispieldaten stammen aus `js/store.js`.
@@ -241,6 +245,8 @@ Für jeden Screen: Aufbau, Zustände, Verhalten auf **iPhone 390×844**, **iPad 
 
 ### 5.1 Woche (`#/woche`)
 
+> (ergänzt: Usability iPhone/iPad) Auf dem iPhone ist die Vorgabe die Ansicht «Übersicht» (§ 12.2); die folgende Tagesliste ist die Ansicht «Tage». Auf dem iPad öffnet die Auswahl als Popover (§ 12.5); «In Kalender exportieren» öffnet zuerst «In den Familienkalender» (§ 12.4).
+
 Mockups: `woche-iphone.png`, `woche-iphone-dunkel.png`, `woche-iphone-toast.png`, `woche-ipad.png`, `woche-ipad-dunkel.png`, `erststart-iphone.png`.
 
 **Kopf**
@@ -350,6 +356,8 @@ Mockups: `wochenbeginn-ipad-a.png`, `wochenbeginn-ipad-varianten.png`, `wochenbe
 
 ### 5.2 Gericht-Auswahl (Sheet)
 
+> (ergänzt: Usability iPhone/iPad) Erweitert durch § 12.3: Grabber und Wischen, Fokus in der Suche, «Im Feld» als Chips, «Vorschläge», akzentfreie Suche, Suche leert sich nach Auswahl.
+
 Mockups: `auswahl-iphone.png`, `auswahl-neu-iphone.png`.
 
 - **Form:** iPhone Sheet von unten bis knapp unter die Statusleiste (Radius 16 oben, Griff); iPad zentrierter Dialog 560 × max. 720 px. `<dialog>` mit `aria-labelledby` auf den Titel.
@@ -383,6 +391,8 @@ Mockups: `auswahl-iphone.png`, `auswahl-neu-iphone.png`.
 - **iPad:** Liste max. 720 px; auf iPad quer Liste links (360 px) und Vorschau rechts nebeneinander.
 
 ### 5.5 Scannen (`#/scannen`)
+
+> (ergänzt: Usability iPhone/iPad) Prüfansicht iPhone neu nach § 12.6 (Vorschaubild, feste Aktionsleiste).
 
 Mockup Prüfansicht: `scannen-pruefen-ipad.png`. Ablauf: **Anleitung → Fortschritt → (Fehler | Prüfansicht) → Übernehmen → Woche mit Rückgängig.**
 
@@ -898,7 +908,7 @@ Landmarken pro Seite: `header` (Kopf) → `main` → Toast-Region → `nav` «Ha
 |---|---|
 | Bereichswechsel (Route) | `h1` der neuen Seite (`tabindex="-1"`) |
 | Wochenwechsel | bleibt auf dem gedrückten Pfeil; `h1` ist `aria-live="polite"` und sagt die neue Woche an |
-| Sheet/Dialog öffnen | auf den Titel (`tabindex="-1"`), nicht ins Suchfeld (iOS würde sonst sofort die Tastatur einblenden und die Liste verdecken); Formulardialoge («Als Vorlage speichern») ins erste Feld |
+| Sheet/Dialog öffnen | auf den Titel (`tabindex="-1"`); Formulardialoge («Als Vorlage speichern») ins erste Feld. **Gericht-Auswahl: ins Suchfeld** (Tastatur offen); Scrollen der Liste blendet die Tastatur aus (`blur` beim ersten `scroll` der Liste), siehe § 12 (geändert: Usability iPhone/iPad) |
 | Alert öffnen | auf «Abbrechen» |
 | Dialog schliessen | zurück auf das auslösende Element; existiert es nicht mehr, auf das nächstliegende sinnvolle Element (z. B. «Hinzufügen» des Feldes) |
 | Fokusfalle | `<dialog>` + `showModal()` (Rest `inert`); Escape schliesst (ausser in Schritt 2 von «Alle Daten löschen», dort = Abbrechen) |
@@ -945,3 +955,76 @@ Landmarken pro Seite: `header` (Kopf) → `main` → Toast-Region → `nav` «Ha
 - D-08 (ergänzt: Druckanleitung): US-40 AK5 Punkt 4 und A-04 nennen 40–80 cm Abstand; mit der 1×-Kamera füllt das Raster dann nur 28–56 % der Bildbreite, NFR-07 verlangt ≥ 60 %. Die Anleitung sagt deshalb «etwa 30–40 cm» und «füllt das Bild fast ganz» (§ 8.9). RE bitte A-04 und US-40 AK5 angleichen.
 - D-09 (ergänzt: Wochenbeginn): Platz für den maschinenlesbaren Wochenbeginn (O-11) ist im Kopf knapp (Reserve x 206–266, y 24–29, § 7.2). Für 10-mm-Codes müsste der Titel kleiner werden; Entscheid Architektur.
 - D-10 (ergänzt: Mehrfachdruck): Namen wie «Anzahl Brot» sind Teilstrings von «Anzahl Brot & Käse», «Alle» (Filter) von «Alle auf 1». Tests müssen `getByRole(…, { exact: true })` verwenden.
+
+## 12 Usability iPhone/iPad (ergänzt: Usability iPhone/iPad)
+
+Grundlage: `docs/usability-review.md` (Befunde UX-01 … UX-19, Messwerte, Recherche iOS-Kalender). Hier stehen die **beschlossenen** Änderungen; die Begründungen und Messwerte stehen im Review. Mockups: `ux-woche-iphone.png`, `ux-auswahl-iphone.png`, `ux-woche-ipad.png`, `ux-kalender-iphone.png`, `ux-scannen-iphone.png`.
+
+### 12.1 Grundsätze für iPhone und iPad
+
+- **Häufiges nach unten:** Was nach dem Planen oder Scannen als Nächstes kommt («In Kalender exportieren», «Übernehmen»), steht im unteren Drittel bzw. in einer festen Leiste über der Tab-Leiste.
+- **Ein Tap pro Feld:** Ein Feld öffnet man mit einem Tap. Gerichte wählt man in der Auswahl, auch zum Entfernen.
+- **Tippen ist die Hauptsuche:** Bei 60–100 Gerichten kommt man mit dem Suchfeld und den Vorschlägen schneller ans Ziel als mit der Liste.
+- **iOS-Standards:** Sheets haben einen Grabber und schliessen beim Wischen nach unten; auf dem iPad öffnen Popovers am Element. Haptik gibt es im Web nicht (`navigator.vibrate` fehlt in Safari), darum zeigt die App jede Rückmeldung sichtbar an.
+
+### 12.2 Woche iPhone: Ansicht «Übersicht» (V-10)
+
+- Radiogruppe **«Ansicht»** (Segmented Control, volle Breite minus 32 px, 40 px hoch) unter dem Wochenkopf mit «Übersicht» | «Tage». Vorgabe: «Übersicht» bei Breite < 700 px, «Tage» bei 700–1023 px. Gespeichert in `wochentisch:ui.weekView`. Im Raster (≥ 1024 × 700) gibt es kein Segmented Control.
+- Tabelle (Karte `--surface`, Rand `--line`, Radius 14, Rand aussen 12 px): Kopfzeile «MITTAG» / «ABEND» (xs, 700, Sperrung 0,06 em, `--text-2`); Etikettspalte 54 px mit Kurzname «Mo» (md, 700) und Datum «7.» (xs, `--text-2`), zugänglich als Zeilenkopf «Montag 7. Dez.»; zwei gleich breite Feldspalten, Trennlinien 1 px `--line`; Zeilenhöhe ≥ 64 px.
+- Heute: Zeile `--accent-soft`, Kurzname in `--accent`, unter dem Datum das Wort «heute» (xs). Beim Öffnen wird nicht gescrollt (die Woche ist ganz sichtbar).
+- Feld = **ein Knopf** über die ganze Zelle (Innenabstand 6 px). Belegt: Name **«Montag Mittag bearbeiten»**, `aria-describedby` = Datum + Gerichte («9. Dez.: Hackbraten, Kartoffelstock»). Leer: Name **«Hinzufügen: Montag Mittag»**, gestrichelte Fläche (`--surface-sunken`, 1,5 px gestrichelt `--line-strong`, Radius 8) mit «+ Hinzufügen» (sm, 600, Akzent).
+- Inhalt: max. 2 Mini-Chips (Tönung, Streifen 3 px oben in Kategoriefarbe, Symbol 14 px, Name 0,875 rem/500, Zeilenhöhe 1,2, Umbruch erlaubt, nie abgeschnitten); ab 3 Gerichten: erster Chip + «+2 weitere» (xs, `--text-2`).
+- Wochenbeginn ≠ Mo Mittag: Zeilen nach `periodDays()` (Liste L1, § 5.1.1); Halbtage als Zelle ohne Knopf mit «–» und Beschreibung «Mittag gehört zur Vorwoche (KW 49)»; Start/Ende als kleine Pille (xs) oben rechts in der Zelle («Start», «Ende»).
+- Unter der Tabelle, nur bei nicht leerer Woche: Knopf **«In Kalender exportieren»** (sekundär, volle Breite, 46 px, `i-kalender`) → § 12.4.
+- Wischen horizontal auf der Tabelle (≥ 60 px, vertikal < 30 px) = «Nächste/Vorherige Woche». Das ist eine zusätzliche Bedienung, kein Ersatz für die Pfeile.
+- Kein Ziehen in der Übersicht. In «Tage» bleibt alles wie in § 5.1.
+
+### 12.3 Gericht-Auswahl (V-12, V-01q … V-05q, V-09q)
+
+- **Grabber** 36 × 5 px, Radius 3, `--line-strong` mit 60 % Deckkraft, 6 px unter der Oberkante, `aria-hidden`. **Wischen nach unten** auf Grabber/Kopf schliesst wie «Fertig» (Schwelle 80 px oder > 0,5 px/ms; darunter zurückfedern; reduzierte Bewegung ohne Animation). Gilt für alle iPhone-Sheets.
+- Kopf: Titel = Feldname, darunter Datum (sm). Die sichtbare Zeile «Im Feld: …» / «Feld ist noch leer» entfällt; die Ansage bleibt als visuell versteckte Live-Region («Pizza hinzugefügt. Im Feld: Pizza, Gemischter Salat»).
+- **«Im Feld»** (Abschnittskopf xs, nur wenn belegt): Chips 40 px hoch (Tönung, Streifen 3 px, Symbol, Name, × als 44-px-Ziel mit Name «<Gericht> entfernen»), umbrechend. Nach dem Entfernen bekommt der nächste Chip den Fokus, sonst das Suchfeld. Toast «Pizza entfernt» mit «Rückgängig» wie in der Woche.
+- **Suchfeld hat beim Öffnen den Fokus** (§ 9.3). Nach Antippen eines Gerichts oder «Anlegen und hinzufügen» wird es geleert und behält den Fokus. Taste «Suchen» fügt den Treffer hinzu, wenn es genau einen gibt.
+- **Suche:** ohne Gross/Klein, ohne diakritische Zeichen (NFD, Kombinationszeichen entfernen), «ae/oe/ue» = «ä/ö/ü». Reihenfolge: Name beginnt mit Suchtext → ein Wort beginnt damit → enthält ihn; innerhalb alphabetisch (`Intl.Collator('de-CH')`). Mit Suchtext: **eine** Liste «Treffer» mit Anzahl (nicht nach Kategorie gruppiert), Trefferstelle mit 2-px-Unterstrich in Akzent. Filter-Pillen sind ausgeblendet, solange Text im Feld steht. Gleiche Suche in «Gerichte» und im Kärtchen-Druck.
+- **«Vorschläge»** (nur bei leerem Suchfeld, max. 6): zuerst Gerichte, die in den letzten 4 Planwochen im selben Feld (Wochentag + Mahlzeit) standen, neueste zuerst, rechts (xs, `--text-2`) «letzten Mi Abend» bzw. «vor 2 Wochen»; aufgefüllt mit den häufigsten Gerichten der letzten 8 Wochen («oft»); ohne Gerichte, die schon im Feld sind. Ohne Historie fehlt der Abschnitt. Zeilen wie die Liste (52 px).
+- Danach «Alle Gerichte» (Anzahl rechts), Pillen, gruppierte Liste wie § 5.2.
+- Scrollen der Liste schliesst die Tastatur (`blur`).
+- Doppeltipp: Ein zweiter Tipp auf **dieselbe** Zeile innerhalb von 400 ms wird ignoriert; getrennte Tipps fügen weiter mehrfach hinzu (US-03 AK4, NFR-34).
+- iPhone 375×667 mit Tastatur: mindestens 4 Trefferzeilen sichtbar.
+
+### 12.4 Kalender: «In den Familienkalender» (V-11, V-08q)
+
+- «In Kalender exportieren» (Wochenaktionen, Übersicht, iPad-Kopf) öffnet den Dialog **«In den Familienkalender»** (iPhone Sheet mit Grabber, Höhe nach Inhalt; iPad Dialog 480 px). Unter dem Titel: «KW 50 · 7.–13. Dez. 2026 · 13 Termine».
+- Drei Schritt-Karten (Nummer 28 px rund, `--accent-soft`/Akzent; Text base, Zusatz sm `--text-2`; iOS-Bezeichnungen als Marke `--surface-2`, 600):
+  1. «„Kalenderdatei teilen“ antippen und **Kalender** wählen.» – Zusatz: «Fehlt „Kalender“: **In Dateien sichern**, dann die Datei in „Dateien“ antippen – oder an dich selbst mailen und in Mail öffnen.»
+  2. «In der Vorschau **Alle hinzufügen** antippen.»
+  3. «Als Kalender euren **Familienkalender** wählen – nicht „Wochentisch“.» – Zusatz: «So sehen alle in der Familienfreigabe die Termine.»
+- Hinweis (`--warning-soft`, `i-warn`): «**Woche schon einmal übernommen?** Lösche zuerst die alten Termine dieser Woche im Kalender. Sonst kann es sie doppelt geben.» Er bleibt, bis die Geräteprüfung zeigt, dass iOS gleiche UIDs ersetzt (Review Kapitel 4).
+- Checkbox **«Nicht mehr anzeigen»**; ist sie gesetzt, öffnet «In Kalender exportieren» direkt das Teilen-Menü.
+- Primärknopf **«Kalenderdatei teilen»** (`i-teilen`, volle Breite) teilt direkt im Klick (Nutzeraktivierung), schliesst das Sheet; Toast «Kalenderdatei erstellt. Beim Hinzufügen den Familienkalender wählen.»
+- Mehr → Kalender: Hilfetext unter «Kalendername»: «Nur für Kalender-Apps, die ein Abo anlegen. Apple Kalender fragt beim Hinzufügen nach dem Kalender.» Neue Zeile «So kommt die Woche in den Familienkalender» (`i-info`, `i-chev-r`) öffnet den Dialog ohne Export-Knopf (nur «Fertig») und setzt «Nicht mehr anzeigen» zurück. Abschnitt «Daten» steht in «Mehr» vor «Kalender».
+- iOS-Bezeichnungen stehen in `texts.js` an einer Stelle und werden nach der Geräteprüfung angepasst.
+
+### 12.5 iPad (V-13, V-06q)
+
+- Gericht-Auswahl im Raster und in «Tage» als **Popover**: 320 × max. 560 px, Radius 14, Schatten `--shadow-sheet`, Pfeil 9 px auf Höhe des Feldkopfs; Platz rechts zuerst, sonst links; kein Abdunkeln (`::backdrop` transparent), das Feld ist währenddessen mit 2 px Akzent und `--accent-soft` markiert. Inhalt wie § 12.3 (ohne Grabber). Klick ausserhalb, Escape oder «Fertig» schliessen.
+- Kopf des Rasters: Knopf **«In Kalender»** (sekundär, `i-kalender`, Name «In Kalender exportieren») links von «Aktionen»; deaktiviert bei leerer Woche.
+- Chips im Raster: `hyphens: manual; overflow-wrap: normal`. Schrift nach dem längsten Wort: ≤ 10 Zeichen 0,875 rem, ≤ 13 Zeichen 0,8125 rem, länger 0,75 rem mit `hyphens: auto`. Gleiche Regel in Vorlagen-Vorschau und «Erkannte Woche» (B-12).
+
+### 12.6 Prüfansicht iPhone (V-14)
+
+- Ergebnis-Karte oben: Vorschaubild 96 × 72 px (Foto mit Overlay, Radius 8), rechts «11 Kärtchen erkannt» (lg, 700), «4 von 4 Ecken · 1 ausserhalb» (sm), Textknopf **«Foto ansehen»** → Dialog **«Foto»** im Vollbild mit Zwei-Finger- und Doppeltipp-Zoom, Knopf «Schliessen».
+- Reihenfolge darunter: «Neu zu benennen» → «Erkannte Woche» (Tabelle wie § 12.2, Mini-Chips mit ×).
+- Feste Aktionsleiste über der Tab-Leiste (`--surface`, Linie oben, Schatten nach oben): Zeile «Ziel: **KW 50 · diese Woche** · ersetzen» (sm) mit Textknopf **«Ändern»** (öffnet Sheet **«Ziel-Woche»** mit Ziel und Ersetzen/Ergänzen aus § 5.5); darunter «Übernehmen» primär, volle Breite, 50 px. Offene Nummern: deaktiviert, Begründung zentriert darunter (sm).
+- iPad: unverändert (§ 5.5).
+
+### 12.7 Toasts (V-07q)
+
+- Beim Wechsel des Hauptbereichs schliessen offene Toasts. Ausnahme: Der Toast nach «Übernehmen» (Import) wechselt selbst zur Woche und bleibt.
+- Gibt es eine feste Aktionsleiste (Drucken, Prüfansicht), steht der Toast 12 px über ihr.
+
+### 12.8 Nicht übernommen
+
+- Wischen zum Löschen an Chips (kollidiert mit Wochenwechsel per Wischen und mit Ziehen; × und «Rückgängig» genügen).
+- A–Z-Leiste in der Auswahl (lohnt sich erst bei etwa 200 Gerichten).
+- Ziehen aus dem Popover in andere Felder (Phase 2).

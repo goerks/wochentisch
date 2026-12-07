@@ -2,6 +2,7 @@
 
 Status: Entwurf 1.2 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
 
+Ergänzung durch Design (8.12.2026, Backlog B-18): Tabelle 4.8 um die Elemente aus dem Usability-Review iPhone/iPad erweitert (markiert «(ergänzt durch Design: Usability iPhone/iPad …)»); keine bestehenden Namen geändert. Offen für das RE: US-27 AK6 (Ersetzen bei gleicher UID) auf iOS nicht gesichert, siehe `docs/usability-review.md` Kapitel 4.
 Änderungen 1.2 (Iteration 2, Nachtrag RE nach Testbericht Kapitel 8, B-12): Text-Export/-Import B-07 (markiert «(ergänzt: Text-Export)»): Abschnitt 4.7.1 mit US-42 … US-44 (Entscheid Projektleitung «Nur Gerichte» = Abgleich statt Ersetzen, T-15), US-30 AK5/AK6, NFR-34 Doppeltipp-Schutz (T-16), Flows F13 und F14, Tabelle 4.8, A-01, O-02, O-16/O-17, Kapitel 8.
 Änderungen 1.1.1 (Iteration 2, Entwicklung im Auftrag der Projektleitung): A-03, A-04, US-40 AK4/AK5 (Papier 160–250 g/m², Abstand 30–40 cm, Entscheide D-06/D-08), F8 (`meals` statt `weeks`).
 Änderungen 1.1: einstellbarer Wochenbeginn (markiert «(ergänzt: Wochenbeginn)»), Anleitung Drucken und Scannen («(ergänzt: Druckanleitung)»), Anzahl Exemplare pro Gericht beim Kärtchen-Druck («(ergänzt: Mehrfachdruck)»).
@@ -452,6 +453,12 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 | Bestätigung vollständiger Text | dialog, button | dialog «Daten importieren?» (wie Datei-Import) mit «Zuerst sichern», «Importieren», «Abbrechen» (ergänzt: Text-Export) |
 | Bestätigung «Nur Gerichte» | dialog, list, button | dialog «Gerichte abgleichen?»; list «Konflikte» (nur wenn vorhanden); button «Abgleichen», «Abbrechen»; ohne Änderungen nur «Fertig» (ergänzt: Text-Export; neu festgelegt, in Iteration 2 noch nicht umgesetzt) |
 | Rückgängig nach Import | button | «Rückgängig» in der Meldung; «Import rückgängig» im Dialog «Wochenaktionen» (ergänzt: Text-Export) |
+| Ansicht der Woche (iPhone, iPad hoch) | radiogroup, radio | radiogroup «Ansicht» mit radio «Übersicht», «Tage»; Vorgabe iPhone «Übersicht», gespeichert in `wochentisch:ui.weekView`; Flows F1–F14 laufen in «Tage» (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
+| Feld in der Übersicht | button | belegt: «Montag Mittag bearbeiten» (Gerichte und Datum als Beschreibung); leer: «Hinzufügen: Montag Mittag» (unverändert) (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
+| Kalender-Export ausserhalb der Wochenaktionen | button | «In Kalender exportieren» unter der Übersicht (iPhone) bzw. im Rasterkopf mit sichtbarer Beschriftung «In Kalender» (iPad); gleicher Name wie in «Wochenaktionen», sichtbar nur, wenn dieser Dialog geschlossen ist (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
+| Weg in den Familienkalender | dialog, button, checkbox | dialog «In den Familienkalender» mit button «Kalenderdatei teilen», «Fertig», checkbox «Nicht mehr anzeigen»; in «Mehr» button «So kommt die Woche in den Familienkalender» (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
+| Gericht-Auswahl | searchbox, button | searchbox «Gericht suchen» hat beim Öffnen den Fokus; im Abschnitt «Im Feld» button «<Gericht> entfernen» (innerhalb des Dialogs); Abschnitte «Vorschläge» und «Treffer» sind Überschriften, die Zeilen heissen wie bisher nach dem Gericht (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
+| Prüfansicht iPhone | button, dialog | button «Foto ansehen» öffnet dialog «Foto» (button «Schliessen»); button «Ändern» öffnet dialog «Ziel-Woche»; «Übernehmen», «Neues Foto» unverändert (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
 
 ---
 
