@@ -1,0 +1,673 @@
+# Anforderungen: Wochentisch (Phase 1)
+
+Status: Entwurf 1.0 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+
+Verbindlichkeit: «muss» = Pflicht für Phase 1, «soll» = erwünscht, Abweichung im Testbericht begründen.
+Alle Beispieldaten in diesem Dokument sind frei erfunden.
+
+---
+
+## 1 Produktvision, Zielgruppe, Abgrenzung
+
+### 1.1 Vision
+
+Wochentisch macht die Essensplanung einer Familie für Mittag- und Abendessen sichtbar und gemeinsam
+gestaltbar. Geplant wird wahlweise direkt auf iPhone/iPad oder physisch mit Kärtchen auf einem
+ausgedruckten Wochenraster, das per Foto in die App übernommen wird. Die fertige Woche landet als
+Kalendertermine im Familienkalender. Alles läuft auf dem Gerät, ohne Konto, ohne Server, ohne Kosten.
+
+### 1.2 Zielgruppe
+
+- **Eltern** planen, pflegen die Gerichteliste, drucken Raster und Kärtchen, importieren Fotos, exportieren in den Kalender.
+- **Kinder** (ab ca. 6 Jahren) legen Kärtchen auf das Raster und wählen Gerichte mit aus; sie bedienen die App höchstens gelegentlich.
+- Geräte: iPhone (hoch), iPad (hoch und quer), Safari iOS/iPadOS 26, installiert als Web-App.
+
+### 1.3 Abgrenzung Phase 1 (nicht im Umfang)
+
+- Kein Benutzerkonto, keine Anmeldung, keine Mehrbenutzer-Synchronisation, kein Server-Sync, keine Cloud.
+- Keine Rezepte, Zutaten, Nährwerte, Einkaufsliste, Mengen- oder Portionenplanung.
+- Kein abonnierbarer Kalender (kein webcal-Feed); nur einmaliger .ics-Export pro Woche.
+- Keine native App (Capacitor/App Store folgt in Phase 2; Architektur darf das nicht verbauen).
+- Keine KI- oder Server-Bilderkennung; keine Texterkennung (OCR) handgeschriebener Kärtchen.
+- Keine weiteren Mahlzeiten (Frühstück, Zvieri); keine Mehrsprachigkeit (nur Deutsch CH).
+- Keine Push-Mitteilungen, keine Erinnerungen.
+
+---
+
+## 2 Personas (erfunden)
+
+**P1 «Planerin» – Mutter, 41, Teilzeit berufstätig.** Plant am Sonntagabend die Woche auf dem iPad,
+nutzt den Familienkalender auf dem iPhone. Will in unter 5 Minuten fertig sein, wiederkehrende Wochen
+als Vorlage nutzen. Technisch sicher, aber ungeduldig bei Fehlermeldungen ohne Lösungshinweis.
+
+**P2 «Mitplaner» – Vater, 44.** Druckt gern, mag das physische Raster am Kühlschrank. Fotografiert
+das gelegte Raster mit dem iPhone, oft schräg und bei Küchenlicht. Erwartet, dass der Import
+«einfach geht» und Fehler konkret benannt werden.
+
+**P3 «Kärtchenlegerin» – Kind, 8.** Liest Gerichtnamen, erkennt Kategorien an der Farbe, legt
+Kärtchen. Beschriftet leere Kärtchen selbst («Kürbissuppe»). Bedient die App nur unter Aufsicht;
+grosse Touch-Ziele und klare Symbole helfen.
+
+---
+
+## 3 Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| Woche | Montag bis Sonntag, identifiziert durch das ISO-Datum des Montags (`YYYY-MM-DD`), Anzeige als «KW n · d.–d. Monat JJJJ». |
+| Feld | Kombination Tag (Mo–So) × Mahlzeit (Mittag/Abend); 14 Felder pro Woche, Schlüssel `0M` … `6A`. |
+| Gericht | Name (1–80 Zeichen), Kategorie, Kärtchen-Nummer 0–239 oder «ohne Nr.». |
+| Kategorie | Hauptgericht, Beilage, Gemüse & Salat, Kalt & einfach, Spezial (je eine Farbe). |
+| Kärtchen | Gedrucktes Gericht 29 × 14 mm mit ArUco-Marker (Wörterbuch ARUCO_MIP_36h12) der Kärtchen-Nummer. |
+| Leeres Kärtchen | Kärtchen mit reservierter Nummer ohne Gericht, zum Selbstbeschriften. |
+| Raster | Wochenraster A4 quer mit Eckmarkern 240 (oben links), 241 (oben rechts), 242 (unten links), 243 (unten rechts). |
+| Vorlage | Gespeicherte Belegung der 14 Felder mit Name, unabhängig vom Datum. |
+| Ersetzen / Ergänzen | Ersetzen: Ziel-Woche wird zuerst geleert. Ergänzen: Gerichte werden an bestehende Felder angehängt. |
+
+---
+
+## 4 Funktionale Anforderungen (User Stories)
+
+Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müssen erfüllt sein).
+
+### 4.1 Woche
+
+**US-01 Woche anzeigen** – Als Elternteil möchte ich die aktuelle Woche mit allen 14 Feldern sehen, damit ich den Plan überblicke.
+- AK1: Beim Start wird die Woche angezeigt, die das heutige Datum enthält (lokale Zeit, Wochenbeginn Montag).
+- AK2: Kopfzeile zeigt die Wochenbezeichnung, z. B. «KW 50 · 7.–13. Dez. 2026».
+- AK3: Jeder Tag zeigt Wochentag und Datum («Montag 7. Dez.»); der heutige Tag ist hervorgehoben (nicht nur über Farbe).
+- AK4: Jedes Feld zeigt seine Gerichte in gespeicherter Reihenfolge mit Kategoriefarbe; leere Felder zeigen eine Hinzufügen-Schaltfläche.
+- AK5: iPad quer (1180×820): alle 14 Felder ohne Scrollen sichtbar (Raster 7 Spalten × 2 Zeilen). iPhone (390×844) und iPad hoch: vertikal scrollbare Tagesliste, kein horizontales Scrollen der Seite.
+
+**US-02 Woche navigieren** – Als Elternteil möchte ich zu vorherigen/nächsten Wochen wechseln, damit ich vorausplanen kann.
+- AK1: Schaltflächen «Vorherige Woche» und «Nächste Woche» wechseln um genau 7 Tage.
+- AK2: «Heute» springt zur aktuellen Woche zurück; nur sichtbar/aktiv, wenn eine andere Woche angezeigt wird.
+- AK3: Jahreswechsel korrekt: Woche ab 28.12.2026 wird als «KW 53 · 28. Dez.–3. Jan. 2027» angezeigt.
+- AK4: Die zuletzt angezeigte Woche bleibt bei Neuladen nicht erhalten; Start immer in der aktuellen Woche.
+
+**US-03 Gericht zu Feld hinzufügen** – Als Elternteil möchte ich einem Feld ein bestehendes Gericht zuordnen.
+- AK1: Antippen von «Hinzufügen» in einem Feld öffnet einen Auswahldialog mit Titel «Montag Mittag» (Tag + Mahlzeit des Feldes).
+- AK2: Der Dialog hat ein Suchfeld (Teilstring, ohne Gross-/Kleinschreibung, Umlaute exakt) und eine nach Kategorie gruppierte Liste.
+- AK3: Antippen eines Gerichts fügt es am Ende des Feldes an und speichert sofort; der Dialog bleibt für weitere Auswahlen offen, bis «Fertig» gewählt wird.
+- AK4: Dasselbe Gericht darf mehrfach im selben Feld und in mehreren Feldern stehen.
+- AK5: Es gibt keine Obergrenze pro Feld; ab dem 5. Gericht zeigt das Feld den Hinweis «Passt gedruckt nicht mehr ins Raster» (max. 4 Kärtchen).
+
+**US-04 Neues Gericht direkt anlegen** – Als Elternteil möchte ich beim Hinzufügen ein noch nicht vorhandenes Gericht anlegen.
+- AK1: Liefert die Suche keinen exakten Treffer, erscheint «„<Suchtext>“ neu anlegen».
+- AK2: Danach Kategorie wählen (Vorgabe: Hauptgericht) und bestätigen; das Gericht erhält die kleinste freie Kärtchen-Nummer und wird sofort ins Feld eingefügt.
+- AK3: Name wird getrimmt, max. 80 Zeichen; leerer Name ist nicht möglich.
+- AK4: Existiert ein Gericht mit gleichem Namen (ohne Gross-/Kleinschreibung), wird kein Duplikat angelegt, sondern das bestehende vorgeschlagen.
+
+**US-05 Gericht aus Feld entfernen** – Als Elternteil möchte ich ein Gericht aus einem Feld entfernen.
+- AK1: Jeder Eintrag hat eine Entfernen-Aktion (zugänglicher Name «<Gericht> entfernen»); Entfernen wirkt nur auf diesen einen Eintrag.
+- AK2: Kein Bestätigungsdialog; stattdessen Meldung «Entfernt» mit «Rückgängig» (mind. 5 s sichtbar).
+- AK3: Das Gericht selbst bleibt in der Gerichteliste.
+
+**US-06 Reihenfolge im Feld ändern** – Als Elternteil möchte ich die Reihenfolge der Gerichte in einem Feld ändern (z. B. Hauptgericht zuoberst).
+- AK1: Ziehen (Drag & Drop, Touch) innerhalb eines Feldes ändert die Reihenfolge.
+- AK2: Gleichwertige Alternative ohne Ziehen: Aktionen «Nach oben» / «Nach unten» je Eintrag (auch für VoiceOver).
+- AK3: Die Reihenfolge wird gespeichert und in Druck-Übersicht und iCal (Reihenfolge der Namen) übernommen.
+- AK4 (soll): Ziehen in ein anderes Feld verschiebt das Gericht.
+
+**US-07 Woche leeren** – Als Elternteil möchte ich alle Felder der angezeigten Woche auf einmal leeren.
+- AK1: Aktion «Woche leeren» fragt nach: «Alle 14 Felder der KW n leeren?» mit «Leeren» / «Abbrechen».
+- AK2: Nach «Leeren» sind alle Felder leer; Meldung mit «Rückgängig» stellt den vorherigen Stand wieder her.
+- AK3: Bei bereits leerer Woche ist die Aktion deaktiviert.
+
+**US-08 Woche kopieren** – Als Elternteil möchte ich eine Woche in eine andere Woche kopieren.
+- AK1: Aktion «Woche kopieren» bietet als Ziel die nächste Woche an (Vorgabe) und erlaubt die Wahl einer anderen Woche (±52 Wochen).
+- AK2: Ist die Ziel-Woche nicht leer, muss «Ersetzen» oder «Ergänzen» gewählt werden; bei leerer Ziel-Woche entfällt die Frage.
+- AK3: Nach dem Kopieren bietet die App «Zur Woche wechseln» an.
+
+### 4.2 Vorlagen
+
+**US-09 Vorlage speichern** – Als Elternteil möchte ich die angezeigte Woche als Vorlage speichern.
+- AK1: «Als Vorlage speichern» verlangt einen Namen (1–60 Zeichen), Vorschlag «Vorlage KW n».
+- AK2: Existiert der Name bereits, fragt die App «Vorlage überschreiben?».
+- AK3: Bei leerer Woche ist die Aktion deaktiviert.
+
+**US-10 Vorlage anwenden** – Als Elternteil möchte ich eine Vorlage auf die angezeigte Woche anwenden.
+- AK1: «Vorlage anwenden» listet alle Vorlagen mit Namen und Anzahl belegter Felder.
+- AK2: Ist die Woche nicht leer, Wahl «Ersetzen» / «Ergänzen»; sonst direkt anwenden.
+- AK3: Meldung «Vorlage „<Name>“ angewendet» mit «Rückgängig».
+- AK4: Gerichte, die seit dem Speichern gelöscht wurden, werden übersprungen (keine Fehlermeldung, keine Lücken).
+
+**US-11 Vorlagen verwalten** – Als Elternteil möchte ich Vorlagen ansehen, umbenennen und löschen.
+- AK1: Liste aller Vorlagen; Antippen zeigt eine Vorschau der 14 Felder (nur lesen).
+- AK2: Umbenennen mit denselben Regeln wie US-09.
+- AK3: Löschen mit Bestätigung «Vorlage „<Name>“ löschen?»; Wochen, auf die sie angewendet wurde, bleiben unverändert.
+- AK4: Beim ersten Start ist die Vorlage «Beispielwoche» vorhanden.
+
+### 4.3 Gerichte
+
+**US-12 Gerichteliste** – Als Elternteil möchte ich alle Gerichte nach Kategorie gruppiert mit Kärtchen-Nummer sehen.
+- AK1: Jeder Eintrag zeigt Name, Kategoriefarbe und «Nr. X» (oder «ohne Nr.»).
+- AK2: Suche wie US-03 AK2; Filter nach Kategorie.
+- AK3: Innerhalb einer Kategorie alphabetisch (deutsche Sortierung, «Ä» bei «A»).
+- AK4: Reservierte leere Kärtchen werden in einem eigenen Abschnitt «Leere Kärtchen» mit ihren Nummern aufgeführt und können freigegeben werden.
+
+**US-13 Gericht anlegen** – Als Elternteil möchte ich ein Gericht mit Name und Kategorie anlegen.
+- AK1: Regeln wie US-04 AK2–AK4.
+- AK2: Sind alle Nummern 0–239 vergeben, wird das Gericht «ohne Nr.» angelegt, mit Hinweis «Keine Kärtchen-Nummer frei – dieses Gericht kann nicht gedruckt und gescannt werden».
+
+**US-14 Gericht bearbeiten** – Als Elternteil möchte ich Name und Kategorie ändern.
+- AK1: Umbenennen und Kategorie ändern wirken sofort in allen Wochen und Vorlagen (Bezug per ID, nicht per Name).
+- AK2: Die Kärtchen-Nummer bleibt beim Bearbeiten unverändert und ist sichtbar, aber nicht frei editierbar.
+- AK3: Hinweis nach Namensänderung: «Gedrucktes Kärtchen Nr. X zeigt noch den alten Namen».
+
+**US-15 Gericht löschen** – Als Elternteil möchte ich ein nicht mehr gebrauchtes Gericht löschen.
+- AK1: Wird das Gericht verwendet, nennt die Warnung die Anzahl: «„<Name>“ steht in 3 Feldern von Wochen und in 1 Vorlage. Trotzdem löschen?» (Zählung über Wochen **und** Vorlagen).
+- AK2: Nicht verwendete Gerichte: einfache Bestätigung «„<Name>“ löschen?».
+- AK3: Nach dem Löschen ist das Gericht aus allen Wochen und Vorlagen entfernt.
+- AK4: Die Bestätigung erinnert: «Kärtchen Nr. X wegwerfen» (siehe offener Punkt O-03 zur Wiederverwendung).
+
+### 4.4 Druck
+
+Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Druckvorschau in der App.
+
+**US-16 Wochenraster drucken** – Als Elternteil möchte ich das leere Wochenraster drucken.
+- AK1: A4 quer, ein Blatt, vier Eckmarker 240–243 (je 16 mm inkl. weissem Rand, Mittelpunkte gemäss `js/layout.js`).
+- AK2: 7 Spalten (Montag–Sonntag) × 2 Zeilen (Mittag, Abend), Feldhöhe 71 mm, Platz für 4 Kärtchen untereinander.
+- AK3: Legende der Kategoriefarben und Hinweis «Kärtchen ins Feld legen · Foto in der App importieren».
+
+**US-17 Kärtchen drucken** – Als Elternteil möchte ich Kärtchen-Bögen für ausgewählte oder alle Gerichte drucken.
+- AK1: Auswahl: «Alle Gerichte», «Gerichte der angezeigten Woche» oder eine manuelle Auswahl per Checkbox.
+- AK2: Kopienzahl pro Gericht 1–10 (Vorgabe 1), gilt für die ganze Auswahl.
+- AK3: A4 hoch, 6 Spalten × 18 Zeilen = 108 Kärtchen pro Bogen, weitere Bögen automatisch, Seitenzahl im Kopf.
+- AK4: Jedes Kärtchen 29 × 14 mm: Farbstreifen der Kategorie (1,6 mm), Marker 10 mm, Name (bei Überlänge verkleinert oder umbrochen, nie abgeschnitten über 2 Zeilen hinaus), «Nr. X», gestrichelte Schnittlinien.
+- AK5: Gerichte «ohne Nr.» sind nicht wählbar (mit Hinweis).
+- AK6: Anzeige vor dem Druck: «n Kärtchen auf m Bögen».
+
+**US-18 Leere Kärtchen drucken** – Als Kind/Elternteil möchte ich leere Kärtchen zum Selbstbeschriften.
+- AK1: Anzahl 1–108 wählbar (Vorgabe 6).
+- AK2: Die App reserviert die kleinsten freien Nummern und zeigt sie an («Reserviert: Nr. 36–41»).
+- AK3: Leeres Kärtchen: grauer Streifen, weisser Grund, Marker, Schreiblinie, «Nr. X».
+- AK4: Reservierte Nummern werden keinem neuen Gericht automatisch vergeben, bis sie beim Scan benannt oder in der Gerichteliste freigegeben werden.
+- AK5: Kann mit US-17 auf denselben Bögen kombiniert werden.
+
+**US-19 Wochenübersicht drucken** – Als Familie möchten wir die geplante Woche zum Aufhängen drucken.
+- AK1: A4 quer, Titel = Wochenbezeichnung, Tabelle 7 Tage × 2 Mahlzeiten mit Namen und Kategoriefarbe, ohne Marker.
+- AK2: Bis 4 Gerichte pro Feld ohne Kürzung lesbar (Schrift ≥ 9 pt); mehr Gerichte verkleinern die Schrift bis min. 7 pt, das Blatt bleibt einseitig.
+
+### 4.5 Foto-Import
+
+**US-20 Foto aufnehmen oder wählen** – Als Elternteil möchte ich das gelegte Raster fotografieren oder ein Foto aus der Mediathek wählen.
+- AK1: Zwei Aktionen: «Foto aufnehmen» (Kamera, Rückkamera bevorzugt) und «Aus Fotos wählen».
+- AK2: Akzeptiert JPEG, PNG und HEIC (wie von Safari geliefert); Bilder bis 48 MP. Andere Dateien: «Diese Datei ist kein Bild».
+- AK3: EXIF-Ausrichtung wird berücksichtigt (hochkant aufgenommenes Foto wird korrekt erkannt).
+
+**US-21 Erkennung mit Fortschritt** – Als Elternteil möchte ich sehen, dass die Erkennung läuft.
+- AK1: Fortschrittsanzeige mit Phasen «Bild wird vorbereitet» → «Marker werden gesucht» → «Plan wird ausgewertet» (Rolle `progressbar` oder Statusmeldung für VoiceOver).
+- AK2: «Abbrechen» ist während der Erkennung möglich; Daten bleiben unverändert.
+- AK3: Die Oberfläche bleibt bedienbar (Erkennung im Web Worker).
+
+**US-22 Fehlermeldungen bei der Erkennung** – Als Elternteil möchte ich bei einem unbrauchbaren Foto genau wissen, was ich ändern muss.
+- AK1: Weniger als 4 Eckmarker gefunden: Meldung nennt die fehlenden Ecken, z. B. «Ecke unten rechts nicht gefunden. Ganzes Blatt ins Bild nehmen und die Ecken nicht abdecken.»
+- AK2: Kein Eckmarker gefunden: «Kein Wochenraster gefunden. Bitte das ganze Raster von oben fotografieren, gut beleuchtet.»; wurden nur Kärtchen-Marker gefunden, zusätzlich «Es wurden Kärtchen erkannt, aber kein Raster.»
+- AK3: Vier Ecken, aber keine Kärtchen in Feldern: «Keine Kärtchen im Raster erkannt.»
+- AK4: Jede Fehlermeldung bietet «Neues Foto» und «Abbrechen»; die Daten bleiben unverändert.
+- AK5: Kärtchen ausserhalb der Felder werden ignoriert und in der Prüfansicht als «n Kärtchen ausserhalb der Felder» gemeldet.
+
+**US-23 Prüfansicht mit Overlay** – Als Elternteil möchte ich das Erkennungsergebnis vor dem Übernehmen prüfen.
+- AK1: Das Foto wird mit Overlay angezeigt: erkannte Eckmarker, projizierte Feldgrenzen, jedes erkannte Kärtchen umrandet und mit Gerichtname beschriftet; unbekannte Nummern deutlich markiert (Farbe **und** Symbol).
+- AK2: Darunter die erkannte Woche als 14-Felder-Liste, Reihenfolge pro Feld nach Höhe im Feld (oben zuerst).
+- AK3: Einzelne erkannte Einträge können vor dem Übernehmen entfernt werden.
+- AK4: Zusammenfassung «n Kärtchen erkannt, davon k neu zu benennen».
+
+**US-24 Unbekannte und leere Kärtchen auflösen** – Als Elternteil möchte ich Nummern ohne Gericht direkt zuordnen.
+- AK1: Nummer eines reservierten leeren Kärtchens: Frage «Kärtchen Nr. X: Was steht darauf?» mit Namensfeld und Kategorie; neues Gericht erhält genau diese Nummer.
+- AK2: Unbekannte Nummer (weder Gericht noch reserviert): Wahl «Bestehendem Gericht zuordnen» (Suche; das Gericht erhält Nummer X, eine bisherige Nummer wird frei) oder «Als neues Gericht anlegen» oder «Ignorieren».
+- AK3: «Übernehmen» ist erst möglich, wenn alle unbekannten Nummern aufgelöst (inkl. «Ignorieren») sind.
+- AK4: Dieselbe Nummer mehrfach im Foto wird nur einmal abgefragt.
+
+**US-25 Übernehmen in Ziel-Woche** – Als Elternteil möchte ich festlegen, in welche Woche und wie übernommen wird.
+- AK1: Ziel-Woche wählbar; Vorgabe ist die angezeigte Woche, Auswahl mindestens «diese Woche» / «nächste Woche» / beliebige Woche.
+- AK2: Wahl «Ersetzen» (Vorgabe) oder «Ergänzen».
+- AK3: Nach «Übernehmen» wechselt die App zur Ziel-Woche und zeigt «Plan übernommen: n Gerichte» mit «Rückgängig».
+
+**US-26 Import rückgängig** – Als Elternteil möchte ich einen fehlerhaften Import zurücknehmen.
+- AK1: «Rückgängig» ist mind. 10 s sichtbar und zusätzlich bis zur nächsten Änderung über das Menü der Woche erreichbar.
+- AK2: Rückgängig stellt den gesamten Datenstand vor dem Übernehmen wieder her (Woche, neu angelegte Gerichte, Nummernzuordnungen, Reservierungen).
+
+### 4.6 iCal
+
+**US-27 iCal exportieren** – Als Elternteil möchte ich die angezeigte Woche in meinen Kalender übernehmen.
+- AK1: «In Kalender exportieren» erzeugt eine .ics-Datei `wochentisch-KW50-2026.ics` (Schema `wochentisch-KW<n>-<Jahr>.ics`).
+- AK2: Ist `navigator.share` mit Dateien verfügbar, öffnet sich das Teilen-Menü; sonst Download.
+- AK3: Ein Termin (VEVENT) pro belegtem Feld; leere Felder erzeugen keinen Termin; ist die Woche leer, ist der Export deaktiviert.
+- AK4: SUMMARY = «Mittag: » bzw. «Abend: » + Gerichtnamen in Feldreihenfolge, durch «, » getrennt.
+- AK5: DTSTART/DTEND mit `TZID=Europe/Zurich`, VTIMEZONE enthalten; Termine als «frei» (TRANSP:TRANSPARENT).
+- AK6: UID stabil pro Tag + Mahlzeit: `<JJJJMMTT>-<M|A>@wochentisch`; erneuter Export derselben Woche erzeugt identische UIDs, damit der Kalender ersetzt statt verdoppelt.
+- AK7: RFC 5545: CRLF-Zeilenenden, Zeilen ≤ 75 Oktette gefaltet, Sonderzeichen `, ; \` maskiert.
+
+**US-28 iCal-Einstellungen** – Als Elternteil möchte ich Zeiten, Dauer und Kalendername festlegen.
+- AK1: Mittag (Vorgabe 12:00), Abend (Vorgabe 18:30), Dauer 5–240 min (Vorgabe 45), Kalendername 1–40 Zeichen (Vorgabe «Wochentisch», X-WR-CALNAME).
+- AK2: Ungültige Eingaben werden nicht gespeichert und am Feld erklärt.
+- AK3: Einstellungen gelten für alle künftigen Exporte und sind Teil des Datenexports.
+
+### 4.7 Daten, App, Datenschutz
+
+**US-29 Daten exportieren** – Als Elternteil möchte ich alle Daten sichern, um das Gerät zu wechseln.
+- AK1: «Daten exportieren» erzeugt `wochentisch-daten-JJJJ-MM-TT.json` (Teilen-Menü oder Download).
+- AK2: Inhalt: Schema-Version, Gerichte, Wochen, Vorlagen, reservierte leere Kärtchen, Einstellungen. Keine Geräte- oder Personendaten.
+
+**US-30 Daten importieren** – Als Elternteil möchte ich eine Sicherung auf einem anderen Gerät einlesen.
+- AK1: Vor dem Import Zusammenfassung «n Gerichte, w Wochen, v Vorlagen. Alle Daten auf diesem Gerät werden ersetzt.» mit «Importieren» / «Abbrechen».
+- AK2: Ungültiges JSON oder fremde Datei: «Die Datei konnte nicht gelesen werden. Es wurde nichts geändert.»
+- AK3: Teilweise beschädigte Daten werden bereinigt (ungültige Einträge verworfen, doppelte Nummern entfernt); Meldung nennt die Anzahl bereinigter Einträge.
+- AK4: Neuere Schema-Version als die App kennt: Import abgelehnt mit Hinweis «Bitte App aktualisieren».
+
+**US-31 Daten zurücksetzen** – Als Elternteil möchte ich alle Daten löschen.
+- AK1: «Alle Daten löschen» verlangt eine zweite Bestätigung (Eingabe oder zweiter Schritt «Endgültig löschen»).
+- AK2: Danach ist der Zustand wie beim ersten Start (Beispieldaten, US-32).
+- AK3: Die App empfiehlt vorher den Export (Schaltfläche «Zuerst exportieren»).
+
+**US-32 Erster Start** – Als neue Nutzerin möchte ich sofort loslegen können.
+- AK1: Ohne gespeicherte Daten startet die App mit 36 Beispielgerichten (Kärtchen-Nr. 0–35, Liste in `js/store.js`) und der Vorlage «Beispielwoche»; alle Wochen sind leer.
+- AK2: Ein einmaliger Willkommenshinweis erklärt die zwei Wege (digital / Kärtchen + Foto) und ist schliessbar; danach erscheint er nicht wieder.
+- AK3: Beschädigte gespeicherte Daten führen nicht zum Absturz: Start mit Beispieldaten und Meldung «Gespeicherte Daten waren beschädigt».
+
+**US-33 Installation als Web-App** – Als Elternteil möchte ich die App auf den Home-Bildschirm legen.
+- AK1: In Safari (nicht installiert) erscheint ein schliessbarer Hinweis «Teilen → Zum Home-Bildschirm» mit Symbol; nach Schliessen erscheint er 30 Tage nicht.
+- AK2: Im installierten Modus (`display-mode: standalone`) erscheint kein Hinweis.
+- AK3: Web-App-Manifest mit Name «Wochentisch», Icons (mind. 180 px Apple-Touch-Icon, 192 px, 512 px), `display: standalone`, Theme-Farbe.
+
+**US-34 Offline** – Als Elternteil möchte ich die App ohne Netz nutzen.
+- AK1: Nach dem ersten vollständigen Laden funktionieren alle Funktionen inkl. Foto-Import, Druck und Export ohne Netz.
+- AK2: Neue App-Versionen werden beim nächsten Online-Start geladen; Hinweis «Neue Version verfügbar – neu laden» statt stillem Wechsel mitten in der Bearbeitung.
+
+**US-35 Datenschutz-Info** – Als Elternteil möchte ich wissen, was mit meinen Daten geschieht.
+- AK1: Seite «Datenschutz» (aus «Mehr» erreichbar (geändert durch Design)) erklärt: Daten nur auf diesem Gerät (localStorage), Fotos werden nicht gespeichert und nicht übertragen, kein Tracking, keine Konten; Löschen über «Alle Daten löschen» oder Entfernen der Web-App.
+- AK2: Hinweis, dass iOS Website-Daten bei Nichtnutzung löschen kann und regelmässiger Export empfohlen ist.
+- AK3: Link zum Quellcode und zur Lizenz (MIT) sowie Angabe der Fremdbibliothek js-aruco2.
+
+### 4.8 Verbindliche Bedienelemente für Tests
+
+Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugänglichem Namen (Playwright `getByRole`) eindeutig auffindbar sein. Die folgenden Namen sind verbindlich; Änderungen durch Design nur zusammen mit Anpassung dieses Dokuments.
+
+| Element | Rolle | Name |
+|---|---|---|
+| Wochenwechsel | button | «Vorherige Woche», «Nächste Woche», «Heute» |
+| Feld hinzufügen | button | «Hinzufügen: Montag Mittag» (Tag + Mahlzeit) |
+| Eintrag entfernen / verschieben | button | «<Gericht> entfernen», «<Gericht> nach oben», «<Gericht> nach unten» |
+| Feld (Container) | group/region | «Montag Mittag» usw. |
+| Hauptbereiche | link | «Woche», «Gerichte», «Scannen», «Drucken», «Mehr» (geändert durch Design: vorher «Foto», «Einstellungen»; Tab-Leiste gemäss `docs/design.md` §4) |
+| Wochenaktionen öffnen | button | «Wochenaktionen» – öffnet den Dialog «Wochenaktionen» (ergänzt durch Design) |
+| Wochenaktionen | button | «Woche leeren», «Woche kopieren», «Als Vorlage speichern», «Vorlage anwenden», «In Kalender exportieren»; zusätzlich «Vorlagen verwalten» und, solange verfügbar, «Import rückgängig» (ergänzt durch Design). Alle im Dialog «Wochenaktionen». |
+| Eintrag auswählen (nur Wochenraster 7×2, iPad quer) | button | «<Gericht> verschieben» (`aria-expanded`); blendet «<Gericht> nach oben» / «<Gericht> nach unten» ein (ergänzt durch Design) |
+| Dialoge | dialog | Titel als zugänglicher Name |
+| Foto | button | «Foto aufnehmen», «Aus Fotos wählen», «Übernehmen», «Neues Foto», «Rückgängig» |
+| Daten | button | «Daten exportieren», «Daten importieren», «Alle Daten löschen»; in den Bestätigungen «Zuerst sichern», «Importieren», «Zuerst exportieren», «Weiter», «Endgültig löschen» (ergänzt durch Design) |
+
+---
+
+## 5 Definierte Flows (verbindlich für den Test)
+
+### 5.1 Gemeinsame Testbedingungen
+
+- Server: `python3 -m http.server 8080` im Projektordner, URL `http://localhost:8080/`.
+- Viewports: **V1** iPhone 390×844 (hoch, `isMobile`, `hasTouch`, DPR 3), **V2** iPad 1180×820 (quer, Touch, DPR 2), **V3** iPad 820×1180 (hoch, Touch, DPR 2). Jeder Flow läuft in V1, V2 und V3, sofern nicht anders vermerkt.
+- Uhr fixiert: `2026-12-09T10:00:00` Europe/Zurich (Mittwoch). Aktuelle Woche = **KW 50 · 7.–13. Dez. 2026**, nächste Woche = **KW 51 · 14.–20. Dez. 2026**.
+- Ausgangszustand «S0»: leerer localStorage (erster Start, Beispieldaten nach US-32).
+- Beispielgerichte mit Nummern (aus `js/store.js`): 0 Spaghetti Bolognese, 3 Pizza, 7 Ofenpoulet, 10 Tomatensuppe, 12 Lasagne, 16 Reis, 17 Salzkartoffeln, 21 Brot, 22 Gemischter Salat, 23 Ofengemüse, 25 Gurkensalat, 28 Brot & Käse, 32 Resteessen; insgesamt 36 (Nr. 0–35).
+- In jedem Flow gilt zusätzlich: keine Konsolenfehler (`pageerror`), keine Requests an andere Origins als `localhost:8080`.
+- Bedienung gemäss `docs/design.md` (ergänzt durch Design): Die Wochenaktionen (z. B. «Woche leeren», «Vorlage anwenden», «In Kalender exportieren») liegen im Dialog «Wochenaktionen»; ein Flow-Schritt «Woche leeren» bedeutet also «Wochenaktionen» → «Woche leeren». Im Wochenraster iPad quer (V2) erscheinen «<Gericht> nach oben/unten» erst nach Antippen von «<Gericht> verschieben». «Vorschau» in F4 ist der immer sichtbare Bereich (`region` «Vorschau») der Druckseite, kein eigener Knopf.
+- Foto-Testdaten liegen unter `tests/fixtures/` und werden synthetisch erzeugt (Druck-HTML gerendert, Kärtchen platziert, perspektivisch verzerrt, mit Rauschen/Unschärfe). Keine echten Fotos mit Personen oder Wohnräumen.
+
+### F1 Erster Start und Woche digital planen
+
+Vorbedingung: S0. Testdaten: Gerichte Spaghetti Bolognese, Gemischter Salat, Pizza; neues Gericht «Kürbisrisotto» (Kategorie Hauptgericht).
+
+1. App öffnen.
+2. Willkommenshinweis prüfen und schliessen.
+3. Kopfzeile prüfen.
+4. «Hinzufügen: Montag Mittag» antippen, «Spag» suchen, «Spaghetti Bolognese» antippen, «Gemischter Salat» suchen und antippen, «Fertig».
+5. «Hinzufügen: Freitag Abend» → «Pizza» → «Fertig».
+6. «Hinzufügen: Mittwoch Abend» → Suche «Kürbisrisotto» → «„Kürbisrisotto“ neu anlegen» → Kategorie Hauptgericht → bestätigen → «Fertig».
+7. In Montag Mittag «Gemischter Salat nach oben» antippen (V2: vorher «Gemischter Salat verschieben», ergänzt durch Design).
+8. In Freitag Abend «Pizza entfernen» antippen, dann «Rückgängig».
+9. Seite neu laden.
+10. «Nächste Woche», dann «Heute».
+
+Erwartetes Ergebnis:
+- Schritt 2: Hinweis sichtbar; nach Neuladen (Schritt 9) nicht mehr sichtbar.
+- Schritt 3: «KW 50 · 7.–13. Dez. 2026»; Mittwoch 9. Dez. als heute markiert; 14 Felder vorhanden.
+- Schritt 6: «Kürbisrisotto» in der Gerichteliste mit «Nr. 36».
+- Schritt 7: Montag Mittag Reihenfolge [Gemischter Salat, Spaghetti Bolognese].
+- Schritt 8: Pizza nach Rückgängig wieder in Freitag Abend.
+- Schritt 9: alle Einträge unverändert vorhanden.
+- Schritt 10: «KW 51 · 14.–20. Dez. 2026» mit leeren Feldern; danach wieder KW 50.
+- V2: alle 14 Felder ohne Scrollen sichtbar; V1/V3: kein horizontales Scrollen (`scrollWidth ≤ clientWidth`).
+
+### F2 Vorlage speichern und auf nächste Woche anwenden
+
+Vorbedingung: Ende von F1 (KW 50: Mo M [Gemischter Salat, Spaghetti Bolognese], Mi A [Kürbisrisotto], Fr A [Pizza]). Testdaten: Vorlagenname «Testwoche A».
+
+1. «Als Vorlage speichern», Name «Testwoche A», speichern.
+2. «Nächste Woche».
+3. «Hinzufügen: Dienstag Mittag» → «Tomatensuppe» → «Fertig».
+4. «Vorlage anwenden» → «Testwoche A» → «Ergänzen».
+5. «Rückgängig».
+6. «Vorlage anwenden» → «Testwoche A» → «Ersetzen».
+7. In «Vorlagen verwalten» «Testwoche A» umbenennen in «Testwoche B», dann «Beispielwoche» löschen (bestätigen).
+
+Erwartetes Ergebnis:
+- Schritt 4: KW 51 enthält Di M [Tomatensuppe] und die drei Felder der Vorlage.
+- Schritt 5: KW 51 enthält nur Di M [Tomatensuppe].
+- Schritt 6: KW 51 enthält genau Mo M [Gemischter Salat, Spaghetti Bolognese], Mi A [Kürbisrisotto], Fr A [Pizza]; Di M leer.
+- Schritt 7: Vorlagenliste = [«Testwoche B»]; KW 50 und KW 51 unverändert.
+- Variante F2b: Vorlage «Beispielwoche» auf leere KW 52 (S0) anwenden → kein Ersetzen/Ergänzen-Dialog, 14 belegte Felder, Mo M [Spaghetti Bolognese, Gemischter Salat].
+
+### F3 Gerichte verwalten
+
+Vorbedingung: S0, KW 50 Mo M [Spaghetti Bolognese], Vorlage «Beispielwoche» vorhanden. Testdaten: neues Gericht «Hirsotto» (Beilage); Umbenennung «Pizza» → «Pizza Margherita»; Löschkandidaten «Polenta» (unbenutzt) und «Spaghetti Bolognese» (1 Feld in Wochen, 1 Vorlage).
+
+1. Bereich «Gerichte» öffnen; Liste prüfen.
+2. «Hirsotto» mit Kategorie Beilage anlegen.
+3. Versuch, «spaghetti bolognese» anzulegen.
+4. «Pizza» öffnen, umbenennen in «Pizza Margherita», Kategorie auf Spezial ändern, speichern.
+5. «Polenta» löschen.
+6. «Spaghetti Bolognese» löschen: Warnung lesen, «Abbrechen»; dann erneut löschen und bestätigen.
+7. Zur Woche wechseln; Vorlage «Beispielwoche» in Vorschau öffnen.
+
+Erwartetes Ergebnis:
+- Schritt 1: 36 Gerichte in 5 Kategorien; jeder Eintrag mit «Nr. X»; «Pizza» zeigt «Nr. 3».
+- Schritt 2: «Hirsotto» unter Beilage mit «Nr. 36».
+- Schritt 3: kein Duplikat; App verweist auf das bestehende Gericht.
+- Schritt 4: «Pizza Margherita» unter Spezial, weiterhin «Nr. 3»; Hinweis zum gedruckten Kärtchen.
+- Schritt 5: einfache Bestätigung (ohne Verwendungsangabe); Polenta weg.
+- Schritt 6: Warnung enthält «1 Feld» und «1 Vorlage» sowie «Nr. 0»; nach Abbrechen noch vorhanden; nach Bestätigen entfernt.
+- Schritt 7: Mo M der KW 50 leer; Vorlage enthält «Spaghetti Bolognese» nicht mehr.
+
+### F4 Drucken: Raster, Kärtchen, leere Kärtchen, Wochenübersicht
+
+Vorbedingung: S0, KW 50 mit Vorlage «Beispielwoche» belegt. Prüfung mit `page.emulateMedia({ media: 'print' })` und `page.pdf({ preferCSSPageSize: true })` (Chrome); `window.print` wird im Test abgefangen und der Aufruf gezählt. 1 mm = 3,7795 CSS-px.
+
+1. Bereich «Drucken» → «Wochenraster» → Vorschau → «Drucken».
+2. «Kärtchen» → «Gerichte der angezeigten Woche», Kopien 2 → Vorschau.
+3. «Kärtchen» → «Alle Gerichte», Kopien 1, zusätzlich «Leere Kärtchen» Anzahl 6 → Vorschau → «Drucken».
+4. «Wochenübersicht» → Vorschau → «Drucken».
+5. Bereich «Gerichte» öffnen.
+
+Erwartetes Ergebnis:
+- Schritt 1: 1 Seite A4 quer (297×210 mm); 4 Marker-SVG je 16×16 mm (±0,2 mm im Layout) mit Mittelpunkten (20|20), (277|20), (20|190), (277|190) mm; 7 Tagesspalten, 2 Zeilen; `window.print` 1× aufgerufen.
+- Schritt 2: Anzahl Kärtchen = 2 × Anzahl Einträge der Woche ohne Duplikate pro Gericht (Beispielwoche: 23 verschiedene Gerichte → 46 Kärtchen, 1 Bogen); Anzeige «46 Kärtchen auf 1 Bogen».
+- Schritt 3: 36 + 6 = 42 Kärtchen auf 1 Bogen A4 hoch; Kärtchen 29×14 mm, Marker 10×10 mm; Texte «Nr. 0» … «Nr. 35»; Anzeige «Reserviert: Nr. 36–41»; leere Kärtchen ohne Namen, mit Schreiblinie.
+- Schritt 3b (V2 genügt): Mit Kopien 3 bei «Alle Gerichte» → 108 + 6 = 114 Kärtchen → 2 Bögen, Kopf «Seite 1» / «Seite 2».
+- Schritt 4: 1 Seite A4 quer, Titel «KW 50 · 7.–13. Dez. 2026», alle Namen der Woche enthalten, keine Marker.
+- Schritt 5: Abschnitt «Leere Kärtchen» zeigt Nr. 36–41.
+- Alle Druckseiten: nur Schwarz + Kategoriefarben; Bildschirm-Bedienelemente nicht im Druck.
+
+### F5 Foto-Import Normalfall (schräg, mit leerem und unbekanntem Kärtchen)
+
+Vorbedingung: S0, dann Leere Kärtchen Nr. 36–41 reserviert (wie F4 Schritt 3); KW 50 leer.
+Testdaten `tests/fixtures/scan-schraeg.jpg`: 4000×3000 px (12 MP), Raster um 25° geneigt (Kamera-Neigung) und 10° in der Ebene gedreht, warmes Licht, leichtes Rauschen. Belegung:
+
+| Feld | Kärtchen von oben nach unten |
+|---|---|
+| Mo Mittag | Nr. 0, Nr. 22 |
+| Di Abend | Nr. 10, Nr. 21 |
+| Mi Mittag | Nr. 7, Nr. 17, Nr. 23 |
+| Do Mittag | Nr. 36 (leer, beschriftet) |
+| Fr Abend | Nr. 3 |
+| Sa Mittag | Nr. 200 (unbekannt) |
+| So Abend | Nr. 32 |
+| ausserhalb (Rand rechts) | Nr. 25 |
+
+Zusatz-Fixture `scan-hochkant-exif.jpg`: dieselbe Szene als 3000×4000 mit EXIF-Orientation 6.
+
+1. Bereich «Scannen» (geändert durch Design) → «Aus Fotos wählen» → `scan-schraeg.jpg`.
+2. Fortschritt beobachten.
+3. Prüfansicht kontrollieren.
+4. Nr. 36: Name «Kürbissuppe», Kategorie Hauptgericht.
+5. Nr. 200: «Bestehendem Gericht zuordnen» → «Lasagne».
+6. Ziel-Woche «diese Woche», «Ersetzen», «Übernehmen».
+7. «Rückgängig».
+8. Schritte 1–6 wiederholen, jedoch Nr. 200 «Als neues Gericht anlegen» → «Gemüsestrudel», Kategorie Hauptgericht; Ziel «nächste Woche».
+9. Mit `scan-hochkant-exif.jpg` Schritte 1–3.
+
+Erwartetes Ergebnis:
+- Schritt 2: Fortschrittsanzeige sichtbar; Prüfansicht in < 5 s (Desktop-Chrome im Test: < 3 s).
+- Schritt 3: Overlay mit 4 Ecken und 12 umrandeten Kärtchen (11 in Feldern, 1 ausserhalb); Liste wie Tabelle (Mo M [Spaghetti Bolognese, Gemischter Salat], Di A [Tomatensuppe, Brot], Mi M [Ofenpoulet, Salzkartoffeln, Ofengemüse], Fr A [Pizza], So A [Resteessen]); «1 Kärtchen ausserhalb der Felder»; «Übernehmen» deaktiviert, «2 neu zu benennen».
+- Schritt 6: KW 50 enthält obige Felder plus Do M [Kürbissuppe], Sa M [Lasagne]; Gericht «Kürbissuppe» mit Nr. 36; Lasagne hat jetzt Nr. 200 und Nr. 12 ist frei; Nr. 36 nicht mehr in «Leere Kärtchen».
+- Schritt 7: Datenstand exakt wie vor Schritt 6 (KW 50 leer, keine Kürbissuppe, Lasagne Nr. 12, Nr. 36–41 reserviert).
+- Schritt 8: KW 51 belegt, App zeigt KW 51; «Gemüsestrudel» mit Nr. 200.
+- Schritt 9: gleiche Feldzuordnung wie Schritt 3.
+- Kein Feld enthält ein Gericht, das nicht in der Tabelle steht (keine Falschlesung).
+
+### F6 Foto-Import Fehlerfälle
+
+Vorbedingung: S0, KW 50 mit Mo M [Pizza]. Testdaten:
+- `scan-ecke-fehlt.jpg`: wie F5, Ecke unten rechts (Marker 243) mit einem Teller abgedeckt.
+- `scan-zwei-ecken.jpg`: obere Hälfte abgeschnitten (240, 241 fehlen).
+- `scan-ohne-raster.jpg`: nur Kärtchen auf Holztisch, kein Raster.
+- `scan-leer.jpg`: Raster mit 4 Ecken, ohne Kärtchen.
+- `kein-bild.txt`: Textdatei.
+
+1. `scan-ecke-fehlt.jpg` wählen.
+2. «Neues Foto» → `scan-zwei-ecken.jpg`.
+3. «Neues Foto» → `scan-ohne-raster.jpg`.
+4. «Neues Foto» → `scan-leer.jpg`.
+5. «Neues Foto» → `kein-bild.txt`.
+6. «Abbrechen», zur Woche.
+
+Erwartetes Ergebnis:
+- Schritt 1: Meldung enthält «Ecke unten rechts nicht gefunden» und «Ecken nicht abdecken»; keine Prüfansicht.
+- Schritt 2: Meldung nennt «oben links» und «oben rechts».
+- Schritt 3: «Kein Wochenraster gefunden» und «Es wurden Kärtchen erkannt, aber kein Raster.»
+- Schritt 4: «Keine Kärtchen im Raster erkannt.»
+- Schritt 5: «Diese Datei ist kein Bild».
+- Jede Meldung: Buttons «Neues Foto» und «Abbrechen» vorhanden; Meldung als `role=alert` angekündigt.
+- Schritt 6: KW 50 unverändert Mo M [Pizza]; localStorage byte-gleich wie vor Schritt 1.
+
+### F7 iCal-Export
+
+Vorbedingung: S0; KW 50 Mo M [Spaghetti Bolognese, Gemischter Salat], Mo A [Brot & Käse], Fr A [Pizza]. Im Test ist `navigator.share` nicht vorhanden (Download-Weg); Variante F7b stubbt `navigator.share`/`canShare` und prüft, dass eine Datei `text/calendar` übergeben wird.
+
+1. «In Kalender exportieren» → Download abwarten, Inhalt lesen.
+2. «Mehr» (geändert durch Design): Mittag 11:45, Abend 19:00, Dauer 60, Kalendername «Familie; Essen».
+3. Erneut exportieren.
+4. Abend 25:00 eingeben.
+5. KW 51 (leer) anzeigen.
+
+Erwartetes Ergebnis:
+- Schritt 1: Dateiname `wochentisch-KW50-2026.ics`; genau 3 VEVENT; enthält
+  `UID:20261207-M@wochentisch`, `DTSTART;TZID=Europe/Zurich:20261207T120000`, `DTEND;TZID=Europe/Zurich:20261207T124500`,
+  `SUMMARY:Mittag: Spaghetti Bolognese\, Gemischter Salat`, `UID:20261207-A@wochentisch` mit Start `T183000`, `UID:20261211-A@wochentisch`; `X-WR-CALNAME:Wochentisch`; `BEGIN:VTIMEZONE` mit `TZID:Europe/Zurich`; alle Zeilen enden mit CRLF, keine Zeile > 75 Oktette.
+- Schritt 3: gleiche UIDs wie Schritt 1; Start `T114500`/Ende `T124500` (Mittag), `T190000`/`T200000` (Abend); `X-WR-CALNAME:Familie\; Essen`.
+- Schritt 4: Fehlermeldung am Feld, gespeicherter Wert bleibt 19:00.
+- Schritt 5: Export-Schaltfläche deaktiviert.
+- Zusätzlich (Unit-Test): Datei ist mit einem RFC-5545-Parser fehlerfrei lesbar; manuell (einmalig): Import in iOS-Kalender zeigt 3 Termine, erneuter Import ersetzt statt verdoppelt.
+
+### F8 Daten sichern und auf anderem Gerät importieren
+
+Vorbedingung: Gerät A = Browser-Kontext 1 nach F2 Schritt 6 (inkl. Kürbisrisotto, Vorlagen «Beispielwoche» und «Testwoche A»), zusätzlich Einstellung Mittag 11:45. Gerät B = neuer Kontext 2 im Zustand S0 mit KW 50 Mo M [Pizza].
+Testdaten: zusätzlich `import-kaputt.json` (abgeschnittenes JSON), `import-fremd.json` (`{"hallo":1}`), `import-teilweise.json` (gültig, aber 2 Gerichte ohne Namen, 1 doppelte Kärtchen-Nummer, 1 Woche mit Schlüssel `2026-13-99`), `import-zukunft.json` (`schema: 99`).
+
+1. Gerät A: «Mehr» (geändert durch Design) → «Daten exportieren» → Datei speichern.
+2. Gerät B: «Daten importieren» → `import-kaputt.json`.
+3. Gerät B: `import-fremd.json`, dann `import-zukunft.json`.
+4. Gerät B: die exportierte Datei aus Schritt 1 wählen → Zusammenfassung lesen → «Importieren».
+5. Gerät B: `import-teilweise.json` importieren.
+
+Erwartetes Ergebnis:
+- Schritt 1: Dateiname `wochentisch-daten-2026-12-09.json`; gültiges JSON mit `schema`, `dishes`, `weeks`, `templates`, `blanks`, `settings`.
+- Schritt 2: «Die Datei konnte nicht gelesen werden. Es wurde nichts geändert.»; Gerät B unverändert.
+- Schritt 3: `import-fremd.json` → gleiche Meldung wie Schritt 2 (keine Gerichte enthalten); `import-zukunft.json` → «Bitte App aktualisieren»; Gerät B unverändert.
+- Schritt 4: Zusammenfassung nennt «37 Gerichte»; nach Import zeigt Gerät B KW 50 und KW 51 wie Gerät A, Vorlage «Testwoche A», Mittag 11:45; Mo M [Pizza] von B ist ersetzt. `JSON.stringify` der Nutzdaten in A und B gleich.
+- Schritt 5: Import erfolgreich; Meldung nennt «4 Einträge bereinigt» (2 Gerichte ohne Namen und 1 ungültige Woche verworfen, 1 doppelte Nummer entfernt → Gericht «ohne Nr.»); keine doppelte Nummer im Ergebnis.
+
+### F9 Offline-Nutzung nach erstem Laden
+
+Vorbedingung: S0, Kontext mit Service Workern erlaubt. Viewport V1 genügt (V2 als Stichprobe).
+
+1. App öffnen, warten bis `navigator.serviceWorker.ready` erfüllt ist.
+2. `context.setOffline(true)`.
+3. Seite neu laden.
+4. F1 Schritte 4–5 ausführen.
+5. Foto-Import mit `scan-schraeg.jpg` bis zur Prüfansicht.
+6. Wochenraster-Vorschau öffnen; iCal-Export auslösen.
+7. `context.setOffline(false)`, neu laden.
+
+Erwartetes Ergebnis:
+- Schritt 3: App lädt vollständig (Kopfzeile, 14 Felder), keine fehlgeschlagenen Requests für eigene Ressourcen.
+- Schritt 4–6: funktionieren wie online (inkl. js-aruco2 und Web Worker aus dem Cache).
+- Schritt 7: Daten aus Schritt 4 vorhanden.
+- Über den gesamten Flow: 0 Requests an andere Origins.
+
+### F10 Woche kopieren und leeren
+
+Vorbedingung: S0, KW 50 mit Vorlage «Beispielwoche», KW 51 Mo M [Pizza].
+
+1. «Woche kopieren» → Ziel «nächste Woche» → «Ergänzen».
+2. «Zur Woche wechseln».
+3. «Woche leeren» → «Abbrechen»; dann «Woche leeren» → «Leeren».
+4. «Rückgängig».
+5. «Woche leeren» → «Leeren».
+
+Erwartetes Ergebnis:
+- Schritt 2: KW 51 Mo M [Pizza, Spaghetti Bolognese, Gemischter Salat]; übrige 13 Felder wie Beispielwoche.
+- Schritt 3: nach Abbrechen unverändert; nach Leeren alle Felder leer.
+- Schritt 4: Zustand von Schritt 2.
+- Schritt 5: KW 51 leer; «Woche leeren» danach deaktiviert; KW 50 unverändert.
+
+### F11 Erstinstallation, Datenschutz und Zurücksetzen
+
+Vorbedingung: S0. Variante a: normaler Browser-Modus mit iOS-Safari-User-Agent. Variante b: `display-mode: standalone` emuliert.
+
+1. App öffnen (a): Installationshinweis prüfen, schliessen, neu laden.
+2. App öffnen (b): kein Installationshinweis.
+3. «Mehr» (geändert durch Design) → «Datenschutz» öffnen.
+4. Ein Gericht anlegen («Hirsotto»), dann «Alle Daten löschen» → erster Schritt → «Endgültig löschen».
+5. Manifest unter dem verlinkten Pfad laden.
+
+Erwartetes Ergebnis:
+- Schritt 1: Hinweis enthält «Zum Home-Bildschirm»; nach Schliessen und Neuladen nicht mehr sichtbar.
+- Schritt 3: Text enthält «nur auf diesem Gerät», «Fotos werden nicht gespeichert», «kein Tracking», Hinweis auf Export; Link zur Lizenz.
+- Schritt 4: «Hirsotto» weg; 36 Beispielgerichte; Willkommenshinweis erscheint wieder.
+- Schritt 5: `name` «Wochentisch», `display` «standalone», Icons 192 und 512 vorhanden und ladbar.
+
+---
+
+## 6 Nicht-funktionale Anforderungen
+
+| ID | Bereich | Anforderung (messbar) | Prüfung |
+|---|---|---|---|
+| NFR-01 | Plattform | Alle Flows funktionieren in Safari iOS 26 und iPadOS 26 (Browser und Web-App) auf iPhone und iPad, hoch und quer. | Manueller Abnahmetest auf Gerät |
+| NFR-02 | Plattform | Aktuelles Chrome/Firefox/Safari auf dem Desktop: F1–F10 lauffähig (zweitrangig, keine Layout-Optimierung nötig). | Playwright Chrome |
+| NFR-03 | Plattform | Layout korrekt in 390×844, 1180×820, 820×1180 und bei Drehung ohne Neuladen; kein horizontales Scrollen der Seite; Safe Areas (Notch, Home-Indikator) respektiert. | Playwright + Sichtprüfung |
+| NFR-04 | Performance | Start bis bedienbar (Kopfzeile + Felder) < 2 s auf iPhone der aktuellen Generation, aus dem Cache < 1 s; im Test (Chrome, lokal) `DOMContentLoaded` bis Felder sichtbar < 1 s. | Playwright Timing |
+| NFR-05 | Performance | Erkennung eines 12-MP-Fotos (Auswahl bis Prüfansicht) < 5 s auf aktuellem iPhone; 48-MP-Foto < 8 s. Hauptthread nie > 200 ms blockiert. | Messung auf Gerät, Long-Task-API |
+| NFR-06 | Performance | Hinzufügen/Entfernen eines Gerichts reagiert < 100 ms; Gerichteliste mit 240 Einträgen scrollt flüssig. | Playwright Timing |
+| NFR-07 | Erkennung | ≥ 98 % der Kärtchen werden erkannt bei Kamera-Neigung bis 30°, Drehung in der Ebene beliebig, Foto ≥ 8 MP, Raster ≥ 60 % der Bildbreite, normales Raumlicht. | Fixture-Satz ≥ 20 Fotos, ≥ 300 Kärtchen |
+| NFR-08 | Erkennung | 0 falsch gelesene Nummern (lieber übersehen als falsch): Hamming-Distanz ≤ 5 gemäss Briefing; Nummern ausserhalb 0–243 werden verworfen. | Fixture-Satz, Prüfung jedes Ergebnisses |
+| NFR-09 | Erkennung | 0 falsche Feldzuordnungen bei Kärtchen, deren Mittelpunkt ≥ 3 mm innerhalb eines Feldes liegt; Reihenfolge nach Höhe korrekt bei vertikalem Abstand ≥ 5 mm. | Fixture-Satz |
+| NFR-10 | Erkennung | Fotos werden nur im Speicher verarbeitet, nie gespeichert oder übertragen; nach Abschluss/Abbruch werden Bilddaten freigegeben. | Code-Review, localStorage-Prüfung |
+| NFR-11 | Offline | Nach dem ersten Laden alle Funktionen offline (F9); Service Worker cached alle App-Dateien inkl. `vendor/`, Icons, Worker. | F9 |
+| NFR-12 | Offline | App-Update: neue Version wird erkannt, Hinweis zum Neuladen; kein Datenverlust beim Update; Cache-Name versioniert. | Manuell + Playwright |
+| NFR-13 | Datenschutz | 0 Requests an fremde Origins zur Laufzeit (keine CDNs, Schriften, Analytics); CSP `default-src 'self'` ohne Ausnahmen für fremde Hosts. | Playwright Request-Log, Header/Meta-Prüfung |
+| NFR-14 | Datenschutz | Keine personenbezogenen Daten im Repository, in Beispieldaten, Fixtures, Screenshots, Commit-Metadaten; Commits mit neutraler Identität. | Review vor Push, `git log --format='%an %ae'` |
+| NFR-15 | Barrierefreiheit | WCAG 2.2 AA: Textkontrast ≥ 4,5:1, grosse Schrift und UI-Komponenten ≥ 3:1; Kategorie nie nur über Farbe unterscheidbar (Name/Symbol/Text). | axe-core (lokal eingebunden im Test) + Stichprobe |
+| NFR-16 | Barrierefreiheit | Touch-Ziele ≥ 44 × 44 CSS-px (auch Entfernen/Verschieben). | Playwright Bounding-Box-Prüfung |
+| NFR-17 | Barrierefreiheit | Alle Bedienelemente mit zugänglichem Namen (Tabelle 4.8); Dialoge mit Fokusführung und Schliessen per Escape; Statusmeldungen über `aria-live`; VoiceOver-Durchgang F1 und F5 ohne Blockade. | Playwright `getByRole`, manuell VoiceOver |
+| NFR-18 | Barrierefreiheit | Text skaliert mit Dynamic Type/Browser-Zoom bis 200 % ohne Verlust von Inhalt oder Funktion; kein `user-scalable=no`, kein `maximum-scale`. | Playwright Zoom/Schriftgrösse, Meta-Prüfung |
+| NFR-19 | Barrierefreiheit | `prefers-reduced-motion` reduziert Animationen; Bedienung ohne Ziehen möglich (WCAG 2.5.7). | Review |
+| NFR-20 | Druckqualität | Masse exakt nach `js/layout.js`: im PDF-Export Abweichung ≤ 0,2 mm; auf Papier bei «Tatsächliche Grösse» ≤ 1 mm auf 100 mm. Jede Druckseite enthält eine 100-mm-Kontrolllinie oder Massangabe zur Prüfung. | `page.pdf`, Lineal auf Ausdruck |
+| NFR-21 | Druckqualität | Format A4 (`@page size: A4 landscape/portrait`), Ränder so, dass nichts im nicht bedruckbaren Bereich (≥ 5 mm vom Rand) liegt; ein Raster = genau 1 Seite. | `page.pdf` Seitenzahl, Sichtprüfung |
+| NFR-22 | Druckqualität | Schwarzweiss-Druck: Marker reines Schwarz auf Weiss, Kärtchen-Text und Nummer lesbar (Kontrast ≥ 4,5:1 auch in Graustufen); Erkennung funktioniert mit Schwarzweiss-Ausdruck (NFR-07). | Graustufen-Fixture |
+| NFR-23 | Druckqualität | Kärtchen-Name ab 6 pt, Nummer ab 5 pt; Namen bis 30 Zeichen vollständig lesbar. | Druck-PDF, Messung |
+| NFR-24 | Robustheit | Beschädigte oder fremde Importdatei, beschädigter localStorage, Datei > 5 MB: keine unbehandelte Ausnahme, verständliche Meldung, bestehende Daten unverändert (F8). | F8, Unit-Tests `normalize()` |
+| NFR-25 | Robustheit | Speichern schlägt fehl (Speicher voll, privater Modus): Meldung «Speichern nicht möglich – bitte Daten exportieren»; App bleibt bedienbar. | Playwright mit gestubbtem `setItem` |
+| NFR-26 | Robustheit | Datenmodell versioniert (`schema`); ältere Versionen werden beim Laden migriert, nie verworfen. | Unit-Test |
+| NFR-27 | Kapazität | Funktioniert mit 240 Gerichten, 50 Vorlagen, 520 Wochen (10 Jahre) innerhalb 5 MB localStorage. | Unit-Test mit generierten Daten |
+| NFR-28 | Wartbarkeit | Kein Build-Schritt, keine npm-Laufzeitabhängigkeiten; Vanilla JS als ES-Module; direkt über statischen Server lauffähig. Einzige Fremdbibliothek `vendor/js-aruco2` unverändert. | Review |
+| NFR-29 | Wartbarkeit | Fachlogik (store, dates, ics, geometry, layout) ohne DOM, in Node 22 testbar (`node --test`); Druckgeometrie nur an einer Stelle (`js/layout.js`) definiert. | Unit-Tests |
+| NFR-30 | Wartbarkeit | Plattformzugriffe (Speicher, Teilen, Kamera/Datei, Druck) hinter einer schmalen Schnittstelle, damit Phase 2 (Capacitor) sie ersetzen kann. | Architektur-Review |
+| NFR-31 | Lizenz | Repository unter MIT (`LICENSE` im Wurzelverzeichnis); Lizenz und Herkunft von js-aruco2 erhalten (`vendor/js-aruco2/LICENSE.txt`, `SOURCE.txt`); Hinweis in App (US-35) und README. | Review |
+| NFR-32 | Sprache | Alle Texte Deutsch (Schweiz), kein Eszett (U+00DF), Datumsformat «9. Dez. 2026», Zeit 24 h; Texte zentral gesammelt (spätere Übersetzung). | Suche nach U+00DF im Repo |
+| NFR-33 | Sicherheit | Gerichtnamen werden überall escaped (HTML, Druck, iCal); Eingabe `<img src=x onerror=alert(1)>` als Gerichtname wird als Text angezeigt. | Playwright |
+
+---
+
+## 7 Annahmen, offene Punkte, Risiken
+
+### 7.1 Annahmen
+
+- A-01: Die Familie nutzt ein gemeinsames Hauptgerät; mehrere Geräte werden per Export/Import abgeglichen (letzter Import gewinnt, kein Zusammenführen).
+- A-02: Gedruckt wird auf einem AirPrint- oder Desktop-Drucker mit A4; der Nutzer wählt «Tatsächliche Grösse» bzw. 100 %.
+- A-03: Kärtchen werden auf normales Papier (80–160 g/m²) gedruckt; nicht laminiert oder matt laminiert.
+- A-04: Fotos werden aus 40–80 cm Abstand mit der Rückkamera gemacht; das Raster liegt flach.
+- A-05: Safari liefert bei Dateiauswahl Fotos als JPEG (HEIC wird konvertiert); falls nicht, muss HEIC über `createImageBitmap` dekodierbar sein.
+- A-06: Lokale Zeit des Geräts ist Europe/Zurich; iCal verwendet immer Europe/Zurich.
+- A-07: Phase 1 hat nur ein Familienprofil (keine Profile pro Kind).
+
+### 7.2 Offene Punkte (Entscheid Auftraggeber/Architektur)
+
+- O-01: Erkennung mit nur 3 Eckmarkern (Homographie aus den Marker-Ecken) zulassen? Phase 1 verlangt 4 (US-22); 3 wäre robuster gegen abgedeckte Ecken.
+- O-02: Daten-Import nur «Ersetzen» (Phase 1) oder zusätzlich «Zusammenführen» (Gerichte nach Nummer/Name abgleichen)?
+- O-03: Wiederverwendung von Kärtchen-Nummern gelöschter Gerichte: sofort (heutiges `nextFreeCard`) oder erst, wenn alle anderen Nummern vergeben sind? Empfehlung: gelöschte Nummern zuletzt vergeben, damit alte Kärtchen nicht falsch zugeordnet werden.
+- O-04: Nummernvergabe bei Kategorie: fortlaufend (heute) oder Nummernbereiche pro Kategorie?
+- O-05: Soll die zuletzt angezeigte Woche beim Neustart erhalten bleiben (US-02 AK4 sagt nein)?
+- O-06: Erinnerung an regelmässigen Export (z. B. nach 30 Tagen ohne Export)?
+- O-07: Max. Gerichte pro Feld beim Import auf 4 begrenzen oder Warnung? (Physisch passen 4.)
+- O-08: Zählung in `usageCount()` umfasst heute nur Wochen; US-15 verlangt Wochen und Vorlagen getrennt.
+- O-09: Teilen der Wochenübersicht als Bild/PDF (statt Druck) gewünscht?
+- O-10: Sollen leere Kärtchen nach dem Benennen im Scan automatisch zum Nachdruck vorgemerkt werden?
+
+### 7.3 Risiken
+
+| ID | Risiko | Auswirkung | Massnahme |
+|---|---|---|---|
+| R-01 | iOS löscht Website-Daten (ITP, 7 Tage ohne Nutzung im Browser-Modus; Speicherdruck). | Datenverlust | Installation als Web-App empfehlen (US-33), Export-Hinweis (US-35), `navigator.storage.persist()` anfragen. |
+| R-02 | iOS-Druckdialog skaliert Seiten («An Seite anpassen»). | Kärtchen/Raster falsch gross | Homographie toleriert Skalierung des Rasters; Kontrolllinie (NFR-20); Hinweis in Druckvorschau. |
+| R-03 | Erkennungsqualität bei Spiegelungen, Schatten, Glanzpapier, Kärtchen mit Klebeband. | Übersehene Kärtchen | Prüfansicht mit Overlay, Fixture-Satz mit schwierigen Fällen, Hinweis «matt, gleichmässig beleuchtet». |
+| R-04 | 10-mm-Marker zu klein bei grossem Abstand/geringer Auflösung (Marker < ca. 20 px im Bild). | NFR-07 verfehlt | Mindestauflösung prüfen und Hinweis «Näher herangehen»; Bild für Erkennung nicht unter 3000 px Breite skalieren. |
+| R-05 | Speicherlimit/Speicherdruck bei 48-MP-Fotos im Web Worker (iPhone). | Absturz des Tabs | Bild vorab skalieren (`createImageBitmap` mit resize), Speicher freigeben, Test auf Gerät. |
+| R-06 | `navigator.share` mit Dateien verhält sich in Web-App und Browser unterschiedlich. | Export schlägt fehl | Fallback Download; manueller Test auf Gerät. |
+| R-07 | Service-Worker-Cache liefert veraltete Version aus. | Fehler nach Update | Versionierter Cache, Update-Hinweis (NFR-12). |
+| R-08 | Playwright (Chrome) bildet Safari-Verhalten (Kamera, Teilen, Druck, HEIC) nicht ab. | Lücken im automatisierten Test | Manuelle Abnahme auf iPhone/iPad gemäss NFR-01, im Testbericht dokumentiert. |
+| R-09 | Nummernwiederverwendung (O-03). | Altes Kärtchen ergibt falsches Gericht | Entscheid O-03, Hinweis beim Löschen (US-15 AK4). |
+
+---
+
+## 8 Rückverfolgbarkeit User Story → Flow
+
+| Story | Titel | Flows |
+|---|---|---|
+| US-01 | Woche anzeigen | F1, F9 |
+| US-02 | Woche navigieren | F1, F2 |
+| US-03 | Gericht hinzufügen | F1, F2, F9 |
+| US-04 | Neues Gericht direkt anlegen | F1 |
+| US-05 | Gericht aus Feld entfernen | F1 |
+| US-06 | Reihenfolge ändern | F1 |
+| US-07 | Woche leeren | F10 |
+| US-08 | Woche kopieren | F10 |
+| US-09 | Vorlage speichern | F2 |
+| US-10 | Vorlage anwenden | F2, F4, F10 |
+| US-11 | Vorlagen verwalten | F2, F3 |
+| US-12 | Gerichteliste | F3, F4 |
+| US-13 | Gericht anlegen | F3, F11 |
+| US-14 | Gericht bearbeiten | F3 |
+| US-15 | Gericht löschen | F3 |
+| US-16 | Wochenraster drucken | F4, F9 |
+| US-17 | Kärtchen drucken | F4 |
+| US-18 | Leere Kärtchen drucken | F4, F5 |
+| US-19 | Wochenübersicht drucken | F4 |
+| US-20 | Foto aufnehmen/wählen | F5, F6 |
+| US-21 | Erkennung mit Fortschritt | F5, F9 |
+| US-22 | Fehlermeldungen Erkennung | F5 (ausserhalb), F6 |
+| US-23 | Prüfansicht mit Overlay | F5 |
+| US-24 | Unbekannte/leere Kärtchen | F5 |
+| US-25 | Übernehmen in Ziel-Woche | F5 |
+| US-26 | Import rückgängig | F5 |
+| US-27 | iCal exportieren | F7, F9 |
+| US-28 | iCal-Einstellungen | F7, F8 |
+| US-29 | Daten exportieren | F8 |
+| US-30 | Daten importieren | F8 |
+| US-31 | Daten zurücksetzen | F11 |
+| US-32 | Erster Start | F1, F11 |
+| US-33 | Installation als Web-App | F11 |
+| US-34 | Offline | F9 |
+| US-35 | Datenschutz-Info | F11 |
+
+NFR-Abdeckung durch Flows: NFR-03/16/17 in allen Flows (V1–V3, `getByRole`), NFR-05/07–09 in F5, NFR-11/13 in F9 und allen Flows (Request-Log), NFR-20–23 in F4, NFR-24 in F6/F8, NFR-33 als Zusatzschritt in F3.

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wochentisch – Design-Mockups</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* =====================================================================
+   Mockup-Stile. Die Komponenten-Klassen (.chip, .field, .sheet, …) sind
+   als Vorlage für css/app.css gedacht; alles unter «Mockup-Rahmen» nicht.
+   ===================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 17px; /* simuliert -apple-system-body (iOS Standard) */ }
+body { margin: 0; font-family: var(--font-sans); color: var(--text); background: #d9d4cc; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ic { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ic.s { width: 18px; height: 18px; }
+.ic.xs { width: 15px; height: 15px; stroke-width: 2; }
+
+/* ---------- Mockup-Rahmen ---------- */
+.screen { position: relative; overflow: hidden; background: var(--bg); margin: 24px; display: none; }
+body.all .screen { display: block; }
+body.one { background: var(--bg); }
+body.one .screen { margin: 0; width: 100vw !important; height: 100vh !important; }
+.screen[data-dev="iphone"] { width: 390px; height: 844px; --sa-top: 47px; --sa-bottom: 34px; --pad: var(--page-pad); }
+.screen[data-dev="ipad-q"] { width: 1180px; height: 820px; --sa-top: 24px; --sa-bottom: 20px; --pad: var(--page-pad-wide); }
+.statusbar { position: absolute; top: 0; left: 0; right: 0; height: var(--sa-top); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; font-size: 15px; font-weight: 600; z-index: 50; pointer-events: none; }
+[data-dev="iphone"] .statusbar { padding-top: 14px; }
+[data-dev="ipad-q"] .statusbar { font-size: 12px; padding: 0 20px; }
+.statusbar .bat { width: 24px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; opacity: .8; }
+.statusbar .bat::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: currentColor; border-radius: 1px; }
+.homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--text); opacity: .9; z-index: 60; }
+[data-dev="ipad-q"] .homebar { width: 300px; bottom: 6px; }
+
+/* ---------- App-Gerüst ---------- */
+.app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.app-main { flex: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.scroll { flex: 1; overflow: hidden; min-height: 0; }
+
+/* Tab-Leiste (iPhone und iPad) */
+.tabbar { flex: none; display: flex; justify-content: space-around; background: var(--surface-2); border-top: 1px solid var(--line); padding: 4px 8px calc(var(--sa-bottom) + 0px); }
+.tabbar a { flex: 1; max-width: 140px; min-height: var(--tabbar-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text-2); text-decoration: none; font-size: 0.65rem; font-weight: var(--weight-medium); letter-spacing: .01em; }
+.tabbar a .pill { display: grid; place-items: center; width: 52px; height: 30px; border-radius: var(--radius-pill); }
+.tabbar a[aria-current="page"] { color: var(--accent); font-weight: var(--weight-semibold); }
+.tabbar a[aria-current="page"] .pill { background: var(--accent-soft); }
+[data-dev="ipad-q"] .tabbar { justify-content: center; gap: 8px; padding-top: 6px; }
+[data-dev="ipad-q"] .tabbar a { flex: none; max-width: none; flex-direction: row; gap: 8px; min-height: 44px; padding: 0 18px 0 6px; border-radius: var(--radius-pill); font-size: var(--text-sm); }
+[data-dev="ipad-q"] .tabbar a .pill { width: 40px; height: 32px; background: none; }
+[data-dev="ipad-q"] .tabbar a[aria-current="page"] { background: var(--accent-soft); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); padding: 0 18px; border-radius: var(--radius-md); border: 1px solid transparent; background: var(--surface-2); color: var(--text); font-weight: var(--weight-semibold); font-size: var(--text-base); cursor: pointer; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--text-on-accent); }
+.btn.secondary { background: var(--surface); border-color: var(--line-strong); }
+.btn.ghost { background: transparent; color: var(--accent); padding: 0 10px; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn[disabled], .btn[aria-disabled="true"] { background: var(--surface-2); color: var(--text-3); border-color: transparent; cursor: not-allowed; }
+.btn.block { width: 100%; }
+.icon-btn { display: inline-grid; place-items: center; width: var(--touch); height: var(--touch); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text); padding: 0; cursor: pointer; }
+.icon-btn.tonal { background: var(--surface-2); }
+.focus-demo { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Woche: Kopf ---------- */
+.wk-head { flex: none; display: flex; align-items: center; gap: 4px; padding: calc(var(--sa-top) + 6px) calc(var(--pad) - 6px) 10px var(--pad); background: var(--bg); }
+.wk-title { flex: 1; min-width: 0; font-weight: var(--weight-bold); line-height: var(--leading-tight); }
+.wk-title .kw { display: block; font-size: var(--text-2xl); letter-spacing: -0.01em; }
+.wk-title .sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.wk-title .range { display: block; font-size: var(--text-md); font-weight: var(--weight-medium); color: var(--text-2); margin-top: 2px; }
+.wk-nav { display: flex; align-items: center; background: var(--surface-2); border-radius: var(--radius-pill); }
+.wk-today { min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); font-weight: var(--weight-semibold); font-size: var(--text-sm); }
+
+/* Tagesliste iPhone */
+.days { padding: 4px var(--pad) 24px; display: flex; flex-direction: column; gap: 12px; }
+.day { background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-1); border: 1px solid var(--line); padding: 12px 12px 6px; }
+.day.today { border: 2px solid var(--accent); padding: 11px 11px 5px; }
+.day-h { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.day-h h2 { font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.day-h .date { color: var(--text-2); font-size: var(--text-md); }
+.badge-today { margin-left: auto; align-self: center; font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-on-accent); background: var(--accent); padding: 3px 8px; border-radius: var(--radius-pill); letter-spacing: .02em; }
+.meal-l { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 6px; }
+
+/* Feld */
+.field { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+.field + .meal-l { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 2px; }
+.add-btn { display: flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 10px; border: 0; background: transparent; color: var(--accent); font-weight: var(--weight-semibold); font-size: var(--text-md); border-radius: var(--radius-sm); align-self: flex-start; cursor: pointer; }
+.field.empty .add-btn { flex: 1; align-self: stretch; justify-content: center; border: 1.5px dashed var(--line-strong); background: var(--surface-sunken); color: var(--accent); }
+.over-hint { display: flex; gap: 6px; align-items: center; font-size: var(--text-sm); color: var(--warning-text); background: var(--warning-soft); border-radius: var(--radius-sm); padding: 6px 8px; }
+
+/* Gericht-Chip (Kärtchen-Metapher) */
+.chip { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--touch); padding: calc(var(--chip-band) + 4px) 0 4px 10px; background: var(--cat-tint); border-radius: var(--radius-sm); overflow: hidden; }
+.chip::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--chip-band); background: var(--cat-color); }
+.chip .g { color: var(--cat-text); }
+.chip .nm { flex: 1; min-width: 0; font-size: var(--text-md); font-weight: var(--weight-medium); line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.chip .acts { display: flex; flex: none; }
+.chip .acts button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-2); border-radius: var(--radius-sm); padding: 0; }
+.chip .acts button.rm { width: 44px; }
+.chip .acts button[aria-disabled="true"] { color: var(--text-3); opacity: .35; }
+
+/* ---------- iPad quer: Raster ---------- */
+.wk-head.wide { padding: calc(var(--sa-top) + 8px) var(--pad) 10px; gap: 12px; }
+.wk-head.wide .wk-title .kw, .wk-head.wide .wk-title .range { display: inline; }
+.wk-head.wide .wk-title { font-size: var(--text-xl); flex: none; }
+.wk-head.wide .wk-title .kw { font-size: var(--text-xl); }
+.wk-head.wide .wk-title .sep { position: static; width: auto; height: auto; clip: auto; color: var(--text-3); font-weight: var(--weight-regular); }
+.wk-head.wide .wk-title .range { font-size: var(--text-xl); color: var(--text); font-weight: var(--weight-bold); }
+.spacer { flex: 1; }
+.grid { --label-w: 52px; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--label-w) repeat(7, minmax(0, 1fr)); grid-template-rows: auto 1fr 1fr; gap: 6px 8px; padding: 0 var(--pad) 10px; }
+.g-day { text-align: left; padding: 6px 8px; border-radius: var(--radius-sm); line-height: 1.2; }
+.g-day b { display: block; font-size: var(--text-md); }
+.g-day span { font-size: var(--text-sm); color: var(--text-2); }
+.g-day.today { background: var(--accent); color: var(--text-on-accent); }
+.g-day.today span { color: inherit; }
+.g-meal { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; padding-top: 12px; }
+.cell { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 6px; display: flex; flex-direction: column; gap: 5px; box-shadow: var(--shadow-1); min-height: 0; }
+.cell.today { border: 2px solid var(--accent); padding: 5px; }
+.cell .chip { display: grid; grid-template-columns: auto 1fr; align-items: start; column-gap: 5px; overflow: visible; box-shadow: inset 0 var(--chip-band) 0 var(--cat-color); padding: calc(var(--chip-band) + 7px) 20px 7px 7px; min-height: 44px; }
+.cell .chip::before { display: none; }
+.cell .chip .g { margin-top: 2px; }
+.cell .chip .nm { font-size: 0.875rem; hyphens: auto; }
+.cell .chip .rm { position: absolute; top: -2px; right: -8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-2); padding: 0; }
+.cell .chip.sel { outline: 2px solid var(--text); outline-offset: 1px; }
+.cell .chip .move { grid-column: 1 / -1; display: flex; gap: 4px; margin: 8px -14px 0 -1px; }
+.cell .chip .move button { flex: 1; height: 44px; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); display: grid; place-items: center; box-shadow: var(--shadow-1); border: 1px solid var(--line); }
+.cell .add-btn { font-size: 0.875rem; padding: 0 6px; }
+.cell.empty .add-btn { flex: 1; align-self: stretch; justify-content: center; border: 1.5px dashed var(--line-strong); background: var(--surface-sunken); }
+
+/* ---------- Sheet ---------- */
+.scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 20; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--sa-top) + 10px); z-index: 30; background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-sheet); display: flex; flex-direction: column; }
+.sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--line-strong); opacity: .5; margin: 6px auto 0; }
+.sheet-h { display: grid; grid-template-columns: 80px 1fr 80px; align-items: center; padding: 4px 8px 0; }
+.sheet-h h2 { text-align: center; font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.sheet-h .btn.ghost { justify-self: end; font-size: var(--text-base); }
+.sheet-sub { text-align: center; font-size: var(--text-sm); color: var(--text-2); padding: 0 24px 10px; }
+.search { display: flex; align-items: center; gap: 8px; margin: 0 16px; min-height: 44px; padding: 0 6px 0 12px; border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-2); }
+.search input { flex: 1; border: 0; background: transparent; min-height: 44px; color: var(--text); font-size: var(--text-base); outline: none; }
+.search .clear { width: 36px; height: 36px; }
+.pills { display: flex; gap: 8px; padding: 12px 16px 10px; overflow: hidden; }
+.pill-f { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); background: var(--surface); font-size: var(--text-sm); font-weight: var(--weight-medium); position: relative; }
+.pill-f[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.pill-f .g { color: var(--cat-text); }
+.list { overflow: hidden; flex: 1; padding: 0 16px 16px; }
+.l-sec { display: flex; align-items: center; gap: 8px; color: var(--cat-text); font-size: var(--text-sm); font-weight: var(--weight-bold); padding: 14px 4px 6px; }
+.l-sec .n { color: var(--text-3); font-weight: var(--weight-medium); margin-left: auto; }
+.rows { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 12px; border: 0; width: 100%; text-align: left; background: transparent; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .sw { width: 6px; align-self: stretch; border-radius: 3px; background: var(--cat-color); margin: 4px 0; flex: none; }
+.row .nm { flex: 1; font-size: var(--text-base); }
+.row .no { font-size: var(--text-xs); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.row .in { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--success); background: var(--success-soft); border-radius: var(--radius-pill); padding: 2px 8px 2px 6px; }
+.row.create { color: var(--accent); font-weight: var(--weight-semibold); }
+.newbox { margin-top: 10px; background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius-md); padding: 14px; }
+.newbox h3 { font-size: var(--text-base); font-weight: var(--weight-bold); margin-bottom: 4px; }
+.newbox p { font-size: var(--text-sm); color: var(--text-2); margin-bottom: 12px; }
+.catpick { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 14px; }
+.catopt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); position: relative; overflow: hidden; }
+.catopt::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
+.catopt .g { color: var(--cat-text); }
+.catopt .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); margin-left: auto; display: grid; place-items: center; }
+.catopt[aria-checked="true"] { background: var(--cat-tint); border-color: var(--cat-text); }
+.catopt[aria-checked="true"] .radio { border-color: var(--accent); }
+.catopt[aria-checked="true"] .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.tonote { display: flex; gap: 8px; align-items: flex-start; font-size: var(--text-sm); color: var(--text-2); padding: 12px 4px 0; }
+
+/* ---------- Seitenkopf allgemein ---------- */
+.page-h { flex: none; padding: calc(var(--sa-top) + 8px) var(--pad) 12px; display: flex; align-items: center; gap: 12px; }
+.page-h h1 { font-size: var(--text-2xl); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+.page-h .sub { color: var(--text-2); font-size: var(--text-md); }
+
+/* ---------- Scannen: Prüfansicht ---------- */
+.scan { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 440px; gap: 16px; padding: 0 var(--pad) 12px; }
+.photo { position: relative; background: #2B2824; border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; }
+.photo svg.ph { flex: 1; width: 100%; min-height: 0; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; background: #2B2824; color: #F2EEE8; font-size: var(--text-sm); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 14px; height: 10px; border: 2px solid; border-radius: 2px; }
+.panel { overflow: hidden; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.panel .inner { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 14px; }
+.summary b { font-size: var(--text-base); }
+.summary p { font-size: var(--text-sm); color: var(--text-2); margin-top: 2px; }
+.sec-t { font-size: var(--text-xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+.resolve { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: 12px 14px; }
+.resolve.todo { border: 2px solid var(--scan-unknown); padding: 11px 13px; }
+.resolve h3 { font-size: var(--text-base); font-weight: var(--weight-bold); display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.qbadge { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--scan-unknown); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+.input { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--surface); font-size: var(--text-base); }
+.input.ph { color: var(--text-3); }
+.minicats { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.minicat { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px; border-radius: var(--radius-pill); border: 1px solid var(--line-strong); font-size: var(--text-sm); background: var(--surface); }
+.minicat .g { color: var(--cat-text); }
+.minicat[aria-checked="true"] { background: var(--cat-tint); border: 2px solid var(--cat-text); font-weight: var(--weight-semibold); }
+.choices { display: flex; flex-direction: column; gap: 6px; }
+.choices .btn { justify-content: flex-start; font-weight: var(--weight-medium); font-size: var(--text-md); min-height: 44px; }
+.wkgrid { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); display: grid; grid-template-columns: 44px 1fr 1fr; font-size: var(--text-sm); }
+.wkgrid > div { padding: 5px 8px; border-top: 1px solid var(--line); min-height: 30px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.wkgrid > .hd { border-top: 0; font-weight: var(--weight-bold); color: var(--text-2); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .05em; }
+.wkgrid > .dl { font-weight: var(--weight-bold); }
+.mini { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px 2px 4px; border-radius: 4px; background: var(--cat-tint); box-shadow: inset 0 2px 0 var(--cat-color); font-size: var(--text-xs); font-weight: var(--weight-medium); padding-top: 4px; }
+.mini.q { background: var(--danger-soft); box-shadow: inset 0 2px 0 var(--scan-unknown); color: var(--text); }
+.mini .g { color: var(--cat-text); }
+.empty-d { color: var(--text-3); }
+.seg { display: flex; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-2); gap: 2px; }
+.seg button { flex: 1; min-height: 38px; border: 0; border-radius: var(--radius-pill); background: transparent; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text); padding: 0 10px; white-space: nowrap; }
+.seg button[aria-checked="true"] { background: var(--surface); box-shadow: var(--shadow-2); font-weight: var(--weight-bold); outline: 1px solid var(--line); }
+.formrow { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; }
+.formrow > label { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-2); }
+.actionbar { flex: none; display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+.actionbar .why { font-size: var(--text-sm); color: var(--text-2); flex: 1; display: flex; gap: 6px; align-items: center; }
+
+/* ---------- Drucken ---------- */
+.print { flex: 1; min-height: 0; display: grid; grid-template-columns: 420px 1fr; gap: 20px; padding: 0 var(--pad) 12px; }
+.print .opts { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 14px; border-top: 1px solid var(--line); font-size: var(--text-base); }
+.opt:first-child { border-top: 0; }
+.opt .n { margin-left: auto; color: var(--text-2); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.rd { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); flex: none; display: grid; place-items: center; }
+.rd.on { border-color: var(--accent); }
+.rd.on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.cb { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--line-strong); flex: none; display: grid; place-items: center; }
+.cb.on { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
+.stepper { margin-left: auto; display: flex; align-items: center; gap: 2px; background: var(--surface-2); border-radius: var(--radius-pill); }
+.stepper button { width: 44px; height: 40px; border: 0; background: transparent; display: grid; place-items: center; border-radius: var(--radius-pill); }
+.stepper output { min-width: 28px; text-align: center; font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-md); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.note.info { background: var(--info-soft); }
+.note.warn { background: var(--warning-soft); color: var(--text); }
+.note.warn .ic { color: var(--warning-text); }
+.note b { font-weight: var(--weight-bold); }
+.preview { background: var(--surface-sunken); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; border: 1px solid var(--line); }
+.preview .cap { position: absolute; top: 12px; left: 16px; font-size: var(--text-sm); color: var(--text-2); font-weight: var(--weight-semibold); }
+.preview .pgnav { position: absolute; top: 6px; right: 10px; display: flex; align-items: center; gap: 4px; font-size: var(--text-sm); color: var(--text-2); }
+
+/* Druckseite (mm-Massstab, wird per transform skaliert) */
+.paper { background: #fff; color: #000; position: relative; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.2); font-family: var(--print-font); }
+.paper .ab { position: absolute; }
+.pc { position: absolute; width: 29mm; height: 14mm; overflow: hidden; outline: 0.2mm dashed var(--print-cut); outline-offset: -0.1mm; }
+.pc .band { position: absolute; left: 0; right: 0; top: 0; height: 1.6mm; }
+.pc .mk { position: absolute; left: 0.7mm; top: 2.3mm; width: 10mm; height: 10mm; }
+.pc .nm { position: absolute; left: 11.4mm; top: 2.2mm; width: 17mm; height: 8.6mm; display: flex; align-items: center; font-size: var(--print-card-name); font-weight: 600; line-height: 1.12; overflow-wrap: anywhere; hyphens: auto; }
+.pc .no { position: absolute; left: 11.4mm; top: 10.9mm; width: 16.8mm; height: 2.6mm; font-size: var(--print-card-no); display: flex; align-items: center; justify-content: space-between; }
+.pc .no svg { width: 2.2mm; height: 2.2mm; fill: none; stroke: #000; stroke-width: 2.4; }
+.pc .line { position: absolute; left: 11.6mm; top: 9.4mm; width: 16.4mm; border-top: 0.15mm solid #000; }
+.ctrl { position: absolute; display: flex; align-items: center; gap: 2mm; font-size: 7pt; }
+.ctrl .bar { width: 100mm; height: 2mm; border: 0.3mm solid #000; border-top: 0; }
+
+/* Raster-Druck */
+.r-cell { position: absolute; border: 0.3mm solid #000; border-radius: 1.5mm; }
+.r-day { position: absolute; font-size: var(--print-raster-day); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.r-meal { position: absolute; font-size: var(--print-raster-meal); font-weight: 700; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; letter-spacing: .1em; }
+.r-legend { position: absolute; display: flex; align-items: center; gap: 4mm; font-size: var(--print-raster-small); }
+.r-legend span { display: inline-flex; align-items: center; gap: 1.2mm; }
+.r-legend i { display: inline-block; width: 6mm; height: 3mm; border-radius: .6mm; border-top: 1mm solid; }
+.r-legend b { margin-left: auto; font-weight: 600; }
+.r-guide { position: absolute; border-top: 0.15mm dotted #9a9a9a; }
+
+/* Wochenübersicht-Druck */
+.ov { position: absolute; inset: 0; padding: 12mm 14mm; }
+.ov h1 { font-size: var(--print-ov-title); font-weight: 700; margin-bottom: 5mm; display: flex; align-items: baseline; gap: 5mm; }
+.ov h1 small { font-size: 10pt; font-weight: 400; color: #444; }
+.ov table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ov th, .ov td { border: 0.3mm solid #000; vertical-align: top; padding: 2mm; }
+.ov thead th { font-size: var(--print-ov-head); text-align: left; padding: 2mm; }
+.ov thead th span { display: block; font-weight: 400; font-size: 9pt; }
+.ov tbody th { width: 16mm; font-size: 10pt; text-align: left; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+.ov tbody td { height: 70mm; }
+.ov-d { font-size: var(--print-ov-dish); font-weight: 600; border-top: 1.2mm solid; padding: 1.4mm 1.6mm 1.6mm; margin-bottom: 1.8mm; border-radius: 0.8mm; display: flex; gap: 1.4mm; align-items: flex-start; line-height: 1.2; }
+.ov-d span { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.ov-d svg { width: 3.2mm; height: 3.2mm; flex: none; fill: none; stroke: #000; stroke-width: 2; margin-top: .3mm; }
+
+/* Welcome */
+.welcome { margin: 4px var(--pad) 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-1); position: relative; }
+.welcome h2 { font-size: var(--text-lg); font-weight: var(--weight-bold); margin-bottom: 6px; padding-right: 40px; }
+.welcome p { color: var(--text-2); font-size: var(--text-md); line-height: var(--leading-normal); }
+.ways { display: grid; gap: 10px; margin: 14px 0; }
+.way { display: flex; gap: 12px; align-items: flex-start; }
+.way .ico { width: 40px; height: 40px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+.way b { display: block; font-size: var(--text-md); }
+.way span { font-size: var(--text-sm); color: var(--text-2); line-height: 1.35; }
+.welcome .x { position: absolute; top: 6px; right: 6px; }
+.install { position: absolute; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + var(--sa-bottom) + 14px); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-2); padding: 10px 6px 10px 14px; display: flex; gap: 10px; align-items: center; z-index: 10; font-size: var(--text-sm); line-height: 1.35; }
+.install .ic { color: var(--accent); }
+.kbd { display: inline-flex; align-items: center; gap: 2px; font-weight: var(--weight-semibold); }
+.toast { position: absolute; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + var(--sa-bottom) + 14px); background: var(--toast-bg); color: var(--toast-text); border-radius: var(--radius-md); box-shadow: var(--shadow-sheet); display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 16px; z-index: 40; font-size: var(--text-md); }
+.toast .btn { background: transparent; color: var(--toast-action); padding: 0 12px; }
+.toast .t { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ======================= Icon-Sprite ======================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-woche" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M9 9.5v11M15 9.5v11M3 15h18"/></symbol>
+    <symbol id="i-gerichte" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="11" rx="2"/><path d="M3 7.5h14M7 19h11a3 3 0 0 0 3-3V8"/></symbol>
+    <symbol id="i-scannen" viewBox="0 0 24 24"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16"/><rect x="7.5" y="8.5" width="9" height="7" rx="1"/><path d="M7.5 10.5h9"/></symbol>
+    <symbol id="i-drucken" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="6.5" rx="1"/><path d="M17.5 12h.01"/></symbol>
+    <symbol id="i-mehr" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18.5" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></symbol>
+    <symbol id="i-kalender" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M12 18v-5.5M9.5 15L12 12.5l2.5 2.5"/></symbol>
+    <symbol id="i-teilen" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></symbol>
+    <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M4.5 7.5h3l1.8-2.5h5.4l1.8 2.5h3a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5V9a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-fotos" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.75"/><path d="M21 15.5l-4.5-4.5L7 19.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.2L2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.2h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-leeren" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="i-kopieren" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-vorlage" viewBox="0 0 24 24"><rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M8 7.5h8M8 11.5h8M8 15.5h4.5"/></symbol>
+    <symbol id="i-vorlage-plus" viewBox="0 0 24 24"><path d="M19.5 11V5a2 2 0 0 0-2-2h-11a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2H12"/><path d="M8 7.5h8M8 11.5h5M18 15v6M15 18h6"/></symbol>
+    <symbol id="i-griff" viewBox="0 0 24 24"><circle cx="9" cy="6.5" r="1.1" fill="currentColor"/><circle cx="15" cy="6.5" r="1.1" fill="currentColor"/><circle cx="9" cy="12" r="1.1" fill="currentColor"/><circle cx="15" cy="12" r="1.1" fill="currentColor"/><circle cx="9" cy="17.5" r="1.1" fill="currentColor"/><circle cx="15" cy="17.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M4 14v4.5A2 2 0 0 0 6 20.5h12a2 2 0 0 0 2-2V14"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3.5V15M7.5 10.5L12 15l4.5-4.5M4 14v4.5A2 2 0 0 0 6 20.5h12a2 2 0 0 0 2-2V14"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+    <symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-frage" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.2.9-1.2 1.7v.6M12 16.8h.01"/></symbol>
+    <symbol id="i-uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <!-- Kategorie-Symbole -->
+    <symbol id="g-haupt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></symbol>
+    <symbol id="g-beilage" viewBox="0 0 24 24"><path d="M3.5 11.5h17a8.5 8 0 0 1-17 0z"/><path d="M9.5 8c0-1.4 1.2-1.8 1.2-3.3M14 8c0-1.4 1.2-1.8 1.2-3.3"/></symbol>
+    <symbol id="g-gemuese" viewBox="0 0 24 24"><path d="M5 19C5 10.5 10.5 5 19 5c0 8.5-5.5 14-14 14z"/><path d="M5 19l8.5-8.5"/></symbol>
+    <symbol id="g-kalt" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 6.5l2.5-2M9.5 19.5l2.5-2 2.5 2"/></symbol>
+    <symbol id="g-spezial" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.85l-5.25 2.75 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+    <symbol id="g-blank" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" stroke-dasharray="3 2.5"/><path d="M8 14.5h8"/></symbol>
+  </defs>
+</svg>
+
+<!-- ======================= 1 Woche iPhone ======================= -->
+<section class="screen" id="woche-iphone" data-dev="iphone">
+  <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+  <div class="app">
+    <header class="wk-head">
+      <h1 class="wk-title"><span class="kw">KW 50</span><span class="sep"> · </span><span class="range">7.–13. Dez. 2026</span></h1>
+      <div class="wk-nav">
+        <button class="icon-btn" aria-label="Vorherige Woche"><svg class="ic"><use href="#i-chev-l"/></svg></button>
+        <button class="icon-btn" aria-label="Nächste Woche"><svg class="ic"><use href="#i-chev-r"/></svg></button>
+      </div>
+      <button class="icon-btn tonal" aria-label="Wochenaktionen" style="margin-left:4px"><svg class="ic"><use href="#i-mehr"/></svg></button>
+    </header>
+    <main class="app-main"><div class="scroll"><div class="days" id="days-iphone"></div></div></main>
+    <nav class="tabbar" data-active="woche"></nav>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 1b Woche iPhone mit Toast ======================= -->
+<section class="screen" id="woche-iphone-toast" data-dev="iphone">
+  <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+  <div class="app">
+    <header class="wk-head">
+      <h1 class="wk-title"><span class="kw">KW 51</span><span class="sep"> · </span><span class="range">14.–20. Dez. 2026</span></h1>
+      <button class="wk-today">Heute</button>
+      <div class="wk-nav">
+        <button class="icon-btn" aria-label="Vorherige Woche"><svg class="ic"><use href="#i-chev-l"/></svg></button>
+        <button class="icon-btn" aria-label="Nächste Woche"><svg class="ic"><use href="#i-chev-r"/></svg></button>
+      </div>
+      <button class="icon-btn tonal" aria-label="Wochenaktionen" style="margin-left:4px"><svg class="ic"><use href="#i-mehr"/></svg></button>
+    </header>
+    <main class="app-main"><div class="scroll"><div class="days" id="days-iphone-2"></div></div></main>
+    <div class="toast" role="status"><svg class="ic s"><use href="#i-check"/></svg><span class="t">Plan übernommen: 13 Gerichte</span><button class="btn">Rückgängig</button></div>
+    <nav class="tabbar" data-active="woche"></nav>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 2 Woche iPad quer ======================= -->
+<section class="screen" id="woche-ipad" data-dev="ipad-q">
+  <div class="statusbar"><span>9:41  Mi. 9. Dez.</span><span class="bat"></span></div>
+  <div class="app">
+    <header class="wk-head wide">
+      <h1 class="wk-title"><span class="kw">KW 50</span><span class="sep"> · </span><span class="range">7.–13. Dez. 2026</span></h1>
+      <div class="wk-nav">
+        <button class="icon-btn" aria-label="Vorherige Woche"><svg class="ic"><use href="#i-chev-l"/></svg></button>
+        <button class="icon-btn" aria-label="Nächste Woche"><svg class="ic"><use href="#i-chev-r"/></svg></button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn secondary" aria-label="Wochenaktionen"><svg class="ic s"><use href="#i-mehr"/></svg>Aktionen</button>
+    </header>
+    <main class="app-main"><div class="grid" id="grid-ipad"></div></main>
+    <nav class="tabbar" data-active="woche"></nav>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 3 Gericht-Auswahl iPhone ======================= -->
+<section class="screen" id="auswahl-iphone" data-dev="iphone">
+  <div class="statusbar" style="color:#F2EEE8"><span>9:41</span><span class="bat"></span></div>
+  <div class="app" aria-hidden="true">
+    <header class="wk-head"><h1 class="wk-title"><span class="kw">KW 50</span><span class="range">7.–13. Dez. 2026</span></h1></header>
+    <main class="app-main"><div class="scroll"><div class="days" id="days-iphone-bg"></div></div></main>
+    <nav class="tabbar" data-active="woche"></nav>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-labelledby="dlg1">
+    <div class="grab"></div>
+    <div class="sheet-h"><span></span><h2 id="dlg1">Montag Mittag</h2><button class="btn ghost">Fertig</button></div>
+    <p class="sheet-sub">Im Feld: Spaghetti Bolognese, Gemischter Salat</p>
+    <label class="search"><svg class="ic s"><use href="#i-suche"/></svg><input value="sal" aria-label="Gericht suchen"><button class="icon-btn clear" aria-label="Suche löschen"><svg class="ic s"><use href="#i-x"/></svg></button></label>
+    <div class="pills" id="pills1"></div>
+    <div class="list">
+      <div class="l-sec" data-cat="beilage"><svg class="ic s g"><use href="#g-beilage"/></svg>Beilage<span class="n">1</span></div>
+      <div class="rows">
+        <button class="row" data-cat="beilage"><span class="sw"></span><span class="nm">Salzkartoffeln</span><span class="no">Nr. 17</span></button>
+      </div>
+      <div class="l-sec" data-cat="gemuese"><svg class="ic s g"><use href="#g-gemuese"/></svg>Gemüse &amp; Salat<span class="n">2</span></div>
+      <div class="rows">
+        <button class="row" data-cat="gemuese"><span class="sw"></span><span class="nm">Gemischter Salat</span><span class="in"><svg class="ic xs"><use href="#i-check"/></svg>im Feld</span><span class="no">Nr. 22</span></button>
+        <button class="row" data-cat="gemuese"><span class="sw"></span><span class="nm">Gurkensalat</span><span class="no">Nr. 25</span></button>
+      </div>
+      <div class="rows" style="margin-top:16px">
+        <button class="row create"><svg class="ic"><use href="#i-plus"/></svg><span class="nm">„sal“ neu anlegen</span></button>
+      </div>
+      <p class="tonote"><svg class="ic s"><use href="#i-info"/></svg>Tippe ein Gericht an, um es hinzuzufügen. Mehrere nacheinander sind möglich.</p>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 3b Neues Gericht anlegen ======================= -->
+<section class="screen" id="auswahl-neu-iphone" data-dev="iphone">
+  <div class="statusbar" style="color:#F2EEE8"><span>9:41</span><span class="bat"></span></div>
+  <div class="app" aria-hidden="true">
+    <header class="wk-head"><h1 class="wk-title"><span class="kw">KW 50</span><span class="range">7.–13. Dez. 2026</span></h1></header>
+    <main class="app-main"><div class="scroll"><div class="days" id="days-iphone-bg2"></div></div></main>
+    <nav class="tabbar" data-active="woche"></nav>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-labelledby="dlg2">
+    <div class="grab"></div>
+    <div class="sheet-h"><span></span><h2 id="dlg2">Mittwoch Abend</h2><button class="btn ghost">Fertig</button></div>
+    <p class="sheet-sub">Feld ist noch leer</p>
+    <label class="search"><svg class="ic s"><use href="#i-suche"/></svg><input value="Kürbisrisotto" aria-label="Gericht suchen"><button class="icon-btn clear" aria-label="Suche löschen"><svg class="ic s"><use href="#i-x"/></svg></button></label>
+    <div class="list" style="padding-top:12px">
+      <p style="color:var(--text-2);font-size:var(--text-md);padding:4px 4px 0">Kein Gericht gefunden.</p>
+      <div class="newbox" role="group" aria-labelledby="nb">
+        <h3 id="nb">„Kürbisrisotto“ neu anlegen</h3>
+        <p>Wähle die Kategorie. Das Gericht bekommt die Kärtchen-Nummer 36.</p>
+        <div class="catpick" role="radiogroup" aria-label="Kategorie" id="catpick"></div>
+        <button class="btn primary block">Anlegen und hinzufügen</button>
+      </div>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 4 Scannen: Prüfansicht iPad quer ======================= -->
+<section class="screen" id="scan-ipad" data-dev="ipad-q">
+  <div class="statusbar"><span>9:41  Mi. 9. Dez.</span><span class="bat"></span></div>
+  <div class="app">
+    <header class="page-h" style="padding-bottom:10px">
+      <button class="icon-btn tonal" aria-label="Zurück zur Fotoauswahl"><svg class="ic"><use href="#i-chev-l"/></svg></button>
+      <h1>Erkannten Plan prüfen</h1>
+      <div class="spacer"></div>
+      <button class="btn secondary"><svg class="ic s"><use href="#i-kamera"/></svg>Neues Foto</button>
+    </header>
+    <main class="app-main">
+      <div class="scan">
+        <figure class="photo" style="margin:0">
+          <svg class="ph" id="photo" viewBox="20 30 660 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Foto mit erkannten Markern und Kärtchen"></svg>
+          <figcaption class="legend">
+            <span><i style="border-color:var(--scan-ok)"></i>erkannt</span>
+            <span><span class="qbadge" style="width:18px;height:18px;font-size:11px">?</span>neu zu benennen</span>
+            <span><i style="border-color:#C8C2B8;border-style:dashed"></i>ausserhalb (ignoriert)</span>
+            <span style="margin-left:auto;opacity:.8">Zum Vergrössern zweimal tippen</span>
+          </figcaption>
+        </figure>
+        <div class="panel">
+          <div class="inner">
+            <div class="summary" role="status"><b>12 Kärtchen erkannt, davon 2 neu zu benennen</b><p>1 Kärtchen ausserhalb der Felder · 4 von 4 Ecken gefunden</p></div>
+            <div class="sec-t"><span class="qbadge" style="width:18px;height:18px;font-size:11px">?</span>Neu zu benennen</div>
+            <div class="resolve" role="group" aria-labelledby="r36" style="display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px">
+              <svg class="ic s" style="color:var(--success)"><use href="#i-check"/></svg>
+              <div style="flex:1"><b id="r36" style="font-size:var(--text-md)">Nr. 36 → Kürbissuppe</b><div style="font-size:var(--text-sm);color:var(--text-2)">Neues Gericht · Hauptgericht</div></div>
+              <button class="btn ghost">Ändern</button>
+            </div>
+            <div class="resolve todo" role="group" aria-labelledby="r200">
+              <h3 id="r200">Kärtchen Nr. 200 ist unbekannt</h3>
+              <div class="choices">
+                <button class="btn secondary"><svg class="ic s"><use href="#i-gerichte"/></svg>Bestehendem Gericht zuordnen</button>
+                <button class="btn secondary"><svg class="ic s"><use href="#i-plus"/></svg>Als neues Gericht anlegen</button>
+                <button class="btn secondary"><svg class="ic s"><use href="#i-x"/></svg>Ignorieren</button>
+              </div>
+            </div>
+            <div class="sec-t">Erkannte Woche</div>
+            <div class="wkgrid" id="wkgrid"></div>
+          </div>
+          <div class="formrow"><label>Ziel-Woche</label>
+            <div class="seg" role="radiogroup" aria-label="Ziel-Woche"><button role="radio" aria-checked="true">Diese Woche</button><button role="radio" aria-checked="false">Nächste</button><button role="radio" aria-checked="false">Andere …</button></div></div>
+          <div class="formrow"><label>Bestehendes</label>
+            <div class="seg" role="radiogroup" aria-label="Bestehende Einträge"><button role="radio" aria-checked="true">Ersetzen</button><button role="radio" aria-checked="false">Ergänzen</button></div></div>
+          <div class="actionbar">
+            <span class="why"><svg class="ic s"><use href="#i-info"/></svg>Zuerst noch 1 Kärtchen zuordnen oder ignorieren.</span>
+            <button class="btn" aria-disabled="true">Übernehmen</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <nav class="tabbar" data-active="scannen"></nav>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 5 Drucken iPad quer ======================= -->
+<section class="screen" id="drucken-ipad" data-dev="ipad-q">
+  <div class="statusbar"><span>9:41  Mi. 9. Dez.</span><span class="bat"></span></div>
+  <div class="app">
+    <header class="page-h"><h1>Drucken</h1></header>
+    <main class="app-main">
+      <div class="print">
+        <div class="opts">
+          <div class="seg" role="radiogroup" aria-label="Was drucken?"><button role="radio" aria-checked="false">Wochenraster</button><button role="radio" aria-checked="true">Kärtchen</button><button role="radio" aria-checked="false">Wochenübersicht</button></div>
+          <div>
+            <div class="sec-t" style="margin:0 4px 6px">Gerichte</div>
+            <div class="box" role="radiogroup" aria-label="Gerichte">
+              <div class="opt"><span class="rd on"></span>Alle Gerichte<span class="n">36</span></div>
+              <div class="opt"><span class="rd"></span>Gerichte der angezeigten Woche<span class="n">23</span></div>
+              <div class="opt"><span class="rd"></span>Selbst auswählen …</div>
+              <div class="opt"><span class="rd"></span>Keine (nur leere Kärtchen)</div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="opt">Kopien pro Gericht<div class="stepper"><button aria-label="Weniger Kopien"><svg class="ic s"><use href="#i-x" style="display:none"/><path d="M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><output>1</output><button aria-label="Mehr Kopien"><svg class="ic s"><use href="#i-plus"/></svg></button></div></div>
+            <div class="opt"><span class="cb on"><svg class="ic xs"><use href="#i-check"/></svg></span>Leere Kärtchen<div class="stepper"><button aria-label="Weniger leere Kärtchen"><svg class="ic s"><path d="M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><output>6</output><button aria-label="Mehr leere Kärtchen"><svg class="ic s"><use href="#i-plus"/></svg></button></div></div>
+          </div>
+          <div class="note info"><svg class="ic s"><use href="#g-blank"/></svg><span>Für die leeren Kärtchen werden beim Drucken die Nummern <b>36–41</b> reserviert. Beim ersten Scan fragt die App nach dem Namen.</span></div>
+          <div class="note warn"><svg class="ic s"><use href="#i-warn"/></svg><span><b>Druckgrösse 100 %, nicht anpassen.</b> Im Druckdialog «Tatsächliche Grösse» wählen. Danach die 100-mm-Linie mit einem Lineal prüfen.</span></div>
+          <div style="flex:1"></div>
+          <div class="actionbar" style="border:0;padding:0">
+            <span class="why" style="color:var(--text);font-weight:600;font-size:var(--text-base)">42 Kärtchen auf 1 Bogen</span>
+            <button class="btn primary" style="min-width:160px"><svg class="ic s"><use href="#i-drucken"/></svg>Drucken</button>
+          </div>
+        </div>
+        <section class="preview" aria-label="Vorschau">
+          <span class="cap">Vorschau · A4 hoch</span>
+          <div class="pgnav">Bogen 1 von 1</div>
+          <div id="prev-sheet" style="position:relative;width:397px;height:561px;margin-top:24px"></div>
+        </section>
+      </div>
+    </main>
+    <nav class="tabbar" data-active="drucken"></nav>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 6 Erststart iPhone ======================= -->
+<section class="screen" id="erststart-iphone" data-dev="iphone">
+  <div class="statusbar"><span>9:41</span><span class="bat"></span></div>
+  <div class="app">
+    <header class="wk-head">
+      <h1 class="wk-title"><span class="kw">KW 50</span><span class="sep"> · </span><span class="range">7.–13. Dez. 2026</span></h1>
+      <div class="wk-nav">
+        <button class="icon-btn" aria-label="Vorherige Woche"><svg class="ic"><use href="#i-chev-l"/></svg></button>
+        <button class="icon-btn" aria-label="Nächste Woche"><svg class="ic"><use href="#i-chev-r"/></svg></button>
+      </div>
+      <button class="icon-btn tonal" aria-label="Wochenaktionen" style="margin-left:4px"><svg class="ic"><use href="#i-mehr"/></svg></button>
+    </header>
+    <main class="app-main"><div class="scroll">
+      <section class="welcome" aria-labelledby="wl">
+        <button class="icon-btn x" aria-label="Willkommen schliessen"><svg class="ic s"><use href="#i-x"/></svg></button>
+        <h2 id="wl">Willkommen bei Wochentisch</h2>
+        <p>Plane Mittag- und Abendessen für die ganze Woche – auf zwei Wegen:</p>
+        <div class="ways">
+          <div class="way"><span class="ico"><svg class="ic"><use href="#i-woche"/></svg></span><div><b>Direkt hier in der App</b><span>Bei einem Feld auf «Hinzufügen» tippen und Gerichte wählen.</span></div></div>
+          <div class="way"><span class="ico"><svg class="ic"><use href="#i-scannen"/></svg></span><div><b>Mit Kärtchen auf Papier</b><span>Raster und Kärtchen drucken, Kärtchen legen, Foto machen – die App übernimmt den Plan.</span></div></div>
+        </div>
+        <p style="font-size:var(--text-sm)">36 Beispielgerichte und die Vorlage «Beispielwoche» sind schon da. Alles bleibt auf diesem Gerät.</p>
+        <button class="btn primary block" style="margin-top:14px">Los geht’s</button>
+      </section>
+      <div class="days" id="days-empty"></div>
+    </div></main>
+    <div class="install" role="region" aria-label="Installationshinweis"><svg class="ic"><use href="#i-home"/></svg><span style="flex:1">Als App installieren: unten auf <span class="kbd">Teilen <svg class="ic xs"><use href="#i-teilen"/></svg></span> tippen, dann «Zum Home-Bildschirm».</span><button class="icon-btn" aria-label="Installationshinweis schliessen"><svg class="ic s"><use href="#i-x"/></svg></button></div>
+    <nav class="tabbar" data-active="woche"></nav>
+  </div>
+  <div class="homebar"></div>
+</section>
+
+<!-- ======================= 7 Druck: Wochenraster A4 quer (1:1 in mm) ======================= -->
+<section class="screen" id="druck-raster" style="width:297mm;height:210mm;background:#fff">
+  <div class="paper" id="raster" style="width:297mm;height:210mm;box-shadow:none"></div>
+</section>
+<!-- ======================= 8 Druck: Kärtchen-Detail (4-fach) ======================= -->
+<section class="screen" id="druck-kaertchen" style="width:960px;height:700px;background:#fff">
+  <div style="transform:scale(4);transform-origin:0 0;width:240px;padding:4mm;">
+    <div class="paper" id="cards-detail" style="width:58mm;height:42mm;box-shadow:none"></div>
+  </div>
+</section>
+<!-- ======================= 9 Druck: Wochenübersicht A4 quer ======================= -->
+<section class="screen" id="druck-uebersicht" style="width:297mm;height:210mm;background:#fff">
+  <div class="paper" id="overview" style="width:297mm;height:210mm;box-shadow:none"></div>
+</section>
+
+<script>
+/* ---------- Beispieldaten (aus js/store.js, Reihenfolge = Kärtchen-Nr.) ---------- */
+const CATS = [
+  { key: 'haupt', label: 'Hauptgericht', color: '#E8774F', tint: '#FCE6DD' },
+  { key: 'beilage', label: 'Beilage', color: '#9A6A45', tint: '#F0E5DC' },
+  { key: 'gemuese', label: 'Gemüse & Salat', color: '#6FA84A', tint: '#E5F0DD' },
+  { key: 'kalt', label: 'Kalt & einfach', color: '#E2B53A', tint: '#FBF1CF' },
+  { key: 'spezial', label: 'Spezial', color: '#4A7DB5', tint: '#DFE8F3' },
+];
+const SAMPLE = {
+  haupt: ['Spaghetti Bolognese', 'Gemüsecurry', 'Älplermagronen', 'Pizza', 'Gemüsewähe', 'Pilzrisotto', 'Fischfilet', 'Ofenpoulet', 'Linsen-Dal', 'Omelette', 'Tomatensuppe', 'Wraps', 'Lasagne', 'Chili sin Carne', 'Pfannkuchen', 'Gschwellti mit Käse'],
+  beilage: ['Reis', 'Salzkartoffeln', 'Nudeln', 'Couscous', 'Polenta', 'Brot'],
+  gemuese: ['Gemischter Salat', 'Ofengemüse', 'Rüebli', 'Gurkensalat', 'Erbsen', 'Blattspinat'],
+  kalt: ['Brot & Käse', 'Birchermüesli', 'Joghurt & Früchte', 'Sandwiches'],
+  spezial: ['Resteessen', 'Auswärts', 'Bestellen', 'Freie Wahl'],
+};
+const DISHES = []; let n = 0;
+for (const [k, names] of Object.entries(SAMPLE)) for (const name of names) DISHES.push({ name, cat: k, card: n++ });
+const D = (name) => DISHES.find((d) => d.name === name);
+const WEEK = {
+  '0M': ['Spaghetti Bolognese', 'Gemischter Salat'], '0A': ['Brot & Käse', 'Gurkensalat'],
+  '1M': ['Gemüsecurry', 'Reis'], '1A': ['Tomatensuppe', 'Brot'],
+  '2M': ['Ofenpoulet', 'Salzkartoffeln', 'Ofengemüse'], '2A': ['Birchermüesli'],
+  '3M': ['Linsen-Dal', 'Reis'], '3A': ['Omelette', 'Blattspinat'],
+  '4M': ['Fischfilet', 'Couscous', 'Rüebli'], '4A': ['Pizza'],
+  '5M': ['Älplermagronen', 'Gemischter Salat'], '5A': ['Freie Wahl'],
+  '6M': ['Gschwellti mit Käse', 'Gurkensalat'], '6A': ['Resteessen'],
+};
+const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const ic = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+/* ---------- Tab-Leiste ---------- */
+const TABS = [['woche', 'Woche', 'i-woche'], ['gerichte', 'Gerichte', 'i-gerichte'], ['scannen', 'Scannen', 'i-scannen'], ['drucken', 'Drucken', 'i-drucken'], ['mehr', 'Mehr', 'i-mehr']];
+document.querySelectorAll('.tabbar').forEach((nav) => {
+  nav.setAttribute('aria-label', 'Hauptbereiche');
+  nav.innerHTML = TABS.map(([k, l, i]) => `<a href="#/${k}"${nav.dataset.active === k ? ' aria-current="page"' : ''}><span class="pill">${ic(i)}</span>${l}</a>`).join('');
+});
+
+/* ---------- Chips ---------- */
+function chipPhone(name, idx, len) {
+  const d = D(name);
+  const mv = len > 1
+    ? `<button aria-label="${esc(name)} nach oben"${idx === 0 ? ' aria-disabled="true"' : ''}>${ic('i-up', 'ic s')}</button><button aria-label="${esc(name)} nach unten"${idx === len - 1 ? ' aria-disabled="true"' : ''}>${ic('i-down', 'ic s')}</button>`
+    : '';
+  return `<li class="chip" data-cat="${d.cat}">${ic('g-' + d.cat, 'ic s g')}<span class="nm">${esc(name)}</span><span class="acts">${mv}<button class="rm" aria-label="${esc(name)} entfernen">${ic('i-x', 'ic s')}</button></span></li>`;
+}
+function dayCards(el, week, todayIdx, onlyFirst) {
+  const dates = [7, 8, 9, 10, 11, 12, 13];
+  let h = '';
+  DAYS.forEach((day, i) => {
+    if (onlyFirst && i >= onlyFirst) return;
+    const t = i === todayIdx;
+    h += `<section class="day${t ? ' today' : ''}" aria-labelledby="d${i}"><div class="day-h"><h2>${day}</h2><span class="date">${dates[i] + (week.offset || 0)}. Dez.</span>${t ? '<span class="badge-today">Heute</span>' : ''}</div>`;
+    for (const [mk, ml] of [['M', 'Mittag'], ['A', 'Abend']]) {
+      const list = (week.slots[i + mk] || []);
+      h += `<div class="meal-l">${ml}</div><ul class="field${list.length ? '' : ' empty'}" role="group" aria-label="${day} ${ml}">`;
+      h += list.map((nm, j) => chipPhone(nm, j, list.length)).join('');
+      h += `<li style="display:flex"><button class="add-btn" aria-label="Hinzufügen: ${day} ${ml}">${ic('i-plus', 'ic s')}Hinzufügen</button></li></ul>`;
+    }
+    h += `</section>`;
+  });
+  el.innerHTML = h;
+}
+dayCards(document.getElementById('days-iphone'), { slots: WEEK }, 2);
+dayCards(document.getElementById('days-iphone-2'), { slots: WEEK, offset: 7 }, -1);
+dayCards(document.getElementById('days-iphone-bg'), { slots: { '0M': ['Spaghetti Bolognese'] } }, 2);
+dayCards(document.getElementById('days-iphone-bg2'), { slots: {} }, 2);
+dayCards(document.getElementById('days-empty'), { slots: {} }, 2);
+
+/* ---------- iPad-Raster ---------- */
+(function () {
+  const g = document.getElementById('grid-ipad');
+  const dates = [7, 8, 9, 10, 11, 12, 13];
+  let h = '<div></div>';
+  DAYS.forEach((d, i) => { h += `<div class="g-day${i === 2 ? ' today' : ''}"><b>${d}</b><span>${i === 2 ? 'Heute, ' : ''}${dates[i]}. Dez.</span></div>`; });
+  for (const [mk, ml] of [['M', 'Mittag'], ['A', 'Abend']]) {
+    h += `<div class="g-meal">${ml}</div>`;
+    DAYS.forEach((d, i) => {
+      const list = WEEK[i + mk] || [];
+      h += `<ul class="cell${i === 2 ? ' today' : ''}${list.length ? '' : ' empty'}" role="group" aria-label="${d} ${ml}">`;
+      list.forEach((nm, j) => {
+        const sel = i === 2 && mk === 'M' && j === 1;
+        h += `<li class="chip${sel ? ' sel' : ''}" data-cat="${D(nm).cat}">${ic('g-' + D(nm).cat, 'ic xs g')}<span class="nm">${esc(nm)}</span><button class="rm" aria-label="${esc(nm)} entfernen">${ic('i-x', 'ic s')}</button>`;
+        if (sel) h += `<span class="move"><button aria-label="${esc(nm)} nach oben">${ic('i-up', 'ic s')}</button><button aria-label="${esc(nm)} nach unten">${ic('i-down', 'ic s')}</button></span>`;
+        h += `</li>`;
+      });
+      h += `<li style="display:flex"><button class="add-btn" aria-label="Hinzufügen: ${d} ${ml}">${ic('i-plus', 'ic s')}Hinzufügen</button></li></ul>`;
+    });
+  }
+  g.innerHTML = h;
+})();
+
+/* ---------- Filter-Pillen und Kategorie-Auswahl ---------- */
+document.getElementById('pills1').innerHTML = `<button class="pill-f" aria-pressed="true">Alle</button>` + CATS.map((c) => `<button class="pill-f" aria-pressed="false" data-cat="${c.key}">${ic('g-' + c.key, 'ic xs g')}${esc(c.label)}</button>`).join('');
+document.getElementById('catpick').innerHTML = CATS.map((c, i) => `<div class="catopt" role="radio" aria-checked="${i === 0}" data-cat="${c.key}">${ic('g-' + c.key, 'ic s g')}${esc(c.label)}<span class="radio"></span></div>`).join('');
+
+/* ---------- Pseudo-Marker (nur Mockup; echte Codes liefert js/markers.js) ---------- */
+function fakeMarker(id) {
+  let s = id * 9301 + 49297, d = '';
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { s = (s * 9301 + 49297) % 233280; if (s / 233280 > 0.5) d += `M${x + 2} ${y + 2}h1v1h-1z`; }
+  return `<svg viewBox="0 0 10 10" width="100%" height="100%" shape-rendering="crispEdges" style="display:block"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="8" height="8" fill="#000"/><path d="${d}" fill="#fff"/></svg>`;
+}
+const glyphPrint = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-${k}"/></svg>`;
+function printCard(item, x, y) {
+  const c = CATS.find((k) => k.key === item.cat) || { color: '#9a948b', tint: '#fff' };
+  const band = item.blank ? '#9a948b' : c.color, bg = item.blank ? '#fff' : c.tint;
+  return `<div class="pc" style="left:${x}mm;top:${y}mm;background:${bg}"><div class="band" style="background:${band}"></div><div class="mk">${fakeMarker(item.card)}</div>` +
+    (item.blank ? `<div class="line"></div>` : `<div class="nm"><span>${esc(item.name)}</span></div>`) +
+    `<div class="no"><span>Nr. ${item.card}</span>${item.blank ? '' : glyphPrint(item.cat)}</div></div>`;
+}
+
+/* ---------- Kärtchen-Bogen (Vorschau) ---------- */
+(function () {
+  const items = DISHES.map((d) => ({ ...d })).concat([36, 37, 38, 39, 40, 41].map((c) => ({ card: c, blank: true })));
+  const x0 = (210 - 6 * 29) / 2, y0 = 22;
+  let h = `<div class="paper" style="width:210mm;height:297mm">`;
+  h += `<div class="ab" style="left:${x0}mm;top:10mm;width:174mm;height:8mm;display:flex;justify-content:space-between;align-items:baseline;font-size:9pt"><b>Wochentisch · Kärtchen</b><span>Entlang der Linien ausschneiden · Seite 1</span></div>`;
+  items.forEach((it, i) => { h += printCard(it, x0 + (i % 6) * 29, y0 + Math.floor(i / 6) * 14); });
+  h += `<div class="ctrl" style="left:${x0}mm;top:279mm"><span class="bar"></span><span>100 mm – mit Lineal prüfen</span></div></div>`;
+  const el = document.getElementById('prev-sheet');
+  el.innerHTML = h;
+  el.firstChild.style.cssText += ';position:absolute;left:0;top:0;transform:scale(0.5);transform-origin:0 0';
+})();
+
+/* ---------- Kärtchen-Detail ---------- */
+(function () {
+  const items = [D('Spaghetti Bolognese'), D('Gschwellti mit Käse'), D('Gemischter Salat'), D('Joghurt & Früchte'), D('Reis'), { card: 36, blank: true }];
+  document.getElementById('cards-detail').innerHTML = items.map((it, i) => printCard(it, (i % 2) * 29, Math.floor(i / 2) * 14)).join('');
+})();
+
+/* ---------- Wochenraster A4 quer (Masse aus js/layout.js) ---------- */
+(function () {
+  const R = { corners: [[20, 20], [277, 20], [20, 190], [277, 190]], marker: 16, labelX: 31, gridX: 51, gridRight: 266, headTop: 31, rowTop: [38, 111], rowH: 71, gap: 1.5 };
+  const colW = (R.gridRight - R.gridX) / 7;
+  const at = (x, y, w, hh) => `left:${x}mm;top:${y}mm;width:${w}mm;height:${hh}mm`;
+  let h = '';
+  R.corners.forEach(([x, y], i) => { h += `<div class="ab" style="${at(x - 8, y - 8, 16, 16)}">${fakeMarker(240 + i)}</div>`; });
+  h += `<div class="ab" style="${at(R.labelX, 11, 120, 12)};font-size:18pt;font-weight:700;display:flex;align-items:center">Wochentisch</div>`;
+  h += `<div class="ab" style="${at(R.gridRight - 110, 15, 110, 8)};font-size:10pt;display:flex;align-items:flex-end;justify-content:flex-end">Woche vom ______________</div>`;
+  DAYS.forEach((d, i) => { h += `<div class="r-day" style="${at(R.gridX + i * colW, R.headTop, colW, 6)}">${d}</div>`; });
+  ['Mittag', 'Abend'].forEach((m, r) => {
+    const top = R.rowTop[r];
+    h += `<div class="r-meal" style="${at(R.labelX, top, R.gridX - R.labelX - 2, R.rowH)}">${m}</div>`;
+    for (let d = 0; d < 7; d++) {
+      const x = R.gridX + d * colW + R.gap / 2;
+      h += `<div class="r-cell" style="${at(x, top, colW - R.gap, R.rowH)}"></div>`;
+      for (let k = 1; k < 4; k++) h += `<div class="r-guide" style="left:${x + 2}mm;top:${top + 2 + k * 16.5}mm;width:${colW - R.gap - 4}mm"></div>`;
+    }
+  });
+  // Beispiel: zwei gelegte Kärtchen nur zur Veranschaulichung der Platzverhältnisse
+  h += printCard(D('Spaghetti Bolognese'), R.gridX + 0.85, 40.5).replace('style="left', 'style="outline-style:solid;left');
+  h += printCard(D('Gemischter Salat'), R.gridX + 0.85, 57).replace('style="left', 'style="outline-style:solid;left');
+  h += `<div class="r-legend" style="${at(R.labelX, 186, R.gridRight - R.labelX, 8)}">` + CATS.map((c) => `<span><i style="background:${c.tint};border-color:${c.color}"></i>${glyphPrint(c.key).replace('<svg', '<svg style="width:3mm;height:3mm;fill:none;stroke:#000;stroke-width:2"')}${esc(c.label)}</span>`).join('') + `<b>Kärtchen ins Feld legen · Foto in der App importieren</b></div>`;
+  h += `<div class="ctrl" style="left:${R.gridX}mm;top:197mm"><span class="bar"></span><span>100 mm – mit Lineal prüfen (Druckgrösse 100 %)</span></div>`;
+  document.getElementById('raster').innerHTML = h;
+})();
+
+/* ---------- Wochenübersicht ---------- */
+(function () {
+  const dates = [7, 8, 9, 10, 11, 12, 13];
+  let h = `<div class="ov"><h1>KW 50 · 7.–13. Dez. 2026 <small>Wochentisch</small></h1><table><thead><tr><th style="width:16mm"></th>`;
+  DAYS.forEach((d, i) => { h += `<th>${d}<span>${dates[i]}. Dez.</span></th>`; });
+  h += `</tr></thead><tbody>`;
+  for (const [mk, ml] of [['M', 'Mittag'], ['A', 'Abend']]) {
+    h += `<tr><th>${ml}</th>`;
+    DAYS.forEach((d, i) => {
+      h += `<td>` + (WEEK[i + mk] || []).map((nm) => { const dd = D(nm), c = CATS.find((k) => k.key === dd.cat); return `<div class="ov-d" style="border-color:${c.color};background:${c.tint}">${glyphPrint(dd.cat)}<span>${esc(nm)}</span></div>`; }).join('') + `</td>`;
+    });
+    h += `</tr>`;
+  }
+  h += `</tbody></table><div class="ctrl" style="left:14mm;top:197mm"><span class="bar"></span><span>100 mm</span></div></div>`;
+  document.getElementById('overview').innerHTML = h;
+})();
+
+/* ---------- Foto mit Overlay (Homographie Raster-mm → Foto-px) ---------- */
+(function () {
+  const src = [[20, 20], [277, 20], [20, 190], [277, 190]];
+  const dst = [[118, 92], [598, 52], [72, 470], [636, 494]];
+  // H lösen (8 Unbekannte)
+  const A = [], b = [];
+  src.forEach(([x, y], i) => { const [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); });
+  for (let i = 0; i < 8; i++) { let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]]; for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+  const hm = b.map((v, i) => v / A[i][i]);
+  const P = (x, y) => { const w = hm[6] * x + hm[7] * y + 1; return [(hm[0] * x + hm[1] * y + hm[2]) / w, (hm[3] * x + hm[4] * y + hm[5]) / w]; };
+  const poly = (pts) => pts.map((p) => P(...p).map((v) => v.toFixed(1)).join(',')).join(' ');
+  const rect = (x, y, w, hh) => poly([[x, y], [x + w, y], [x + w, y + hh], [x, y + hh]]);
+  const colW = 215 / 7;
+  let s = `<rect width="700" height="560" fill="#A8937A"/>`;
+  s += `<polygon points="${poly([[-3, -3], [300, -3], [300, 213], [-3, 213]])}" fill="#000" opacity=".18" transform="translate(5,7)"/>`;
+  s += `<polygon points="${poly([[0, 0], [297, 0], [297, 210], [0, 210]])}" fill="#F4F1EA"/>`;
+  // Feldgrenzen projiziert
+  for (const top of [38, 111]) for (let d = 0; d < 7; d++) s += `<polygon points="${rect(51 + d * colW + 0.75, top, colW - 1.5, 71)}" fill="none" stroke="#333" stroke-width="1"/>`;
+  for (const top of [38, 111]) for (let d = 0; d < 7; d++) s += `<polygon points="${rect(51 + d * colW + 0.75, top, colW - 1.5, 71)}" fill="none" stroke="#0E5FA8" stroke-width="1.6" stroke-dasharray="5 3" opacity=".85"/>`;
+  // Eckmarker
+  src.forEach(([x, y], i) => {
+    s += `<polygon points="${rect(x - 6.4, y - 6.4, 12.8, 12.8)}" fill="#111"/>`;
+    s += `<polygon points="${rect(x - 8.5, y - 8.5, 17, 17)}" fill="none" stroke="#fff" stroke-width="5"/><polygon points="${rect(x - 8.5, y - 8.5, 17, 17)}" fill="none" stroke="#1E8A4C" stroke-width="3"/>`;
+    const [cx, cy] = P(x + 8, y - 8);
+    s += `<circle cx="${cx}" cy="${cy}" r="9" fill="#1E8A4C" stroke="#fff" stroke-width="2"/><path d="M${cx - 4} ${cy}l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  });
+  const cards = [[0, 'M', 0, 0], [0, 'M', 1, 22], [1, 'A', 0, 10], [1, 'A', 1, 21], [2, 'M', 0, 7], [2, 'M', 1, 17], [2, 'M', 2, 23], [3, 'M', 0, 36], [4, 'A', 0, 3], [5, 'M', 0, 200], [6, 'A', 0, 32]];
+  const lab = [];
+  cards.forEach(([d, m, k, no]) => {
+    const x = 51 + d * colW + 1, y = (m === 'M' ? 38 : 111) + 3 + k * 17;
+    const it = DISHES[no];
+    const c = it ? CATS.find((q) => q.key === it.cat) : null;
+    s += `<polygon points="${rect(x, y, 29, 14)}" fill="${c ? c.tint : '#fff'}"/><polygon points="${rect(x, y, 29, 1.6)}" fill="${c ? c.color : '#9a948b'}"/><polygon points="${rect(x + 1.7, y + 3.3, 8, 8)}" fill="#111"/>`;
+    const unk = !it;
+    s += `<polygon points="${rect(x - 0.6, y - 0.6, 30.2, 15.2)}" fill="none" stroke="#fff" stroke-width="4.5"/><polygon points="${rect(x - 0.6, y - 0.6, 30.2, 15.2)}" fill="none" stroke="${unk ? '#C2410C' : '#1E8A4C'}" stroke-width="2.5"/>`;
+    const [lx, ly] = P(x + 11, y + 8.5);
+    lab.push(`<text x="${lx}" y="${ly}" font-size="9.5" font-weight="700" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="font-family:var(--font-sans)">${unk ? 'Nr. ' + no : esc(it.name.length > 11 ? it.name.slice(0, 10) + '…' : it.name)}</text>`);
+    if (unk) { const [qx, qy] = P(x + 29, y); lab.push(`<circle cx="${qx}" cy="${qy}" r="10" fill="#C2410C" stroke="#fff" stroke-width="2"/><text x="${qx}" y="${qy + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" style="font-family:var(--font-sans)">?</text>`); }
+  });
+  // ausserhalb
+  s += `<polygon points="${rect(268, 90, 29, 14)}" fill="#E5F0DD" transform="rotate(0)"/><polygon points="${rect(268, 90, 29, 1.6)}" fill="#6FA84A"/><polygon points="${rect(269.7, 93.3, 8, 8)}" fill="#111"/>`;
+  s += `<polygon points="${rect(267.4, 89.4, 30.2, 15.2)}" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="6 4"/><polygon points="${rect(267.4, 89.4, 30.2, 15.2)}" fill="none" stroke="#6E6860" stroke-width="2" stroke-dasharray="6 4"/>`;
+  const [ox, oy] = P(268, 110);
+  lab.push(`<text x="${ox}" y="${oy}" font-size="9.5" font-weight="700" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" style="font-family:var(--font-sans)">ausserhalb</text>`);
+  document.getElementById('photo').innerHTML = s + lab.join('');
+})();
+
+/* ---------- Erkannte Woche (Liste) ---------- */
+(function () {
+  const rec = { '0M': [0, 22], '1A': [10, 21], '2M': [7, 17, 23], '3M': [36], '4A': [3], '5M': [200], '6A': [32] };
+  let h = `<div class="hd"></div><div class="hd">Mittag</div><div class="hd">Abend</div>`;
+  ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((d, i) => {
+    h += `<div class="dl">${d}</div>`;
+    for (const m of ['M', 'A']) {
+      const l = rec[i + m] || [];
+      h += `<div>${l.length ? l.map((no) => { const it = DISHES[no]; return it ? `<span class="mini" data-cat="${it.cat}">${esc(it.name)}</span>` : `<span class="mini q"><span class="qbadge" style="width:14px;height:14px;font-size:9px">?</span>Nr. ${no}</span>`; }).join('') : '<span class="empty-d">–</span>'}</div>`;
+    }
+  });
+  document.getElementById('wkgrid').innerHTML = h;
+})();
+
+/* ---------- Anzeige: #id zeigt einen Screen allein ---------- */
+const id = location.hash.slice(1);
+if (id && document.getElementById(id)) { document.body.classList.add('one'); document.getElementById(id).style.display = 'block'; }
+else document.body.classList.add('all');
+</script>
+</body>
+</html>

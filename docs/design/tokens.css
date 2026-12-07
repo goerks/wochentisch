@@ -1,0 +1,232 @@
+/*
+ * Wochentisch – Design-Tokens
+ * Quelle: docs/design.md (Abschnitt 3). Vom Entwickler unverändert nach css/tokens.css übernehmen.
+ * Kontrastwerte (WCAG 2.x) stehen jeweils im Kommentar; Bezugsfläche in Klammern.
+ * Kategorie-Grundfarben (--cat-*-color, --cat-*-tint) sind identisch mit CATEGORIES in js/store.js
+ * und werden für den Druck verwendet. Für Text immer die --cat-*-text-Varianten nehmen.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- Schrift ---------- */
+  /* Systemschrift; Grundgrösse folgt in Safari iOS der Einstellung «Textgrösse» (Dynamic Type). */
+  --font-sans: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-num: -apple-system, system-ui, sans-serif; /* mit font-variant-numeric: tabular-nums */
+
+  /* Skala in rem; 1rem = Grundgrösse des Systems (iOS Standard 17 px, Desktop 16 px) */
+  --text-xs: 0.75rem;     /* 12.75 px  Badges, Nr.-Angaben in Listen */
+  --text-sm: 0.8125rem;   /* 13.8 px   Fussnoten, Hilfetexte, Tab-Beschriftung */
+  --text-md: 0.9375rem;   /* 15.9 px   Gericht-Chips, sekundäre Zeilen */
+  --text-base: 1rem;      /* 17 px     Fliesstext, Listenzeilen, Buttons */
+  --text-lg: 1.125rem;    /* 19 px     Abschnittstitel, Tagesnamen iPhone */
+  --text-xl: 1.375rem;    /* 23 px     Sheet-/Dialog-Titel */
+  --text-2xl: 1.75rem;    /* 30 px     Seitentitel (Grosstitel) */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.4;
+
+  /* ---------- Abstände (4-px-Raster, bewusst px: Layout bleibt bei grosser Schrift stabil) ---------- */
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Seitenränder */
+  --page-pad: 16px;            /* iPhone */
+  --page-pad-wide: 24px;       /* iPad */
+  --content-max: 720px;        /* Formulare/Listen auf iPad: lesbare Breite */
+
+  /* Mindestgrösse Touch-Ziel (WCAG 2.5.8 / HIG) */
+  --touch: 44px;
+
+  /* Leisten */
+  --tabbar-h: 56px;            /* ohne Safe Area */
+  --header-h: 52px;
+
+  /* ---------- Radien ---------- */
+  --radius-xs: 4px;            /* Badges */
+  --radius-sm: 8px;            /* Gericht-Chip (Kärtchen), Eingabefelder */
+  --radius-md: 12px;           /* Felder, Karten, Buttons */
+  --radius-lg: 16px;           /* Sheets oben, Dialoge */
+  --radius-pill: 999px;        /* Segmented Control, Filter-Pillen */
+
+  /* Kärtchen-Streifen oben am Chip */
+  --chip-band: 4px;
+
+  /* ---------- Bewegung ---------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-sheet: 280ms;
+
+  /* ---------- Farben HELL ---------- */
+  /* Flächen */
+  --bg: #FAF8F5;               /* Seitenhintergrund, warmes Papierweiss */
+  --surface: #FFFFFF;          /* Felder, Karten, Sheets */
+  --surface-2: #F3F0EB;        /* gruppierte Bereiche, Suchfeld, Tab-Leiste */
+  --surface-sunken: #EEEAE3;   /* leeres Feld */
+
+  /* Linien */
+  --line: #E3DED6;             /* dekorative Trennlinien (1.34:1, nicht bedeutungstragend) */
+  --line-strong: #8C857A;      /* Rahmen von Eingabefeldern, Checkboxen (3.65:1 auf #FFF) */
+
+  /* Text */
+  --text: #1F1D1A;             /* 16.9:1 (#FFF), 15.8:1 (--bg) */
+  --text-2: #5E5850;           /* 7.03:1 (#FFF), 6.63:1 (--bg) */
+  --text-3: #6E6860;           /* 4.85:1 (--surface-2); kleinste zulässige Graustufe für Text */
+  --text-on-accent: #FFFFFF;
+
+  /* Akzent: Aubergine (kollidiert mit keiner Kategorie) */
+  --accent: #6B3F6E;           /* 8.20:1 (#FFF) */
+  --accent-pressed: #5A2E5D;   /* 10.59:1 */
+  --accent-soft: #F6EEF6;      /* Hintergrund ausgewählt; Akzent darauf 7.21:1 */
+  --focus: #6B3F6E;            /* Fokusring 2 px + 2 px Abstand */
+
+  /* Status */
+  --danger: #B42318;           /* 6.57:1 (#FFF) */
+  --danger-soft: #FDECEA;
+  --success: #1E6B34;          /* 6.55:1 (#FFF) */
+  --success-soft: #E7F4EA;
+  --warning-text: #7A5A00;     /* 6.38:1 (#FFF), 5.65:1 auf --warning-soft */
+  --warning-soft: #FBF1CF;
+  --info-soft: #EEF3F9;
+
+  /* Toast (immer dunkel, in beiden Modi) */
+  --toast-bg: #2B2824;
+  --toast-text: #F2EEE8;       /* 12.7:1 */
+  --toast-action: #E7C6E9;     /* 9.5:1 auf --toast-bg */
+
+  /* Scan-Overlay (auf Foto, deshalb mit weisser/schwarzer Kontur gezeichnet) */
+  --scan-ok: #1E8A4C;
+  --scan-unknown: #C2410C;     /* zusätzlich Symbol «?» */
+  --scan-outside: #6E6860;     /* gestrichelt */
+  --scan-grid: rgba(255, 255, 255, 0.9);
+
+  /* ---------- Kategorien HELL ---------- */
+  /* color = Streifen & Druck (aus store.js); tint = Chip-Hintergrund; text = Text in Kategoriefarbe */
+  --cat-haupt-color: #E8774F;    /* Streifen; 2.92:1 – nur dekorativ, Kategorie zusätzlich per Symbol/Text */
+  --cat-haupt-tint: #FCE6DD;     /* --text darauf 14.0:1 */
+  --cat-haupt-text: #A3431D;     /* 6.22:1 (#FFF), 5.18:1 (tint) */
+
+  --cat-beilage-color: #9A6A45;  /* 4.64:1 */
+  --cat-beilage-tint: #F0E5DC;
+  --cat-beilage-text: #7A5232;   /* 6.82:1 (#FFF), 5.50:1 (tint) */
+
+  --cat-gemuese-color: #6FA84A;  /* 2.85:1 – dekorativ */
+  --cat-gemuese-tint: #E5F0DD;
+  --cat-gemuese-text: #3D6B22;   /* 6.32:1 (#FFF), 5.37:1 (tint) */
+
+  --cat-kalt-color: #E2B53A;     /* 1.93:1 – dekorativ */
+  --cat-kalt-tint: #FBF1CF;
+  --cat-kalt-text: #7A5A00;      /* 6.38:1 (#FFF), 5.65:1 (tint) */
+
+  --cat-spezial-color: #4A7DB5;  /* 4.29:1 */
+  --cat-spezial-tint: #DFE8F3;
+  --cat-spezial-text: #2D5F95;   /* 6.60:1 (#FFF), 5.33:1 (tint) */
+
+  --cat-blank-color: #9A948B;    /* leeres Kärtchen (Druck und App) */
+  --cat-blank-tint: #FFFFFF;
+  --cat-blank-text: #5E5850;
+
+  /* ---------- Schatten ---------- */
+  --shadow-1: 0 1px 2px rgba(31, 29, 26, 0.08);                       /* Chip, Feld */
+  --shadow-2: 0 2px 8px rgba(31, 29, 26, 0.10);                       /* Popover, gezogener Chip */
+  --shadow-sheet: 0 -2px 24px rgba(31, 29, 26, 0.16);                 /* Sheet, Toast */
+  --scrim: rgba(31, 29, 26, 0.32);                                    /* hinter Sheets/Dialogen */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1A1816;
+    --surface: #24211E;
+    --surface-2: #2E2A26;
+    --surface-sunken: #201D1A;
+
+    --line: #3D3833;
+    --line-strong: #8A8278;      /* 4.23:1 (--surface) */
+
+    --text: #F2EEE8;             /* 15.3:1 (--bg), 13.9:1 (--surface) */
+    --text-2: #B5ADA2;           /* 7.98:1 (--bg), 6.41:1 (--surface-2) */
+    --text-3: #A39B90;           /* 5.2:1 (--surface-2) */
+    --text-on-accent: #2A1A2B;
+
+    --accent: #D9B3DB;           /* 9.63:1 (--bg); Text darauf #2A1A2B 8.92:1 */
+    --accent-pressed: #C99FCB;
+    --accent-soft: #3A2C3B;
+    --focus: #D9B3DB;
+
+    --danger: #FF8A80;           /* 7.02:1 (--surface) */
+    --danger-soft: #3B1F1C;
+    --success: #7FD49A;          /* 8.99:1 */
+    --success-soft: #1D3224;
+    --warning-text: #EBC867;     /* 9.91:1 */
+    --warning-soft: #362F1A;
+    --info-soft: #1F2A38;
+
+    --toast-bg: #F2EEE8;
+    --toast-text: #1F1D1A;
+    --toast-action: #6B3F6E;     /* 7.1:1 auf --toast-bg */
+
+    /* Kategorien DUNKEL: color = Streifen (≥ 3:1 auf --surface), tint = Chip-Grund, text = Text */
+    --cat-haupt-color: #F29C7A;   --cat-haupt-tint: #3A2820;   --cat-haupt-text: #F29C7A;   /* 7.48:1 / 6.52:1 */
+    --cat-beilage-color: #D2A684; --cat-beilage-tint: #33291F; --cat-beilage-text: #D2A684; /* 7.27:1 / 6.45:1 */
+    --cat-gemuese-color: #9CCB7A; --cat-gemuese-tint: #26301F; --cat-gemuese-text: #9CCB7A; /* 8.57:1 / 7.37:1 */
+    --cat-kalt-color: #EBC867;    --cat-kalt-tint: #362F1A;    --cat-kalt-text: #EBC867;    /* 9.91:1 / 8.23:1 */
+    --cat-spezial-color: #8DB4E0; --cat-spezial-tint: #1F2A38; --cat-spezial-text: #8DB4E0; /* 7.43:1 / 6.73:1 */
+    --cat-blank-color: #8A8278;   --cat-blank-tint: #24211E;   --cat-blank-text: #B5ADA2;
+
+    --shadow-1: none;             /* im Dunkeln Flächen über Helligkeit/Linie trennen */
+    --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.5);
+    --shadow-sheet: 0 -2px 24px rgba(0, 0, 0, 0.6);
+    --scrim: rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Kategorie-Zuordnung per Klasse: <li class="chip" data-cat="haupt"> */
+[data-cat="haupt"]   { --cat-color: var(--cat-haupt-color);   --cat-tint: var(--cat-haupt-tint);   --cat-text: var(--cat-haupt-text); }
+[data-cat="beilage"] { --cat-color: var(--cat-beilage-color); --cat-tint: var(--cat-beilage-tint); --cat-text: var(--cat-beilage-text); }
+[data-cat="gemuese"] { --cat-color: var(--cat-gemuese-color); --cat-tint: var(--cat-gemuese-tint); --cat-text: var(--cat-gemuese-text); }
+[data-cat="kalt"]    { --cat-color: var(--cat-kalt-color);    --cat-tint: var(--cat-kalt-tint);    --cat-text: var(--cat-kalt-text); }
+[data-cat="spezial"] { --cat-color: var(--cat-spezial-color); --cat-tint: var(--cat-spezial-tint); --cat-text: var(--cat-spezial-text); }
+[data-cat="blank"]   { --cat-color: var(--cat-blank-color);   --cat-tint: var(--cat-blank-tint);   --cat-text: var(--cat-blank-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-sheet: 0ms;
+  }
+}
+
+/* ---------- Druck ---------- */
+/* Masse kommen ausschliesslich aus js/layout.js; hier nur Typografie und Linien für @media print. */
+:root {
+  --print-ink: #000000;
+  --print-cut: #8C8C8C;          /* gestrichelte Schnittlinie, 0.2 mm */
+  --print-rule: #000000;         /* Rasterlinien 0.3 mm, Kontrolllinie 0.3 mm */
+  --print-font: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif;
+  --print-raster-title: 18pt;
+  --print-raster-day: 11pt;
+  --print-raster-meal: 11pt;
+  --print-raster-small: 8pt;      /* Legende, Hinweis, Kontrolllinie */
+  --print-card-name: 7pt;         /* Startgrösse, bei Überlänge bis 6pt (NFR-23) */
+  --print-card-name-min: 6pt;
+  --print-card-no: 5.5pt;         /* min. 5pt */
+  --print-sheet-head: 9pt;
+  --print-ov-title: 20pt;
+  --print-ov-head: 11pt;
+  --print-ov-dish: 10pt;          /* bis 4 Gerichte; mehr: bis min. 7pt (US-19) */
+  --print-ov-dish-min: 7pt;
+}
