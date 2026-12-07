@@ -652,6 +652,74 @@
   "cards": []
  },
  {
+  "name": "scan-fr-abend",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 15,
+  "rotate": -4,
+  "width": 76,
+  "light": [
+   1,
+   1,
+   0.97
+  ],
+  "seed": 18,
+  "cards": [
+   {
+    "id": 3,
+    "x": 42.57,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 0,
+    "x": 139,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 139,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 22,
+    "x": 203.29,
+    "y": 113.5,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   }
+  ],
+  "expect": {
+   "0A": [
+    3
+   ],
+   "0M": [
+    10
+   ],
+   "3M": [
+    0,
+    22
+   ],
+   "5A": [
+    22
+   ]
+  }
+ },
+ {
   "name": "set/set-01",
   "tilt": 13.11,
   "rotate": 208.32,

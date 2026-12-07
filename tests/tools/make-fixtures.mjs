@@ -113,7 +113,7 @@ function sceneHtml() {
 import { rasterPage, cardHtml } from '/js/print.js';
 const sc = JSON.parse(decodeURIComponent(location.hash.slice(1)));
 const scene = document.getElementById('scene');
-if (!sc.noRaster) scene.innerHTML = rasterPage();
+if (!sc.noRaster) scene.innerHTML = rasterPage(sc.weekStart);
 else { scene.innerHTML = '<section class="pg land" style="background:transparent"></section>'; scene.style.background = 'transparent'; document.documentElement.style.background = document.body.style.background = 'transparent'; }
 const host = scene.querySelector('section') || scene;
 for (const c of sc.cards || []) {

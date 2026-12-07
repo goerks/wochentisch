@@ -36,6 +36,12 @@ const scenes = [
     cards: [at(0, 1, 'M', 0), at(3, 2, 'M', 1), at(7, 3, 'A', 0), at(10, 4, 'M', 2), at(22, 5, 'A', 1), at(28, 2, 'A', 0)],
   },
   { name: 'scan-leer', tilt: 18, rotate: 4, width: 75, seed: 17, cards: [] },
+  {
+    // F12: Raster gedruckt für Wochenbeginn Freitag Abend (Spalte 0 = Freitag), Tageslicht
+    name: 'scan-fr-abend', weekStart: { day: 4, meal: 'A' }, tilt: 15, rotate: -4, width: 76, light: [1, 1, 0.97], seed: 18,
+    cards: [at(3, 0, 'A', 0), at(0, 3, 'M', 0), at(22, 3, 'M', 1), at(22, 5, 'A', 0), at(10, 0, 'M', 0)],
+    expect: { '0A': [3], '0M': [10], '3M': [0, 22], '5A': [22] },
+  },
 ];
 
 // Fixture-Satz NFR-07: 24 Bilder mit Zufallsparametern aus festem Seed
