@@ -1,0 +1,19 @@
+{
+  "name": "wochentisch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wochenplan für Mittag- und Abendessen als PWA – ohne Laufzeit-Abhängigkeiten.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node tests/e2e/server.mjs 8080",
+    "test": "node tests/run-all.mjs",
+    "test:unit": "node tests/run-all.mjs --unit",
+    "test:e2e": "node tests/run-all.mjs --e2e",
+    "fixtures": "node tests/tools/make-scenes.mjs && node tests/tools/make-fixtures.mjs",
+    "icons": "python3 tests/tools/make-icons.py"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

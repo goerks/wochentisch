@@ -593,7 +593,7 @@ Grundsätze:
 | Raster rechts bis x 266, «Woche vom» bis x 266 | 3 mm links der rechten Marker | ✓ = 3 mm |
 | Legende y 186–194, untere Marker y 182–198 | horizontal getrennt (x 31–266) | ✓ |
 | Tagesköpfe y 31–37, Felder y 38–109 und 111–182 | Feldhöhe 71 mm, 4 Kärtchen à 14 mm + Luft | ✓ (4 × 14 = 56 mm; empfohlene Legehilfe alle 16,5 mm) |
-| Spaltenbreite (266 − 51) / 7 = 30,71 mm, Feld = 30,71 − 1,5 = 29,21 mm | Kärtchen 29 mm | knapp ✓ – 0,2 mm Luft. Gewollt (Kärtchen füllen das Feld), aber **nicht verkleinern**. |
+| Spaltenbreite (266 − 41) / 7 = 32,14 mm, Feld = 32,14 − 1,5 = 30,64 mm (angepasst nach Architektur L-01; vorher gridX 51 → 29,21 mm) | Kärtchen 29 mm | ✓ – 0,8 mm Luft je Seite, Kärtchen passen sicher ins Feld. **Nicht verkleinern.** |
 | Kärtchen-Bogen: Rand 10, Kopf 12, 18 Zeilen × 14 mm → y 22–274 | 6 × 29 = 174 mm, x0 = 18 mm | ✓, unten 23 mm frei für die Kontrolllinie |
 | Kärtchen: Streifen 1,6 mm; Marker 10 mm bei (0,7\|2,3) → Schwarz ab 1,7/3,3 mm | Marker-Weissrand 1 mm, darüber Streifen | ✓ Marker berührt Streifen nicht (0,7 mm Abstand) |
 | Name-Box 17 × 8,6 mm bei (11,4\|2,2); Nr.-Box bei y 10,9 | rechter Rand 28,4 mm | ✓ 0,6 mm zum Schnitt – Text nicht bis an den Rand setzen (`padding-right: 0.4mm`) |
@@ -608,22 +608,22 @@ Grundsätze:
 | Titel «Wochentisch» | 18 pt, 700, Box (31\|11) 120 × 12 mm, vertikal zentriert |
 | «Woche vom ______________» | 10 pt, rechtsbündig in Box bis x 266, Grundlinie bei y ≈ 22 |
 | Tagesnamen | 11 pt, 700, zentriert über der Spalte |
-| «Mittag» / «Abend» | 11 pt, 700, um 90° gedreht (von unten nach oben lesbar), zentriert in der Beschriftungsspalte x 31–49 |
+| «Mittag» / «Abend» | 11 pt, 700, um 90° gedreht (von unten nach oben lesbar), zentriert in der Beschriftungsspalte x 31–39 (angepasst nach Architektur L-01; Felder beginnen bei x 41) |
 | Felder | Rahmen 0,3 mm schwarz, Radius 1,5 mm, keine Füllung |
 | Legehilfen (soll) | im Feld 3 gepunktete Linien 0,15 mm `#9A9A9A` bei 18,5 / 35 / 51,5 mm ab Feldoberkante, 2 mm eingerückt – zeigen die 4 Kärtchenplätze; für die Erkennung unschädlich |
 | Legende | 8 pt; pro Kategorie Mini-Kärtchen 6 × 3 mm (Tönung + 1 mm Streifen oben) + Symbol 3 mm + Name; rechts fett «Kärtchen ins Feld legen · Foto in der App importieren» |
-| Kontrolllinie | Box (51\|197) – Linie x 51–151, 2 mm hoch; Text 8 pt «100 mm – mit Lineal prüfen (Druckgrösse 100 %)»; endet vor y 200 (≥ 10 mm Rand) |
+| Kontrolllinie | Box (41\|201) – Linie x 41–141, 2 mm hoch (angepasst nach Architektur L-01/L-05, `CONTROL.land`); Text 8 pt «100 mm – mit Lineal prüfen (Druckgrösse 100 %)»; endet bei y 203 (≥ 5 mm Rand, NFR-21) |
 
 **Raster für einen anderen Wochenbeginn (Variante A, DA-01; `wochenbeginn-druck-a.png`)** (ergänzt: Wochenbeginn) – Masse, Felder, Legehilfen, Marker und Legende unverändert; nur:
 
 | Element | Gestaltung |
 |---|---|
 | Tagesnamen | ab dem Wochentag des Beginns (`columnWeekdays()`), z. B. Freitag … Donnerstag; ohne Datum (wiederverwendbar, US-39 AK1) |
-| «Wochenbeginn: Freitag Abend» | 9 pt, 400, Box (31\|23) 120 × 4 mm unter dem Titel; nur bei abweichendem Wochenbeginn (bei Montag Mittag entfällt die Zeile, damit das Blatt exakt wie bisher aussieht – F4 prüft den Text dort trotzdem: **offener Punkt D-05**) |
+| «Wochenbeginn: Freitag Abend» | 9 pt, 400, Box (31\|23) 120 × 4 mm unter dem Titel; wird **immer** gedruckt, auch «Wochenbeginn: Montag Mittag» (Entscheid D-05, Projektleitung) |
 | Start-Feld (Position 0) | Rahmen 0,8 mm statt 0,3 mm; unten im Feld (Streifen 4 mm ab 4,6 mm über der Feldunterkante, unterhalb des 4. Kärtchenplatzes, der bei 66 mm endet) «▶ Start der Woche», 6,5 pt 700, zentriert |
 | Ende-Feld (Position 13) | normaler Rahmen; unten im Feld «■ Ende · Freitag danach» (bei Beginn Abend: der Freitag eine Woche später) bzw. «■ Ende der Woche» (bei Beginn Mittag, wo Position 13 einfach der letzte Abend ist), 6,5 pt 700 |
 | bisheriger Text `pNextWeek` «Mittag der Folgewoche» | ersetzt durch die Ende-Marke (eine Aussage statt zwei) |
-| Maschinenlesbarer Wochenbeginn (O-11) | Platz-Reserve **x 206–266, y 24–29** (unter «Woche vom»): ausserhalb aller Felder, Tagesköpfe ab y 31, ≥ 3 mm zur Ruhezone des Markers 241 (Box bis x 269 → Reserve endet x 266). Reicht für zwei 5-mm-Codes oder einen Strichcode; für 10-mm-Codes (wie Kärtchen) wäre der Kopf zu niedrig → Architektur entscheidet, ggf. Titelzeile verkleinern. Im Mockup gestrichelt angedeutet, wird nicht gedruckt. |
+| Maschinenlesbarer Wochenbeginn (O-11) | entfällt in Phase 1 (Entscheid O-11/D-09, Projektleitung); keine Reserve-Box im Kopf. |
 
 Text im Feld stört die Erkennung nicht (es wird nur nach Markern gesucht, `cellAt()` nutzt Koordinaten); ein Kärtchen, das den Text verdeckt, ist ebenfalls unkritisch.
 

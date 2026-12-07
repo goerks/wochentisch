@@ -12,10 +12,14 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -30,6 +34,7 @@ jobs:
           sed -i "s/const BUILD = 'dev';/const BUILD = '${short}';/" _site/sw.js
           grep -q "const BUILD = '${short}'" _site/sw.js
           touch _site/.nojekyll
+          test ! -e _site/tests && test ! -e _site/docs && test ! -e _site/package.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
