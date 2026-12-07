@@ -1,6 +1,6 @@
 # Architektur: Wochentisch (Phase 1)
 
-Status: 1.0 · Rolle: Software-Architektur · Grundlagen: `docs/PROJEKT-BRIEF.md`, `docs/anforderungen.md` (Entwurf 1.0)
+Status: 1.1 (Kap. 10: Review der Umsetzung, Iteration 1) · Rolle: Software-Architektur · Grundlagen: `docs/PROJEKT-BRIEF.md`, `docs/anforderungen.md` (Entwurf 1.0)
 
 Verbindlichkeit: «muss» = Vorgabe für die Entwicklung, Abweichung nur nach Rücksprache mit der Architektur; «soll» = Empfehlung, Abweichung im Code-Kommentar oder Testbericht begründen.
 Massangaben in mm, wenn nicht anders vermerkt.
@@ -1076,6 +1076,177 @@ Eine Story/Aufgabe ist fertig, wenn:
 - [ ] Kein `maximum-scale`; kein horizontales Scrollen in V1/V3; V2 ohne Scrollen.
 - [ ] Kein Eszett (U+00DF); Texte zentral; keine personenbezogenen Daten; `vendor/` Hash unverändert.
 - [ ] Workflows: Pages-Artefakt enthält weder `tests/` noch `docs/`.
+
+---
+
+## 10 Review der Umsetzung (Iteration 1)
+
+Geprüfter Stand: Commit `d62d02f` (alle Commits seit `90d3d69`). Grundlagen: Checkliste 9.2, Definition of Done 9.1, `docs/entscheide-entwicklung.md` (PL-1 … PL-10, E-D1 … E-D23), `docs/dod-status.md`, `docs/anforderungen.md` 1.1.
+Gelesen: `index.html`, `sw.js`, `manifest.webmanifest`, alle Dateien unter `js/` und `js/ui/`, `css/*.css`, `.github/workflows/*.yml`, `tests/run-all.mjs`, `tests/unit/*`, `tests/e2e/*` (vollständig `helpers.mjs`, `server.mjs`, F9, F12-Einstieg, Fixture-Satz), `tests/tools/*` (Parameter).
+Schweregrade wie 2.1. Die Korrekturanweisungen sind verbindlich (Abweichung nur nach Rücksprache). Die Entwicklung trägt den Status je Befund in `docs/dod-status.md` nach.
+
+### 10.1 Experimente (in `/tmp`, nicht eingecheckt)
+
+| Exp. | Inhalt | Ergebnis |
+|---|---|---|
+| Y-1 | Unit-Tests in 7 Zeitzonen (Europe/Zurich, America/New_York, Pacific/Auckland, America/Sao_Paulo, Asia/Kolkata, Pacific/Kiritimati, America/St_Johns) | 96/96 grün in jeder Zone |
+| Y-2 | E2E vollständig in einer Kopie des Repos (Chrome 158, Playwright 1.63) | 45/45 grün in 2 min 7 s; Fixture-Satz 360/362 (99,4 %) |
+| Y-3 | `planweek` gegen eine unabhängige Referenz: alle 14 Wochenbeginne × 5720 aufeinanderfolgende Fenster ab Dez. 1999 (80 080 Fenster), in Europe/Zurich, America/New_York, Pacific/Apia, Australia/Lord_Howe. Geprüft: KW = ISO-KW mit den meisten Mahlzeiten (Gleichstand: spätere), `periodStart` jeder Mahlzeit = Fensterbeginn, Format der Bezeichnung | 0 Abweichungen (Jahreswechsel, Sommerzeit, 53-Wochen-Jahre) |
+| Y-4 | E2E-Skript: «Drucken» öffnen, dann Wochenbeginn Freitag Abend, dann «Wochenübersicht» | Titel «KW 50 · 7.–14. Dez. 2026»; Spalten «Freitag 7. Dez.», «Montag 7. + 14. Dez.», «Dienstag 11. Dez.»; Pizza (Fr 11.12. Abend) steht unter «Dienstag», Reis (Mo 7.12. Mittag) fehlt. Die Woche zeigt korrekt «KW 50 · 4.–11. Dez. 2026» (R-01) |
+| Y-5 | Zwei Tabs; Tab B stellt den Wochenbeginn auf Freitag Abend | Tab B «KW 50 · 4.–11. Dez. 2026»; Tab A nach dem `storage`-Ereignis «KW 50 · 7.–14. Dez. 2026», erstes Feld «Montag Abend 7.12.» (R-01) |
+| Y-6 | Update-Pfad mit nachgebautem `_site` (BUILD `v1` → `v2`, geänderte `js/version.js`), Kontext mit Service Worker | Hinweis «Neue Version verfügbar.» erscheint; «Neu laden» → genau 1 Reload; danach nur Cache `wochentisch-1.0.0-v2`, neue Datei aus dem Cache, localStorage unverändert. Zweiter Deploy nur mit neuem `BUILD` (keine App-Änderung) → Hinweis erscheint ebenfalls (R-02, R-03) |
+| Y-7 | Schritt «App-Dateien zusammenstellen» aus `pages.yml` lokal ausgeführt | `sed`/`grep` greifen; `_site` 540 KB, 51 Dateien, ohne `tests/`, `docs/`, `package.json` |
+| Y-8 | Randfälle `parseImport`/`loadState` (Node) | Import mit `"_dropped": 1000000` → `cleaned` = 1 000 000; Schema-1-Datei mit `meals` bzw. Schema-2-Datei mit `weeks` → Inhalt still verworfen, `cleaned` 0; nach Laden von Schema 1 und erstem Speichern existiert nur noch `wochentisch:data` (Schema 2), keine Sicherung; eine Bereinigung beim Laden wird nicht gespeichert → Meldung bei jedem Start (R-05) |
+| Y-9 | Fixtures neu kodiert: Chrome `OffscreenCanvas.convertToBlob` JPEG 0,5 (EXIF-Fixture unverändert) bzw. Pillow q 60/45/35; Erkennung über `scanFile` + `analyze` wie `scan-set.e2e.mjs` (24 Satzbilder + grau, schräg, hochkant, Fr Abend = 367 Kärtchen) | Original: 44,0 MB, 365/367. Chrome 0,5: **13,0 MB, 366/367 (99,7 %)**, 0 Falschlesungen; Fehlerfälle (Ecke fehlt → 243, zwei Ecken → 240/241, ohne Raster, leer, 1 ausserhalb) unverändert. Pillow q60: 24 MB / 99,2 %; q45: 13,1 MB / 99,5 %; q35: 10,5 MB / 99,2 % (R-04) |
+| Y-10 | Lastdaten NFR-27 (240 Gerichte, 520 volle Wochen, 50 Vorlagen; 571 000 Zeichen), «Gericht hinzufügen» per `commit` bis zum nächsten Frame | CPU 1×: 39–82 ms; CPU 4× (CDP-Drosselung): 104–227 ms; davon `render` 17–94 ms, `saveState` 5–32 ms, `structuredClone` (Undo-Snapshot) 8–43 ms; Gerichteliste öffnen 82–255 ms (R-13) |
+| Y-11 | `cardPages` mit 240 Gerichten × 20 Exemplaren (Node) | 4800 Kärtchen, 45 Seiten, 49 ms, 4,9 MB HTML; wird bei jedem Rendern der Druckansicht vollständig erzeugt (R-08) |
+| Y-12 | Git-Objekte (`git rev-list --objects --all`) | 58,5 MB Blobs, davon Fixtures 44,0 MB, Bilder in `docs/` 13,0 MB; noch nichts gepusht |
+
+### 10.2 Gesamturteil
+
+Die Umsetzung ist gut. Die reine Logik ist korrekt und gut getestet: `planweek` hält einer erschöpfenden Prüfung über 110 Jahre und alle 14 Wochenbeginne stand (Y-3), iCal ist zeitzonenunabhängig (Y-1), Migration 1 → 2 und `parseImport` liefern die geforderten Codes. Modulgrenzen, CSP (wörtlich wie 5.2), Escaping über `html`/`toMarkup`, Precache und Update-Pfad (Y-6) entsprechen der Architektur. Alle 96 Unit- und 45 E2E-Tests sind grün (Y-1, Y-2).
+Es gibt **keinen kritischen** Befund. **Ein hoher** Befund betrifft die Wochenübersicht nach einem Wechsel des Wochenbeginns (R-01, falscher Ausdruck). Die mittleren Befunde betreffen fehlende Tests für den Update-Pfad, die Repository-Grösse (vor dem ersten Push zu lösen), die Datensicherung bei Migrationen, die Vorbereitung der geplanten Ebenen, den Speicherbedarf der Erkennung auf dem iPhone und die bisher nie ausgeführten CI-Workflows.
+
+Zählung: kritisch 0 · hoch 1 · mittel 6 · niedrig 7.
+
+### 10.3 Befunde
+
+**R-01 · hoch · Gespeicherte Wochenanfänge werden nach einem Wechsel des Wochenbeginns nicht neu ausgerichtet**
+- Ort: `js/ui/views/print.js:34` (`overviewStart` wird einmal gesetzt und nie neu ausgerichtet), `js/ui/views/print.js:52–58` (`overviewData` bildet Tag und Datum der Spalten arithmetisch: `addDaysIso(start, col)`, `WEEKDAYS[(ws().day + col) % 7]`), `js/ui/views/more.js:260–265` (`setWeekStart` setzt nur `app.ui.start`), `js/app.js:284–289` (`storage`-Ereignis lädt Daten, lässt `app.ui.start`, `app.ui.print`, `app.ui.lastUndo` stehen); ebenso `app.ui.scan.other` (`scan.js:114`).
+- Befund: Wer «Drucken» schon einmal geöffnet hat und danach den Wochenbeginn ändert, druckt eine Wochenübersicht mit falschem Fenster und falschen Spaltenköpfen (Wochentag ≠ Datum), Mahlzeiten stehen unter falschen Tagen oder fehlen (US-38 AK5, DA-01). Ein zweiter Tab zeigt nach der Änderung ein Fenster, das kein gültiger Planwochen-Beginn ist; «Vorherige/Nächste Woche» behält den Versatz. Das `storage`-Ereignis lässt zudem den Undo-Snapshot des eigenen Tabs stehen: «Rückgängig» würde die Änderungen des anderen Tabs überschreiben.
+- Beleg: Y-4, Y-5.
+- Korrektur:
+  1. `planweek.alignStart(iso, setting)` = Beginn der Planwoche, die an diesem Datum die Mahlzeit des Wochenbeginns enthält (`periodStart(iso, setting, setting.meal)`; ein bereits gültiger Beginn bleibt unverändert, ein Montag bei Fr Abend wird zum vorangehenden Freitag), mit Unit-Test für alle 14 Wochenbeginne (Idempotenz und Altwert aus jedem anderen Wochenbeginn).
+  2. Jeder gespeicherte Fensterbeginn (`app.ui.start`, `app.ui.print.overviewStart`, `app.ui.scan.other`, `data`-Felder offener Wochenwähler) wird beim Lesen über `alignStart` geführt; zusätzlich setzt eine zentrale Funktion `onWeekStartChanged()` (aufgerufen von `setWeekStart`, Import, «Alle Daten löschen» und dem `storage`-Ereignis) `app.ui.start` auf die aktuelle Planwoche und `app.ui.print.overviewStart` auf `null`.
+  3. `storage`-Ereignis: zusätzlich `app.ui.lastUndo = null`, `app.ui.selected = null`.
+  4. `overviewData` bildet Tag und Datum jeder Spalte ausschliesslich aus `gridCells()` (Wochentag und Daten der Zellen), nicht arithmetisch. Die Funktion wird als reine Funktion `overviewColumns(start, setting, lookup)` nach `print.js` (oder `planweek.js`) verschoben und unit-getestet (Fr Abend ab 4.12.2026: erste Spalte «Freitag», «4. + 11. Dez.»).
+  5. E2E (F12-Variante): «Drucken» öffnen → Wochenbeginn Freitag Abend → «Wochenübersicht»: Titel «KW 50 · 4.–11. Dez. 2026», Pizza unter «Freitag … Abend». Zweiter Test mit zwei Seiten im selben Kontext (Y-5): Tab A zeigt danach «KW 50 · 4.–11. Dez. 2026».
+
+**R-02 · mittel · Update-Pfad des Service Workers ist nicht automatisiert getestet**
+- Ort: `tests/e2e/f09.e2e.mjs` (prüft nur Offline), `docs/dod-status.md` 9.2 «Offline / Update» (✅).
+- Befund: NFR-12 verlangt «Manuell + Playwright», US-34 AK2 den Hinweis statt stillem Wechsel. Das Verhalten ist heute korrekt (Y-6), aber ohne Regressionstest; der DoD-Status ✅ ist nicht belegt.
+- Korrektur:
+  1. Den Zusammenbau von `_site` aus `pages.yml` in ein Skript `tests/tools/build-site.mjs` (Node, ohne Abhängigkeiten; Argumente Zielordner und BUILD) auslagern; `pages.yml` ruft dieses Skript auf (eine Quelle für Deploy und Test).
+  2. Neuer Test `tests/e2e/f09b.e2e.mjs` (V1): `_site` mit BUILD `v1` in ein Temp-Verzeichnis bauen, mit `startServer({ root })` ausliefern, Service Worker erlauben, `controller` abwarten; dann BUILD `v2` und eine geänderte Datei schreiben, `registration.update()`; erwartet: Status «Neue Version verfügbar.», nach «Neu laden» genau ein `load`, `caches.keys()` = `['wochentisch-1.0.0-v2']`, `wochentisch:data` byte-gleich. Zusätzlich: ohne Klick bleibt die alte Version aktiv (kein stiller Wechsel nach 3 s).
+  3. `docs/dod-status.md` bis dahin auf ⚠️.
+
+**R-03 · niedrig · Jeder Commit auf `main` erzeugt einen Update-Hinweis, auch ohne App-Änderung**
+- Ort: `.github/workflows/pages.yml:33–35`.
+- Befund: `BUILD` = Commit-Hash. Ein Commit, der nur `docs/` oder `tests/` ändert, erzeugt einen neuen Cache-Namen, lädt alle Dateien neu und zeigt «Neue Version verfügbar» (Y-6, zweiter Teil).
+- Korrektur: `BUILD` = erste 10 Hex-Zeichen eines SHA-256 über alle Dateien in `_site` **vor** der Ersetzung (Pfad + Inhalt, sortiert), im Skript aus R-02 berechnet, z. B. `find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-10` im Ordner `_site`. Gleicher Inhalt → gleicher `BUILD` → kein Hinweis. 7.3 gilt sinngemäss (Build = Inhalts-Hash statt Commit-Hash).
+
+**R-04 · mittel · Repository-Grösse: Fixtures 44 MB im Verlauf (vor dem ersten Push lösen)**
+- Ort: `tests/fixtures/*.jpg`, `tests/fixtures/set/*.jpg`; `tests/tools/make-fixtures.mjs:100` (`quality: sc.quality ?? 0.85`); Commits `590aafb` … `d62d02f`.
+- Befund: Die Testfotos belegen 44 MB (Y-12), weil sie mit JPEG 0,85 bzw. 0,8 und künstlichem Rauschen gespeichert sind. Jeder CI-Lauf klont sie zweimal (unit, e2e); nach dem ersten Push bleiben sie dauerhaft im Verlauf. Die Erkennung braucht diese Qualität nicht: Mit JPEG 0,5 sinkt die Grösse auf 13 MB bei gleicher oder besserer Erkennungsrate und unveränderten Fehlerfällen (Y-9).
+- Korrektur:
+  1. `make-fixtures.mjs`: Vorgabe `quality: 0.5` (Chrome-Canvas). Auflösung bleibt (F5/F6 12 MP gemäss F5-Testdaten, Satz 8 MP gemäss NFR-07 «Foto ≥ 8 MP»); Anzahl bleibt 24 (NFR-07: ≥ 20 Fotos, ≥ 300 Kärtchen). Rauschen bleibt (Realismus).
+  2. Alle Fixtures neu erzeugen (`npm run fixtures`); damit ist auch E-D7 erledigt (Texte «Wochenbeginn: …», Start/Ende auf den Fotos aktuell). Danach `scan-set.e2e.mjs`, F5, F6, F12: Rate ≥ 98 %, 0 Falschlesungen. Erreicht ein Bild das nicht, nur dieses mit `quality: 0.6` in `scenes.json`.
+  3. **Vor dem ersten Push** den Verlauf bereinigen, sonst bleiben die 44 MB für immer im Repository: Fixture-Dateien in den Commits `590aafb` … HEAD durch die neuen ersetzen (z. B. `git filter-branch --tree-filter '<Skript ausserhalb des Repos, das tests/fixtures ersetzt>' 90d3d69..HEAD`, danach `git count-objects -vH` nach `git gc --prune=now` prüfen). Entscheid und Ausführung: Projektleitung (Verlauf umschreiben), Vorbereitung: Entwicklung. Ziel: Blobs gesamt ≤ 30 MB.
+  4. Nicht gewählt: Erzeugung in CI (Pixel hängen von der Chrome-Version ab → Erkennungsrate und damit Testergebnis nicht mehr reproduzierbar, + ca. 2 min je Lauf) und Git LFS (Bandbreitenkontingent bei jedem CI-Checkout, zusätzliches Werkzeug). Hinweis an das Design: Die Bilder in `docs/design/` und `docs/screenshots/` (13 MB, einzelne PNG 3–7 MB) verlustfrei optimieren oder verkleinern.
+
+**R-05 · mittel · Migration ohne Sicherung, Bereinigung nicht gespeichert, `_dropped` von aussen steuerbar**
+- Ort: `js/persist.js:37–39`, `js/model.js:23` und `:202` (`_dropped` wird aus den Rohdaten übernommen), `js/app.js:246–255` (`loadAll` speichert nicht).
+- Befund: (a) Nach einem Update mit Schema-Wechsel überschreibt der erste `commit` die alten Rohdaten; gibt es einen Fehler in einer Migration, ist der Originalzustand weg (NFR-26 «nie verworfen»). (b) Ein beim Laden bereinigter oder migrierter Zustand wird erst beim nächsten `commit` gespeichert; bis dahin erscheint «n Einträge bereinigt» bei jedem Start. (c) Eine Importdatei kann `_dropped` setzen und damit eine beliebige Zahl «bereinigter» Einträge melden. (d) Ein Schema-1-Feld `meals` bzw. ein Schema-2-Feld `weeks` wird still verworfen und nicht gezählt.
+- Beleg: Y-8.
+- Korrektur:
+  1. `migrate()` liefert die Zahl verworfener Einträge getrennt (`{ raw, dropped }` oder `migrate(raw, …, counter)`); `_dropped` wird aus Eingabedaten nie gelesen (vor `migrate` löschen). Test: Import mit `_dropped: 1000000` → `cleaned` 0.
+  2. `loadState` liefert zusätzlich `migratedFrom` (Schema der Rohdaten, wenn < `SCHEMA`) und `raw`. `app.js`: vor dem ersten Speichern eines migrierten Zustands Rohtext unter `wochentisch:backup-schema-<n>` sichern (Fehler ignorieren; `resetAll` löscht ihn über das Präfix). Danach einmal speichern (ohne Undo), ebenso nach `cleaned > 0`; die Meldung erscheint dann genau einmal.
+  3. `normalize` zählt bekannte, aber im Schema nicht vorgesehene Datenfelder (`weeks` in Schema 2, `meals` in Schema 1 vor der Migration) als je 1 bereinigt.
+  4. Eingefrorene Datei `tests/fixtures/schema-1.json` (gültiger Export im Format 1.0 mit 2 Wochen, 1 Vorlage, `blanks`, `retired`, Einstellungen) mit erwartetem Zustand nach Migration als Unit-Test (Regel 4.3). Bisher wird die Migration nur mit handgebauten Objekten und fehlerhaften F8-Dateien geprüft.
+
+**R-06 · mittel · Vorbereitung der Ebenen (feste Menüs, Standardwochen im Zyklus, Überschreibungen) ist erst lesend umgesetzt**
+- Ort: `js/store.js:224–262` (Schreiboperationen arbeiten mit Indizes der **gespeicherten** Liste), `:265–268` (`clearPeriod` löscht Schlüssel), `:285–290` (`pruneEmpty`), `:97–114` (`deleteDish`, `usage` kennen nur `meals`); `js/model.js:197` (`normalize` verwirft leere Listen).
+- Befund: Alle Ansichten lesen korrekt über `effectiveMeal` (PL-9 erfüllt, geprüft per `grep`). Sobald effektive und gespeicherte Liste auseinanderfallen, sind aber alle Schreibwege falsch: Indizes aus der Anzeige treffen die falsche Liste; «Woche leeren» und «Ersetzen» (Kopieren, Vorlage, Foto-Import) würden durch Löschen der Überschreibung die Standardwoche **sichtbar machen** statt zu leeren; `usage`/`deleteDish` übersehen Ebenen.
+- Korrektur (jetzt, ohne Verhaltensänderung, damit die Ebenen später nur `effectiveMeal` und eine Schreibfunktion ändern):
+  1. Eine einzige Schreibstelle `editMeal(s, date, meal) → Array` (heute = bisheriges `list()`; später: Kopie der effektiven Liste als Überschreibung anlegen, «copy on write»). Alle Mutatoren (`addToMeal`, `removeFromMeal`, `moveInMeal`, `moveBetweenMeals`, `setPeriodItems`) holen ihre Liste nur darüber; Indizes sind immer Indizes der effektiven Liste.
+  2. `setMeal(s, date, meal, ids)` als zweite Schreibstelle; `clearPeriod` ruft `setMeal(…, [])`. Heute entfernt `setMeal` bei `[]` den Schlüssel; später speichert es `[]` als «bewusst leer».
+  3. Hilfsfunktion `forEachStoredList(s, fn)` für `usage`, `deleteDish` und künftige Ebenen.
+  4. Festlegung für Schema 3 (hier verbindlich, Umsetzung mit den Ebenen): Schlüssel fehlt = erbt aus der Ebene darunter, `[]` = bewusst leer. `pruneEmpty` und `normalize` behalten dann `[]` in der Überschreibungs-Ebene. Ob Kopieren, Vorlage und Foto-Import die effektiven Listen als Überschreibung schreiben (heute: ja, über `getPeriodItems`), bestätigt das RE.
+  5. `planweek.periodsBetween(aStart, bStart)` (ganze Planwochen, UTC) als Grundlage für «Standardwoche n im Zyklus ab Ankerdatum».
+  6. Unit-Test mit einem Test-`effectiveMeal`, das eine feste Liste liefert: Entfernen/Verschieben über Anzeige-Indizes ergibt die erwartete Überschreibung.
+
+**R-07 · mittel · Speicherbedarf der Erkennung auf dem iPhone nicht begrenzt; Dekodier-Fallback ohne Nutzen**
+- Ort: `js/scan-worker.js:54` (Dekodierung in voller Auflösung), `:14–27` (OffscreenCanvas je Stufe, nicht freigegeben), `js/ui/scan-client.js:61` (Fallback ruft dieselbe API im Hauptthread).
+- Befund: Ein 48-MP-Foto belegt dekodiert 192 MB (RGBA), dazu die Stufen-Canvases (2400 px: 17 MB) und `ImageData`. Safari begrenzt den Canvas-Speicher je Seite; OffscreenCanvas werden erst bei der Speicherbereinigung frei. Risiko R-05 der Anforderungen (Absturz/Neuladen) ist damit nur auf dem Gerät prüfbar. Der Fallback bei `decode` nutzt `createImageBitmap(file)` wie der Worker und hilft bei HEIC aus «Dateien» nicht.
+- Korrektur:
+  1. Nach jeder Stufe `cv.c.width = cv.c.height = 0` und Referenzen auf `ImageData` lösen.
+  2. Bildgrösse vor dem Dekodieren aus dem Dateikopf lesen (reine Funktion `imageSize(bytes)` für JPEG-SOF und PNG-IHDR in `scan-logic.js`, mit Unit-Test; EXIF-Orientierung 5–8 vertauscht Breite/Höhe). Ist die lange Seite > 2 × 2400 px, mit `createImageBitmap(file, { imageOrientation: 'from-image', resizeWidth, resizeHeight, resizeQuality: 'high' })` direkt auf lange Seite 2400 px dekodieren; sonst wie bisher. Die Stufen arbeiten danach auf diesem Bitmap (`scale` relativ zum Original weiterhin korrekt melden).
+  3. Fallback im Hauptthread über `<img>` + `img.decode()` + `createImageBitmap(img)` (nutzt den Bilddecoder der Seite, auch für HEIC), Bitmap transferieren; bei Abbruch Bitmap schliessen.
+  4. Manuelle Abnahme 6.5 ergänzen: 48-MP-Foto (iPhone Pro, Einstellung «48 MP») und HEIC aus «Dateien»: Prüfansicht < 8 s (NFR-05), kein Neuladen der Seite.
+
+**R-08 · niedrig · Druckansicht erzeugt alle Seiten bei jedem Rendern; Druckbereich wird nicht geleert**
+- Ort: `js/ui/views/print.js:230` (`currentJob` bei jedem `render`), `js/ui/print-run.js:31` (kein `afterprint`).
+- Befund: Bei 240 Gerichten × 20 Exemplaren werden pro Tipp auf «mehr» 45 Seiten (4,9 MB HTML, 49 ms in Node, Y-11) erzeugt, angezeigt wird eine. Nach dem Druck bleiben alle Seiten im DOM; ein späterer Druck über das Safari-Menü druckt den letzten Auftrag (3.9 verlangt Leeren nach `afterprint`).
+- Korrektur: Für die Vorschau nur `items.length` und die sichtbare Seite erzeugen (`cardPages(items, { only: sheet })` oder Seitenzahl aus `Math.ceil(n / SHEET.perPage)`); alle Seiten erst in der Aktion «Drucken». In `runPrint` einmalig `addEventListener('afterprint', …)` → `root.innerHTML = ''`.
+
+**R-09 · niedrig · `raw()` mit Daten aus dem Zustand**
+- Ort: `js/ui/views/print.js:129` (`raw(\`data-id="${d.id}"\`)`), `js/ui/icons.js:4–5` (`ic`/`glyph` setzen `id` und Kategorie ungeprüft in `raw`).
+- Befund: Heute ungefährlich, weil `normalize` IDs (`ID_RE`) und Kategorien (Enum) erzwingt, verstösst aber gegen 5.1 / DoD 6 («kein `raw()` mit Nutzerdaten») und hängt an einer entfernten Prüfung.
+- Korrektur: Attribut über `html\`data-id="${d.id}"\``; `glyph` nimmt nur Schlüssel aus `CATEGORY_KEYS`/`'blank'` an (sonst `'haupt'`), `ic` escaped `id` und `cls` mit `esc`.
+
+**R-10 · niedrig · Wartbarkeit: Duplikate, tote Pfade, Kopplung, Texte ausserhalb `texts.js`**
+- Ort und Befund:
+  - Datum als lokales ISO viermal von Hand: `js/app.js:75`, `js/app.js:142`, `js/ui/views/week.js:51`, `js/ui/views/more.js:34` → `dates.isoDate`.
+  - Zwei Datumsmodule mit überlappender Aufgabe: `dates.js` (lokale `Date`) und `planweek.js` (UTC); ISO-Woche doppelt (`dates.isoWeek`, `planweek.isoWeekOf`), Wochentage doppelt (`layout.DAYS`/`dates.WEEKDAYS`, `layout.DAYS_SHORT`/`planweek.WEEKDAYS_SHORT`, `layout.MEALS`/`planweek.MEAL_LABEL`). `isValidIsoDate` hängt von der Zeitzone ab (lokale `Date`), `planweek` nicht.
+  - Ungenutzte Exporte (nur Tests oder gar nicht): `dates.weekLabel`, `weekLabelParts`, `weekShort`, `mondayOf`, `addWeeks`, `dayTitle`, `isoWeekYear`, `layout.DAYS_SHORT`, `MM_PER_INCH`, `planweek.isPeriodStart`, `mealIndex`, `ics.ICS_MIME`.
+  - Toter Code: `week.js:64` und `:81` (`common`, `void common`), `week.js:264` (Ternär mit zwei gleichen Zweigen), `overlay.js:47` (`void CORNER_IDS[i]`).
+  - Ansichten importieren Bausteine aus einer anderen Ansicht: `scan.js` und `print.js` holen `seg`, `weekPicker`, `weekPickerActions` aus `views/week.js`; `nameDialog` ebenso.
+  - Sichtbare Texte im Code (NFR-32): `overlay.js:85` («ausserhalb»), `week.js:162` («, heute»), Dateiname `app.js:137`.
+- Korrektur: Eine Datumsschicht: `planweek.js` (UTC) wird die Quelle für Wochentage, Mahlzeit-Namen und ISO-Woche; `dates.js` behält nur Formatierung und `isoDate`/`parseIso`; `isValidIsoDate` über `Date.UTC`. Ungenutzte Exporte und Tests dazu entfernen (bzw. Tests auf `planweek` umstellen). Gemeinsame Bausteine nach `js/ui/components.js`. Texte nach `texts.js`. `ICS_MIME` in `week.js:393` verwenden (I-05).
+
+**R-11 · mittel · CI-Workflows wurden nie auf GitHub ausgeführt**
+- Ort: `.github/workflows/test.yml`, `.github/workflows/pages.yml`.
+- Befund: Lokal ist alles grün (Y-1, Y-2, Y-7), auf GitHub lief noch kein Workflow. Offene Risiken: anderer Chrome-Stand auf `ubuntu-latest` mit `executablePath` (Playwright 1.63), andere Systemschriften (Schriftmasse beeinflussen die Überlauf-Prüfung der Kärtchen-Namen und PDF-Positionen), keine Zeitlimits, kein manueller Start, Artefakte werden bei jedem Lauf hochgeladen (7.1: nur bei Fehler), Push + Pull Request auf denselben Branch laufen doppelt.
+- Korrektur:
+  1. `test.yml`: `workflow_dispatch:` ergänzen; `timeout-minutes` (unit 10, e2e 20, webkit 20); vor E2E `google-chrome --version` und die Playwright-Version ausgeben; Upload nur `if: failure()`; `concurrency: { group: tests-${{ github.ref }}, cancel-in-progress: true }`.
+  2. Erster Lauf auf einem Branch (nicht `main`), bevor `pages.yml` deployt (Projektleitung beim ersten Push). Scheitern Prüfungen nur wegen Schriftmassen, Toleranz begründet anpassen, nicht die Prüfung entfernen.
+  3. Zeitzone ist korrekt gelöst (Node über `TZ`, Browser über `timezoneId`); bleibt so.
+
+**R-12 · niedrig · Phase 2 (Capacitor): Adapter noch nicht asynchron, Druck über das DOM**
+- Ort: `js/platform.js:4–31` (synchroner Speicher), `js/ui/print-run.js` (füllt `#print-root`, dann `platform.print()`), `new File(…)` in `app.js:137`, `views/week.js:393`, `views/more.js:41`; `platform.canPrint()` ist in WKWebView `true`, obwohl `window.print()` dort nicht druckt.
+- Befund: 7.4 ist weitgehend eingehalten (relative Pfade, Service Worker optional, CSP ohne Hosts, Plattformzugriffe überwiegend gekapselt). Capacitor Preferences ist asynchron, ein Druck-Plugin braucht HTML statt DOM.
+- Korrektur: `await platform.init()` am Anfang von `boot()` (Web: sofort erfüllt; Capacitor: Speicher in eine Map vorladen, Schreiben im Hintergrund). Signatur `platform.print({ html, orientation })`; `print-run.js` übergibt die Seiten statt selbst zu drucken (Web-Adapter füllt `#print-root` wie heute). `platform.shareFile({ name, type, text })` ersetzt die drei `new File(…)`-Stellen.
+
+**R-13 · niedrig · NFR-06 nicht gemessen**
+- Ort: `tests/e2e/*` (keine Messung «Hinzufügen/Entfernen < 100 ms», «Liste mit 240 Einträgen»).
+- Befund: Mit Lastdaten NFR-27 liegt ein `commit` ungedrosselt bei 39–82 ms, bei 4-facher CPU-Drosselung bei 104–227 ms; Hauptkosten sind Rendern der ganzen Ansicht und der Undo-Snapshot (Y-10). Auf aktuellen iPhones voraussichtlich ausreichend, aber ungeprüft.
+- Korrektur: E2E-Messung in F2 oder F3 mit Lastdaten NFR-27 (ungedrosselt, Chrome): Hinzufügen und Entfernen < 100 ms bis zum nächsten Frame, Gerichteliste öffnen < 300 ms. Undo-Snapshots nur bei Aktionen mit `undoLabel` (ist so) – keine weitere Optimierung, solange die Messung grün ist.
+
+**R-14 · niedrig · Sperrzustand «neuere Daten» bleibt nach «Alle Daten löschen» bestehen**
+- Ort: `js/ui/views/more.js:104–127` (`resetData` setzt `app.readOnly` nicht zurück).
+- Befund: Nach dem Löschen im Zustand `newer` verweigert jeder `commit` das Speichern bis zum nächsten Neuladen.
+- Korrektur: `resetData` setzt `app.readOnly = false` und ruft `onWeekStartChanged()` (R-01). Import im Zustand `newer` ist erlaubt und hebt die Sperre ebenfalls auf (Ersetzen der Daten ist genau der Ausweg).
+
+Geprüft und in Ordnung (keine Befunde): `planweek` inkl. Sommerzeit und Jahreswechsel (Y-3), `ics.js` (Faltung, Escape, DST in 7 Zonen, UID je Datum, Dateiname mit ISO-Jahr), Migration 1 → 2 (Wochen → Daten, Vorlagen → Positionen, `weekStart` Vorgabe), `parseImport`-Codes, `__proto__`-Schlüssel, Scan-Logik (G-01 … G-07 umgesetzt, Zusammenführung über Stufen, Kopien bleiben), klassischer Worker mit `terminate()` und Abbruch, Fehlermeldungen US-22, `persist` (corrupt/newer/quota), Speicherfehler sichtbar (F8), CSP wörtlich wie 5.2 und als erstes Element, keine Inline-Handler, `toMarkup` für jedes `innerHTML`, `PRECACHE` vollständig (Test), `cache: 'reload'`, alte Caches gelöscht, Update-Hinweis mit genau einem Reload (Y-6), BUILD-Ersetzung im Deploy (Y-7), reine Module ohne DOM (Test), Identität der Commits.
+
+### 10.4 Abgleich Definition of Done (9.1)
+
+| Nr. | Punkt | Status Entwicklung | Review |
+|---|---|---|---|
+| 1 | AK und Flows automatisiert grün (V1–V3) | ✅ | ✅ 45/45 (Y-2); Lücke: Wochenübersicht nach Wechsel des Wochenbeginns (R-01) |
+| 2 | Korrekturen Kap. 2 umgesetzt | ✅ | ✅ stichprobenartig geprüft (G-01, G-02, G-03, I-02, S-01, S-02, S-04, P-01, W-02) |
+| 3 | Unit-Tests je Fall aus 6.1, zwei Zeitzonen | ✅ | ⚠️ grün in 7 Zonen; fehlend: eingefrorene Schema-1-Datei, `_dropped` (R-05) |
+| 4 | Keine Konsolenfehler, keine fremden Requests | ✅ | ✅ |
+| 5 | Rollen/Namen, Touch-Ziele, Dialoge | ✅ | ✅ (E2E; nicht vertieft geprüft) |
+| 6 | Escaping, kein `raw()` mit Nutzerdaten | ✅ | ⚠️ R-09 |
+| 7 | Texte zentral, kein Eszett, Datumsformate | ✅ | ⚠️ einzelne Texte im Code, doppelte Datumslogik (R-10) |
+| 8 | `PRECACHE`, `VERSION` | ✅ | ✅ |
+| 9 | Geometrie nur in `layout.js`, Fixtures aktuell | ⚠️ | ⚠️ Neu-Erzeugung mit R-04 erledigen |
+| 10 | Keine Laufzeitabhängigkeit, `vendor/` unverändert | ✅ | ✅ |
+| 11 | Keine Personendaten, Identität, nicht gepusht | ✅ | ✅ |
+| 12 | Abweichungen begründet | ✅ | ✅ (`entscheide-entwicklung.md`); E-D1 (Routen) und E-D2 (Zeitfelder) aus Architektursicht angenommen |
+
+Checkliste 9.2 – Abweichungen vom Status der Entwicklung: «Offline / Update» ⚠️ (R-02, Test fehlt); «Daten: Speicherfehler, Migration» ⚠️ (R-05); «Struktur: Plattform-APIs nur in `platform.js`» ✅ mit den begründeten Ausnahmen Service-Worker-Registrierung, `matchMedia` für das Layout und Router in der UI-Schicht, für Phase 2 R-12; «Scan: Bitmaps freigegeben» ⚠️ (R-07, Canvases); «Workflows» ⚠️ (R-11, nie auf GitHub gelaufen). Alle übrigen Punkte bestätigt.
+
+### 10.5 Reihenfolge und Nachprüfung
+
+1. Vor dem ersten Push: R-04 (Fixtures neu, Verlauf bereinigen), R-01.
+2. Vor dem Deploy der Testversion: R-02, R-03, R-05, R-11.
+3. Vor der manuellen Abnahme auf dem Gerät: R-07.
+4. Vor Beginn der Ebenen (Standardwochen): R-06.
+5. Laufend, spätestens Release 1.0: R-08, R-09, R-10, R-12, R-13, R-14.
+
+Die Architektur prüft R-01, R-02, R-04, R-05 und R-06 nach (Iteration 2); die übrigen über `docs/dod-status.md` und die Tests.
 
 ---
 
