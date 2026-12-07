@@ -1,0 +1,689 @@
+[
+ {
+  "name": "qa-neigung35",
+  "tilt": 35,
+  "rotate": 30,
+  "width": 72,
+  "seed": 312,
+  "cards": [
+   {
+    "id": 0,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 42.57,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 74.71,
+    "y": 113.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 74.71,
+    "y": 130,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 106.86,
+    "y": 40.5,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 106.86,
+    "y": 57,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 106.86,
+    "y": 73.5,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 3,
+    "x": 171.14,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 235.43,
+    "y": 113.5,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "4A": [
+    3
+   ],
+   "6A": [
+    32
+   ]
+  }
+ },
+ {
+  "name": "qa-rot90",
+  "tilt": 10,
+  "rotate": 90,
+  "width": 62,
+  "seed": 308,
+  "cards": [
+   {
+    "id": 0,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 42.57,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 74.71,
+    "y": 113.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 74.71,
+    "y": 130,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 106.86,
+    "y": 40.5,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 106.86,
+    "y": 57,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 106.86,
+    "y": 73.5,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 3,
+    "x": 171.14,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 235.43,
+    "y": 113.5,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "4A": [
+    3
+   ],
+   "6A": [
+    32
+   ]
+  },
+  "size": [
+   4000,
+   3000
+  ]
+ },
+ {
+  "name": "qa-rot180",
+  "tilt": 10,
+  "rotate": 180,
+  "width": 78,
+  "seed": 309,
+  "cards": [
+   {
+    "id": 0,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 42.57,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 74.71,
+    "y": 113.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 74.71,
+    "y": 130,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 106.86,
+    "y": 40.5,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 106.86,
+    "y": 57,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 106.86,
+    "y": 73.5,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 3,
+    "x": 171.14,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 235.43,
+    "y": 113.5,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "4A": [
+    3
+   ],
+   "6A": [
+    32
+   ]
+  }
+ },
+ {
+  "name": "qa-unscharf",
+  "tilt": 18,
+  "rotate": -8,
+  "width": 72,
+  "seed": 311,
+  "cards": [
+   {
+    "id": 0,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 42.57,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 74.71,
+    "y": 113.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 74.71,
+    "y": 130,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 106.86,
+    "y": 40.5,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 106.86,
+    "y": 57,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 106.86,
+    "y": 73.5,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 3,
+    "x": 171.14,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 235.43,
+    "y": 113.5,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "4A": [
+    3
+   ],
+   "6A": [
+    32
+   ]
+  },
+  "blur": 3.2,
+  "noise": 9
+ },
+ {
+  "name": "qa-ecke-teilweise",
+  "tilt": 15,
+  "rotate": 5,
+  "width": 75,
+  "seed": 317,
+  "cards": [
+   {
+    "id": 0,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 42.57,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 74.71,
+    "y": 113.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 74.71,
+    "y": 130,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 106.86,
+    "y": 40.5,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 106.86,
+    "y": 57,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 106.86,
+    "y": 73.5,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 3,
+    "x": 171.14,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 235.43,
+    "y": 113.5,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "4A": [
+    3
+   ],
+   "6A": [
+    32
+   ]
+  },
+  "occlude": [
+   {
+    "x": 277,
+    "y": 12,
+    "w": 9,
+    "h": 16
+   }
+  ]
+ },
+ {
+  "name": "qa-licht",
+  "tilt": 15,
+  "rotate": -3,
+  "width": 78,
+  "seed": 308,
+  "cards": [
+   {
+    "id": 0,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 42.57,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 74.71,
+    "y": 113.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 74.71,
+    "y": 130,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 106.86,
+    "y": 40.5,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 106.86,
+    "y": 57,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 106.86,
+    "y": 73.5,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 3,
+    "x": 171.14,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 235.43,
+    "y": 113.5,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "4A": [
+    3
+   ],
+   "6A": [
+    32
+   ]
+  }
+ },
+ {
+  "name": "qa-feldgrenze",
+  "tilt": 12,
+  "rotate": 2,
+  "width": 80,
+  "seed": 313,
+  "cards": [
+   {
+    "id": 0,
+    "x": 42.57,
+    "y": 40.5,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 42.57,
+    "y": 57,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 74.71,
+    "y": 113.5,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 74.71,
+    "y": 130,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 106.86,
+    "y": 40.5,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 106.86,
+    "y": 57,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 106.86,
+    "y": 73.5,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 3,
+    "x": 171.14,
+    "y": 113.5,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 235.43,
+    "y": 113.5,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   },
+   {
+    "id": 12,
+    "x": 58.64,
+    "y": 73.5,
+    "name": "Lasagne",
+    "cat": "haupt"
+   },
+   {
+    "id": 28,
+    "x": 61.64,
+    "y": 146.5,
+    "name": "Brot & Käse",
+    "cat": "kalt"
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21,
+    28
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "4A": [
+    3
+   ],
+   "6A": [
+    32
+   ]
+  }
+ }
+]
