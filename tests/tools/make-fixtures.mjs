@@ -97,7 +97,7 @@ async function postProcess({ png, sc }) {
     const o = out.getContext('2d');
     o.translate(0, c.width); o.rotate(-Math.PI / 2); o.drawImage(c, 0, 0);
   }
-  const blob = await out.convertToBlob({ type: 'image/jpeg', quality: sc.quality ?? 0.85 });
+  const blob = await out.convertToBlob({ type: 'image/jpeg', quality: sc.quality ?? 0.5 });
   const buf = new Uint8Array(await blob.arrayBuffer());
   let s = '';
   for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));

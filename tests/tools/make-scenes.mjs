@@ -91,7 +91,7 @@ for (let n = 1; n <= 24; n++) {
     gray: n === 7 || n === 19,
     seed: 100 + n,
     size: [3264, 2448], // 8 MP (NFR-07 Mindestgrösse), hält das Repository kleiner
-    quality: 0.8,
+    quality: 0.5, // R-04: Repository-Grösse; Erkennung unverändert (Architektur Y-9)
     cards,
     expect: ex,
   });
