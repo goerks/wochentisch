@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Wochentisch – Druck-Alternativen (Raster + Kärtchen)</title>
+<!--
+  Entwurf zum Auswählen (docs/design/druck-alternativen.md). Eigenständig: alle Masse stehen hier
+  in den Objekten ALT und CARD_SPECS (mm), nicht in js/layout.js. Echte ArUco-Codes über js/markers.js
+  (js-aruco2-Wörterbuch), Beispielgerichte und Beispielwoche aus js/model.js, Farben/Symbole aus js/categories.js.
+  Öffnen über HTTP: im Projektordner `python3 -m http.server 8080`, dann
+    /docs/design/druck-alternativen.html                    alle Seiten untereinander
+    /docs/design/druck-alternativen.html?page=B-raster      eine Seite 1:1 (für PNG)
+    /docs/design/druck-alternativen.html?page=uebersicht    alle Raster nebeneinander, gleiche Skalierung
+  Seiten: heute-raster, A-raster, A-wochenbeginn, A-kaertchen, B-…, C-raster (2 Seiten), C-kaertchen, D-…
+-->
+<script src="../../vendor/js-aruco2/cv.js"></script>
+<script src="../../vendor/js-aruco2/aruco.js"></script>
+<style>
+  html, body { margin: 0; background: #d9d4cc; }
+  body { font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; color: #000; }
+  .stage { padding: 6mm; display: flex; flex-direction: column; gap: 8mm; align-items: flex-start; width: max-content; }
+  .stage.single { padding: 5mm; }
+  .duo { display: flex; flex-direction: column; gap: 5mm; }
+  .pg { position: relative; overflow: hidden; background: #fff; line-height: 1.2; box-shadow: 0 0.6mm 2mm rgba(0,0,0,.18); }
+  .pg, .pg * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ab { position: absolute; margin: 0; }
+  svg.mk { display: block; }
+  .gl { flex: none; fill: none; stroke: #000; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Raster */
+  .r-title { display: flex; align-items: center; font-size: 18pt; font-weight: 700; }
+  .r-title small { font-size: 12pt; font-weight: 600; margin-left: 3mm; }
+  .r-sub { display: flex; align-items: center; font-size: 9pt; }
+  .r-week { display: flex; align-items: flex-end; justify-content: flex-end; font-size: 10pt; white-space: nowrap; }
+  .r-hint { display: flex; align-items: center; justify-content: flex-end; font-size: 8pt; font-weight: 600; white-space: nowrap; }
+  .r-head { display: flex; align-items: center; justify-content: center; font-size: 11pt; font-weight: 700; }
+  .r-day { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: .6mm; padding-right: 1.6mm; font-size: 10.5pt; font-weight: 700; }
+  .r-day small { font-size: 6.5pt; font-weight: 700; white-space: nowrap; }
+  .r-meal { display: flex; align-items: center; justify-content: center; }
+  .r-meal span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11pt; font-weight: 700; letter-spacing: .1em; }
+  .r-big { display: flex; align-items: center; justify-content: flex-end; font-size: 20pt; font-weight: 800; letter-spacing: .02em; }
+  .r-cell { border: 0.3mm solid #000; border-radius: 1.5mm; }
+  .r-cell.start { border-width: 0.8mm; }
+  .r-guide-h { border-top: 0.15mm dotted #9a9a9a; }
+  .r-guide-v { border-left: 0.15mm dotted #9a9a9a; }
+  .r-mark { display: flex; align-items: center; justify-content: center; font-size: 6.5pt; font-weight: 700; white-space: nowrap; }
+  .r-legend { display: flex; align-items: center; gap: 3.2mm; font-size: 8pt; white-space: nowrap; }
+  .r-legend.small { font-size: 7pt; gap: 2.2mm; }
+  .r-legend span { display: inline-flex; align-items: center; gap: 1mm; }
+  .r-legend i { display: inline-block; width: 5mm; height: 2.6mm; border-radius: .5mm; border-top: .9mm solid; }
+  .r-legend .gl { width: 2.8mm; height: 2.8mm; }
+  .r-legend b { margin-left: auto; font-weight: 600; }
+  .ctrl { display: flex; align-items: flex-start; gap: 2mm; white-space: nowrap; font-size: 7.5pt; }
+  .ctrl .bar { display: block; flex: none; width: 100mm; height: 2mm; border: .3mm solid #000; border-top: 0; }
+  .ctrl span:last-child { line-height: 1; padding-top: .2mm; }
+
+  /* Kärtchen */
+  .card { overflow: hidden; }
+  .card.cut::after { content: ""; position: absolute; inset: 0; border-right: .2mm dashed #8c8c8c; border-bottom: .2mm dashed #8c8c8c; pointer-events: none; }
+  .card.cut.c0::after { border-left: .2mm dashed #8c8c8c; }
+  .card.cut.r0::after { border-top: .2mm dashed #8c8c8c; }
+  .card.laid { box-shadow: 0 .35mm .7mm rgba(0,0,0,.28), 0 0 0 .1mm rgba(0,0,0,.18); border-radius: .3mm; }
+  .c-name { display: flex; align-items: center; font-weight: 650; line-height: 1.1; overflow: hidden; }
+  .c-name span { display: block; width: 100%; overflow-wrap: normal; hyphens: manual; }
+  .c-name.top { align-items: flex-start; }
+  .c-name.wrapany span { overflow-wrap: anywhere; }
+  .c-meta { display: flex; font-variant-numeric: tabular-nums; }
+  .c-meta.row { align-items: center; justify-content: space-between; }
+  .c-meta.side { flex-direction: column; justify-content: space-between; align-items: flex-start; }
+  .c-meta.corner { flex-direction: column; justify-content: flex-end; gap: .6mm; }
+  .c-meta.corner .k { display: flex; align-items: center; gap: .8mm; font-size: 6.5pt; white-space: nowrap; }
+  .c-line { border-top: .15mm solid #000; }
+  .s-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 9pt; }
+  .s-head span { font-weight: 400; }
+
+  /* Übersicht */
+  .ov-board { display: flex; flex-wrap: wrap; gap: 10mm 12mm; padding: 8mm; width: 380mm; align-items: flex-start; background: #d9d4cc; }
+  .ov-board figure { margin: 0; }
+  .ov-board figcaption { font: 700 30pt/1.15 -apple-system, system-ui, sans-serif; margin: 0 0 3mm; color: #2B2824; }
+  .ov-board figcaption b { display: inline-block; min-width: 14mm; padding: 0 3mm; margin-right: 3mm; border-radius: 3mm; background: #2B2824; color: #fff; text-align: center; }
+  .ov-board figcaption small { display: block; font-size: 17pt; font-weight: 400; color: #5E5850; }
+  .ov-board .rec figcaption b { background: #1E6B34; }
+  .duo.row { flex-direction: row; }
+  .scaled { position: relative; }
+  .scaled > .inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+// Kopie von js/markers.js markerSvg(), aber für alle 250 Codes (244–249 als neue Eckmarker-Nummern im Entwurf).
+const CODES = AR.DICTIONARIES.ARUCO_MIP_36h12.codeList.map((c) => c.toString(2).padStart(36, '0'));
+function markerSvg(id, size) {
+  const bits = CODES[id];
+  let d = '';
+  for (let y = 0; y < 6; y++) { let x = 0; while (x < 6) { if (bits[y * 6 + x] === '1') { let run = 1; while (x + run < 6 && bits[y * 6 + x + run] === '1') run++; d += `M${x + 2} ${y + 2}h${run}v1h-${run}z`; x += run; } else x++; } }
+  return `<svg class="mk" viewBox="0 0 10 10" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="8" height="8" fill="#000"/><path d="${d}" fill="#fff"/></svg>`;
+}
+import { CATEGORIES, BLANK, cat } from '../../js/categories.js';
+import { SAMPLE, SAMPLE_WEEK } from '../../js/model.js';
+
+const r2 = (v) => Math.round(v * 1000) / 1000;
+const at = (x, y, w, h) => `left:${r2(x)}mm;top:${r2(y)}mm;width:${r2(w)}mm;height:${r2(h)}mm`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ab = (x, y, w, h, cls, inner = '', extra = '') => `<div class="ab ${cls}" style="${at(x, y, w, h)};${extra}">${inner}</div>`;
+const glyph = (key, mm) => {
+  const c = key === 'blank' ? BLANK : cat(key);
+  return `<svg class="gl" viewBox="0 0 24 24" style="width:${mm}mm;height:${mm}mm" aria-hidden="true">${c.symbol}</svg>`;
+};
+const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+
+// ---------- Beispieldaten ----------
+const DISHES = [];
+{ let n = 0; for (const [k, names] of Object.entries(SAMPLE)) for (const name of names) DISHES.push({ card: n++, name, cat: k }); }
+const byName = (n) => DISHES.find((d) => d.name === n);
+// Trennstellen für lange Wörter (Chrome unter Linux trennt Deutsch nicht automatisch; Safari/iOS mit hyphens:auto schon)
+const SHY = { Tomatensuppe: 'Tomaten·suppe', Älplermagronen: 'Älpler·magronen', Salzkartoffeln: 'Salz·kartoffeln', Birchermüesli: 'Bircher·müesli',
+  Gemüsecurry: 'Gemüse·curry', Gemüsewähe: 'Gemüse·wähe', Pfannkuchen: 'Pfann·kuchen', Ofengemüse: 'Ofen·gemüse', Gurkensalat: 'Gurken·salat',
+  Blattspinat: 'Blatt·spinat', Resteessen: 'Reste·essen', Sandwiches: 'Sand·wiches', Pilzrisotto: 'Pilz·risotto', Fischfilet: 'Fisch·filet',
+  Ofenpoulet: 'Ofen·poulet', };
+const nameHtml = (n) => esc(n).split(' ').map((w) => (SHY[w] ? SHY[w].replace('·', '&shy;') : w)).join(' ');
+const weekItems = (wd, meal) => (SAMPLE_WEEK[`${wd}${meal}`] || []).map(byName);
+
+// ---------- Kärtchen-Spezifikationen (mm, relativ zur linken oberen Ecke) ----------
+// name.max/min: Schriftgrösse in pt (automatisch verkleinert in 0,5-pt-Schritten), lines: max. Zeilen
+export const CARD_SPECS = {
+  heute: { w: 29, h: 14, band: 1.6, code: { x: 0.7, y: 2.3, s: 10 },
+    name: { x: 11.4, y: 2.2, w: 16.6, h: 8.6, max: 8, min: 6, lines: 3 },
+    meta: { kind: 'row', x: 11.4, y: 10.9, w: 16.8, h: 2.6, pt: 5.5, gl: 2.2 }, line: { x: 11.6, y: 9.4, w: 16.4 } },
+  A: { w: 27, h: 27, band: 1.8, code: { x: 1, y: 2.8, s: 13 },
+    name: { x: 1.4, y: 16.3, w: 24.2, h: 10.2, max: 11, min: 8, lines: 3, top: false },
+    meta: { kind: 'side', x: 15.2, y: 3.4, w: 10.6, h: 12.2, pt: 7, gl: 5 }, line: { x: 1.6, y: 23.5, w: 23.8 } },
+  B: { w: 35, h: 22, band: 1.8, code: { x: 1, y: 5.3, s: 13 },
+    name: { x: 15.2, y: 2.6, w: 18.6, h: 15, max: 11, min: 8, lines: 3 },
+    meta: { kind: 'row', x: 15.2, y: 18, w: 19, h: 3.3, pt: 7, gl: 3 }, line: { x: 15.4, y: 14.5, w: 18.6 } },
+  C: { w: 35, h: 33, band: 2, code: { x: 1.2, y: 3.2, s: 16 },
+    name: { x: 1.6, y: 20.2, w: 31.8, h: 12, max: 13, min: 9, lines: 2 },
+    meta: { kind: 'side', x: 18.6, y: 3.8, w: 15.4, h: 14.6, pt: 8.5, gl: 6.5 }, line: { x: 1.8, y: 29, w: 31.4 } },
+  D: { w: 35, h: 23, band: 1.6, code: { x: 24, y: 12, s: 10 },
+    name: { x: 1.6, y: 2.3, w: 32, h: 9.6, max: 14, min: 10, lines: 2, top: true },
+    meta: { kind: 'corner', x: 1.6, y: 12.6, w: 21.6, h: 9.4, pt: 8, gl: 3.4 }, line: { x: 1.8, y: 10.5, w: 31.2 } },
+};
+
+/** Ein Kärtchen. item: { card, name, cat } | { card, blank: true }; opt: { cls, rot, laid } */
+function cardHtml(spec, item, x, y, opt = {}) {
+  const S = CARD_SPECS[spec];
+  const c = item.blank ? BLANK : cat(item.cat);
+  const tr = opt.rot ? `transform:rotate(${opt.rot}deg);` : '';
+  let h = `<div class="ab card ${opt.laid ? 'laid' : 'cut'} ${opt.cls || ''}" style="${at(x, y, S.w, S.h)};background:${c.tint};${tr}">`;
+  h += ab(0, 0, S.w, S.band, '', '', `background:${c.color}`);
+  h += ab(S.code.x, S.code.y, S.code.s, S.code.s, '', markerSvg(item.card, S.code.s + 'mm'));
+  const N = S.name;
+  if (item.blank) h += ab(S.line.x, S.line.y, S.line.w, 0, 'c-line');
+  else h += `<div class="ab c-name${N.top ? ' top' : ''}" lang="de-CH" data-max="${N.max}" data-min="${N.min}" data-lines="${N.lines}" style="${at(N.x, N.y, N.w, N.h)};font-size:${N.max}pt"><span>${nameHtml(item.name)}</span></div>`;
+  const M = S.meta;
+  const no = `<span style="font-size:${M.pt}pt">Nr. ${item.card}</span>`;
+  const gl = item.blank ? '' : glyph(c.key, M.gl);
+  if (M.kind === 'row') h += ab(M.x, M.y, M.w, M.h, 'c-meta row', no + gl);
+  if (M.kind === 'side') h += ab(M.x, M.y, M.w, M.h, 'c-meta side', no + gl);
+  if (M.kind === 'corner') h += ab(M.x, M.y, M.w, M.h, 'c-meta corner', (item.blank ? '' : `<div class="k">${gl}<span>${esc(c.label)}</span></div>`) + no);
+  return h + `</div>`;
+}
+
+/** Name-Schrift einpassen: max → min pt, bis Höhe und Breite passen (Entwurf; Umsetzung: feste Stufen nach Länge). */
+function fitNames(root) {
+  for (const el of root.querySelectorAll('.c-name')) {
+    const span = el.firstElementChild;
+    const max = +el.dataset.max, min = +el.dataset.min, lines = +el.dataset.lines;
+    const plain = span.textContent.replace(/\u00ad/g, ''), hyph = span.innerHTML;
+    let pt = max;
+    const set = (v) => { pt = v; el.style.fontSize = pt + 'pt'; };
+    const fits = () => {
+      const lh = (pt * 0.3528) * 1.1; // mm
+      const hmm = span.offsetHeight / 3.7795;
+      return span.scrollWidth <= el.clientWidth + 0.5 && el.scrollHeight <= el.clientHeight + 0.5 && hmm <= lh * lines + 0.3;
+    };
+    // 1. ohne Trennung, höchstens 2 pt kleiner; 2. mit Trennung ab max; 3. Notfall: Umbruch überall
+    span.textContent = plain; set(max);
+    while (!fits() && pt > Math.max(min, max - 1)) set(pt - 0.5);
+    if (!fits()) { span.innerHTML = hyph; set(max); while (!fits() && pt > min) set(pt - 0.5); }
+    if (!fits()) el.classList.add('wrapany');
+    el.dataset.pt = pt;
+  }
+}
+
+// Leichtes Verrutschen beim Legen (deterministisch)
+const jitter = (id, k) => { const v = Math.sin(id * 12.9898 + k * 78.233) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
+
+// ---------- gemeinsame Rasterteile ----------
+function corners(ids, centers, size) {
+  return centers.map((c, i) => ab(c.x - size / 2, c.y - size / 2, size, size, '', markerSvg(ids[i], size + 'mm'))).join('');
+}
+function legend(x, y, w, h, small, hint) {
+  return ab(x, y, w, h, `r-legend${small ? ' small' : ''}`,
+    CATEGORIES.map((c) => `<span><i style="background:${c.tint};border-top-color:${c.color}"></i>${glyph(c.key, small ? 2.6 : 2.8)}${esc(c.label)}</span>`).join('') + (hint ? `<b>${esc(hint)}</b>` : ''));
+}
+const ctrl = (x, y, t) => `<div class="ab ctrl" style="left:${x}mm;top:${y}mm"><span class="bar"></span><span>${esc(t)}</span></div>`;
+const HINT = 'Kärtchen ins Feld legen · Foto in der App importieren';
+const CTRL = '100 mm – mit Lineal prüfen (Druckgrösse 100 %) · Ecken-Codes frei lassen';
+
+function startLabel(ws) { return `Wochenbeginn: ${DAYS[ws.day]} ${ws.meal === 'M' ? 'Mittag' : 'Abend'}`; }
+function marks(ws, col, meal) {
+  const custom = !(ws.day === 0 && ws.meal === 'M');
+  const isStart = custom && col === 0 && meal === ws.meal;
+  const isEnd = custom && (ws.meal === 'A' ? col === 0 && meal === 'M' : col === 6 && meal === 'A');
+  return { isStart, isEnd, endText: ws.meal === 'A' ? `■ Ende · ${DAYS[ws.day]} danach` : '■ Ende der Woche' };
+}
+const colWeekdays = (ws) => Array.from({ length: 7 }, (_, i) => (ws.day + i) % 7);
+
+// ---------- Raster-Definitionen ----------
+// Jede Funktion liefert { w, h, html, cells: [{ x, y, w, h, wd, meal, slots: [{x,y}] , spec }] }
+const STD = { day: 0, meal: 'M' };
+
+/** Heute (js/layout.js), zum Vergleich */
+function rasterHeute(ws = STD, fill = true) {
+  const W = 297, H = 210, gx = 41, colW = (266 - 41) / 7;
+  let h = corners([240, 241, 242, 243], [{ x: 20, y: 20 }, { x: 277, y: 20 }, { x: 20, y: 190 }, { x: 277, y: 190 }], 16);
+  h += ab(31, 11, 120, 12, 'r-title', 'Wochentisch') + ab(31, 23, 120, 4, 'r-sub', startLabel(ws)) + ab(156, 15, 110, 8, 'r-week', 'Woche vom ______________');
+  const cols = colWeekdays(ws); const cells = [];
+  cols.forEach((wd, i) => { h += ab(gx + i * colW, 31, colW, 6, 'r-head', DAYS[wd]); });
+  ['M', 'A'].forEach((m, r) => {
+    const top = [38, 111][r];
+    h += ab(31, top, 8, 71, 'r-meal', `<span>${m === 'M' ? 'Mittag' : 'Abend'}</span>`);
+    for (let d = 0; d < 7; d++) {
+      const x = gx + d * colW + 0.75, w = colW - 1.5;
+      h += ab(x, top, w, 71, 'r-cell');
+      for (const g of [18.5, 35, 51.5]) h += ab(x + 2, top + g, w - 4, 0, 'r-guide-h');
+      cells.push({ wd: cols[d], meal: m, slots: [0, 1, 2, 3].map((p) => ({ x: x + (w - 29) / 2, y: top + 2.5 + p * 16.5 })) });
+    }
+  });
+  h += legend(31, 186, 235, 8, false, HINT) + ctrl(41, 201, CTRL);
+  return { w: W, h: H, html: h, cells, spec: 'heute' };
+}
+
+/** A: A4 hoch, Tage als Zeilen, Spalten Mittag | Abend, 3 Kärtchen 27×27 nebeneinander */
+export const GEO_A = { W: 210, H: 297, corner: 16, centers: [{ x: 16, y: 16 }, { x: 194, y: 16 }, { x: 16, y: 281 }, { x: 194, y: 281 }],
+  labelX: 7, gridX: 31, gridRight: 203, headTop: 27, headH: 6, rowTop: 34, rowBottom: 270, gap: 1.5, slotPad: 0.95, cardY: 1.1 };
+function rasterA(ws = STD) {
+  const G = GEO_A, S = CARD_SPECS.A;
+  const colW = (G.gridRight - G.gridX) / 2, pitch = (G.rowBottom - G.rowTop) / 7, fw = colW - G.gap, fh = pitch - G.gap;
+  let h = corners([244, 245, 246, 247], G.centers, G.corner);
+  h += ab(27, 8, 80, 10, 'r-title', 'Wochentisch') + ab(27, 18, 80, 5, 'r-sub', startLabel(ws));
+  h += ab(100, 7.5, 83, 8, 'r-week', 'Woche vom ______________') + ab(100, 17.5, 83, 5, 'r-hint', HINT);
+  ['Mittag', 'Abend'].forEach((t, i) => { h += ab(G.gridX + i * colW, G.headTop, colW, G.headH, 'r-head', t); });
+  const cols = colWeekdays(ws); const cells = [];
+  const gapX = (fw - 2 * G.slotPad - 3 * S.w) / 2;
+  cols.forEach((wd, r) => {
+    const top = G.rowTop + r * pitch + G.gap / 2;
+    const mM = marks(ws, r, 'M'), mA = marks(ws, r, 'A');
+    const sub = [mM.isEnd ? '■ Ende: Mittag' : '', mM.isStart ? '▶ Start: Mittag' : '', mA.isStart ? '▶ Start: Abend' : '', mA.isEnd ? '■ Ende: Abend' : ''].filter(Boolean)
+      .map((t) => `<small>${t}</small>`).join('');
+    h += ab(G.labelX, top, G.gridX - G.labelX, fh, 'r-day', `<span>${DAYS[wd]}</span>${sub}`);
+    ['M', 'A'].forEach((m, c) => {
+      const x = G.gridX + c * colW + G.gap / 2;
+      const mk = marks(ws, r, m);
+      h += ab(x, top, fw, fh, `r-cell${mk.isStart ? ' start' : ''}`);
+      for (let k = 1; k < 3; k++) { const gx = x + G.slotPad + k * S.w + (k - 0.5) * gapX; h += ab(gx, top + 2.5, 0, fh - 5, 'r-guide-v'); }
+      if (mk.isStart) h += ab(x, top + fh - 4, fw, 3.4, 'r-mark', '▶ Start der Woche');
+      if (mk.isEnd) h += ab(x, top + fh - 4, fw, 3.4, 'r-mark', mk.endText);
+      cells.push({ wd, meal: m, slots: [0, 1, 2].map((p) => ({ x: x + G.slotPad + p * (S.w + gapX), y: top + G.cardY })) });
+    });
+  });
+  h += legend(27, 274.5, 156, 5, true, '') + ctrl(27, 283, '100 mm – mit Lineal prüfen · Ecken frei lassen');
+  return { w: G.W, h: G.H, html: h, cells, spec: 'A', geo: { colW, pitch, fw, fh, gapX } };
+}
+
+/** B / D: A4 quer, Raster bis an die Eckmarker, 3 Kärtchen 35 × 22 (B) bzw. 35 × 23 (D) untereinander */
+export const GEO_B = { W: 297, H: 210, corner: 16, centers: [{ x: 16, y: 16 }, { x: 281, y: 16 }, { x: 16, y: 194 }, { x: 281, y: 194 }],
+  labelX: 8, gridX: 19, gridRight: 288, headTop: 27, headH: 6, rowTop: [34, 108.5], rowH: 74.5, gap: 1.5 };
+function rasterB(ws = STD, spec = 'B') {
+  const G = GEO_B, S = CARD_SPECS[spec];
+  const colW = (G.gridRight - G.gridX) / 7, fw = colW - G.gap, fh = G.rowH - G.gap;
+  let h = corners([244, 245, 246, 247], G.centers, G.corner);
+  h += ab(27, 8, 100, 10, 'r-title', 'Wochentisch') + ab(27, 18, 100, 5, 'r-sub', startLabel(ws)) + ab(150, 10, 120, 8, 'r-week', 'Woche vom ______________');
+  const cols = colWeekdays(ws); const cells = [];
+  cols.forEach((wd, i) => { h += ab(G.gridX + i * colW, G.headTop, colW, G.headH, 'r-head', DAYS[wd]); });
+  const step = spec === 'D' ? 23.6 : 23;
+  ['M', 'A'].forEach((m, r) => {
+    const top = G.rowTop[r] + G.gap / 2;
+    h += ab(G.labelX, top, G.gridX - G.labelX - 1.5, fh, 'r-meal', `<span>${m === 'M' ? 'Mittag' : 'Abend'}</span>`);
+    for (let d = 0; d < 7; d++) {
+      const x = G.gridX + d * colW + G.gap / 2;
+      const mk = marks(ws, d, m);
+      h += ab(x, top, fw, fh, `r-cell${mk.isStart ? ' start' : ''}`);
+      for (let k = 1; k < 3; k++) h += ab(x + 2, top + 1 + k * step - (step - S.h) / 2, fw - 4, 0, 'r-guide-h');
+      if (mk.isStart) h += ab(x, top + fh - 4.2, fw, 3.6, 'r-mark', '▶ Start der Woche');
+      if (mk.isEnd) h += ab(x, top + fh - 4.2, fw, 3.6, 'r-mark', mk.endText);
+      cells.push({ wd: cols[d], meal: m, slots: [0, 1, 2].map((p) => ({ x: x + (fw - S.w) / 2, y: top + 1 + p * step })) });
+    }
+  });
+  h += legend(27, 187, 243, 6.5, false, HINT) + ctrl(27, 196.5, CTRL);
+  return { w: G.W, h: G.H, html: h, cells, spec, geo: { colW, fw, fh } };
+}
+
+/** C: zwei Seiten A4 quer, eine pro Mahlzeit; 4 Kärtchen 35 × 32 untereinander */
+export const GEO_C = { W: 297, H: 210, corner: 16, centers: [{ x: 16, y: 16 }, { x: 281, y: 16 }, { x: 16, y: 194 }, { x: 281, y: 194 }],
+  gridX: 12, gridRight: 285, headTop: 27, headH: 6, rowTop: 34, rowH: 149, gap: 1.5 };
+function rasterC(meal, ws = STD) {
+  const G = GEO_C, S = CARD_SPECS.C;
+  const colW = (G.gridRight - G.gridX) / 7, fw = colW - G.gap, fh = G.rowH - G.gap;
+  const ids = meal === 'M' ? [240, 241, 242, 243] : [248, 249, 238, 239];
+  let h = corners(ids, G.centers, G.corner);
+  h += ab(27, 8, 100, 10, 'r-title', `Wochentisch`) + ab(27, 18, 100, 5, 'r-sub', startLabel(ws) + ' · Seite ' + (meal === 'M' ? '1 von 2' : '2 von 2'));
+  h += ab(120, 8, 150, 10, 'r-big', meal === 'M' ? 'MITTAG' : 'ABEND') + ab(120, 18, 150, 5, 'r-week', 'Woche vom ______________');
+  const cols = colWeekdays(ws); const cells = [];
+  cols.forEach((wd, i) => { h += ab(G.gridX + i * colW, G.headTop, colW, G.headH, 'r-head', DAYS[wd]); });
+  const top = G.rowTop + G.gap / 2, step = S.h + 1.6;
+  for (let d = 0; d < 7; d++) {
+    const x = G.gridX + d * colW + G.gap / 2;
+    const mk = marks(ws, d, meal);
+    h += ab(x, top, fw, fh, `r-cell${mk.isStart ? ' start' : ''}`);
+    for (let k = 1; k < 4; k++) h += ab(x + 2, top + 1.2 + k * step - 0.7, fw - 4, 0, 'r-guide-h');
+    if (mk.isStart) h += ab(x, top + fh - 5, fw, 4, 'r-mark', '▶ Start der Woche');
+    if (mk.isEnd) h += ab(x, top + fh - 5, fw, 4, 'r-mark', mk.endText);
+    cells.push({ wd: cols[d], meal, slots: [0, 1, 2, 3].map((p) => ({ x: x + (fw - S.w) / 2, y: top + 1.2 + p * step })) });
+  }
+  h += legend(27, 187, 243, 6.5, false, HINT) + ctrl(27, 196.5, CTRL);
+  return { w: G.W, h: G.H, html: h, cells, spec: 'C', geo: { colW, fw, fh } };
+}
+
+/** Beispielwoche in die Felder legen */
+function fillCells(r, fill = true) {
+  if (!fill) return r.html;
+  let h = r.html;
+  for (const c of r.cells) {
+    weekItems(c.wd, c.meal).slice(0, c.slots.length).forEach((it, p) => {
+      const s = c.slots[p];
+      const k = it.card * 7 + p;
+      h += cardHtml(r.spec, it, s.x + jitter(k, 1) * 0.5, s.y + jitter(k, 2) * 0.45, { laid: true, rot: jitter(k, 3) * 1.6 });
+    });
+  }
+  return h;
+}
+const page = (r, fill = true, id = '') => `<section class="pg" ${id ? `id="${id}"` : ''} style="width:${r.w}mm;height:${r.h}mm">${fillCells(r, fill)}</section>`;
+
+// ---------- Kärtchen-Bogen A4 hoch ----------
+export const SHEETS = {
+  heute: { cols: 6, rows: 18, y0: 22, ctrlY: 281 },
+  A: { cols: 7, rows: 9, y0: 21, ctrlY: 271 },
+  B: { cols: 5, rows: 12, y0: 21, ctrlY: 287 },
+  C: { cols: 5, rows: 8, y0: 21, ctrlY: 288 },
+  D: { cols: 5, rows: 11, y0: 21, ctrlY: 279 },
+};
+function sheet(spec) {
+  const S = CARD_SPECS[spec], P = SHEETS[spec];
+  const per = P.cols * P.rows, x0 = (210 - P.cols * S.w) / 2;
+  const items = DISHES.slice(0, per).concat(Array.from({ length: Math.max(0, per - DISHES.length) }, (_, i) => ({ card: 36 + i, blank: true })));
+  let h = ab(x0, 10, P.cols * S.w, 8, 's-head', `<b>Wochentisch · Kärtchen ${spec === 'heute' ? '' : '(Alternative ' + spec + ')'}</b><span>Entlang der Linien ausschneiden · Seite 1 · ${per} Kärtchen</span>`);
+  items.slice(0, per).forEach((it, i) => {
+    const col = i % P.cols, row = Math.floor(i / P.cols);
+    h += cardHtml(spec, it, x0 + col * S.w, P.y0 + row * S.h, { cls: [col === 0 ? 'c0' : '', row === 0 ? 'r0' : ''].join(' ') });
+  });
+  h += ctrl(x0, P.ctrlY, '100 mm – mit Lineal prüfen');
+  return `<section class="pg" style="width:210mm;height:297mm">${h}</section>`;
+}
+
+// ---------- Seiten ----------
+const FR_A = { day: 4, meal: 'A' };
+const PAGES = {
+  'heute-raster': () => page(rasterHeute()),
+  'heute-kaertchen': () => sheet('heute'),
+  'A-raster': () => page(rasterA()),
+  'A-wochenbeginn': () => page(rasterA(FR_A)),
+  'A-kaertchen': () => sheet('A'),
+  'B-raster': () => page(rasterB()),
+  'B-wochenbeginn': () => page(rasterB(FR_A)),
+  'B-kaertchen': () => sheet('B'),
+  'C-raster': () => `<div class="duo">${page(rasterC('M'))}${page(rasterC('A'))}</div>`,
+  'C-kaertchen': () => sheet('C'),
+  'D-raster': () => page(rasterB(STD, 'D')),
+  'D-kaertchen': () => sheet('D'),
+};
+
+function overview() {
+  const s = 0.55; // gleiche Skalierung für alle (1 mm Papier = 0,55 mm Bild)
+  const fig = (letter, title, sub, inner, w, h, rec) =>
+    `<figure class="${rec ? 'rec' : ''}"><figcaption><b>${letter}</b>${esc(title)}<small>${esc(sub)}</small></figcaption>` +
+    `<div class="scaled" style="width:${w * s}mm;height:${h * s}mm"><div class="inner" style="transform:scale(${s})">${inner}</div></div></figure>`;
+  let h = '<div class="ov-board">';
+  h += fig('–', 'Heute', 'A4 quer · Kärtchen 29 × 14 · Code 10 · 4 pro Feld', page(rasterHeute()), 297, 210);
+  h += fig('A', 'A4 hoch · Tage als Zeilen', 'Kärtchen 27 × 27 · Code 13 · 3 pro Feld nebeneinander', page(rasterA()), 210, 297);
+  h += fig('B', 'A4 quer · Raster bis an die Ecken', 'Kärtchen 35 × 22 · Code 13 · 3 pro Feld', page(rasterB()), 297, 210, true);
+  h += fig('D', 'wie B · Name gross, Code klein in der Ecke', 'Kärtchen 35 × 23 · Code 10 · 3 pro Feld', page(rasterB(STD, 'D')), 297, 210);
+  h += fig('C', '2 × A4 quer · Mittag und Abend je eine Seite', 'Kärtchen 35 × 33 · Code 16 · 4 pro Feld', `<div class="duo row">${page(rasterC('M'))}${page(rasterC('A'))}</div>`, 599, 210);
+  return h + '</div>';
+}
+
+const q = new URLSearchParams(location.search).get('page');
+const root = document.getElementById('root');
+if (q === 'uebersicht') root.innerHTML = overview();
+else if (q && PAGES[q]) root.innerHTML = `<div class="stage single">${PAGES[q]()}</div>`;
+else root.innerHTML = `<div class="stage">${Object.values(PAGES).map((f) => f()).join('')}</div>`;
+await document.fonts.ready;
+fitNames(root);
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
