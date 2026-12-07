@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { AR } from './_aruco.mjs';
+import { html, raw, esc } from '../../js/html.js';
+import { markerSvg } from '../../js/markers.js';
+import { rasterPage, cardPages, cardHtml, nameFit, overviewFontPt, weekOverviewPage, printJob, controlLine } from '../../js/print.js';
+
+const XSS = '<img src=x onerror=alert(1)>';
+
+test('html escaped alle Interpolationen, raw und verschachtelte nicht', () => {
+  const inner = html`<b>${'a&b'}</b>`;
+  const out = String(html`<p title="${'"x"'}">${XSS}${inner}${[html`<i>1</i>`, '<2>']}${raw('<svg/>')}${null}${false}${0}</p>`);
+  assert.equal(out, '<p title="&quot;x&quot;">&lt;img src=x onerror=alert(1)&gt;<b>a&amp;b</b><i>1</i>&lt;2&gt;<svg/>0</p>');
+  assert.equal(esc("'"), '&#39;');
+});
+
+/** Bits aus dem SVG-Pfad zurücklesen (weisse Felder = 1). */
+function bitsFromSvg(svg) {
+  const d = svg.match(/<path d="([^"]*)"/)[1];
+  const bits = Array(36).fill('0');
+  for (const m of d.matchAll(/M(\d+) (\d+)h(\d+)/g)) {
+    const x = Number(m[1]) - 2;
+    const y = Number(m[2]) - 2;
+    for (let i = 0; i < Number(m[3]); i++) bits[y * 6 + x + i] = '1';
+  }
+  return bits.join('');
+}
+
+test('markerSvg: Bits = Wörterbuch, Bereich 0–243 (M-03)', () => {
+  const codes = AR.DICTIONARIES.ARUCO_MIP_36h12.codeList;
+  for (const id of [0, 1, 17, 36, 200, 239, 240, 243]) {
+    assert.equal(bitsFromSvg(markerSvg(id, '10mm')), codes[id].toString(2).padStart(36, '0'), 'Marker ' + id);
+  }
+  assert.throws(() => markerSvg(244, '10mm'), RangeError);
+  assert.throws(() => markerSvg(-1, '10mm'), RangeError);
+});
+
+test('rasterPage: 4 Eckmarker 240–243, 7 Tage, 14 Felder, Legende, Kontrolllinie', () => {
+  const h = rasterPage();
+  assert.equal((h.match(/class="mk"/g) || []).length, 4);
+  assert.deepEqual([...h.matchAll(/data-marker="(\d+)"/g)].map((m) => Number(m[1])), [240, 241, 242, 243]);
+  for (const d of ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Mittag', 'Abend']) assert.ok(h.includes(d), d);
+  assert.equal((h.match(/class="ab r-cell"/g) || []).length, 14);
+  assert.ok(h.includes('Kärtchen ins Feld legen · Foto in der App importieren'));
+  assert.ok(h.includes('100 mm'));
+  assert.ok(h.includes('left:41mm'), 'gridX 41');
+});
+
+test('nameFit-Grenzen und overviewFontPt', () => {
+  assert.equal(nameFit('x'.repeat(14)), 'n1');
+  assert.equal(nameFit('x'.repeat(15)), 'n2');
+  assert.equal(nameFit('x'.repeat(24)), 'n2');
+  assert.equal(nameFit('x'.repeat(25)), 'n3');
+  assert.equal(nameFit('😀'.repeat(14)), 'n1');
+  assert.deepEqual([1, 4, 5, 6, 7, 8, 20].map(overviewFontPt), [10, 10, 9, 8, 7, 7, 7]);
+});
+
+test('cardPages: 108 pro Seite, «Seite 2», leer → [] (P-07), XSS escaped', () => {
+  const items = Array.from({ length: 114 }, (_, i) => (i < 108 ? { card: i % 36, name: 'G' + i, cat: 'haupt' } : { card: 36 + i - 108, blank: true }));
+  const pages = cardPages(items);
+  assert.equal(pages.length, 2);
+  assert.equal((pages[0].match(/class="ab card/g) || []).length, 108);
+  assert.equal((pages[1].match(/class="ab card/g) || []).length, 6);
+  assert.ok(pages[0].includes('Seite 1') && pages[1].includes('Seite 2'));
+  assert.ok(pages[1].includes('c-line'));
+  assert.deepEqual(cardPages([]), []);
+  const x = cardHtml({ card: 3, name: XSS, cat: 'haupt' }, 0, 0);
+  assert.ok(!x.includes('<img') && x.includes('&lt;img'));
+  assert.ok(x.includes('Nr. 3'));
+});
+
+test('weekOverviewPage: Titel, Namen, keine Marker, XSS escaped', () => {
+  const cols = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map((d, i) => ({ day: d, date: `${7 + i}. Dez.`, M: i ? [] : [{ name: XSS, cat: 'haupt' }], A: [{ name: 'Pizza', cat: 'haupt' }] }));
+  const h = weekOverviewPage('KW 50 · 7.–13. Dez. 2026', cols);
+  assert.ok(h.includes('KW 50 · 7.–13. Dez. 2026'));
+  assert.ok(!h.includes('class="mk"'));
+  assert.ok(!h.includes('<img'));
+  assert.ok(h.includes('--ov-pt:10pt'));
+});
+
+test('printJob: Ausrichtung je Auftrag (P-01)', () => {
+  assert.equal(printJob('raster').orientation, 'landscape');
+  assert.equal(printJob('cards', { items: [{ card: 1, name: 'A', cat: 'haupt' }] }).orientation, 'portrait');
+  assert.equal(printJob('overview', { title: 't', columns: [] }).orientation, 'landscape');
+  assert.throws(() => printJob('x'));
+  assert.ok(controlLine('port').includes('width:100mm'));
+});

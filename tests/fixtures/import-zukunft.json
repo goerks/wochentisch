@@ -1,0 +1,17 @@
+{
+  "app": "wochentisch",
+  "schema": 99,
+  "dishes": [
+    {
+      "id": "d_x",
+      "name": "Zukunftsgericht",
+      "cat": "haupt",
+      "card": 0
+    }
+  ],
+  "weeks": {},
+  "templates": [],
+  "blanks": [],
+  "retired": [],
+  "settings": {}
+}

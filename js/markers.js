@@ -1,4 +1,6 @@
 // ArUco-Marker (Wörterbuch ARUCO_MIP_36h12) als SVG, mit js-aruco2 als Quelle der Codes.
+// Liest globalThis.AR (Browser: klassisches Skript vor app.js; Node: vm.runInThisContext).
+import { VALID_ID_MAX } from './layout.js';
 
 let codes = null;
 
@@ -16,8 +18,8 @@ function codeList() {
  * size: CSS-Länge (z. B. '10mm').
  */
 export function markerSvg(id, size) {
+  if (!Number.isInteger(id) || id < 0 || id > VALID_ID_MAX) throw new RangeError('Ungültige Marker-Nummer ' + id);
   const bits = codeList()[id];
-  if (!bits) throw new Error('Ungültige Marker-Nummer ' + id);
   let d = '';
   for (let y = 0; y < 6; y++) {
     let x = 0;

@@ -1,0 +1,153 @@
+{
+  "app": "wochentisch",
+  "schema": 1,
+  "appVersion": "1.0.0",
+  "exportedAt": "2026-12-01T18:00:00.000Z",
+  "dishes": [
+    {
+      "id": "d_beispiel00",
+      "name": "Spaghetti Bolognese",
+      "cat": "haupt",
+      "card": 0
+    },
+    {
+      "id": "d_beispiel01",
+      "name": "Gemüsecurry",
+      "cat": "haupt",
+      "card": 1
+    },
+    {
+      "id": "d_beispiel02",
+      "name": "Älplermagronen",
+      "cat": "haupt",
+      "card": 2
+    },
+    {
+      "id": "d_beispiel03",
+      "name": "Pizza",
+      "cat": "haupt",
+      "card": 3
+    },
+    {
+      "id": "d_beispiel04",
+      "name": "Gemüsewähe",
+      "cat": "haupt",
+      "card": 4
+    },
+    {
+      "id": "d_beispiel05",
+      "name": "Pilzrisotto",
+      "cat": "haupt",
+      "card": 5
+    },
+    {
+      "id": "d_beispiel06",
+      "name": "Fischfilet",
+      "cat": "haupt",
+      "card": 6
+    },
+    {
+      "id": "d_beispiel07",
+      "name": "Ofenpoulet",
+      "cat": "haupt",
+      "card": 7
+    },
+    {
+      "id": "d_beispiel08",
+      "name": "Linsen-Dal",
+      "cat": "haupt",
+      "card": 8
+    },
+    {
+      "id": "d_beispiel09",
+      "name": "Omelette",
+      "cat": "haupt",
+      "card": 9
+    },
+    {
+      "id": "d_beispiel10",
+      "name": "Tomatensuppe",
+      "cat": "haupt",
+      "card": 10
+    },
+    {
+      "id": "d_beispiel11",
+      "name": "Wraps",
+      "cat": "haupt",
+      "card": 11
+    },
+    {
+      "id": "d_beispiel12",
+      "name": "Lasagne",
+      "cat": "haupt",
+      "card": 12
+    },
+    {
+      "id": "d_beispiel13",
+      "name": "Chili sin Carne",
+      "cat": "haupt",
+      "card": 13
+    },
+    {
+      "id": "d_beispiel14",
+      "name": "Pfannkuchen",
+      "cat": "haupt",
+      "card": 14
+    },
+    {
+      "id": "d_beispiel15",
+      "name": "Gschwellti mit Käse",
+      "cat": "haupt",
+      "card": 15
+    },
+    {
+      "id": "d_beispiel16",
+      "name": "Reis",
+      "cat": "beilage",
+      "card": 16
+    },
+    {
+      "id": "d_beispiel17",
+      "name": "Salzkartoffeln",
+      "cat": "beilage",
+      "card": 17
+    },
+    {
+      "id": "d_beispiel18",
+      "name": "Nudeln",
+      "cat": "beilage",
+      "card": 18
+    },
+    {
+      "id": "d_beispiel19",
+      "name": "Couscous",
+      "cat": "beilage",
+      "card": 19
+    },
+    {
+      "id": "d_beispiel20",
+      "name": "Polenta",
+      "cat": "beilage",
+      "card": 20
+    },
+    {
+      "id": "d_beispiel21",
+      "name": "Brot",
+      "cat": "beilage",
+      "card": 21
+    },
+    {
+      "id": "d_beispiel22",
+      "name": "Gemischter Salat",
+      "cat": "gemuese",
+      "card": 22
+    },
+    {
+      "id": "d_beispiel23",
+      "name": "Ofengemüse",
+      "cat": "gemuese",
+      "card": 23
+    },
+    {
+      "id": "d_beispiel24",
+      "n

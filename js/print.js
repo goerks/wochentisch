@@ -1,87 +1,157 @@
-// Druckseiten als HTML (Masse in Millimetern).
-import { CARD, CORNER_IDS, DAYS, MEALS, RASTER, SHEET } from './layout.js';
+// Druckseiten als HTML (Masse ausschliesslich aus layout.js, Typografie in css/print.css).
+// Alle Nutzertexte werden mit esc() escaped (NFR-33).
+import { CARD, CONTROL, CORNER_IDS, DAYS, MEALS, OVERVIEW, RASTER, SHEET } from './layout.js';
 import { markerSvg } from './markers.js';
-import { CATEGORIES, cat } from './store.js';
+import { BLANK, CATEGORIES, cat } from './categories.js';
+import { esc } from './html.js';
+import { T } from './texts.js';
 
-export const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const r2 = (v) => Math.round(v * 1000) / 1000;
+const at = (x, y, w, h) => `left:${r2(x)}mm;top:${r2(y)}mm;width:${r2(w)}mm;height:${r2(h)}mm`;
 
-const at = (x, y, w, h) => `left:${x}mm;top:${y}mm;width:${w}mm;height:${h}mm`;
-
-export function rasterPage() {
-  const R = RASTER;
-  let h = `<section class="pg land">`;
-  R.corners.forEach((c, i) => {
-    h += `<div class="ab" style="${at(c.x - R.marker / 2, c.y - R.marker / 2, R.marker, R.marker)}">${markerSvg(CORNER_IDS[i], R.marker + 'mm')}</div>`;
-  });
-  h += `<div class="ab r-title" style="${at(R.labelX, 11, 120, 12)}">Wochentisch</div>`;
-  h += `<div class="ab r-week" style="${at(R.gridRight - 110, 15, 110, 8)}">Woche vom ______________</div>`;
-  DAYS.forEach((d, i) => {
-    h += `<div class="ab r-day" style="${at(R.gridX + i * R.colW, R.headTop, R.colW, 6)}">${d}</div>`;
-  });
-  MEALS.forEach((m, r) => {
-    const top = R.rowTop[r];
-    h += `<div class="ab r-meal" style="${at(R.labelX, top, R.gridX - R.labelX - 2, R.rowH)}">${m.label}</div>`;
-    for (let d = 0; d < 7; d++) {
-      h += `<div class="ab r-cell" style="${at(R.gridX + d * R.colW + R.gap / 2, top, R.colW - R.gap, R.rowH)}"></div>`;
-    }
-  });
-  h += `<div class="ab r-legend" style="${at(R.labelX, 186, R.gridRight - R.labelX, 8)}">`;
-  h += CATEGORIES.map((c) => `<span><i style="background:${c.color}"></i>${esc(c.label)}</span>`).join('');
-  h += `<b>Kärtchen ins Feld legen · Foto in der App importieren</b></div>`;
-  return h + `</section>`;
+/** Kategorie-Symbol für den Druck (Strich schwarz). */
+export function glyph(key, cls = 'gl') {
+  const c = key === 'blank' ? BLANK : cat(key);
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${c.symbol}</svg>`;
 }
 
-function cardHtml(item, x, y) {
-  const c = cat(item.cat || 'spezial');
-  const band = item.blank ? '#9a948b' : c.color;
-  const bg = item.blank ? '#fff' : c.tint;
+/** 100-mm-Kontrolllinie (NFR-20, P-03). pos: { x, y } oder 'land' | 'port' | 'overview'. */
+export function controlLine(pos, text = T.pControl) {
+  const p = typeof pos === 'string' ? CONTROL[pos] : pos;
   return (
-    `<div class="ab card" style="${at(x, y, CARD.w, CARD.h)};background:${bg}">` +
-    `<div class="c-band" style="height:${CARD.band}mm;background:${band}"></div>` +
-    `<div class="ab" style="${at(0.7, 2.3, CARD.marker, CARD.marker)}">${markerSvg(item.card, CARD.marker + 'mm')}</div>` +
-    (item.blank
-      ? `<div class="ab c-line" style="${at(11.6, 9.4, 16.4, 0.1)}"></div>`
-      : `<div class="ab c-name" style="${at(11.4, 2.2, 17, 8.6)}"><span>${esc(item.name)}</span></div>`) +
-    `<div class="ab c-no" style="${at(11.4, 10.9, 16.8, 2.6)}">Nr. ${item.card}</div>` +
-    `</div>`
+    `<div class="ab ctrl" style="left:${p.x}mm;top:${p.y}mm;height:${CONTROL.h}mm">` +
+    `<span class="bar" style="width:${CONTROL.len}mm;height:${CONTROL.h}mm"></span><span class="ctrl-t">${esc(text)}</span></div>`
   );
 }
 
-/** items: [{ card, name, cat } | { card, blank: true }] */
+export function rasterPage() {
+  const R = RASTER;
+  let h = `<section class="pg land raster">`;
+  R.corners.forEach((c, i) => {
+    h += `<div class="ab mkbox" data-marker="${CORNER_IDS[i]}" style="${at(c.x - R.marker / 2, c.y - R.marker / 2, R.marker, R.marker)}">${markerSvg(CORNER_IDS[i], R.marker + 'mm')}</div>`;
+  });
+  h += `<div class="ab r-title" style="${at(R.title.x, R.title.y, R.title.w, R.title.h)}">${esc(T.pTitle)}</div>`;
+  h += `<div class="ab r-week" style="${at(R.weekField.x, R.weekField.y, R.weekField.w, R.weekField.h)}">${esc(T.pWeekField)}</div>`;
+  DAYS.forEach((d, i) => {
+    h += `<div class="ab r-day" style="${at(R.gridX + i * R.colW, R.headTop, R.colW, R.headH)}">${esc(d)}</div>`;
+  });
+  MEALS.forEach((m, r) => {
+    const top = R.rowTop[r];
+    h += `<div class="ab r-meal" style="${at(R.labelX, top, R.gridX - R.labelX - 2, R.rowH)}"><span>${esc(m.label)}</span></div>`;
+    for (let d = 0; d < 7; d++) {
+      const x = R.gridX + d * R.colW + R.gap / 2;
+      const w = R.colW - R.gap;
+      h += `<div class="ab r-cell" data-slot="${d}${m.key}" style="${at(x, top, w, R.rowH)}"></div>`;
+      for (const g of R.guides) {
+        h += `<div class="ab r-guide" style="${at(x + R.guideInset, top + g, w - 2 * R.guideInset, 0)}"></div>`;
+      }
+    }
+  });
+  const L = R.legend;
+  h += `<div class="ab r-legend" style="${at(L.x, L.y, L.w, L.h)}">`;
+  h += CATEGORIES.map((c) => `<span><i style="background:${c.tint};border-top-color:${c.color}"></i>${glyph(c.key)}${esc(c.label)}</span>`).join('');
+  h += `<b>${esc(T.pLegendHint)}</b></div>`;
+  h += controlLine('land', T.pControlRaster);
+  return h + `</section>`;
+}
+
+/** Schriftgrössenklasse für Kärtchen-Namen (P-05): n1 8 pt (≤ 14 Zeichen), n2 7 pt (≤ 24), n3 6 pt. */
+export function nameFit(name) {
+  const n = Array.from(String(name)).length;
+  if (n <= 14) return 'n1';
+  if (n <= 24) return 'n2';
+  return 'n3';
+}
+
+/**
+ * Ein Kärtchen an (x, y) mm. item: { card, name, cat } | { card, blank: true }
+ * cls: zusätzliche Klassen (c0 = erste Spalte, r0 = erste Zeile für die Schnittlinien).
+ */
+export function cardHtml(item, x, y, cls = '') {
+  const C = CARD;
+  const c = item.blank ? BLANK : cat(item.cat);
+  let h = `<div class="ab card${item.blank ? ' blank' : ''}${cls ? ' ' + cls : ''}" data-card="${Number(item.card)}" style="${at(x, y, C.w, C.h)};background:${c.tint}">`;
+  h += `<div class="ab c-band" style="${at(0, 0, C.w, C.band)};background:${c.color}"></div>`;
+  h += `<div class="ab c-mk" style="${at(C.markerX, C.markerY, C.marker, C.marker)}">${markerSvg(Number(item.card), C.marker + 'mm')}</div>`;
+  if (item.blank) {
+    h += `<div class="ab c-line" style="${at(C.line.x, C.line.y, C.line.w, 0)}"></div>`;
+  } else {
+    h += `<div class="ab c-name ${nameFit(item.name)}" lang="de-CH" style="${at(C.name.x, C.name.y, C.name.w, C.name.h)}"><span>${esc(item.name)}</span></div>`;
+  }
+  h += `<div class="ab c-no" style="${at(C.no.x, C.no.y, C.no.w, C.no.h)}"><span>Nr. ${Number(item.card)}</span>${item.blank ? '' : glyph(c.key, 'gl c-gl')}</div>`;
+  return h + `</div>`;
+}
+
+/** Kärtchen-Bögen (US-17/18): items → string[] (leer bei 0 Kärtchen, P-07). */
 export function cardPages(items) {
-  const per = SHEET.rows * SHEET.cols;
-  const x0 = (SHEET.w - SHEET.cols * CARD.w) / 2;
-  const y0 = SHEET.margin + SHEET.head;
+  const per = SHEET.perPage;
   const pages = [];
-  for (let p = 0; p * per < items.length || (p === 0 && !items.length); p++) {
+  for (let p = 0; p * per < items.length; p++) {
     const chunk = items.slice(p * per, (p + 1) * per);
-    let h = `<section class="pg port">`;
-    h += `<div class="ab s-head" style="${at(x0, SHEET.margin, SHEET.cols * CARD.w, 8)}"><b>Wochentisch · Kärtchen</b><span>Entlang der Linien ausschneiden${pages.length || items.length > per ? ` · Seite ${p + 1}` : ''}</span></div>`;
+    const H = SHEET.headBox;
+    let h = `<section class="pg port sheet">`;
+    h += `<div class="ab s-head" style="${at(H.x, H.y, H.w, H.h)}"><b>${esc(T.pSheetHead)}</b><span>${esc(T.pCut)} · ${esc(T.pPage(p + 1))}</span></div>`;
     chunk.forEach((it, i) => {
-      h += cardHtml(it, x0 + (i % SHEET.cols) * CARD.w, y0 + Math.floor(i / SHEET.cols) * CARD.h);
+      const col = i % SHEET.cols;
+      const row = Math.floor(i / SHEET.cols);
+      const cls = [col === 0 ? 'c0' : '', row === 0 ? 'r0' : ''].filter(Boolean).join(' ');
+      h += cardHtml(it, SHEET.x0 + col * CARD.w, SHEET.y0 + row * CARD.h, cls);
     });
+    h += controlLine('port');
     pages.push(h + `</section>`);
   }
   return pages;
 }
 
-/** Ausgefüllte Woche als Übersicht zum Aufhängen (ohne Codes). */
+/** Schriftgrösse der Wochenübersicht (P-06, US-19): 10 pt bis 4 Einträge, dann je Eintrag 1 pt kleiner, min. 7 pt. */
+export function overviewFontPt(maxPerField) {
+  if (maxPerField <= 4) return 10;
+  return Math.max(7, 10 - (maxPerField - 4));
+}
+
+/**
+ * Wochenübersicht zum Aufhängen (ohne Marker).
+ * columns: [{ day: 'Montag', date: '7. Dez.', M: [{ name, cat }], A: [...] }]
+ */
 export function weekOverviewPage(title, columns) {
-  // columns: [{ day: 'Montag 7. Dez.', M: [{name,cat}], A: [...] }]
-  let h = `<section class="pg land ov"><h1>${esc(title)}</h1><table><thead><tr><th></th>`;
-  h += columns.map((c) => `<th>${esc(c.day)}</th>`).join('') + `</tr></thead><tbody>`;
+  const O = OVERVIEW;
+  const max = Math.max(0, ...columns.flatMap((c) => [c.M?.length || 0, c.A?.length || 0]));
+  const pt = overviewFontPt(max);
+  let h = `<section class="pg land ov${max > 4 ? ' dense' : ''}" style="--ov-pt:${pt}pt">`;
+  h += `<div class="ab ov-in" style="left:${O.side}mm;top:${O.top}mm;right:${O.side}mm">`;
+  h += `<h1>${esc(title)} <small>${esc(T.pTitle)}</small></h1>`;
+  h += `<table><colgroup><col style="width:${O.labelW}mm">${columns.map(() => '<col>').join('')}</colgroup><thead><tr><th></th>`;
+  h += columns.map((c) => `<th>${esc(c.day)}<span>${esc(c.date || '')}</span></th>`).join('') + `</tr></thead><tbody>`;
   for (const m of MEALS) {
-    h += `<tr><th>${m.label}</th>`;
+    h += `<tr style="height:${O.rowH}mm"><th class="ov-meal"><span>${esc(m.label)}</span></th>`;
     h += columns
       .map(
         (c) =>
-          `<td>${(c[m.key] || [])
-            .map((d) => `<div class="ov-d" style="border-color:${cat(d.cat).color};background:${cat(d.cat).tint}">${esc(d.name)}</div>`)
-            .join('')}</td>`,
+          `<td><div class="ov-cell" style="height:${O.rowH - 4}mm">${(c[m.key] || [])
+            .map((d) => {
+              const k = cat(d.cat);
+              return `<div class="ov-d" style="border-top-color:${k.color};background:${k.tint}">${glyph(k.key)}<span>${esc(d.name)}</span></div>`;
+            })
+            .join('')}</div></td>`,
       )
       .join('');
     h += `</tr>`;
   }
-  return h + `</tbody></table></section>`;
+  h += `</tbody></table></div>`;
+  h += controlLine('overview', T.pControlShort);
+  return h + `</section>`;
+}
+
+/**
+ * Druckauftrag (P-01, E-09): genau eine Ausrichtung.
+ * kind 'raster' | 'cards' (data.items) | 'overview' (data.title, data.columns)
+ */
+export function printJob(kind, data = {}) {
+  if (kind === 'raster') return { kind, orientation: 'landscape', pages: [rasterPage()], count: 1 };
+  if (kind === 'cards') {
+    const items = data.items || [];
+    return { kind, orientation: 'portrait', pages: cardPages(items), count: items.length };
+  }
+  if (kind === 'overview') return { kind, orientation: 'landscape', pages: [weekOverviewPage(data.title, data.columns)], count: 1 };
+  throw new RangeError('Unbekannte Druckart ' + kind);
 }

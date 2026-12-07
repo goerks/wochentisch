@@ -1,0 +1,170 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mergeDetections, locateGrid, mapCards, analyze, slotsFromPlaced, buildReview, applyReview, errorMessage, toResolveOf, cardKind } from '../../js/scan-logic.js';
+import { cardSlotPosition, RASTER } from '../../js/layout.js';
+import { sampleState } from '../../js/model.js';
+import * as St from '../../js/store.js';
+import { camera, cornerMarkers, cardMarker } from './_scene.mjs';
+import { checkInvariants } from './_invariants.mjs';
+
+const H = camera({ persp: 0.001, rot: 0.17 });
+const pos = (d, m, k) => cardSlotPosition(d, m, k);
+const card = (id, d, m, k, deg = 0) => {
+  const p = pos(d, m, k);
+  return cardMarker(H, id, p.x, p.y, deg);
+};
+
+/** F5-Szene als konstruierte Marker */
+function f5Markers() {
+  return [
+    ...cornerMarkers(H),
+    card(0, 0, 'M', 0), card(22, 0, 'M', 1),
+    card(10, 1, 'A', 0), card(21, 1, 'A', 1),
+    card(7, 2, 'M', 0), card(17, 2, 'M', 1), card(23, 2, 'M', 2),
+    card(36, 3, 'M', 0), card(3, 4, 'A', 0), card(200, 5, 'M', 0), card(32, 6, 'A', 0, 180),
+    cardMarker(H, 25, 268, 60),
+  ];
+}
+
+test('mergeDetections: Doppelte über Stufen, Kopien bleiben, IDs > 243 verworfen (G-02)', () => {
+  const a = card(5, 0, 'M', 0);
+  const b = card(5, 3, 'A', 1); // Kopie an anderer Stelle
+  const shift = { ...a, corners: a.corners.map((p) => ({ x: p.x + 1, y: p.y })), hammingDistance: 1 };
+  const out = mergeDetections([
+    { level: 1600, markers: [a, b, { ...a, id: 246 }] },
+    { level: 2400, markers: [shift, { ...a, id: 249 }] },
+  ]);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].level, 1600); // kleinster hammingDistance gewinnt
+  const out2 = mergeDetections([{ level: 1600, markers: [a] }, { level: 2400, markers: [a] }]);
+  assert.equal(out2.length, 1);
+  assert.equal(out2[0].level, 2400); // bei Gleichstand höhere Stufe
+});
+
+test('locateGrid: fehlende Ecken einzeln, zwei, alle (+ cardsSeen)', () => {
+  const cards = [card(1, 0, 'M', 0), card(2, 1, 'M', 0)];
+  let r = locateGrid([...cornerMarkers(H, [240, 241, 242]), ...cards]);
+  assert.deepEqual([r.ok, r.code, r.missing], [false, 'missing-corners', [243]]);
+  r = locateGrid([...cornerMarkers(H, [242, 243]), ...cards]);
+  assert.deepEqual(r.missing, [240, 241]);
+  r = locateGrid(cards);
+  assert.deepEqual([r.code, r.cardsSeen], ['no-grid', 2]);
+  assert.equal(locateGrid([]).cardsSeen, 0);
+  assert.equal(locateGrid(cornerMarkers(H)).ok, true);
+});
+
+test('locateGrid: vertauschte Ecken / gespiegelt / zu klein → degenerate (G-03)', () => {
+  const c = cornerMarkers(H);
+  const swapped = [{ ...c[0], id: 241 }, { ...c[1], id: 240 }, c[2], c[3]];
+  assert.equal(locateGrid(swapped).code, 'degenerate');
+  const mirror = c.map((m) => ({ ...m, corners: m.corners.map((p) => ({ x: -p.x, y: p.y })) }));
+  assert.equal(locateGrid(mirror).code, 'degenerate');
+  assert.equal(locateGrid(c, { width: 100000, height: 100000 }).code, 'degenerate');
+  // Eckmarker mit falscher Grösse
+  const big = [...c];
+  const m0 = c[0];
+  const ctr = { x: m0.corners.reduce((s, p) => s + p.x, 0) / 4, y: m0.corners.reduce((s, p) => s + p.y, 0) / 4 };
+  big[0] = { ...m0, corners: m0.corners.map((p) => ({ x: ctr.x + (p.x - ctr.x) * 2, y: ctr.y + (p.y - ctr.y) * 2 })) };
+  assert.equal(locateGrid(big).code, 'degenerate');
+  // gleiche Eck-ID zweimal mit gleicher Güte
+  assert.equal(locateGrid([...c, { ...c[0], corners: c[0].corners.map((p) => ({ x: p.x + 500, y: p.y })) }]).code, 'degenerate');
+});
+
+test('Überhang (X-5): Kärtchen zu 76 % im Dienstag → Dienstag', () => {
+  const g = locateGrid(cornerMarkers(H));
+  const x = RASTER.gridX + RASTER.colW - 29 * 0.24; // 24 % im Montag
+  const m = mapCards([cardMarker(H, 9, x, 45)], g.H);
+  assert.equal(m.placed[0].slot, '1M');
+  // 180° gedreht: gleicher Ort, gleiches Feld
+  const m2 = mapCards([cardMarker(H, 9, x, 45, 180)], g.H);
+  assert.equal(m2.placed[0].slot, '1M');
+});
+
+test('Reihenfolge nach Höhe, Δy < 5 mm nach x', () => {
+  const placed = [
+    { id: 1, slot: '0M', mm: { x: 50, y: 80 } },
+    { id: 2, slot: '0M', mm: { x: 50, y: 45 } },
+    { id: 3, slot: '0M', mm: { x: 40, y: 62 } },
+    { id: 4, slot: '0M', mm: { x: 30, y: 64 } },
+  ];
+  assert.deepEqual(slotsFromPlaced(placed), { '0M': [2, 4, 3, 1] });
+});
+
+test('outside und rejected (Markerkante ± 25 %)', () => {
+  const g = locateGrid(cornerMarkers(H));
+  const p = pos(2, 'M', 0);
+  const m = mapCards([cardMarker(H, 25, 268, 60), cardMarker(H, 8, p.x, p.y, 0, 1.4), cardMarker(H, 9, p.x, p.y + 15, 0, 1.2)], g.H);
+  assert.equal(m.outside.length, 1);
+  assert.deepEqual(m.rejected, [{ id: 8, reason: 'size' }]);
+  assert.equal(m.placed.length, 1);
+});
+
+test('analyze F5: Felder wie Tabelle, 1 ausserhalb; no-cards', () => {
+  const a = analyze(mergeDetections([{ level: 1600, markers: f5Markers() }]));
+  assert.equal(a.ok, true);
+  assert.deepEqual(a.slots, { '0M': [0, 22], '1A': [10, 21], '2M': [7, 17, 23], '3M': [36], '4A': [3], '5M': [200], '6A': [32] });
+  assert.equal(a.outside.length, 1);
+  assert.equal(analyze(cornerMarkers(H)).code, 'no-cards');
+});
+
+test('buildReview + applyReview F5 (Ersetzen, Zuordnen, Rückgängig per Snapshot)', () => {
+  const s = sampleState();
+  St.reserveBlanks(s, 6);
+  const a = analyze(f5Markers());
+  const r = buildReview(a, s);
+  assert.equal(r.total, 11);
+  assert.equal(r.outsideCount, 1);
+  assert.deepEqual(r.toResolve, [36, 200]);
+  assert.equal(r.slots['3M'][0].kind, 'blank');
+  assert.equal(r.slots['5M'][0].kind, 'unknown');
+  const before = structuredClone(s);
+  assert.equal(applyReview(s, r, {}, { weekIso: '2026-12-07' }).ok, false);
+  assert.deepEqual(s, before);
+  const lasagne = s.dishes.find((d) => d.name === 'Lasagne').id;
+  const res = applyReview(s, r, { 36: { type: 'name', name: 'Kürbissuppe', cat: 'haupt' }, 200: { type: 'assign', dishId: lasagne } }, { weekIso: '2026-12-07', mode: 'replace' });
+  assert.deepEqual(res, { ok: true, added: 11 });
+  const names = (k) => St.getSlots(s, '2026-12-07')[k].map((id) => St.dishById(s, id).name);
+  assert.deepEqual(names('0M'), ['Spaghetti Bolognese', 'Gemischter Salat']);
+  assert.deepEqual(names('3M'), ['Kürbissuppe']);
+  assert.deepEqual(names('5M'), ['Lasagne']);
+  assert.equal(St.dishById(s, lasagne).card, 200);
+  assert.ok(s.retired.includes(12));
+  assert.equal(s.dishes.find((d) => d.name === 'Kürbissuppe').card, 36);
+  assert.ok(!s.blanks.includes(36));
+  checkInvariants(s);
+});
+
+test('applyReview: neues Gericht, Ignorieren, Ergänzen, Nummer doppelt nur einmal', () => {
+  const s = sampleState();
+  St.addToSlot(s, '2026-12-14', '0M', s.dishes[3].id);
+  const review = {
+    slots: { '0M': [{ card: 200, dishId: null, kind: 'unknown' }], '1M': [{ card: 201, dishId: null, kind: 'unknown' }, { card: 200, dishId: null, kind: 'unknown' }] },
+  };
+  assert.deepEqual(toResolveOf(review.slots), [200, 201]);
+  const res = applyReview(s, review, { 200: { type: 'new', name: 'Gemüsestrudel', cat: 'haupt' }, 201: { type: 'ignore' } }, { weekIso: '2026-12-14', mode: 'append' });
+  assert.equal(res.added, 2);
+  const g = s.dishes.find((d) => d.name === 'Gemüsestrudel');
+  assert.equal(g.card, 200);
+  assert.deepEqual(St.getSlots(s, '2026-12-14')['0M'], [s.dishes[3].id, g.id]);
+  assert.deepEqual(St.getSlots(s, '2026-12-14')['1M'], [g.id]);
+  assert.equal(cardKind(s, 201), 'unknown');
+  checkInvariants(s);
+});
+
+test('retired-Nummer gilt als unbekannt', () => {
+  const s = sampleState();
+  St.deleteDish(s, s.dishes[5].id);
+  assert.equal(cardKind(s, 5), 'retired');
+});
+
+test('errorMessage nach US-22', () => {
+  assert.equal(errorMessage({ code: 'missing-corners', missing: [243] }).title, 'Ecke unten rechts nicht gefunden.');
+  assert.match(errorMessage({ code: 'missing-corners', missing: [243] }).text, /Ecken nicht abdecken/);
+  assert.equal(errorMessage({ code: 'missing-corners', missing: [240, 241] }).title, 'Ecken oben links und oben rechts nicht gefunden.');
+  const ng = errorMessage({ code: 'no-grid', cardsSeen: 3 });
+  assert.equal(ng.title + ' ' + ng.text, 'Kein Wochenraster gefunden. Bitte das ganze Raster von oben fotografieren, gut beleuchtet.');
+  assert.equal(ng.extra, 'Es wurden Kärtchen erkannt, aber kein Raster.');
+  assert.equal(errorMessage({ code: 'no-grid', cardsSeen: 0 }).extra, '');
+  assert.equal(errorMessage({ code: 'no-cards' }).title, 'Keine Kärtchen im Raster erkannt.');
+  assert.equal(errorMessage({ code: 'not-image' }).title, 'Diese Datei ist kein Bild.');
+});

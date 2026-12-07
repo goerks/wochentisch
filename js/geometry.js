@@ -1,7 +1,7 @@
 // Reine Rechenfunktionen ohne DOM (auch in Node testbar).
-import { CORNER_IDS, RASTER, cellAt } from './layout.js';
+import { CARD_CENTER_FROM_MARKER } from './layout.js';
 
-/** Löst A·x = b (n×n) mit Gauss-Elimination und Pivotsuche. */
+/** Löst A·x = b (n×n) mit Gauss-Jordan-Elimination und Pivotsuche; null bei singulärer Matrix. */
 export function solve(A, b) {
   const n = b.length;
   const M = A.map((row, i) => [...row, b[i]]);
@@ -13,13 +13,15 @@ export function solve(A, b) {
     for (let r = 0; r < n; r++) {
       if (r === c) continue;
       const f = M[r][c] / M[c][c];
+      if (f === 0) continue;
       for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
     }
   }
-  return M.map((row, i) => row[n] / row[i]);
+  const x = M.map((row, i) => row[n] / row[i]);
+  return x.every(Number.isFinite) ? x : null;
 }
 
-/** Homographie H (3×3, h33 = 1), die vier Quellpunkte auf vier Zielpunkte abbildet. */
+/** Homographie H (3×3 zeilenweise, h33 = 1), die vier Quellpunkte auf vier Zielpunkte abbildet. */
 export function homography(src, dst) {
   const A = [];
   const b = [];
@@ -36,53 +38,103 @@ export function homography(src, dst) {
   return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
 }
 
+/** Inverse einer Homographie (G-07), normiert auf h33 = 1; null bei Singularität. */
+export function invert(H) {
+  const [a, b, c, d, e, f, g, h, i] = H;
+  const A = e * i - f * h;
+  const B = -(d * i - f * g);
+  const C = d * h - e * g;
+  const det = a * A + b * B + c * C;
+  if (!Number.isFinite(det) || Math.abs(det) < 1e-15) return null;
+  const inv = [A, -(b * i - c * h), b * f - c * e, B, a * i - c * g, -(a * f - c * d), C, -(a * h - b * g), a * e - b * d].map(
+    (v) => v / det,
+  );
+  const s = inv[8];
+  if (Math.abs(s) < 1e-15) return inv;
+  return inv.map((v) => v / s);
+}
+
 export function project(H, p) {
   const w = H[6] * p.x + H[7] * p.y + H[8];
   return { x: (H[0] * p.x + H[1] * p.y + H[2]) / w, y: (H[3] * p.x + H[4] * p.y + H[5]) / w };
 }
 
-export function center(corners) {
-  const s = corners.reduce((a, c) => ({ x: a.x + c.x, y: a.y + c.y }), { x: 0, y: 0 });
-  return { x: s.x / corners.length, y: s.y / corners.length };
+/** Mittelpunkt eines Vierecks als Schnitt der Diagonalen (G-05); Fallback Mittelwert. */
+export function quadCenter(q) {
+  const [p0, p1, p2, p3] = q;
+  const d1x = p2.x - p0.x;
+  const d1y = p2.y - p0.y;
+  const d2x = p3.x - p1.x;
+  const d2y = p3.y - p1.y;
+  const den = d1x * d2y - d1y * d2x;
+  if (Math.abs(den) < 1e-9) {
+    return { x: (p0.x + p1.x + p2.x + p3.x) / 4, y: (p0.y + p1.y + p2.y + p3.y) / 4 };
+  }
+  const t = ((p1.x - p0.x) * d2y - (p1.y - p0.y) * d2x) / den;
+  return { x: p0.x + t * d1x, y: p0.y + t * d1y };
+}
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** Mittlere Kantenlänge eines Vierecks. */
+export function quadSide(q) {
+  return (dist(q[0], q[1]) + dist(q[1], q[2]) + dist(q[2], q[3]) + dist(q[3], q[0])) / 4;
+}
+
+/** Fläche (Gauss), positiv bei Uhrzeigersinn im Bildkoordinatensystem (y nach unten). */
+export function polygonArea(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    s += a.x * b.y - b.x * a.y;
+  }
+  return s / 2;
+}
+
+/** Konvexes Viereck in der Reihenfolge TL, TR, BR, BL (im Uhrzeigersinn bei y nach unten)? */
+export function isConvexClockwise(pts) {
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % n];
+    const c = pts[(i + 2) % n];
+    const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (!(cross > 0)) return false;
+  }
+  return true;
 }
 
 /**
- * Ordnet erkannte Marker den Feldern des Rasters zu.
- * markers: [{ id, corners: [{x,y}×4] }] in Bildkoordinaten.
- * Ergebnis: { ok, missingCorners, H, slots: { '0M': [cardId…] }, placed: [...], outside: [...] }
+ * Lage eines Markers in mm: Ecken (Bild) mit H projizieren, Einheitsvektoren je mm (G-01).
+ * corners: Bildecken in der Reihenfolge der gedruckten Ecken (oben links, im Uhrzeigersinn).
+ * blackSize: Kantenlänge des schwarzen Quadrats in mm.
  */
-export function mapMarkers(markers) {
-  const byId = new Map();
-  for (const m of markers) {
-    if (CORNER_IDS.includes(m.id) && !byId.has(m.id)) byId.set(m.id, m);
-  }
-  const missingCorners = CORNER_IDS.filter((id) => !byId.has(id));
-  if (missingCorners.length) return { ok: false, missingCorners, slots: {}, placed: [], outside: [] };
+export function markerFrame(H, corners, blackSize) {
+  const q = corners.map((c) => project(H, c));
+  const ex = {
+    x: (q[1].x - q[0].x + (q[2].x - q[3].x)) / 2 / blackSize,
+    y: (q[1].y - q[0].y + (q[2].y - q[3].y)) / 2 / blackSize,
+  };
+  const ey = {
+    x: (q[3].x - q[0].x + (q[2].x - q[1].x)) / 2 / blackSize,
+    y: (q[3].y - q[0].y + (q[2].y - q[1].y)) / 2 / blackSize,
+  };
+  const angle = (a, b, c) => {
+    const v1 = { x: a.x - b.x, y: a.y - b.y };
+    const v2 = { x: c.x - b.x, y: c.y - b.y };
+    const cos = (v1.x * v2.x + v1.y * v2.y) / (Math.hypot(v1.x, v1.y) * Math.hypot(v2.x, v2.y));
+    return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
+  };
+  const angles = q.map((p, i) => angle(q[(i + 3) % 4], p, q[(i + 1) % 4]));
+  return { center: quadCenter(q), ex, ey, side: quadSide(q), angles, quad: q };
+}
 
-  const src = CORNER_IDS.map((id) => center(byId.get(id).corners));
-  const H = homography(src, RASTER.corners);
-  if (!H) return { ok: false, missingCorners: [], slots: {}, placed: [], outside: [] };
-
-  const placed = [];
-  const outside = [];
-  for (const m of markers) {
-    if (CORNER_IDS.includes(m.id)) continue;
-    const c = center(m.corners);
-    const mm = project(H, c);
-    const cell = cellAt(mm.x, mm.y);
-    const item = { id: m.id, img: c, mm, cell };
-    (cell ? placed : outside).push(item);
-  }
-  // Gleiche Karte zweimal an fast derselben Stelle (Doppelerkennung) nur einmal zählen
-  const unique = [];
-  for (const p of placed) {
-    if (!unique.some((q) => q.id === p.id && Math.hypot(q.mm.x - p.mm.x, q.mm.y - p.mm.y) < 4)) unique.push(p);
-  }
-  unique.sort((a, b) => a.mm.y - b.mm.y);
-  const slots = {};
-  for (const p of unique) {
-    const key = p.cell.day + p.cell.meal;
-    (slots[key] ||= []).push(p.id);
-  }
-  return { ok: true, missingCorners: [], H, slots, placed: unique, outside };
+/** Kärtchen-Mittelpunkt in mm aus der Marker-Lage (E-05). */
+export function cardCenter(frame) {
+  const { dx, dy } = CARD_CENTER_FROM_MARKER;
+  return {
+    x: frame.center.x + dx * frame.ex.x + dy * frame.ey.x,
+    y: frame.center.y + dx * frame.ex.y + dy * frame.ey.y,
+  };
 }
