@@ -29,6 +29,13 @@ export function rangeList(nums) {
   return out.join(', ');
 }
 
+/** Ab dieser Länge passt ein Name nicht mehr sicher aufs Kärtchen (NFR-23: 30 Zeichen garantiert; T-08, T-17). */
+export const LONG_NAME = 30;
+/** Satzpunkt anhängen, ausser der Satz endet schon mit einem Punkt (z. B. «& Co.»). */
+const dot = (t) => (t.endsWith('.') ? t : t + '.');
+
+export const isLongName = (name) => Array.from(String(name).trim()).length > LONG_NAME;
+
 export const T = {
   app: 'Wochentisch',
   tabs: { woche: 'Woche', gerichte: 'Gerichte', scannen: 'Scannen', drucken: 'Drucken', mehr: 'Mehr' },
@@ -334,7 +341,7 @@ export const T = {
   textCopied: 'Text kopiert. Du kannst ihn jetzt einfügen, z. B. in einen Chat.',
   textCopyFailed: 'Kopieren nicht möglich. Markiere den Text im Feld und kopiere ihn von Hand.',
   copyHint: 'Der Text enthält alle Gerichte mit Kategorie und Kärtchen-Nummer, die Mahlzeiten pro Datum, die Vorlagen und die Einstellungen.',
-  copyHintDishes: 'Der Text enthält nur die Gerichte mit Kategorie und Kärtchen-Nummer, ohne Planung.',
+  copyHintDishes: 'Der Text enthält nur die Gerichte mit Kategorie und Kärtchen-Nummer, ohne Planung. Beim Einfügen wird nur die Gerichteliste abgeglichen; die Planung bleibt erhalten.',
   pasteLabel: 'Text der Sicherung',
   pasteHint: 'Füge hier einen Text ein, der mit «Als Text kopieren» erstellt wurde. Danach kannst du prüfen und bestätigen.',
   pasteCheck: 'Prüfen',
@@ -349,6 +356,20 @@ export const T = {
   importSummary: (d, w, t) =>
     `${plural(d, 'Gericht', 'Gerichte')}, ${plural(w, 'Woche', 'Wochen')}, ${plural(t, 'Vorlage', 'Vorlagen')}. Alle Daten auf diesem Gerät werden ersetzt.`,
   importTip: 'Tipp: Sichere vorher die Daten dieses Geräts.',
+  // US-44: Text «Nur Gerichte» gleicht die Gerichteliste ab (T-15)
+  mergeTitle: 'Gerichte abgleichen?',
+  mergeSummary: (st) => `${st.added} neu, ${st.changed} geändert, ${st.unchanged} unverändert, Planung bleibt erhalten.`,
+  mergeKeeps: 'Vorlagen und Einstellungen bleiben ebenfalls unverändert.',
+  mergeCleaned: (n) => `Im Text ${plural(n, 'Eintrag', 'Einträge')} bereinigt (doppelt oder ungültig).`,
+  mergeNothing: (n) => `Keine Änderungen nötig: alle ${n} Gerichte sind schon gleich.`,
+  conflicts: 'Konflikte',
+  doMerge: 'Abgleichen',
+  conflictDisplaced: (c) => dot(c.to === null ? `Nr. ${c.card}: ${c.name} ist jetzt ohne Nr., Nr. ${c.card} wird ${c.by}` : `Nr. ${c.card}: ${c.name} bekommt Nr. ${c.to}, Nr. ${c.card} wird ${c.by}`),
+  conflictRenumber: (c) => `${c.name}: Nr. ${c.from} wird Nr. ${c.to} (Kärtchen neu drucken).`,
+  conflictReserved: (c) => dot(`Nr. ${c.card}: Reservierung aufgehoben, Nr. ${c.card} wird ${c.by}`),
+  merged: (st) => `Gerichte abgeglichen: ${st.added} neu, ${st.changed} geändert`,
+  backupFailed: 'Rückgängig ist nur bis zum Neuladen möglich. Zuerst sichern empfohlen.',
+  textTooBig: 'Der Text ist zu lang (über 5 MB). Es wurde nichts geändert.',
   backupFirst: 'Zuerst sichern',
   backedUp: 'Gesichert',
   doImport: 'Importieren',

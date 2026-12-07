@@ -503,3 +503,7 @@ h3.l-sec { margin: 0; }
 
 /* B-07: Daten als Text */
 textarea.textdata { width: 100%; min-height: 12em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; line-height: 1.35; resize: vertical; white-space: pre; overflow: auto; }
+/* US-44: Konflikte beim Abgleich */
+.dlg-sub { font-size: var(--text-base); margin: 12px 0 4px; }
+ul.conflicts { margin: 0 0 8px; padding-left: 1.2em; max-height: 30vh; overflow: auto; font-size: var(--text-sm); }
+ul.conflicts li { margin: 4px 0; }

@@ -403,3 +403,103 @@ export function updateSettings(s, input) {
   s.settings = { ...DEFAULT_SETTINGS, ...s.settings, ...r.value };
   return r.ok ? {} : r.errors;
 }
+
+// ---------- Gerichteliste abgleichen (US-44, T-15, Entscheid PL / O-16) ----------
+
+/**
+ * Gleicht die Gerichteliste mit einem Text «Nur Gerichte» ab; Planung, Vorlagen und Einstellungen bleiben unverändert.
+ * Zuordnung nur über den Namen (getrimmt, ohne Gross-/Kleinschreibung); IDs im Text werden nicht verwendet.
+ * Der Text gewinnt: Name, Kategorie und Nummer (falls angegeben) kommen aus dem Text. Trägt ein anderes Gericht eine
+ * Nummer, die der Text beansprucht, erhält es die kleinste freie Nummer (nicht reserviert, nicht stillgelegt, nicht im
+ * Text), sonst «ohne Nr.». Gerichte, die im Text fehlen, bleiben. Reservierungen/Stilllegungen aus dem Text werden
+ * nicht übernommen; beansprucht der Text eine hier reservierte oder stillgelegte Nummer, wird diese aufgehoben.
+ * incoming: [{ name, cat, card }] (bereits geprüft). → { added, changed, unchanged, cleaned, conflicts: [...] }
+ * conflicts: { kind: 'displaced', card, name, to, by } | { kind: 'renumber', name, from, to } | { kind: 'reserved', card, by }
+ */
+export function mergeDishes(s, incoming) {
+  const out = { added: 0, changed: 0, unchanged: 0, cleaned: 0, conflicts: [] };
+  // Text bereinigen: doppelte Namen und Nummern (erster Eintrag gilt)
+  const seenNames = new Set();
+  const seenCards = new Set();
+  const text = [];
+  for (const t of incoming) {
+    const name = cleanName(t.name, 80);
+    if (!name || seenNames.has(lower(name))) {
+      out.cleaned++;
+      continue;
+    }
+    seenNames.add(lower(name));
+    let card = Number.isInteger(t.card) && t.card >= 0 && t.card <= CARD_ID_MAX ? t.card : null;
+    if (card !== null && seenCards.has(card)) {
+      out.cleaned++;
+      card = null;
+    }
+    if (card !== null) seenCards.add(card);
+    text.push({ name, cat: isCategory(t.cat) ? t.cat : 'haupt', card, local: findDishByName(s, name) });
+  }
+  const matched = new Set(text.filter((t) => t.local).map((t) => t.local.id));
+  // Zielnummer jedes Textgerichts (null = später: eigene Nummer behalten bzw. kleinste freie)
+  const claimedBy = new Map(text.filter((t) => t.card !== null).map((t) => [t.card, t]));
+  // Verdrängte Gerichte des Zielgeräts: tragen eine Nummer, die ein ANDERES Textgericht beansprucht
+  const displaced = s.dishes
+    .filter((d) => d.card !== null && claimedBy.has(d.card) && claimedBy.get(d.card).local !== d)
+    .filter((d) => !(matched.has(d.id) && text.find((t) => t.local === d).card !== null))
+    .sort((a, b) => a.card - b.card);
+  const reservedClaims = text.filter((t) => t.card !== null && (s.blanks.includes(t.card) || s.retired.includes(t.card)));
+  // Nummern nach dem Abgleich bestimmen
+  const finalCard = new Map(); // dish (lokal) oder Textgericht → Nummer
+  for (const d of s.dishes) finalCard.set(d, d.card);
+  for (const t of text) if (t.local && t.card !== null) finalCard.set(t.local, t.card);
+  const used = () => {
+    const u = new Set([...seenCards, ...s.blanks, ...s.retired]);
+    for (const [, c] of finalCard) if (c !== null) u.add(c);
+    return u;
+  };
+  const smallestFree = () => {
+    const u = used();
+    for (let i = 0; i <= CARD_ID_MAX; i++) if (!u.has(i)) return i;
+    return null;
+  };
+  for (const d of displaced) {
+    finalCard.set(d, null);
+    const to = smallestFree();
+    finalCard.set(d, to);
+    out.conflicts.push({ kind: 'displaced', card: d.card, name: d.name, to, by: claimedBy.get(d.card).name });
+  }
+  for (const t of text) {
+    if (t.local && t.card !== null && t.local.card !== null && t.local.card !== t.card) out.conflicts.push({ kind: 'renumber', name: t.name, from: t.local.card, to: t.card });
+  }
+  for (const r of reservedClaims) out.conflicts.push({ kind: 'reserved', card: r.card, by: r.name });
+  // Anwenden
+  s.blanks = s.blanks.filter((b) => !seenCards.has(b));
+  s.retired = s.retired.filter((b) => !seenCards.has(b));
+  const freed = [];
+  for (const d of displaced) {
+    d.card = finalCard.get(d);
+    out.changed++;
+  }
+  for (const t of text) {
+    if (!t.local) continue;
+    const d = t.local;
+    const before = [d.name, d.cat, d.card];
+    d.name = t.name;
+    d.cat = t.cat;
+    if (t.card !== null) {
+      if (d.card !== null && d.card !== t.card) freed.push(d.card);
+      d.card = t.card;
+    }
+    if (before[0] === d.name && before[1] === d.cat && before[2] === d.card) out.unchanged++;
+    else if (!displaced.includes(d)) out.changed++;
+  }
+  for (const t of text) {
+    if (t.local) continue;
+    const card = t.card !== null ? t.card : smallestFree();
+    const dish = { id: uid('d'), name: t.name, cat: t.cat, card };
+    s.dishes.push(dish);
+    finalCard.set(dish, card);
+    out.added++;
+  }
+  // Frei gewordene Nummern (z. B. Lasagne 12 → 40) werden stillgelegt, wenn kein Gericht sie trägt (S-04)
+  for (const c of freed) retire(s, c);
+  return out;
+}

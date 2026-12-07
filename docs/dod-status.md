@@ -143,3 +143,16 @@ QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen 
 | «Als Text kopieren» (Export-JSON, Einrückung 1, Zwischenablage + Textfeld, Auswahl «Nur Gerichte») | ✅ | Unit «B-07 Text-Export → Text-Import», F14 (V1, V2), F14b (Zwischenablage verweigert → Text markiert) |
 | «Text einfügen» mit Prüfung, «Zuerst sichern», Ersetzen | ✅ | F14: Roundtrip nach «Alle Daten löschen» ergibt identische Daten |
 | Eigenes Gericht: Kärtchen-Nummer, druckbar, beim Scan erkannt | ✅ | F14c: «Kürbisrisotto» bekommt Nr. 36, steht auf dem Bogen, synthetisches Foto (echtes Raster + Kärtchen aus `print.js`) → Mittwoch Mittag |
+
+## Nachtest Iteration 2 (Testbericht Kap. 8, Anforderungen 1.2)
+
+| Nr. | Status | Behebung | Regressionstest |
+|---|---|---|---|
+| T-08 Rest / T-17 | ✅ | Hinweis «Langer Name» auch beim Anlegen aus der Auswahl; Namensfeld und Knöpfe per `aria-describedby` verknüpft, Hinweis `aria-live` | F13 «T-17» |
+| T-15 | ✅ | «Nur Gerichte» gleicht ab (US-44, E-D36), Datei ebenso (US-30 AK6); interne Sicherung und Rückgängig auch nach Neuladen (E-D37) | Unit `mergeDishes` (Beispiel F14), F14 Schritte 1–12 (V1–V3), F14f |
+| T-16 | ✅ | zentraler Doppeltipp-Schutz (E-D38) | F13b Teil A (V1–V3, 90/150 ms, Doppelklick), F13b systematisch, Unit `isSecondTap` |
+| T-18 | ✅ | «Der Text ist zu lang (über 5 MB) …» | F14d |
+| T-19 | ✅ | ohne App-Kennung nur mit gültigem Gericht; `{"dishes":[]}` fremd | Unit, F14 Schritt 4 |
+| T-20 | ✅ | ungültige Feld-/Mahlzeitschlüssel und unbekannte Verweise werden gezählt | Unit (schema-1 + 3 Fehler → 3) |
+
+`tests/qa/nachtest-it2.mjs`: alle Prüfungen grün ausser 7, die den Anforderungen 1.2 widersprechen (E-D39). Offen: F13 Schritt 11 verlangt nach Neuladen den Bereich «Woche»; die App behält die aufgerufene Route (`#/gerichte`), ohne Dialog und ohne Datenänderung.

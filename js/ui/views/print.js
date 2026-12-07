@@ -70,9 +70,9 @@ function currentJob(p, preview = false) {
 function stepper(label, value, min, max, actionKey, data, names, { inputName, inputKey, disabled = false } = {}) {
   const fk = (x) => `${actionKey}-${x}-${label}`;
   return html`<div class="stepper" role="group" aria-label="${label}">
-    <button type="button" aria-label="${names[0]}" data-action="${actionKey}" data-delta="-1" ${data} ${value <= min || disabled ? html`disabled` : ''} data-focus-key="${fk('dec')}">${ic('i-minus', 's')}</button>
+    <button type="button" aria-label="${names[0]}" data-action="${actionKey}" data-repeat data-delta="-1" ${data} ${value <= min || disabled ? html`disabled` : ''} data-focus-key="${fk('dec')}">${ic('i-minus', 's')}</button>
     <input type="number" class="num-in${value >= 2 && actionKey === 'count' ? ' many' : ''}" inputmode="numeric" min="${min}" max="${max}" step="1" value="${value}" aria-label="${inputName}" data-input="${inputKey}" ${data} ${disabled ? html`disabled` : ''} data-focus-key="${fk('in')}">
-    <button type="button" aria-label="${names[1]}" data-action="${actionKey}" data-delta="1" ${data} ${value >= max || disabled ? html`disabled` : ''} data-focus-key="${fk('inc')}">${ic('i-plus', 's')}</button>
+    <button type="button" aria-label="${names[1]}" data-action="${actionKey}" data-repeat data-delta="1" ${data} ${value >= max || disabled ? html`disabled` : ''} data-focus-key="${fk('inc')}">${ic('i-plus', 's')}</button>
   </div>`;
 }
 

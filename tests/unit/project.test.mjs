@@ -80,3 +80,17 @@ test('texts.js: keine doppelten Schlüssel (ein späterer Schlüssel würde eine
   const dup = keys.filter((k, i) => keys.indexOf(k) !== i);
   assert.deepEqual(dup, []);
 });
+
+test('NFR-34 tapguard.isSecondTap: Doppeltipp auf anderes Element verworfen, gleiches Element und getrennte Tipps erlaubt', async () => {
+  const { isSecondTap } = await import('../../js/ui/tapguard.js');
+  const p = { x: 100, y: 100, t: 1000, detail: 1, pointerType: 'touch', sig: 'A' };
+  assert.equal(isSecondTap(p, { x: 102, y: 101, t: 1090, detail: 1, pointerType: 'touch', sig: 'B' }), true, 'Touch 90 ms, anderes Element');
+  assert.equal(isSecondTap(p, { x: 102, y: 101, t: 1150, detail: 2, pointerType: 'touch', sig: 'B' }), true, 'Touch 150 ms');
+  assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1090, detail: 1, pointerType: 'touch', sig: 'A' }), false, 'gleiches Element');
+  assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1090, detail: 1, pointerType: 'touch', sig: 'B', repeat: true }), false, 'Ausnahme data-repeat');
+  assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1700, detail: 1, pointerType: 'touch', sig: 'B' }), false, 'getrennte Tipps');
+  assert.equal(isSecondTap(p, { x: 200, y: 100, t: 1090, detail: 1, pointerType: 'touch', sig: 'B' }), false, 'andere Stelle');
+  assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1090, detail: 0, pointerType: '', sig: 'B' }), false, 'Tastatur');
+  assert.equal(isSecondTap({ ...p, pointerType: 'mouse' }, { x: 100, y: 100, t: 1200, detail: 1, pointerType: 'mouse', sig: 'B' }), false, 'zwei Mausklicks ohne Doppelklick');
+  assert.equal(isSecondTap({ ...p, pointerType: 'mouse' }, { x: 100, y: 100, t: 1200, detail: 2, pointerType: 'mouse', sig: 'B' }), true, 'Doppelklick');
+});

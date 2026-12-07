@@ -1,6 +1,6 @@
 // Start, Router, Render-Schleife, Ereignis-Delegation (Architektur 3.3–3.5).
 import { html, toMarkup } from './html.js';
-import { loadState, loadUi, KEYS, persistAfterLoad } from './persist.js';
+import { importUndoState, loadState, loadUi, KEYS, persistAfterLoad } from './persist.js';
 import { currentPeriodStart } from './planweek.js';
 import { T } from './texts.js';
 import { platform } from './platform.js';
@@ -13,7 +13,7 @@ import { closeAllDialogs, dispatchDialogEvent, openDialogs } from './ui/dialogs.
 import { hideToast, toast } from './ui/toast.js';
 import { ic } from './ui/icons.js';
 import { enableDrag } from './ui/dnd.js';
-import { armTapGuard, blockedByTapGuard, noteClick } from './ui/tapguard.js';
+import { checkClick } from './ui/tapguard.js';
 import { initRadios } from './ui/radios.js';
 import * as week from './ui/views/week.js';
 import * as dishes from './ui/views/dishes.js';
@@ -161,12 +161,11 @@ function currentView() {
 
 /** T-02/T-03: ungewollten zweiten Tipp vor allen anderen Handlern abfangen (Capture-Phase). */
 function guardClick(e) {
-  if (blockedByTapGuard(e)) {
+  if (checkClick(e)) {
     document.body.dataset.tapBlocked = String(Number(document.body.dataset.tapBlocked || 0) + 1); // für Tests sichtbar
     e.preventDefault();
     e.stopPropagation();
   }
-  noteClick(e);
 }
 
 function onClick(e) {
@@ -185,7 +184,6 @@ function onClick(e) {
   if (fn) {
     e.preventDefault();
     fn(el, e, regionRefresher(view));
-    if (name === 'remove') armTapGuard();
   }
 }
 
@@ -279,6 +277,9 @@ function loadAll() {
   if (r.status === 'corrupt') app.ui.banners.push({ kind: 'warn', text: T.corrupt });
   if (r.cleaned > 0) app.ui.banners.push({ kind: 'info', text: T.cleanedOnLoad(r.cleaned) });
   persistAfterLoad(platform.storage, r); // R-05: Sicherung der Rohdaten, Migration/Bereinigung einmal speichern
+  // US-43 AK4: «Import rückgängig» auch nach Neuladen, solange die Daten seit dem Import unverändert sind
+  const before = r.status === 'ok' ? importUndoState(platform.storage) : null;
+  app.ui.lastUndo = before ? { snap: before, isImport: true } : null;
   app.prefs = loadUi(platform.storage);
 }
 

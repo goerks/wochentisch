@@ -99,8 +99,10 @@ export function replaceState(next, opts = {}) {
 export function undo() {
   const u = app.ui.lastUndo;
   if (!u) return;
+  const wsBefore = JSON.stringify(app.state.settings.weekStart);
   app.state = u.snap;
   app.ui.lastUndo = null;
+  if (JSON.stringify(app.state.settings.weekStart) !== wsBefore) onWeekStartChanged(); // z. B. Import rückgängig
   app.ui.selected = null;
   persist();
   requestRender();

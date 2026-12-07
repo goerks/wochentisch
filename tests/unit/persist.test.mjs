@@ -153,3 +153,38 @@ test('R-05 _dropped aus Eingabedaten wird ignoriert; fremde Felder werden gezäh
   const st = new FakeStorage({ [KEYS.data]: JSON.stringify({ ...s1, _dropped: 5 }) });
   assert.equal(loadState(st).cleaned, 0);
 });
+
+test('US-43 AK4/AK6: interne Sicherung vor Import, «Import rückgängig» nach Neuladen nur bei unveränderten Daten', async () => {
+  const { backupBeforeImport, markImportDone, importUndoState, canBackup, IMPORT_BACKUP_KEY } = await import('../../js/persist.js');
+  const st = new FakeStorage();
+  const before = sampleState();
+  saveState(st, before);
+  assert.equal(canBackup(st, before), true);
+  assert.equal(backupBeforeImport(st, before), true);
+  const after = sampleState();
+  after.settings.lunch = '11:00';
+  saveState(st, after);
+  assert.equal(markImportDone(st), true);
+  assert.deepEqual(importUndoState(st), JSON.parse(JSON.stringify(before)));
+  after.settings.lunch = '11:30';
+  saveState(st, after);
+  assert.equal(importUndoState(st), null, 'nach weiterer Änderung kein Import-Rückgängig');
+  resetAll(st);
+  assert.equal(st.getItem(IMPORT_BACKUP_KEY), null);
+});
+
+test('US-30 AK6 / T-19 / T-20: fremde Texte, Zählung bereinigter Einträge', () => {
+  assert.equal(parseImport('{"dishes":[]}').code, 'foreign');
+  assert.equal(parseImport('{"app":"rezepte","schema":2,"dishes":[{"name":"Pizza","cat":"haupt","card":3}]}').code, 'foreign');
+  assert.equal(parseImport('{"app":"wochentisch","schema":2,"scope":"dishes","dishes":[]}').code, 'foreign');
+  const r = parseImport('{"dishes":[{"name":"Pizza","cat":"haupt","card":3}]}');
+  assert.equal(r.ok, true);
+  const s1 = JSON.parse(SCHEMA1);
+  s1.weeks['2026-11-30'].slots['9X'] = ['d-spag'];
+  s1.weeks['2026-11-30'].slots['0A'] = ['gibt-es-nicht'];
+  s1.weeks['kein-datum'] = { slots: {} };
+  assert.equal(parseImport(JSON.stringify(s1)).cleaned, 3);
+  const t = parseImport(JSON.stringify({ app: 'wochentisch', schema: 2, scope: 'dishes', dishes: [{ name: 'Hirsotto', cat: 'beilage', card: 12 }] }));
+  assert.equal(t.ok, true);
+  assert.equal(t.scope, 'dishes');
+});

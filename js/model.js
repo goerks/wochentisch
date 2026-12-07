@@ -32,7 +32,10 @@ export const MIGRATIONS = {
       }
       const slots = w.slots && typeof w.slots === 'object' ? w.slots : {};
       for (const sk of Object.keys(slots)) {
-        if (!SLOT_RE.test(sk) || !Array.isArray(slots[sk])) continue;
+        if (!SLOT_RE.test(sk) || !Array.isArray(slots[sk])) {
+          dropped++; // T-20: ungültiger Feldschlüssel
+          continue;
+        }
         const date = addDaysIso(k, Number(sk[0]));
         (meals[date] ||= {})[sk[1]] = [...((meals[date] || {})[sk[1]] || []), ...slots[sk]];
       }
@@ -44,7 +47,10 @@ export const MIGRATIONS = {
         if (!t || typeof t !== 'object' || Array.isArray(t)) return t;
         const list = Array.from({ length: PERIOD_LENGTH }, () => []);
         const slots = t.slots && typeof t.slots === 'object' ? t.slots : {};
-        for (const sk of Object.keys(slots)) if (SLOT_RE.test(sk) && Array.isArray(slots[sk])) list[slotIndex(sk)] = slots[sk];
+        for (const sk of Object.keys(slots)) {
+          if (SLOT_RE.test(sk) && Array.isArray(slots[sk])) list[slotIndex(sk)] = slots[sk];
+          else dropped++; // T-20
+        }
         const { slots: _s, ...rest } = t;
         return { ...rest, meals: list };
       });
@@ -195,7 +201,17 @@ export function normalize(raw) {
     s.dishes.push({ id, name, cat: isCategory(d.cat) ? d.cat : 'haupt', card });
   }
 
-  const cleanList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && idMap.has(x)).map((x) => idMap.get(x)) : []);
+  // T-20: Verweise auf unbekannte Gerichte und Nicht-Listen zählen als bereinigt
+  const cleanList = (v) => {
+    if (v === undefined) return [];
+    if (!Array.isArray(v)) {
+      cleaned++;
+      return [];
+    }
+    const ok = v.filter((x) => typeof x === 'string' && idMap.has(x));
+    cleaned += v.length - ok.length;
+    return ok.map((x) => idMap.get(x));
+  };
 
   // Mahlzeiten pro Datum
   if (isObj(raw.meals)) {
@@ -206,6 +222,7 @@ export function normalize(raw) {
         continue;
       }
       const out = {};
+      for (const m of Object.keys(day)) if (!MEAL_KEYS.includes(m)) cleaned++; // T-20: ungültiger Mahlzeitschlüssel
       for (const m of MEAL_KEYS) {
         const list = cleanList(day[m]);
         if (list.length) out[m] = list;
@@ -290,13 +307,19 @@ export function parseImport(text) {
   const schema = own(raw, 'schema') ? raw.schema : 1;
   if (!Number.isInteger(schema) || schema < 1) return { ok: false, code: 'foreign' };
   if (schema > SCHEMA) return { ok: false, code: 'newer' };
+  // US-30 AK6 / T-19: ohne App-Kennung nur mit mindestens einem gültigen Gericht (z. B. «{"dishes":[]}» ist fremd)
+  if (!own(raw, 'app') && !raw.dishes.some((d) => isObj(d) && cleanName(d.name, 80))) return { ok: false, code: 'foreign' };
+  // «Nur Gerichte» braucht mindestens ein gültiges Gericht
+  if (raw.scope === 'dishes' && !raw.dishes.some((d) => isObj(d) && cleanName(d.name, 80))) return { ok: false, code: 'foreign' };
   let up;
   try {
     up = upgrade(raw, schema);
   } catch {
     return { ok: false, code: 'unreadable' };
   }
-  return { ok: true, state: up.state, cleaned: up.cleaned, summary: summarize(up.state) };
+  // T-15: Text «Nur Gerichte» wird abgeglichen statt ersetzt
+  const scope = raw.scope === 'dishes' ? 'dishes' : 'all';
+  return { ok: true, state: up.state, cleaned: up.cleaned, summary: summarize(up.state), scope };
 }
 
 /** Nutzdaten (ohne appVersion/exportedAt) in fester Reihenfolge. */

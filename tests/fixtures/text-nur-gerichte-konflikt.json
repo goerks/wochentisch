@@ -1,0 +1,241 @@
+{
+ "app": "wochentisch",
+ "schema": 2,
+ "appVersion": "1.0.0",
+ "exportedAt": "2026-12-09T09:00:00.000Z",
+ "scope": "dishes",
+ "dishes": [
+  {
+   "id": "d-00",
+   "name": "Spaghetti Bolognese",
+   "cat": "haupt",
+   "card": 0
+  },
+  {
+   "id": "d-01",
+   "name": "Gemüsecurry",
+   "cat": "haupt",
+   "card": 1
+  },
+  {
+   "id": "d-02",
+   "name": "Älplermagronen",
+   "cat": "haupt",
+   "card": 2
+  },
+  {
+   "id": "d-03",
+   "name": "Pizza Margherita",
+   "cat": "haupt",
+   "card": 3
+  },
+  {
+   "id": "d-04",
+   "name": "Gemüsewähe",
+   "cat": "haupt",
+   "card": 4
+  },
+  {
+   "id": "d-05",
+   "name": "Pilzrisotto",
+   "cat": "haupt",
+   "card": 5
+  },
+  {
+   "id": "d-06",
+   "name": "Fischfilet",
+   "cat": "haupt",
+   "card": 6
+  },
+  {
+   "id": "d-07",
+   "name": "Ofenpoulet",
+   "cat": "haupt",
+   "card": 7
+  },
+  {
+   "id": "d-08",
+   "name": "Linsen-Dal",
+   "cat": "haupt",
+   "card": 8
+  },
+  {
+   "id": "d-09",
+   "name": "Omelette",
+   "cat": "haupt",
+   "card": 9
+  },
+  {
+   "id": "d-10",
+   "name": "Tomatensuppe",
+   "cat": "haupt",
+   "card": 10
+  },
+  {
+   "id": "d-11",
+   "name": "Wraps",
+   "cat": "haupt",
+   "card": 11
+  },
+  {
+   "id": "d-12",
+   "name": "Lasagne",
+   "cat": "haupt",
+   "card": 40
+  },
+  {
+   "id": "d-13",
+   "name": "Chili sin Carne",
+   "cat": "haupt",
+   "card": 13
+  },
+  {
+   "id": "d-14",
+   "name": "Pfannkuchen",
+   "cat": "haupt",
+   "card": 14
+  },
+  {
+   "id": "d-15",
+   "name": "Gschwellti mit Käse",
+   "cat": "haupt",
+   "card": 15
+  },
+  {
+   "id": "d-16",
+   "name": "Reis",
+   "cat": "haupt",
+   "card": 16
+  },
+  {
+   "id": "d-17",
+   "name": "Salzkartoffeln",
+   "cat": "beilage",
+   "card": 17
+  },
+  {
+   "id": "d-18",
+   "name": "Nudeln",
+   "cat": "beilage",
+   "card": 18
+  },
+  {
+   "id": "d-19",
+   "name": "Couscous",
+   "cat": "beilage",
+   "card": 19
+  },
+  {
+   "id": "d-20",
+   "name": "Polenta",
+   "cat": "beilage",
+   "card": 20
+  },
+  {
+   "id": "d-21",
+   "name": "Brot",
+   "cat": "beilage",
+   "card": 21
+  },
+  {
+   "id": "d-22",
+   "name": "Gemischter Salat",
+   "cat": "gemuese",
+   "card": 22
+  },
+  {
+   "id": "d-23",
+   "name": "Ofengemüse",
+   "cat": "gemuese",
+   "card": 23
+  },
+  {
+   "id": "d-24",
+   "name": "Rüebli",
+   "cat": "gemuese",
+   "card": 24
+  },
+  {
+   "id": "d-25",
+   "name": "Gurkensalat",
+   "cat": "gemuese",
+   "card": 25
+  },
+  {
+   "id": "d-26",
+   "name": "Erbsen",
+   "cat": "gemuese",
+   "card": 26
+  },
+  {
+   "id": "d-27",
+   "name": "Blattspinat",
+   "cat": "gemuese",
+   "card": 27
+  },
+  {
+   "id": "d-28",
+   "name": "Brot & Käse",
+   "cat": "kalt",
+   "card": 28
+  },
+  {
+   "id": "d-29",
+   "name": "Birchermüesli",
+   "cat": "kalt",
+   "card": 29
+  },
+  {
+   "id": "d-30",
+   "name": "Joghurt & Früchte",
+   "cat": "kalt",
+   "card": 30
+  },
+  {
+   "id": "d-31",
+   "name": "Sandwiches",
+   "cat": "kalt",
+   "card": 31
+  },
+  {
+   "id": "d-32",
+   "name": "Resteessen",
+   "cat": "spezial",
+   "card": 32
+  },
+  {
+   "id": "d-33",
+   "name": "Auswärts",
+   "cat": "spezial",
+   "card": 33
+  },
+  {
+   "id": "d-34",
+   "name": "Bestellen",
+   "cat": "spezial",
+   "card": 34
+  },
+  {
+   "id": "d-35",
+   "name": "Freie Wahl",
+   "cat": "spezial",
+   "card": 35
+  },
+  {
+   "id": "d-36",
+   "name": "Kürbis «Spezial» & Co.",
+   "cat": "spezial",
+   "card": 36
+  },
+  {
+   "name": "Hirsotto",
+   "cat": "beilage",
+   "card": 12
+  }
+ ],
+ "blanks": [
+  37,
+  38
+ ],
+ "retired": []
+}

@@ -63,7 +63,7 @@ test('normalize: jede Regel mit Zählung (Schema 2)', () => {
     fremd: 1,
   };
   const { state, cleaned } = normalize(raw);
-  assert.equal(cleaned, 16);
+  assert.equal(cleaned, 19); // + «zzz» in Mahlzeit und Vorlage, Schlüssel «X» (T-20)
   assert.equal(state.dishes.length, 5);
   assert.equal(state.dishes[0].name, 'Suppe');
   assert.equal(state.dishes[1].cat, 'haupt');
@@ -95,13 +95,13 @@ test('Migration 1 → 2: Wochen → Mahlzeiten pro Datum, Vorlagen → Positione
   const m = migrate(raw, MIGRATIONS, SCHEMA, counter);
   assert.equal(m.schema, 2);
   assert.deepEqual(m.meals, { '2026-12-07': { M: ['a', 'b'] }, '2026-12-13': { A: ['b'] } });
-  assert.equal(counter.dropped, 2);
+  assert.equal(counter.dropped, 3); // zwei ungültige Wochen + Feld «4X» (T-20)
   assert.equal(m._dropped, undefined);
   assert.deepEqual(m.templates[0].meals[0], ['a']);
   assert.deepEqual(m.templates[0].meals[3], ['b']);
   const { state, cleaned } = normalize(m);
   assert.equal(cleaned, 0, 'normalize zählt die Migration nicht doppelt');
-  assert.equal(upgrade(raw, 1).cleaned, 2);
+  assert.equal(upgrade(raw, 1).cleaned, 3);
   assert.equal(state.settings.lunch, '11:45');
   assert.deepEqual(state.settings.weekStart, { day: 0, meal: 'M' });
   checkInvariants(state);

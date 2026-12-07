@@ -431,3 +431,47 @@ test('R-13 NFR-06 mit Lastdaten NFR-27: Hinzufügen/Entfernen < 100 ms, Gerichte
   assert.ok(median(listOpen) < 300, 'Gerichteliste ' + median(listOpen));
   await app.finish();
 });
+
+test('T-17 Hinweis «Langer Name» beim Anlegen aus der Auswahl und per aria-describedby verknüpft', async () => {
+  const app = await openApp(V.V1);
+  const { page } = app;
+  await app.goto();
+  await seedState(page, []);
+  await btn(page, 'Hinzufügen: Dienstag Mittag').click();
+  const pd = dialog(page, 'Dienstag Mittag');
+  await pd.getByRole('searchbox', { name: 'Gericht suchen' }).fill('Ein sehr langer Gerichtname mit vielen Wörtern');
+  const start = pd.getByRole('button', { name: /neu anlegen/ });
+  const desc = async (loc) => loc.evaluate((e) => (e.getAttribute('aria-describedby') || '').split(' ').map((id) => document.getElementById(id)?.textContent || '').join(' '));
+  assert.ok((await desc(start)).includes('Langer Name'));
+  await start.click();
+  assert.ok((await pd.innerText()).includes('Langer Name'));
+  assert.ok((await desc(pd.getByRole('button', { name: 'Hinzufügen', exact: true }).or(pd.locator('[data-action="create"]')).first())).includes('Langer Name'));
+  await pd.getByRole('button', { name: 'Fertig' }).click();
+  // «Neues Gericht»: Feld verweist auf den Hinweis, erst ab 31 Zeichen
+  await nav(page, 'Gerichte');
+  await btn(page, 'Neues Gericht').click();
+  const d = dialog(page, 'Neues Gericht');
+  const box = d.getByRole('textbox', { name: 'Name' });
+  await box.fill('Kartoffelgratin mit Rosmarin12');
+  assert.equal(await desc(box), '');
+  await box.fill('Kartoffelgratin mit Rosmarin12X');
+  assert.ok((await desc(box)).includes('Langer Name'));
+  assert.equal(await d.locator('.len-hint').getAttribute('aria-live'), 'polite');
+  await app.finish();
+});
+
+test('F13 Schritt 11: halb eingegebenes Gericht, neu laden → nichts gespeichert, kein Dialog', async () => {
+  const app = await openApp(V.V3);
+  const { page } = app;
+  await app.goto();
+  await seedState(page, [['template', 'Beispielwoche', '2026-12-07']]);
+  const before = await page.evaluate(() => localStorage.getItem('wochentisch:data'));
+  await nav(page, 'Gerichte');
+  await btn(page, 'Neues Gericht').click();
+  await dialog(page, 'Neues Gericht').getByRole('textbox', { name: 'Name' }).fill('Halb eingegeben');
+  await page.reload();
+  await page.waitForSelector('body[data-view]');
+  assert.equal(await page.locator('dialog[open]').count(), 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem('wochentisch:data')), before);
+  await app.finish();
+});

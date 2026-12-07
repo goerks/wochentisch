@@ -1,7 +1,6 @@
 // <dialog>-Verwaltung (Architektur 3.6, design.md 6.4): showModal, Titel als Name, Escape, Fokusrückgabe.
 import { html, toMarkup } from '../html.js';
 import { T } from '../texts.js';
-import { armTapGuard } from './tapguard.js';
 
 let seq = 0;
 const stack = [];
@@ -51,7 +50,6 @@ export function openDialog(spec) {
     close(result) {
       if (ctl.closed) return;
       ctl.closed = true;
-      armTapGuard(); // T-03: zweiter Tipp auf «Speichern» trifft sonst die Liste darunter
       ctl.result = result;
       if (el.open) el.close();
       el.remove();
@@ -120,7 +118,7 @@ export function dispatchDialogEvent(type, target, ev) {
  * Bestätigung (Alert). buttons: [{ key, label, kind: 'danger'|'primary'|'secondary', keepOpen? , onClick? }]
  * → Promise<key | 'cancel'>; Fokus startet auf «Abbrechen».
  */
-export function confirmDialog({ title, text = '', extra = '', buttons = [], cancelLabel = T.cancel, kind = 'alert' }) {
+export function confirmDialog({ title, text = '', extra = '', body = '', buttons = [], cancelLabel = T.cancel, kind = 'alert' }) {
   return new Promise((resolve) => {
     openDialog({
       kind,
@@ -129,6 +127,7 @@ export function confirmDialog({ title, text = '', extra = '', buttons = [], canc
         <h2 class="dlg-title" id="${ctl.titleId}">${title}</h2>
         ${text ? html`<p class="dlg-text">${text}</p>` : ''}
         ${extra ? html`<p class="dlg-text sub">${extra}</p>` : ''}
+        ${body}
         <div class="dlg-actions${buttons.length > 1 ? ' many' : ''}">
           <button type="button" class="btn tonal" data-action="dlg-close" data-result="cancel" data-focus-key="cancel">${cancelLabel}</button>
           ${buttons.map(

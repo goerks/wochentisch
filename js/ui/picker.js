@@ -2,7 +2,7 @@
 import { html } from '../html.js';
 import { CATEGORIES, cat } from '../categories.js';
 import { createDish, findDishByName, effectiveMeal, nextFreeCard, searchDishes, dishById } from '../store.js';
-import { T, q } from '../texts.js';
+import { isLongName, T, q } from '../texts.js';
 import { cleanName } from '../model.js';
 import { app, commit } from './state.js';
 import { openDialog } from './dialogs.js';
@@ -56,7 +56,7 @@ export function openDishPicker(opts) {
     const field = inField();
     const row = (d) => {
       const n = field.filter((x) => x === d.id).length;
-      return html`<button type="button" class="row${exact && exact.id === d.id ? ' exact' : ''}" data-cat="${d.cat}" data-action="pick" data-id="${d.id}" aria-label="${d.name}" aria-describedby="${'pd-' + ctl.id + d.id}" data-focus-key="${'pick-' + d.id}">
+      return html`<button type="button" class="row${exact && exact.id === d.id ? ' exact' : ''}" data-cat="${d.cat}" data-action="pick" data-repeat data-id="${d.id}" aria-label="${d.name}" aria-describedby="${'pd-' + ctl.id + d.id}" data-focus-key="${'pick-' + d.id}">
         <span class="sw" aria-hidden="true"></span><span class="nm">${d.name}</span>
         <span class="meta" id="${'pd-' + ctl.id + d.id}">${exact && exact.id === d.id ? html`<span class="badge info">${T.exists}</span>` : ''}${
           n ? html`<span class="in">${ic('i-check', 'xs')}${n > 1 ? T.badgeInN(n) : T.badgeIn}</span>` : ''
@@ -76,14 +76,15 @@ export function openDishPicker(opts) {
     let create = '';
     if (opts.allowCreate && name && !exact) {
       if (!creating) {
-        create = html`<div class="rows create-rows"><button type="button" class="row create" data-action="start-create" data-focus-key="start-create">${ic('i-plus')}<span class="nm">${T.createNew(name)}</span></button></div>`;
+        create = html`<div class="rows create-rows"><button type="button" class="row create" data-action="start-create" data-focus-key="start-create" ${isLongName(name) ? html`aria-describedby="${ctl.id + '-lh0'}"` : ''}>${ic('i-plus')}<span class="nm">${T.createNew(name)}</span></button>${isLongName(name) ? html`<p class="hint len-hint" id="${ctl.id + '-lh0'}">${T.longNameHint}</p>` : ''}</div>`;
       } else {
         const no = nextFreeCard(app.state);
         create = html`<div class="newbox" role="group" aria-labelledby="${ctl.id + '-nb'}">
           <h3 id="${ctl.id + '-nb'}">${T.createNew(name)}</h3>
           <p>${no === null ? T.noCardFree : T.createText(no)}</p>
+          ${isLongName(name) ? html`<p class="hint len-hint" id="${ctl.id + '-lh'}">${T.longNameHint}</p>` : ''}
           ${catRadios(ctl.id + '-cat', newCat)}
-          <button type="button" class="btn primary block" data-action="create" data-focus-key="create">${T.createAdd}</button>
+          <button type="button" class="btn primary block" data-action="create" data-focus-key="create" ${isLongName(name) ? html`aria-describedby="${ctl.id + '-lh'}"` : ''}>${T.createAdd}</button>
         </div>`;
       }
     }

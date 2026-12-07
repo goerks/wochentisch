@@ -3,8 +3,8 @@ import { html } from '../../html.js';
 import { isoDate, longDate } from '../../dates.js';
 import { MAX_IMPORT_BYTES, parseImport, sampleState, serializeExport, serializeText } from '../../model.js';
 import { currentPeriodStart, weekStartLabel, weekStartSpan, WEEKDAYS } from '../../planweek.js';
-import { resetAll } from '../../persist.js';
-import { validateSettings, updateSettings } from '../../store.js';
+import { backupBeforeImport, canBackup, markImportDone, resetAll } from '../../persist.js';
+import { mergeDishes, validateSettings, updateSettings } from '../../store.js';
 import { T } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { VERSION } from '../../version.js';
@@ -71,13 +71,46 @@ async function importData() {
   return confirmImport(r);
 }
 
-/** Bestätigung und Ersetzen (gemeinsam für Datei- und Text-Import, B-07). r: Ergebnis von parseImport. */
+/**
+ * Bestätigung und Übernahme (gemeinsam für Datei und Text): vollständige Daten ersetzen (US-43, US-30),
+ * «Nur Gerichte» gleicht die Gerichteliste ab (US-44, US-30 AK6). Vorher interne Sicherung, danach «Rückgängig».
+ */
 async function confirmImport(r) {
   const m = mu();
+  const merge = r.scope === 'dishes';
+  const backupOk = canBackup(platform.storage, app.state);
+  const warn = backupOk ? '' : ' ' + T.backupFailed;
+  if (merge) {
+    const preview = mergeDishes(structuredClone(app.state), r.state.dishes);
+    const cleaned = r.cleaned + preview.cleaned;
+    if (!preview.added && !preview.changed) {
+      await confirmDialog({ title: T.mergeTitle, text: T.mergeNothing(preview.unchanged), buttons: [], cancelLabel: T.done });
+      return;
+    }
+    const conflictText = (c) => (c.kind === 'displaced' ? T.conflictDisplaced(c) : c.kind === 'renumber' ? T.conflictRenumber(c) : T.conflictReserved(c));
+    const res = await confirmDialog({
+      title: T.mergeTitle,
+      text: T.mergeSummary(preview),
+      extra: T.mergeKeeps + (cleaned ? ' ' + T.mergeCleaned(cleaned) : '') + warn,
+      body: preview.conflicts.length
+        ? html`<h3 class="dlg-sub">${T.conflicts}</h3><ul class="conflicts" aria-label="${T.conflicts}">${preview.conflicts.map((c) => html`<li>${conflictText(c)}</li>`)}</ul>`
+        : '',
+      buttons: [{ key: 'merge', label: T.doMerge, kind: 'primary' }],
+    });
+    if (res !== 'merge') return;
+    backupBeforeImport(platform.storage, app.state);
+    app.readOnly = false;
+    commit((s) => {
+      mergeDishes(s, r.state.dishes);
+    }, { undoLabel: T.merged(preview), isImport: true, undoMs: 10000 });
+    markImportDone(platform.storage);
+    m.msg = null;
+    return; // US-44 AK7: im Bereich bleiben, Woche nicht wechseln
+  }
   const res = await confirmDialog({
     title: T.importTitle,
     text: T.importSummary(r.summary.dishes, r.summary.weeks, r.summary.templates),
-    extra: T.importTip,
+    extra: T.importTip + warn,
     buttons: [
       {
         key: 'backup',
@@ -96,8 +129,10 @@ async function confirmImport(r) {
     ],
   });
   if (res !== 'import') return;
-  app.readOnly = false; // R-14: Import ersetzt die Daten und hebt die Sperre auf
-  replaceState(r.state, { toastText: r.cleaned ? T.importedCleaned(r.cleaned) : T.imported });
+  backupBeforeImport(platform.storage, app.state);
+  app.readOnly = false; // R-14: Import hebt die Sperre auf
+  replaceState(r.state, { undoLabel: r.cleaned ? T.importedCleaned(r.cleaned) : T.imported, isImport: true, undoMs: 10000 });
+  markImportDone(platform.storage);
   onWeekStartChanged();
   app.ui.print = null;
   m.msg = null;
@@ -172,7 +207,7 @@ function openPasteText() {
         let err = '';
         let r = null;
         if (!text.trim()) err = T.pasteEmpty;
-        else if (text.length > MAX_IMPORT_BYTES) err = T.importTooBig;
+        else if (text.length > MAX_IMPORT_BYTES) err = T.textTooBig; // T-18
         else {
           r = parseImport(text.trim());
           if (!r.ok) err = r.code === 'newer' ? T.importNewer : T.pasteUnreadable;

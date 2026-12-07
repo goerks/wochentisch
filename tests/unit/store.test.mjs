@@ -262,3 +262,46 @@ test('R-06 Schreibstellen editMeal/setMeal: Indizes der Anzeige, copy on write �
   St.setMeal(s, '2026-12-09', 'A', [a]);
   assert.deepEqual(s.meals['2026-12-09'], { A: [a] });
 });
+
+test('US-44 mergeDishes: Beispiel F14 Schritt 9/10 (Abgleich nur über den Namen, Text gewinnt)', () => {
+  const s = sampleState();
+  St.createDish(s, { name: 'Hörnli mit Ghackets', cat: 'haupt' });
+  St.reserveBlanks(s, 4);
+  St.addToMeal(s, '2026-12-07', 'M', id(s, 'Lasagne'));
+  St.addToMeal(s, '2026-12-07', 'M', id(s, 'Pizza'));
+  St.addToMeal(s, '2026-12-09', 'A', id(s, 'Hörnli mit Ghackets'));
+  St.updateSettings(s, { weekStart: { day: 4, meal: 'A' }, lunch: '11:45' });
+  const keep = JSON.stringify({ meals: s.meals, templates: s.templates, settings: s.settings });
+  const a = sampleState();
+  St.createDish(a, { name: 'Kürbis «Spezial» & Co.', cat: 'spezial' });
+  const tn = a.dishes.map((d) => ({ name: d.name, cat: d.cat, card: d.card }));
+  tn.find((d) => d.name === 'Pizza').name = 'Pizza Margherita';
+  tn.find((d) => d.name === 'Reis').cat = 'haupt';
+  tn.find((d) => d.name === 'Lasagne').card = 40;
+  tn.push({ name: 'Hirsotto', cat: 'beilage', card: 12 });
+  const r = St.mergeDishes(s, tn);
+  assert.deepEqual([r.added, r.changed, r.unchanged], [3, 4, 33]);
+  assert.deepEqual(r.conflicts.map((c) => c.kind), ['displaced', 'displaced', 'renumber', 'reserved']);
+  const by = (n) => s.dishes.find((d) => d.name === n);
+  assert.deepEqual([by('Pizza Margherita').card, by('Pizza').card, by('Hörnli mit Ghackets').card, by('Lasagne').card, by('Hirsotto').card, by('Kürbis «Spezial» & Co.').card], [3, 41, 42, 40, 12, 36]);
+  assert.equal(by('Reis').cat, 'haupt');
+  assert.equal(s.dishes.length, 40);
+  assert.deepEqual(s.blanks, [37, 38, 39]);
+  assert.equal(JSON.stringify({ meals: s.meals, templates: s.templates, settings: s.settings }), keep, 'Planung, Vorlagen, Einstellungen byte-gleich');
+  checkInvariants(s);
+  // zweiter Abgleich mit demselben Ergebnis: nichts zu tun
+  const again = St.mergeDishes(structuredClone(s), s.dishes.map((d) => ({ name: d.name, cat: d.cat, card: d.card })));
+  assert.deepEqual([again.added, again.changed, again.unchanged], [0, 0, 40]);
+});
+
+test('US-44 mergeDishes: doppelte Namen/Nummern im Text bereinigt, Gerichte ohne id und ohne Nr.', () => {
+  const s = sampleState();
+  const r = St.mergeDishes(s, [{ name: 'Neu A', cat: 'haupt', card: null }, { name: 'neu a', cat: 'beilage', card: 50 }, { name: 'Neu B', cat: 'xyz', card: 60 }, { name: 'Neu C', cat: 'haupt', card: 60 }]);
+  assert.equal(r.cleaned, 2);
+  assert.equal(r.added, 3);
+  assert.equal(s.dishes.find((d) => d.name === 'Neu A').card, 36);
+  assert.equal(s.dishes.find((d) => d.name === 'Neu B').cat, 'haupt');
+  assert.equal(s.dishes.find((d) => d.name === 'Neu B').card, 60);
+  assert.notEqual(s.dishes.find((d) => d.name === 'Neu C').card, 60);
+  checkInvariants(s);
+});

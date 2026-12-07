@@ -95,6 +95,63 @@ export function persistAfterLoad(storage, loaded) {
   return saveState(storage, loaded.state).ok;
 }
 
+export const IMPORT_BACKUP_KEY = `${PREFIX}backup-vor-import`;
+
+/** US-43 AK6: Passt eine interne Sicherung dieses Zustands noch in den Speicher? (ändert nichts) */
+export function canBackup(storage, state) {
+  const probe = `${PREFIX}probe-sicherung`;
+  try {
+    storage.setItem(probe, JSON.stringify({ before: state, after: '' }));
+    storage.removeItem(probe);
+    return true;
+  } catch {
+    try {
+      storage.removeItem(probe);
+    } catch {
+      /* ignorieren */
+    }
+    return false;
+  }
+}
+
+/**
+ * US-43 AK4: interne Sicherung vor einem Import (höchstens eine, der nächste Import überschreibt sie).
+ * Gespeichert werden der Zustand davor und der gespeicherte Text danach; so ist «Import rückgängig» nach einem
+ * Neuladen genau so lange möglich, wie die Daten seit dem Import unverändert sind. → true, wenn gesichert
+ */
+export function backupBeforeImport(storage, state) {
+  try {
+    storage.setItem(IMPORT_BACKUP_KEY, JSON.stringify({ before: state, after: null }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Nach dem Import: gespeicherten Stand vermerken. */
+export function markImportDone(storage) {
+  try {
+    const b = JSON.parse(storage.getItem(IMPORT_BACKUP_KEY));
+    if (!b || !b.before) return false;
+    b.after = storage.getItem(KEYS.data);
+    storage.setItem(IMPORT_BACKUP_KEY, JSON.stringify(b));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Beim Start: Zustand vor dem Import, wenn die Daten seit dem Import unverändert sind; sonst null. */
+export function importUndoState(storage) {
+  try {
+    const b = JSON.parse(storage.getItem(IMPORT_BACKUP_KEY));
+    if (!b || !b.before || typeof b.after !== 'string') return null;
+    return b.after === storage.getItem(KEYS.data) ? b.before : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Löscht alle Schlüssel mit Präfix «wochentisch:». */
 export function resetAll(storage) {
   const keys = typeof storage.keys === 'function' ? storage.keys() : Object.values(KEYS);

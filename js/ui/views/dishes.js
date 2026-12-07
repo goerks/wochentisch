@@ -2,14 +2,12 @@
 import { html } from '../../html.js';
 import { cat } from '../../categories.js';
 import { createDish, deleteDish, dishById, nextFreeCard, releaseBlank, renameDish, searchDishes, setDishCategory, usage } from '../../store.js';
-import { T, q } from '../../texts.js';
+import { isLongName, T, q } from '../../texts.js';
 import { app, commit, requestRender } from '../state.js';
 import { confirmDialog, openDialog } from '../dialogs.js';
 import { catRadios, filterPills, groupedList } from '../picker.js';
 import { glyph, ic } from '../icons.js';
 
-/** Ab dieser Länge passt ein Name nicht mehr sicher aufs Kärtchen (NFR-23: 30 Zeichen garantiert; T-08). */
-const LONG_NAME = 30;
 
 export const title = () => T.dishesTitle;
 
@@ -92,7 +90,7 @@ export function openDishForm(id, { name = '', onCreated } = {}) {
     data: { name: d ? d.name : name, cat: d ? d.cat : 'haupt', error: '', dup: null },
     render: (ctl) => {
       const no = d ? d.card : nextFreeCard(app.state);
-      const len = Array.from(ctl.data.name).length;
+      const describedBy = [ctl.data.error ? ctl.id + '-e' : '', isLongName(ctl.data.name) ? ctl.id + '-lh' : ''].filter(Boolean).join(' ');
       return html`
       <form class="form" data-input="form" novalidate>
         <div class="sheet-h">
@@ -102,8 +100,8 @@ export function openDishForm(id, { name = '', onCreated } = {}) {
         </div>
         <div class="form-body">
           <label class="lbl" for="${ctl.id + '-n'}">${T.name}</label>
-          <input class="input${ctl.data.error ? ' invalid' : ''}" id="${ctl.id + '-n'}" type="text" maxlength="80" autocomplete="off" data-input="name" value="${ctl.data.name}" ${ctl.data.error ? html`aria-invalid="true" aria-describedby="${ctl.id + '-e'}"` : ''}>
-          <p class="hint len-hint" id="${ctl.id + '-lh'}" ${len > LONG_NAME ? '' : html`hidden`}>${T.longNameHint}</p>
+          <input class="input${ctl.data.error ? ' invalid' : ''}" id="${ctl.id + '-n'}" type="text" maxlength="80" autocomplete="off" data-input="name" value="${ctl.data.name}" ${ctl.data.error ? html`aria-invalid="true"` : ''} ${describedBy ? html`aria-describedby="${describedBy}"` : ''}>
+          <p class="hint len-hint" id="${ctl.id + '-lh'}" aria-live="polite">${isLongName(ctl.data.name) ? T.longNameHint : ''}</p>
           ${
             ctl.data.error
               ? html`<div class="field-err" id="${ctl.id + '-e'}">${ic('i-warn', 's')}<span>${ctl.data.error}</span>${
@@ -123,8 +121,14 @@ export function openDishForm(id, { name = '', onCreated } = {}) {
     inputs: {
       name: (el, ev, ctl) => {
         ctl.data.name = el.value;
-        const h = ctl.el.querySelector('.len-hint'); // T-08: Hinweis sofort beim Tippen
-        if (h) h.hidden = Array.from(el.value.trim()).length <= LONG_NAME;
+        // T-08/T-17: Hinweis sofort beim Tippen, angekündigt (aria-live) und mit dem Feld verknüpft
+        const h = ctl.el.querySelector('.len-hint');
+        const long = isLongName(el.value);
+        if (h && (h.textContent !== '') !== long) h.textContent = long ? T.longNameHint : '';
+        const ids = (el.getAttribute('aria-describedby') || '').split(' ').filter((x) => x && x !== h?.id);
+        if (long && h) ids.push(h.id);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
       },
       cat: (el, ev, ctl) => {
         ctl.data.cat = el.value;
