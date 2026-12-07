@@ -184,6 +184,7 @@ export const T = {
   apply: 'Übernehmen',
   photoPrivacy: 'Das Foto bleibt auf diesem Gerät und wird nicht gespeichert.',
   toPrint: 'Noch kein Raster? Zum Drucken',
+  guideLink: 'Anleitung: Drucken und Scannen',
   phases: { prepare: 'Bild wird vorbereitet', detect: 'Marker werden gesucht', analyze: 'Plan wird ausgewertet' },
   progress: 'Fortschritt der Erkennung',
   aborted: 'Abgebrochen – nichts geändert.',
@@ -340,11 +341,58 @@ export const T = {
   resetDone: 'Alle Daten gelöscht',
   installApp: 'Zum Home-Bildschirm',
   installTitle: 'Zum Home-Bildschirm',
-  installSteps: (where) => [`${where} in Safari auf Teilen tippen.`, '«Zum Home-Bildschirm» wählen.', '«Hinzufügen» tippen.'],
+  installSteps: (where) => [`${where === 'oben' ? 'Oben' : 'Unten'} in Safari auf Teilen tippen.`, '«Zum Home-Bildschirm» wählen.', '«Hinzufügen» tippen.'],
   privacy: 'Datenschutz',
   about: 'Über Wochentisch & Lizenzen',
   version: (v, b) => `Version ${v}${b && b !== 'dev' ? ` (${b})` : ''}`,
   templatesRow: 'Vorlagen',
+
+  // Kärtchen-Exemplare
+  copiesQuick: 'Anzahl schnell setzen',
+  copiesPerDish: 'Exemplare pro Gericht',
+  allTo: (n) => `Alle auf ${n}`,
+  fromWeek: 'Anzahl aus Woche übernehmen',
+  fromTemplate: 'Anzahl aus Vorlage übernehmen',
+  fewerOf: (n) => `Weniger ${n}`,
+  moreOf: (n) => `Mehr ${n}`,
+  guideShort: 'Anleitung',
+
+  // Wochenbeginn
+  weekStart: 'Wochenbeginn',
+  weekStartMeal: 'Wochenbeginn Mahlzeit',
+  weekStartHint: (l) => `Die Planwoche beginnt ${l} und umfasst 14 Mahlzeiten. Bereits geplante Mahlzeiten bleiben an ihrem Datum.`,
+  weekStartSaved: (l) => `Wochenbeginn: ${l}`,
+  where: { top: 'oben', bottom: 'unten' },
+
+  // Datenschutz und Über
+  privacyP1: 'Deine Daten bleiben nur auf diesem Gerät. Wochentisch speichert Gerichte, Wochen, Vorlagen und Einstellungen im Speicher des Browsers (localStorage).',
+  privacyP2: 'Fotos werden nicht gespeichert und nicht übertragen. Sie werden nur kurz im Speicher ausgewertet und danach verworfen.',
+  privacyP3: 'Es gibt kein Tracking, keine Werbung, keine Konten und keine Verbindung zu einem Server.',
+  privacyP4: 'Löschen: über «Mehr» → «Alle Daten löschen» oder indem du die Web-App vom Home-Bildschirm entfernst.',
+  privacyP5: 'iOS kann Website-Daten löschen, wenn die App länger nicht benutzt wird. Exportiere deshalb regelmässig («Mehr» → «Daten exportieren»).',
+  privacyP6a: 'Quellcode und Lizenz:',
+  privacyP6b: 'Marker-Erkennung:',
+  sourceCode: 'Quellcode',
+  licenseMit: 'Lizenz (MIT)',
+  licenses: 'Lizenzen',
+  aboutPurpose: 'Wochenplan für Mittag- und Abendessen – direkt in der App oder mit Kärtchen auf Papier, die per Foto übernommen werden.',
+  aboutLicense: 'Wochentisch steht unter der MIT-Lizenz.',
+  aboutAruco: 'Marker-Erkennung mit js-aruco2 (MIT, Copyright Damiano Falcioni und Juan Mellado; enthält Teile von ArUco und OpenCV unter BSD-Lizenz).',
+  aboutNumbersTitle: 'Kärtchen-Nummern',
+  aboutNumbers: 'Nummern gelöschter Gerichte werden erst wieder vergeben, wenn alle anderen Nummern belegt sind – so wird ein altes Kärtchen nicht plötzlich als anderes Gericht erkannt.',
+
+  // Anleitung Drucken und Scannen
+  guideTitle: 'Anleitung: Drucken und Scannen',
+  guideIntro: 'So klappt es mit Raster, Kärtchen und Foto.',
+  guideDismiss: 'Anleitung ausblenden',
+  guide: [
+    { title: 'Papier', items: ['Normales weisses Papier A4, 80–160 g/m². Für Kärtchen, die oft gebraucht werden, eignet sich dickeres Papier (120–160 g/m²).', 'Farbe ist schön, Schwarzweiss funktioniert für die Erkennung genauso.'] },
+    { title: 'Drucken', items: ['Im Druckdialog «Tatsächliche Grösse» bzw. 100 % wählen, nicht «An Seite anpassen».', 'Danach die 100-mm-Linie mit einem Lineal prüfen.', 'Raster und Kärtchen getrennt drucken (Raster quer, Kärtchen hoch).'] },
+    { title: 'Laminieren', items: ['Nur matte Folie verwenden. Glänzende Folie spiegelt und stört die Erkennung.', 'Ohne Laminieren geht es auch; Kärtchen dann trocken aufbewahren.'] },
+    { title: 'Ausschneiden', items: ['Entlang der gestrichelten Linien schneiden.', 'Den schwarzen Code und seinen weissen Rand nicht anschneiden.'] },
+    { title: 'Legen', items: ['Kärtchen mit dem Code nach oben ins Feld legen, höchstens 4 pro Feld, oben beginnen.', 'Die vier Ecken-Codes des Rasters frei lassen.', 'Gleiche Kärtchen dürfen mehrfach vorkommen; jedes wird erkannt.'] },
+    { title: 'Fotografieren', items: ['Raster flach hinlegen, gut und gleichmässig beleuchtet, ohne Spiegelungen.', 'Von oben fotografieren; das ganze Blatt mit allen vier Ecken muss im Bild sein.', 'Etwas schräg ist kein Problem. Danach das Ergebnis prüfen und übernehmen.'] },
+  ],
 
   // Erststart, System
   welcomeTitle: 'Willkommen bei Wochentisch',

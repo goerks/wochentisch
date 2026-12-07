@@ -194,15 +194,23 @@ export function getMeal(s, date, meal) {
   return s.meals[date]?.[meal] ?? EMPTY_LIST;
 }
 
+/**
+ * Angezeigter Inhalt einer Mahlzeit. Heute = gespeicherte Liste. Vorbereitet für spätere Ebenen
+ * (feste Menüs, Standardwochen im Zyklus, Überschreibungen pro Feld): Ansichten lesen nur hierüber.
+ */
+export function effectiveMeal(s, date, meal) {
+  return getMeal(s, date, meal);
+}
+
 const ws = (s) => s.settings.weekStart;
 
 /** Inhalte der Planwoche als 14 Listen (Positionen 0–13), Kopien. */
 export function getPeriodItems(s, start) {
-  return periodMeals(start, ws(s)).map((m) => [...getMeal(s, m.date, m.meal)]);
+  return periodMeals(start, ws(s)).map((m) => [...effectiveMeal(s, m.date, m.meal)]);
 }
 
 export function isPeriodEmpty(s, start) {
-  return periodMeals(start, ws(s)).every((m) => getMeal(s, m.date, m.meal).length === 0);
+  return periodMeals(start, ws(s)).every((m) => effectiveMeal(s, m.date, m.meal).length === 0);
 }
 
 export function filledCount(lists) {

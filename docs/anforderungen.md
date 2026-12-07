@@ -127,21 +127,65 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 - AK3: Nach dem Kopieren bietet die App «Zur Woche wechseln» an.
 - AK4: Kopiert wird positionsweise: Position p der Quell-Planwoche → Position p der Ziel-Planwoche (Datum + 7 Tage × Wochenabstand, gleiche Mahlzeit). Ziele werden als Planwochen mit Bezeichnung nach US-37 angeboten; «Ersetzen» leert nur die 14 Mahlzeiten der Ziel-Planwoche. (ergänzt: Wochenbeginn)
 
+### 4.1.1 Wochenbeginn (ergänzt: Wochenbeginn)
+
+Hintergrund (Auftraggeber): Bei manchen Familien beginnt die Planungs- und Einkaufswoche nicht am Montag, z. B. am Freitag Abend: Der Freitag Mittag gehört noch zur alten Woche, der Freitag Abend schon zur neuen. Festgelegt (Projektleitung): Mahlzeiten werden pro Kalenderdatum gespeichert; eine Planwoche ist das Fenster von 14 aufeinanderfolgenden Mahlzeiten ab dem Wochenbeginn; Vorlagen speichern Positionen 0–13; eine Änderung des Wochenbeginns verschiebt keine gespeicherten Mahlzeiten, nur das Fenster.
+
+**US-36 Wochenbeginn einstellen** – Als Elternteil möchte ich festlegen, mit welchem Wochentag und welcher Mahlzeit meine Planwoche beginnt, damit Plan, Einkauf und Kalender zu unserem Rhythmus passen.
+- AK1: Die Einstellung liegt im Bereich «Mehr» (Abschnitt Planung) unter «Wochenbeginn»; Auswahl Wochentag (Montag … Sonntag) × Mahlzeit (Mittag / Abend), also 14 Möglichkeiten. Vorgabe: Montag Mittag.
+- AK2: Eine Vorschau zeigt die Spanne der Planwoche als Kurzform erste – letzte Mahlzeit: «Deine Woche: Fr Abend – Fr Mittag»; bei Vorgabe «Deine Woche: Mo Mittag – So Abend»; bei Mo Abend «Deine Woche: Mo Abend – Mo Mittag». Die Vorschau aktualisiert sich sofort bei jeder Auswahl und wird für VoiceOver angekündigt (`aria-live`).
+- AK3: Gespeichert wird sofort bei Auswahl (wie die Kalender-Einstellungen, US-28); Bestätigung «Gespeichert».
+- AK4: Bei einer Änderung erscheint der Hinweis «Wochenbeginn geändert. Alle geplanten Mahlzeiten bleiben an ihrem Datum – nur die Einteilung der Wochen ändert sich. Drucke ein neues Wochenraster, das alte passt zum bisherigen Wochenbeginn.» Es geht nichts verloren: Die gespeicherten Mahlzeiten (Datum, Mittag/Abend, Gerichte, Reihenfolge) sind vor und nach der Änderung identisch; Vorlagen bleiben unverändert (Positionen 0–13).
+- AK5: Nach der Änderung zeigt der Bereich «Woche» die aktuelle Planwoche nach neuem Wochenbeginn (US-37 AK3).
+- AK6: Der Wochenbeginn ist Teil der Einstellungen im Datenexport/-import (US-29, US-30) und wird bei «Alle Daten löschen» auf Montag Mittag zurückgesetzt. Ältere Exportdateien ohne Wochenbeginn ergeben Montag Mittag.
+
+**US-37 Planwoche anzeigen und navigieren** – Als Elternteil möchte ich die Woche gemäss meinem Wochenbeginn sehen und wechseln, damit ich immer genau die Mahlzeiten meiner Planungswoche vor mir habe.
+- AK1: Wochenbezeichnung «KW n · <erstes Datum>–<letztes Datum> <Jahr>» mit erstem und letztem Kalenderdatum des Fensters, Monat nur wo nötig, Jahr am Ende (Format wie US-01 AK2): Wochenbeginn Fr Abend, Fenster ab 4.12.2026 → «KW 50 · 4.–11. Dez. 2026»; ab 11.12.2026 → «KW 51 · 11.–18. Dez. 2026»; ab 27.11.2026 → «KW 49 · 27. Nov.–4. Dez. 2026». Die KW ist die ISO-Kalenderwoche der Mahlzeit an Position 7 (8. Mahlzeit; liegt immer in der KW mit den meisten Mahlzeiten des Fensters, bei Gleichstand 7/7 in der späteren). Bei Montag Mittag ergibt das die bisherige Bezeichnung.
+- AK2: Jahreswechsel: Wochenbeginn Fr Abend, Fenster Fr 25.12.2026 Abend – Fr 1.1.2027 Mittag → «KW 53 · 25. Dez.–1. Jan. 2027»; nächstes Fenster → «KW 1 · 1.–8. Jan. 2027». Das Jahr in Dateinamen (iCal) ist das ISO-Jahr dieser KW.
+- AK3: Aktuelle Planwoche = das Fenster, das die aktuelle Mahlzeit enthält. Aktuelle Mahlzeit: heutiges Datum, vor 14:00 Uhr Mittag, ab 14:00 Uhr Abend (lokale Zeit). Beispiel Wochenbeginn Fr Abend: Fr 11.12.2026 10:00 → «KW 50 · 4.–11. Dez. 2026»; Fr 11.12.2026 14:00 → «KW 51 · 11.–18. Dez. 2026». Bei Wochenbeginn mit Mittag (z. B. Vorgabe) ist die Uhrzeit ohne Einfluss (Umbruch um Mitternacht, bisheriges Verhalten). (Regel 14:00 siehe O-13.)
+- AK4: «Heute»-Markierung: Alle Felder der angezeigten Planwoche, deren Datum heute ist, sind hervorgehoben; ist heute der Umbruchtag, ist in jeder der beiden Planwochen nur das eine Feld mit heutigem Datum markiert (z. B. Fr 11. Dez. Mittag in KW 50, Fr 11. Dez. Abend in KW 51).
+- AK5: Jedes Feld zeigt sein Datum; Kalendertage, die nur mit einer Mahlzeit im Fenster liegen (erster und letzter Tag bei Beginn Abend), sind als solche erkennbar, ohne dass die fehlende Mahlzeit wie ein leeres Feld der Woche wirkt (Gestaltung: DA-01).
+- AK6: Navigation, «Heute» und Neuladen verhalten sich wie US-02, bezogen auf Planwochen.
+
+**US-38 Wochenfunktionen arbeiten mit der Planwoche** – Als Elternteil möchte ich, dass Vorlagen, Kopieren, Kalender und Druck genau meine Planwoche verwenden.
+- AK1: Vorlage speichern (US-09) speichert die 14 Mahlzeiten der angezeigten Planwoche als Positionen 0–13; Vorschlag «Vorlage KW n» mit KW nach US-37 AK1.
+- AK2: Vorlage anwenden (US-10) legt Position p auf Position p der angezeigten Planwoche, unabhängig vom Wochenbeginn beim Speichern. Folge (bewusst): Eine unter Montag Mittag gespeicherte Vorlage beginnt bei Wochenbeginn Fr Abend am Freitag Abend; die mitgelieferte «Beispielwoche» ebenfalls. Die Vorschau einer Vorlage (US-11 AK1) beschriftet die 14 Felder mit Wochentag + Mahlzeit gemäss aktuellem Wochenbeginn (ohne Datum).
+- AK3: Woche leeren (US-07) und Woche kopieren (US-08 AK4) betreffen genau die 14 Mahlzeiten der Planwoche(n); Mahlzeiten ausserhalb, auch am selben Kalendertag, bleiben unverändert.
+- AK4: iCal (US-27) exportiert genau die belegten der 14 Mahlzeiten des Fensters, keine weiteren Mahlzeiten derselben Kalendertage; Dateiname mit KW und ISO-Jahr nach US-37 AK1/AK2; UID weiterhin pro Datum + Mahlzeit (`<JJJJMMTT>-<M|A>@wochentisch`), damit ein erneuter Export nach Änderung des Wochenbeginns dieselben Termine ersetzt statt verdoppelt.
+- AK5: Wochenübersicht-Druck (US-19): Titel = Wochenbezeichnung nach US-37 AK1, enthält genau die 14 Mahlzeiten des Fensters, jedes Feld eindeutig einem Datum zugeordnet (DA-01); Wochenwähler der Druckseite nach Planwochen.
+- AK6: Gericht-Verwendungszählung (US-15) zählt weiterhin Mahlzeiten (Felder) und Vorlagen, unabhängig vom Wochenbeginn.
+
+**US-39 Foto-Import mit Wochenbeginn** – Als Elternteil möchte ich, dass ein fotografiertes Raster auf die richtigen Daten übernommen wird, auch wenn meine Woche nicht am Montag beginnt.
+- AK1: Das leere Wochenraster (US-16) wird für den eingestellten Wochenbeginn gedruckt: 14 Felder mit Wochentag + Mahlzeit in Positionsreihenfolge, ohne Datum (wiederverwendbar), und dem Text «Wochenbeginn: <Wochentag> <Mahlzeit>» (z. B. «Wochenbeginn: Freitag Abend»). Zusätzlich trägt das Raster den Wochenbeginn maschinenlesbar (Kodierung: Architektur, O-11), ohne die Eckmarker 240–243 und die Druckgeometrie der Felder für Kärtchen einzuschränken.
+- AK2: Zuordnung beim Import: Feld des Rasters → Position 0–13 → Datum + Mahlzeit der gewählten Ziel-Planwoche. Die Ziel-Planwoche wird wie bisher gewählt (US-25 AK1; Vorgabe angezeigte Woche) und in der Prüfansicht mit Spanne angezeigt: «KW 50 · Fr 4. Dez. Abend – Fr 11. Dez. Mittag».
+- AK3: Die Prüfansicht (US-23 AK2) beschriftet jedes Feld der erkannten Woche mit Wochentag, Datum und Mahlzeit der Ziel-Planwoche («Freitag 4. Dez. Abend»); ein Wechsel der Ziel-Planwoche aktualisiert die Beschriftung sofort.
+- AK4: Wurde das Raster für einen anderen Wochenbeginn gedruckt als eingestellt (maschinenlesbar erkannt), übernimmt die App die Zuordnung des gedruckten Rasters und fragt nach der Planwoche: Hinweis «Dieses Raster wurde für den Wochenbeginn Montag Mittag gedruckt (eingestellt: Freitag Abend).»; die Ziel-Auswahl bietet dann Wochen nach dem gedruckten Wochenbeginn an (z. B. «Mo 7. Dez. Mittag – So 13. Dez. Abend»), Vorgabe ist diejenige, die die meisten Mahlzeiten mit der angezeigten Planwoche teilt (bei Gleichstand die spätere). «Ersetzen» leert genau diese 14 Mahlzeiten. Nach «Übernehmen» zeigt die App die Planwoche (nach eingestelltem Wochenbeginn), die die erste übernommene Mahlzeit enthält.
+- AK5: Ein Raster ohne maschinenlesbaren Wochenbeginn (gedruckt vor dieser Änderung) gilt als «Montag Mittag»; ist ein anderer Wochenbeginn eingestellt, gilt AK4.
+- AK6: «Ersetzen» (US-25 AK2) leert nur die 14 Mahlzeiten der Ziel-Planwoche; Mahlzeiten ausserhalb, auch am selben Kalendertag, bleiben unverändert.
+
+**DA-01 Anforderung an das Design (offen, Entscheid Designer):** Wie die 14 Mahlzeiten einer Planwoche mit Beginn mitten am Tag dargestellt werden – im Wochenraster 7 × 2 (iPad quer), in der Liste (iPhone, iPad hoch), auf dem gedruckten Wochenraster (A4 quer, mit Kärtchen-Feldern 71 mm hoch gemäss `js/layout.js`), in der Wochenübersicht zum Aufhängen und in der Prüfansicht des Foto-Imports –, entscheidet das Design. Verbindlich ist nur:
+- jedes Feld zeigt eindeutig, zu welchem Datum (am Bildschirm und in der Wochenübersicht) bzw. zu welchem Wochentag und welcher Mahlzeit (leeres Raster) es gehört; insbesondere dürfen die beiden Felder mit gleichem Wochentag (z. B. Freitag Abend am Anfang, Freitag Mittag am Ende) nicht verwechselbar sein;
+- die zeitliche Reihenfolge (Position 0–13) ist erkennbar, Anfang und Ende der Planwoche sind markiert;
+- bei Vorgabe Montag Mittag bleibt die bisherige Darstellung (Mo–So × Mittag/Abend) erhalten;
+- US-01 AK5 (iPad quer ohne Scrollen, iPhone ohne horizontales Scrollen), NFR-15/16 und die Feldgeometrie für die Erkennung (NFR-09) gelten weiter; ein für einen Wochenbeginn gedrucktes Raster muss auch Kindern (P3) zeigen, wohin welches Kärtchen gehört.
+
 ### 4.2 Vorlagen
 
 **US-09 Vorlage speichern** – Als Elternteil möchte ich die angezeigte Woche als Vorlage speichern.
 - AK1: «Als Vorlage speichern» verlangt einen Namen (1–60 Zeichen), Vorschlag «Vorlage KW n».
 - AK2: Existiert der Name bereits, fragt die App «Vorlage überschreiben?».
 - AK3: Bei leerer Woche ist die Aktion deaktiviert.
+- AK4: Gespeichert werden Positionen 0–13 der Planwoche (US-38 AK1). (ergänzt: Wochenbeginn)
 
 **US-10 Vorlage anwenden** – Als Elternteil möchte ich eine Vorlage auf die angezeigte Woche anwenden.
 - AK1: «Vorlage anwenden» listet alle Vorlagen mit Namen und Anzahl belegter Felder.
 - AK2: Ist die Woche nicht leer, Wahl «Ersetzen» / «Ergänzen»; sonst direkt anwenden.
 - AK3: Meldung «Vorlage „<Name>“ angewendet» mit «Rückgängig».
 - AK4: Gerichte, die seit dem Speichern gelöscht wurden, werden übersprungen (keine Fehlermeldung, keine Lücken).
+- AK5: Positionsweise Anwendung gemäss US-38 AK2; «Ersetzen» leert nur die 14 Mahlzeiten der Planwoche. (ergänzt: Wochenbeginn)
 
 **US-11 Vorlagen verwalten** – Als Elternteil möchte ich Vorlagen ansehen, umbenennen und löschen.
-- AK1: Liste aller Vorlagen; Antippen zeigt eine Vorschau der 14 Felder (nur lesen).
+- AK1: Liste aller Vorlagen; Antippen zeigt eine Vorschau der 14 Felder (nur lesen), beschriftet nach aktuellem Wochenbeginn (US-38 AK2). (geändert: Wochenbeginn)
 - AK2: Umbenennen mit denselben Regeln wie US-09.
 - AK3: Löschen mit Bestätigung «Vorlage „<Name>“ löschen?»; Wochen, auf die sie angewendet wurde, bleiben unverändert.
 - AK4: Beim ersten Start ist die Vorlage «Beispielwoche» vorhanden.
@@ -175,16 +219,17 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 
 **US-16 Wochenraster drucken** – Als Elternteil möchte ich das leere Wochenraster drucken.
 - AK1: A4 quer, ein Blatt, vier Eckmarker 240–243 (je 16 mm inkl. weissem Rand, Mittelpunkte gemäss `js/layout.js`).
-- AK2: 7 Spalten (Montag–Sonntag) × 2 Zeilen (Mittag, Abend), Feldhöhe 71 mm, Platz für 4 Kärtchen untereinander.
+- AK2: 14 Felder, Feldhöhe 71 mm, Platz für 4 Kärtchen untereinander; bei Wochenbeginn Montag Mittag 7 Spalten (Montag–Sonntag) × 2 Zeilen (Mittag, Abend). Bei anderem Wochenbeginn: Beschriftung und Anordnung nach US-39 AK1 und DA-01. (geändert: Wochenbeginn)
 - AK3: Legende der Kategoriefarben und Hinweis «Kärtchen ins Feld legen · Foto in der App importieren».
+- AK4: Text «Wochenbeginn: <Wochentag> <Mahlzeit>» und maschinenlesbarer Wochenbeginn (US-39 AK1). (ergänzt: Wochenbeginn)
 
 **US-17 Kärtchen drucken** – Als Elternteil möchte ich Kärtchen-Bögen für ausgewählte oder alle Gerichte drucken.
-- AK1: Auswahl: «Alle Gerichte», «Gerichte der angezeigten Woche» oder eine manuelle Auswahl per Checkbox.
-- AK2: Kopienzahl pro Gericht 1–10 (Vorgabe 1), gilt für die ganze Auswahl.
+- AK1: Auswahl über die Anzahl Exemplare pro Gericht (US-41); ein Gericht mit Anzahl 0 wird nicht gedruckt. Die bisherigen Auswahlen sind als Komfortfunktionen abgedeckt: «Alle Gerichte» = «Alle auf 1», «Gerichte der angezeigten Woche» = «Anzahl aus Woche oder Vorlage übernehmen». (geändert: Mehrfachdruck)
+- AK2: entfällt, ersetzt durch US-41 (Anzahl pro Gericht statt einer Kopienzahl für die ganze Auswahl). (geändert: Mehrfachdruck)
 - AK3: A4 hoch, 6 Spalten × 18 Zeilen = 108 Kärtchen pro Bogen, weitere Bögen automatisch, Seitenzahl im Kopf.
 - AK4: Jedes Kärtchen 29 × 14 mm: Farbstreifen der Kategorie (1,6 mm), Marker 10 mm, Name (bei Überlänge verkleinert oder umbrochen, nie abgeschnitten über 2 Zeilen hinaus), «Nr. X», gestrichelte Schnittlinien.
 - AK5: Gerichte «ohne Nr.» sind nicht wählbar (mit Hinweis).
-- AK6: Anzeige vor dem Druck: «n Kärtchen auf m Bögen».
+- AK6: Anzeige vor dem Druck: «n Kärtchen auf m Bögen» (live, US-41 AK5).
 
 **US-18 Leere Kärtchen drucken** – Als Kind/Elternteil möchte ich leere Kärtchen zum Selbstbeschriften.
 - AK1: Anzahl 1–108 wählbar (Vorgabe 6).
@@ -194,8 +239,37 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK5: Kann mit US-17 auf denselben Bögen kombiniert werden.
 
 **US-19 Wochenübersicht drucken** – Als Familie möchten wir die geplante Woche zum Aufhängen drucken.
-- AK1: A4 quer, Titel = Wochenbezeichnung, Tabelle 7 Tage × 2 Mahlzeiten mit Namen und Kategoriefarbe, ohne Marker.
+- AK1: A4 quer, Titel = Wochenbezeichnung (US-37 AK1), Tabelle der 14 Mahlzeiten der Planwoche (bei Montag Mittag 7 Tage × 2 Mahlzeiten) mit Namen und Kategoriefarbe, jedes Feld mit Datum (DA-01), ohne Marker. (geändert: Wochenbeginn)
 - AK2: Bis 4 Gerichte pro Feld ohne Kürzung lesbar (Schrift ≥ 9 pt); mehr Gerichte verkleinern die Schrift bis min. 7 pt, das Blatt bleibt einseitig.
+
+**US-40 Anleitung Drucken und Scannen** (ergänzt: Druckanleitung) – Als Elternteil möchte ich eine kurze Anleitung, wie ich Raster und Kärtchen drucke, vorbereite, lege und fotografiere, damit die Erkennung beim ersten Versuch klappt.
+- AK1: Zwei Anleitungen: «Anleitung Drucken» (im Bereich «Drucken») und «Anleitung Scannen» (im Bereich «Scannen»). Beim ersten Öffnen des jeweiligen Bereichs ist die Anleitung automatisch sichtbar; nach «Anleitung schliessen» erscheint sie dort nicht mehr automatisch (Merker getrennt pro Bereich, auf dem Gerät, nicht Teil des Datenexports; «Alle Daten löschen» setzt ihn zurück).
+- AK2: Danach jederzeit über die Schaltfläche «Anleitung» im jeweiligen Bereich erreichbar, auch offline; zusätzlich bietet jede Fehlermeldung der Erkennung (US-22) einen Weg zur «Anleitung Scannen» (soll).
+- AK3: Kurz und schrittweise: nummerierte Schritte, je Schritt eine Handlung in höchstens 2 kurzen Sätzen; «Anleitung Drucken» höchstens 8 Schritte, «Anleitung Scannen» höchstens 6 Schritte; ergänzende Tipps (z. B. Laminieren) klar als optional abgesetzt. Ohne Fachbegriffe wie «ArUco» oder «Homographie»; der Marker heisst für Nutzer «Code».
+- AK4: «Anleitung Drucken» deckt mindestens ab:
+  1. **Papier:** Raster auf normales A4-Papier (80–120 g/m² genügt; dickeres hält länger, muss flach liegen). Kärtchen auf dickeres Papier oder dünnen Karton (ca. 160–200 g/m²), damit sie sich nicht wellen und gut zu greifen sind – nur so dick, wie der Drucker laut Angaben verarbeitet. Matt, nicht glänzend (Fotopapier spiegelt).
+  2. **Druckeinstellungen:** A4, Grösse 100 % bzw. «Tatsächliche Grösse», nicht «An Seite anpassen»/skalieren; Kontrolle mit der 100-mm-Linie und einem Lineal (NFR-20). Farbe empfohlen (Kategoriefarben), Schwarzweiss funktioniert für die Erkennung ebenfalls (NFR-22); kein Tinten-/Tonersparmodus (blasse Codes werden schlechter erkannt). Raster und Kärtchen in Originalgrösse, Raster genau 1 Blatt.
+  3. **Laminieren und Alternativen:** Glänzende Laminierfolie und glänzende Klarsichthüllen spiegeln und können die Erkennung stören (Lichtreflexe auf Codes und Eckmarkern); wenn schützen, dann matte Folie bzw. matte (entspiegelte) Hülle, oder Raster für das Foto aus der Hülle nehmen. Alternativen: Kärtchen auf Magnetfolie bzw. mit Magnetstreifen auf der Rückseite (Raster am Kühlschrank), Kärtchen auf festen Karton kleben; kein Klebeband über den Code.
+  4. **Ausschneiden:** entlang der gestrichelten Linien; den weissen Rand rund um den Code nicht wegschneiden, Code nicht knicken oder beschriften.
+  5. **Leere Kärtchen:** Namen auf die Schreiblinie schreiben, nicht auf den Code; die App fragt beim ersten Scan nach dem Namen (US-24).
+  6. **Neues Raster nötig** nach Änderung des Wochenbeginns (US-36 AK4). (ergänzt: Wochenbeginn)
+- AK5: «Anleitung Scannen» deckt mindestens ab:
+  1. **Kärtchen legen:** jedes Kärtchen ganz in ein Feld, nicht über Feldlinien; Code vollständig sichtbar, nicht überlappen, nicht abdecken; untereinander mit etwas Abstand – die Reihenfolge von oben nach unten wird übernommen; max. 4 Kärtchen pro Feld passen; Eckmarker frei lassen.
+  2. **Raster vorbereiten:** flach hinlegen, nicht gewellt oder geknickt, alle vier Eckmarker unverdeckt.
+  3. **Licht:** hell und gleichmässig, Blitz aus (Reflexe), keine harten Schatten – nicht selbst zwischen Lampe und Blatt stehen; keine Spiegelungen auf Folien.
+  4. **Foto aufnehmen:** möglichst von oben (leicht schräg geht), ca. 40–80 cm Abstand, ganzes Blatt mit allen vier Ecken im Bild und möglichst bildfüllend, ruhig halten, scharf stellen (A-04, NFR-07).
+  5. **Prüfen:** Prüfansicht kontrollieren, fehlende Kärtchen nachtragen oder neues Foto (US-23).
+- AK6: Fachliche Richtigkeit: Jede Aussage muss mit den Anforderungen und Annahmen dieses Dokuments übereinstimmen (A-02–A-05, NFR-07, NFR-09, NFR-20, NFR-22) und darf nichts versprechen, was nicht getestet ist (z. B. keine Zusage, dass glänzend laminierte Kärtchen erkannt werden). Die Texte schreibt das Design (`docs/design.md`); der Tester prüft sie gegen die Themenliste AK4/AK5.
+- AK7: Die Anleitung ist ein `dialog` (oder eine `region`) mit zugänglichem Namen «Anleitung Drucken» bzw. «Anleitung Scannen», per Escape bzw. «Anleitung schliessen» schliessbar; Fokus zurück auf das auslösende Element (NFR-17). Bilder/Symbole sind optional und haben einen Alternativtext.
+
+**US-41 Anzahl Exemplare pro Gericht** (ergänzt: Mehrfachdruck) – Als Elternteil möchte ich pro Gericht festlegen, wie viele Kärtchen gedruckt werden, weil manche Gerichte (z. B. Reis) mehrmals pro Woche vorkommen.
+- AK1: In «Drucken» → «Kärtchen» zeigt eine Liste alle Gerichte mit Kärtchen-Nummer (nach Kategorie gruppiert, Suche wie US-12) je mit einer Anzahl 0–20; Bedienung per Stepper «<Gericht> weniger» / «<Gericht> mehr» und direkte Zahleingabe (`spinbutton` «Anzahl <Gericht>»). Gerichte «ohne Nr.» erscheinen deaktiviert mit Hinweis (US-17 AK5).
+- AK2: Vorgabe beim Öffnen: jedes druckbare Gericht 1. Die Anzahlen gelten für den aktuellen Druck und müssen nicht gespeichert werden.
+- AK3: Komfortfunktionen: «Alle auf 1», «Alle auf 0» und «Anzahl aus Woche oder Vorlage übernehmen». Letztere fragt nach einer Woche (Planwochen-Wähler, Vorgabe angezeigte Woche) oder einer Vorlage und setzt für jedes Gericht die Anzahl seiner Vorkommen darin (alle Einträge in allen 14 Feldern, auch mehrfach im selben Feld), für alle übrigen Gerichte 0. Beispiel Vorlage «Beispielwoche»: Reis, Gemischter Salat und Gurkensalat je 2, 20 weitere Gerichte je 1 → 26 Kärtchen.
+- AK4: Einzelanzahlen lassen sich danach weiter anpassen (z. B. Reis von 2 auf 3).
+- AK5: Kärtchenzahl und Bogenzahl werden bei jeder Änderung sofort angezeigt («27 Kärtchen auf 1 Bogen»; leere Kärtchen nach US-18 zählen mit; 108 Kärtchen pro Bogen); bei 0 Kärtchen «0 Kärtchen» und «Drucken» deaktiviert. Die Vorschau aktualisiert sich ebenfalls.
+- AK6: Alle Exemplare eines Gerichts tragen dieselbe Kärtchen-Nummer (bereits gedruckte Kärtchen behalten ihre Nummer, Nachdruck ergibt identische Kärtchen); Exemplare desselben Gerichts liegen auf dem Bogen nebeneinander.
+- AK7: Beim Scan werden alle Exemplare derselben Nummer erkannt und je ihrem Feld zugeordnet (US-23 AK5).
 
 ### 4.5 Foto-Import
 
@@ -218,9 +292,10 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 
 **US-23 Prüfansicht mit Overlay** – Als Elternteil möchte ich das Erkennungsergebnis vor dem Übernehmen prüfen.
 - AK1: Das Foto wird mit Overlay angezeigt: erkannte Eckmarker, projizierte Feldgrenzen, jedes erkannte Kärtchen umrandet und mit Gerichtname beschriftet; unbekannte Nummern deutlich markiert (Farbe **und** Symbol).
-- AK2: Darunter die erkannte Woche als 14-Felder-Liste, Reihenfolge pro Feld nach Höhe im Feld (oben zuerst).
+- AK2: Darunter die erkannte Woche als 14-Felder-Liste, Reihenfolge pro Feld nach Höhe im Feld (oben zuerst); jedes Feld mit Wochentag, Datum und Mahlzeit der Ziel-Planwoche beschriftet (US-39 AK3). (geändert: Wochenbeginn)
 - AK3: Einzelne erkannte Einträge können vor dem Übernehmen entfernt werden.
 - AK4: Zusammenfassung «n Kärtchen erkannt, davon k neu zu benennen».
+- AK5: Mehrere Exemplare derselben Nummer (in verschiedenen Feldern oder im selben Feld) werden alle erkannt, einzeln umrandet und je als Eintrag ihres Feldes übernommen; n zählt jedes Exemplar. (ergänzt: Mehrfachdruck)
 
 **US-24 Unbekannte und leere Kärtchen auflösen** – Als Elternteil möchte ich Nummern ohne Gericht direkt zuordnen.
 - AK1: Nummer eines reservierten leeren Kärtchens: Frage «Kärtchen Nr. X: Was steht darauf?» mit Namensfeld und Kategorie; neues Gericht erhält genau diese Nummer.
@@ -229,8 +304,8 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK4: Dieselbe Nummer mehrfach im Foto wird nur einmal abgefragt.
 
 **US-25 Übernehmen in Ziel-Woche** – Als Elternteil möchte ich festlegen, in welche Woche und wie übernommen wird.
-- AK1: Ziel-Woche wählbar; Vorgabe ist die angezeigte Woche, Auswahl mindestens «diese Woche» / «nächste Woche» / beliebige Woche.
-- AK2: Wahl «Ersetzen» (Vorgabe) oder «Ergänzen».
+- AK1: Ziel-Woche wählbar; Vorgabe ist die angezeigte Woche, Auswahl mindestens «diese Woche» / «nächste Woche» / beliebige Woche. Ziel-Wochen sind Planwochen; Anzeige und Sonderfall abweichend gedrucktes Raster nach US-39 AK2/AK4. (geändert: Wochenbeginn)
+- AK2: Wahl «Ersetzen» (Vorgabe) oder «Ergänzen»; «Ersetzen» leert nur die 14 Mahlzeiten der Ziel-Woche (US-39 AK6). (geändert: Wochenbeginn)
 - AK3: Nach «Übernehmen» wechselt die App zur Ziel-Woche und zeigt «Plan übernommen: n Gerichte» mit «Rückgängig».
 
 **US-26 Import rückgängig** – Als Elternteil möchte ich einen fehlerhaften Import zurücknehmen.
@@ -240,9 +315,9 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 ### 4.6 iCal
 
 **US-27 iCal exportieren** – Als Elternteil möchte ich die angezeigte Woche in meinen Kalender übernehmen.
-- AK1: «In Kalender exportieren» erzeugt eine .ics-Datei `wochentisch-KW50-2026.ics` (Schema `wochentisch-KW<n>-<Jahr>.ics`).
+- AK1: «In Kalender exportieren» erzeugt eine .ics-Datei `wochentisch-KW50-2026.ics` (Schema `wochentisch-KW<n>-<Jahr>.ics`, KW und ISO-Jahr nach US-37 AK1/AK2). (geändert: Wochenbeginn)
 - AK2: Ist `navigator.share` mit Dateien verfügbar, öffnet sich das Teilen-Menü; sonst Download.
-- AK3: Ein Termin (VEVENT) pro belegtem Feld; leere Felder erzeugen keinen Termin; ist die Woche leer, ist der Export deaktiviert.
+- AK3: Ein Termin (VEVENT) pro belegtem Feld der angezeigten Planwoche – genau die 14 Mahlzeiten des Fensters, keine weiteren Mahlzeiten derselben Kalendertage (US-38 AK4); leere Felder erzeugen keinen Termin; ist die Woche leer, ist der Export deaktiviert. (geändert: Wochenbeginn)
 - AK4: SUMMARY = «Mittag: » bzw. «Abend: » + Gerichtnamen in Feldreihenfolge, durch «, » getrennt.
 - AK5: DTSTART/DTEND mit `TZID=Europe/Zurich`, VTIMEZONE enthalten; Termine als «frei» (TRANSP:TRANSPARENT).
 - AK6: UID stabil pro Tag + Mahlzeit: `<JJJJMMTT>-<M|A>@wochentisch`; erneuter Export derselben Woche erzeugt identische UIDs, damit der Kalender ersetzt statt verdoppelt.
@@ -257,7 +332,7 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 
 **US-29 Daten exportieren** – Als Elternteil möchte ich alle Daten sichern, um das Gerät zu wechseln.
 - AK1: «Daten exportieren» erzeugt `wochentisch-daten-JJJJ-MM-TT.json` (Teilen-Menü oder Download).
-- AK2: Inhalt: Schema-Version, Gerichte, Wochen, Vorlagen, reservierte leere Kärtchen, Einstellungen. Keine Geräte- oder Personendaten.
+- AK2: Inhalt: Schema-Version, Gerichte, geplante Mahlzeiten, Vorlagen, reservierte leere Kärtchen, Einstellungen (inkl. Wochenbeginn, ergänzt: Wochenbeginn). Keine Geräte- oder Personendaten.
 
 **US-30 Daten importieren** – Als Elternteil möchte ich eine Sicherung auf einem anderen Gerät einlesen.
 - AK1: Vor dem Import Zusammenfassung «n Gerichte, w Wochen, v Vorlagen. Alle Daten auf diesem Gerät werden ersetzt.» mit «Importieren» / «Abbrechen».
@@ -306,6 +381,15 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 | Dialoge | dialog | Titel als zugänglicher Name |
 | Foto | button | «Foto aufnehmen», «Aus Fotos wählen», «Übernehmen», «Neues Foto», «Rückgängig» |
 | Daten | button | «Daten exportieren», «Daten importieren», «Alle Daten löschen»; in den Bestätigungen «Zuerst sichern», «Importieren», «Zuerst exportieren», «Weiter», «Endgültig löschen» (ergänzt durch Design) |
+| Wochenbeginn öffnen (Mehr) | link oder button | «Wochenbeginn» (ergänzt: Wochenbeginn) |
+| Wochenbeginn Wochentag | radiogroup oder combobox | «Wochenbeginn Wochentag»; Optionen (`radio`/`option`) «Montag» … «Sonntag» (ergänzt: Wochenbeginn) |
+| Wochenbeginn Mahlzeit | radiogroup | «Wochenbeginn Mahlzeit»; Optionen `radio` «Mittag», «Abend» (ergänzt: Wochenbeginn) |
+| Vorschau Wochenbeginn | status | Text «Deine Woche: Fr Abend – Fr Mittag» (Inhalt, kein fester Name) (ergänzt: Wochenbeginn) |
+| Feld, Hinzufügen (bei jedem Wochenbeginn) | group/region, button | Namen unverändert «Freitag Abend» bzw. «Hinzufügen: Freitag Abend» (eindeutig, da jede Kombination Wochentag × Mahlzeit genau einmal pro Planwoche vorkommt); das Datum ist sichtbar und als Beschreibung (`aria-describedby`) zugänglich, aber nicht Teil des Namens (ergänzt: Wochenbeginn) |
+| Wochenbezeichnung | heading | Text «KW 50 · 4.–11. Dez. 2026» (US-37 AK1) (ergänzt: Wochenbeginn) |
+| Anleitung | button | «Anleitung» (in «Drucken» und «Scannen»), «Anleitung schliessen»; dialog/region «Anleitung Drucken», «Anleitung Scannen» (ergänzt: Druckanleitung) |
+| Anzahl pro Gericht (Kärtchen-Druck) | spinbutton, button | spinbutton «Anzahl <Gericht>»; button «<Gericht> weniger», «<Gericht> mehr» (ersetzt «Weniger Kopien»/«Mehr Kopien») (ergänzt: Mehrfachdruck) |
+| Komfortfunktionen Kärtchen-Druck | button | «Alle auf 1», «Alle auf 0», «Anzahl aus Woche oder Vorlage übernehmen» (öffnet dialog «Anzahl übernehmen» mit Auswahl Woche/Vorlage und «Übernehmen») (ergänzt: Mehrfachdruck) |
 
 ---
 
@@ -320,6 +404,8 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 - Beispielgerichte mit Nummern (aus `js/store.js`): 0 Spaghetti Bolognese, 3 Pizza, 7 Ofenpoulet, 10 Tomatensuppe, 12 Lasagne, 16 Reis, 17 Salzkartoffeln, 21 Brot, 22 Gemischter Salat, 23 Ofengemüse, 25 Gurkensalat, 28 Brot & Käse, 32 Resteessen; insgesamt 36 (Nr. 0–35).
 - In jedem Flow gilt zusätzlich: keine Konsolenfehler (`pageerror`), keine Requests an andere Origins als `localhost:8080`.
 - Bedienung gemäss `docs/design.md` (ergänzt durch Design): Die Wochenaktionen (z. B. «Woche leeren», «Vorlage anwenden», «In Kalender exportieren») liegen im Dialog «Wochenaktionen»; ein Flow-Schritt «Woche leeren» bedeutet also «Wochenaktionen» → «Woche leeren». Im Wochenraster iPad quer (V2) erscheinen «<Gericht> nach oben/unten» erst nach Antippen von «<Gericht> verschieben». «Vorschau» in F4 ist der immer sichtbare Bereich (`region` «Vorschau») der Druckseite, kein eigener Knopf.
+- Wochenbeginn (ergänzt: Wochenbeginn): In F1–F11 gilt die Vorgabe **Montag Mittag**; alle dort genannten Wochen sind damit unverändert. Abweichender Wochenbeginn wird in F12 geprüft. Ein Flow-Schritt «Wochenbeginn Freitag Abend» bedeutet: «Mehr» → «Wochenbeginn» → Wochentag «Freitag», Mahlzeit «Abend».
+- Anleitung (ergänzt: Druckanleitung): Beim ersten Öffnen von «Drucken» bzw. «Scannen» erscheint die Anleitung automatisch (US-40); sofern der Flow nichts anderes sagt, wird sie mit «Anleitung schliessen» geschlossen, bevor die Flow-Schritte weitergehen.
 - Foto-Testdaten liegen unter `tests/fixtures/` und werden synthetisch erzeugt (Druck-HTML gerendert, Kärtchen platziert, perspektivisch verzerrt, mit Rauschen/Unschärfe). Keine echten Fotos mit Personen oder Wohnräumen.
 
 ### F1 Erster Start und Woche digital planen
@@ -391,17 +477,20 @@ Erwartetes Ergebnis:
 
 Vorbedingung: S0, KW 50 mit Vorlage «Beispielwoche» belegt. Prüfung mit `page.emulateMedia({ media: 'print' })` und `page.pdf({ preferCSSPageSize: true })` (Chrome); `window.print` wird im Test abgefangen und der Aufruf gezählt. 1 mm = 3,7795 CSS-px.
 
-1. Bereich «Drucken» → «Wochenraster» → Vorschau → «Drucken».
-2. «Kärtchen» → «Gerichte der angezeigten Woche», Kopien 2 → Vorschau.
-3. «Kärtchen» → «Alle Gerichte», Kopien 1, zusätzlich «Leere Kärtchen» Anzahl 6 → Vorschau → «Drucken».
+0. Bereich «Drucken» erstmals öffnen: «Anleitung Drucken» prüfen, «Anleitung schliessen»; Seite neu laden, «Drucken» erneut öffnen; dann «Anleitung» antippen und wieder schliessen. (ergänzt: Druckanleitung)
+1. «Wochenraster» → Vorschau → «Drucken».
+2. «Kärtchen» → «Alle auf 0» → «Anzahl aus Woche oder Vorlage übernehmen» → Woche «KW 50 · 7.–13. Dez. 2026» → «Übernehmen»; danach «Reis mehr» → Vorschau. (geändert: Mehrfachdruck)
+3. «Alle auf 1», zusätzlich «Leere Kärtchen» Anzahl 6 → Vorschau → «Drucken».
 4. «Wochenübersicht» → Vorschau → «Drucken».
 5. Bereich «Gerichte» öffnen.
 
 Erwartetes Ergebnis:
-- Schritt 1: 1 Seite A4 quer (297×210 mm); 4 Marker-SVG je 16×16 mm (±0,2 mm im Layout) mit Mittelpunkten (20|20), (277|20), (20|190), (277|190) mm; 7 Tagesspalten, 2 Zeilen; `window.print` 1× aufgerufen.
-- Schritt 2: Anzahl Kärtchen = 2 × Anzahl Einträge der Woche ohne Duplikate pro Gericht (Beispielwoche: 23 verschiedene Gerichte → 46 Kärtchen, 1 Bogen); Anzeige «46 Kärtchen auf 1 Bogen».
-- Schritt 3: 36 + 6 = 42 Kärtchen auf 1 Bogen A4 hoch; Kärtchen 29×14 mm, Marker 10×10 mm; Texte «Nr. 0» … «Nr. 35»; Anzeige «Reserviert: Nr. 36–41»; leere Kärtchen ohne Namen, mit Schreiblinie.
-- Schritt 3b (V2 genügt): Mit Kopien 3 bei «Alle Gerichte» → 108 + 6 = 114 Kärtchen → 2 Bögen, Kopf «Seite 1» / «Seite 2».
+- Schritt 0: Anleitung beim ersten Öffnen automatisch sichtbar (`dialog`/`region` «Anleitung Drucken»), nummerierte Schritte (≤ 8), Text enthält mindestens «100 %» oder «Tatsächliche Grösse», «g/m²», «matt», «gestrichelt»; nach Neuladen nicht automatisch sichtbar; über «Anleitung» wieder erreichbar; Fokus nach Schliessen auf «Anleitung». Inhaltliche Prüfung gegen US-40 AK4 (Sichtprüfung, im Testbericht). (ergänzt: Druckanleitung)
+- Schritt 1: 1 Seite A4 quer (297×210 mm); 4 Marker-SVG je 16×16 mm (±0,2 mm im Layout) mit Mittelpunkten (20|20), (277|20), (20|190), (277|190) mm; 7 Tagesspalten, 2 Zeilen; Text «Wochenbeginn: Montag Mittag» (ergänzt: Wochenbeginn); `window.print` 1× aufgerufen.
+- Schritt 2 (geändert: Mehrfachdruck): nach «Alle auf 0» Anzeige «0 Kärtchen», «Drucken» deaktiviert. Nach Übernehmen: «Anzahl Reis» = 2, «Anzahl Gemischter Salat» = 2, «Anzahl Gurkensalat» = 2, «Anzahl Pizza» = 1, «Anzahl Lasagne» = 0; Anzeige «26 Kärtchen auf 1 Bogen» (Beispielwoche: 26 Einträge, 23 verschiedene Gerichte). Nach «Reis mehr»: «Anzahl Reis» = 3, Anzeige sofort «27 Kärtchen auf 1 Bogen»; Vorschau zeigt 3 Kärtchen «Reis» nebeneinander, alle mit «Nr. 16».
+- Schritt 3: 36 + 6 = 42 Kärtchen auf 1 Bogen A4 hoch; Kärtchen 29×14 mm, Marker 10×10 mm; Texte «Nr. 0» … «Nr. 35» je genau einmal; Anzeige «Reserviert: Nr. 36–41»; leere Kärtchen ohne Namen, mit Schreiblinie.
+- Schritt 3b (V2 genügt, eigener Kontext S0 mit KW 50 = Beispielwoche): «Alle auf 1», «Reis» auf 20, «Leere Kärtchen» 60 → 35 + 20 + 60 = 115 Kärtchen → «115 Kärtchen auf 2 Bögen», Kopf «Seite 1» / «Seite 2»; alle 20 Reis-Kärtchen mit «Nr. 16». (geändert: Mehrfachdruck)
+- Schritt 3c (V2 genügt): «Anzahl aus Woche oder Vorlage übernehmen» → Vorlage «Beispielwoche» ergibt dieselben Anzahlen wie Schritt 2 vor «Reis mehr» (26 Kärtchen). (ergänzt: Mehrfachdruck)
 - Schritt 4: 1 Seite A4 quer, Titel «KW 50 · 7.–13. Dez. 2026», alle Namen der Woche enthalten, keine Marker.
 - Schritt 5: Abschnitt «Leere Kärtchen» zeigt Nr. 36–41.
 - Alle Druckseiten: nur Schwarz + Kategoriefarben; Bildschirm-Bedienelemente nicht im Druck.
@@ -435,8 +524,9 @@ Zusatz-Fixture `scan-hochkant-exif.jpg`: dieselbe Szene als 3000×4000 mit EXIF-
 9. Mit `scan-hochkant-exif.jpg` Schritte 1–3.
 
 Erwartetes Ergebnis:
+- Schritt 1: Beim ersten Öffnen von «Scannen» ist «Anleitung Scannen» automatisch sichtbar (≤ 6 nummerierte Schritte; Text enthält mindestens «vier Ecken», «Blitz», «Schatten», «überlappen»); nach «Anleitung schliessen» weiter mit «Aus Fotos wählen». Bei Schritt 8 erscheint sie nicht erneut. (ergänzt: Druckanleitung)
 - Schritt 2: Fortschrittsanzeige sichtbar; Prüfansicht in < 5 s (Desktop-Chrome im Test: < 3 s).
-- Schritt 3: Overlay mit 4 Ecken und 12 umrandeten Kärtchen (11 in Feldern, 1 ausserhalb); Liste wie Tabelle (Mo M [Spaghetti Bolognese, Gemischter Salat], Di A [Tomatensuppe, Brot], Mi M [Ofenpoulet, Salzkartoffeln, Ofengemüse], Fr A [Pizza], So A [Resteessen]); «1 Kärtchen ausserhalb der Felder»; «Übernehmen» deaktiviert, «2 neu zu benennen».
+- Schritt 3: Overlay mit 4 Ecken und 12 umrandeten Kärtchen (11 in Feldern, 1 ausserhalb); Liste wie Tabelle (Mo M [Spaghetti Bolognese, Gemischter Salat], Di A [Tomatensuppe, Brot], Mi M [Ofenpoulet, Salzkartoffeln, Ofengemüse], Fr A [Pizza], So A [Resteessen]); «1 Kärtchen ausserhalb der Felder»; «Übernehmen» deaktiviert, «2 neu zu benennen»; Felder mit Datum beschriftet, z. B. «Montag 7. Dez. Mittag» (ergänzt: Wochenbeginn).
 - Schritt 6: KW 50 enthält obige Felder plus Do M [Kürbissuppe], Sa M [Lasagne]; Gericht «Kürbissuppe» mit Nr. 36; Lasagne hat jetzt Nr. 200 und Nr. 12 ist frei; Nr. 36 nicht mehr in «Leere Kärtchen».
 - Schritt 7: Datenstand exakt wie vor Schritt 6 (KW 50 leer, keine Kürbissuppe, Lasagne Nr. 12, Nr. 36–41 reserviert).
 - Schritt 8: KW 51 belegt, App zeigt KW 51; «Gemüsestrudel» mit Nr. 200.
@@ -555,6 +645,60 @@ Erwartetes Ergebnis:
 - Schritt 4: «Hirsotto» weg; 36 Beispielgerichte; Willkommenshinweis erscheint wieder.
 - Schritt 5: `name` «Wochentisch», `display` «standalone», Icons 192 und 512 vorhanden und ladbar.
 
+### F12 Wochenbeginn Freitag Abend einstellen und planen (ergänzt: Wochenbeginn)
+
+Vorbedingung: S0, Uhr wie 5.1 (Mi 9.12.2026 10:00). Jeder Viewport V1–V3.
+Testdaten (Kalender zur Kontrolle): KW 49 = Mo 30.11.–So 6.12., KW 50 = Mo 7.12.–So 13.12., KW 51 = Mo 14.12.–So 20.12.2026. Planwochen bei Wochenbeginn Fr Abend:
+
+| Planwoche | Position 0 | Position 7 (bestimmt KW) | Position 13 | Bezeichnung |
+|---|---|---|---|---|
+| vorherige | Fr 27.11. Abend | Di 1.12. Mittag | Fr 4.12. Mittag | «KW 49 · 27. Nov.–4. Dez. 2026» |
+| **aktuelle** (enthält Mi 9.12. Mittag) | Fr 4.12. Abend | Di 8.12. Mittag | Fr 11.12. Mittag | «KW 50 · 4.–11. Dez. 2026» |
+| nächste | Fr 11.12. Abend | Di 15.12. Mittag | Fr 18.12. Mittag | «KW 51 · 11.–18. Dez. 2026» |
+
+Positionen der aktuellen Planwoche: 0 Fr 4.12. A · 1 Sa 5.12. M · 2 Sa A · 3 So 6.12. M · 4 So A · 5 Mo 7.12. M · 6 Mo A · 7 Di 8.12. M · 8 Di A · 9 Mi 9.12. M · 10 Mi A · 11 Do 10.12. M · 12 Do A · 13 Fr 11.12. M.
+
+Foto-Fixtures (synthetisch wie F5, aus dem Wochenraster-Druck der App erzeugt; Feldlage gemäss Druck-HTML, Belegung nach Feldbeschriftung):
+- `scan-fr-abend.jpg`: Raster gedruckt mit Wochenbeginn Freitag Abend, leicht schräg (15°), Tageslicht. Belegung: «Freitag Abend» Nr. 3; «Montag Mittag» Nr. 0, Nr. 22; «Mittwoch Abend» Nr. 22 (zweites Exemplar, US-41); «Freitag Mittag» Nr. 10.
+- `scan-raster-mo-mittag.jpg`: Raster gedruckt mit Wochenbeginn Montag Mittag (Standard). Belegung: «Montag Mittag» Nr. 7; «Sonntag Abend» Nr. 28.
+
+1. App öffnen (Wochenbeginn Montag Mittag). «Hinzufügen: Montag Mittag» → Spaghetti Bolognese; «Hinzufügen: Freitag Abend» → Pizza. «Vorherige Woche»: «Hinzufügen: Freitag Mittag» → Tomatensuppe; «Hinzufügen: Freitag Abend» → Ofenpoulet; «Hinzufügen: Sonntag Abend» → Resteessen. «Heute».
+2. «Mehr» → «Wochenbeginn»: Vorschau lesen; Wochentag «Freitag» wählen, Vorschau lesen; Mahlzeit «Abend» wählen. localStorage vorher/nachher vergleichen.
+3. Bereich «Woche».
+4. «Nächste Woche»; «Vorherige Woche» zweimal; «Heute».
+5. «Hinzufügen: Freitag Mittag» → Brot & Käse → «Fertig». «In Kalender exportieren» → Download lesen.
+6. «Als Vorlage speichern» (Vorschlag prüfen) → Name «Freitagswoche» → speichern. «Nächste Woche» → «Vorlage anwenden» → «Freitagswoche» → «Ergänzen»; dann «Rückgängig».
+7. «Heute» → «Woche kopieren» → Ziel Vorgabe (nächste Woche) → «Ersetzen» → «Zur Woche wechseln».
+8. «Heute» → Bereich «Drucken» → «Wochenübersicht» → Vorschau → «Drucken»; dann «Wochenraster» → Vorschau.
+9. Bereich «Scannen» → «Aus Fotos wählen» → `scan-fr-abend.jpg` → Prüfansicht prüfen → Ziel «diese Woche», «Ersetzen», «Übernehmen»; Woche prüfen; dann «Rückgängig».
+10. «Scannen» → «Aus Fotos wählen» → `scan-raster-mo-mittag.jpg` → Hinweis und Ziel-Vorgabe prüfen → «Ersetzen» → «Übernehmen»; Woche prüfen; dann «Rückgängig».
+11. «Mehr» → «Wochenbeginn» → «Montag», «Mittag». Bereich «Woche» prüfen; «In Kalender exportieren»; «Mehr» → «Vorlagen» → «Freitagswoche» Vorschau.
+
+Erwartetes Ergebnis:
+- Schritt 1: Gespeichert: 4.12. M [Tomatensuppe], 4.12. A [Ofenpoulet], 6.12. A [Resteessen], 7.12. M [Spaghetti Bolognese], 11.12. A [Pizza]; Vorwoche heisst «KW 49 · 30. Nov.–6. Dez. 2026».
+- Schritt 2: Vorschau zuerst «Deine Woche: Mo Mittag – So Abend», nach «Freitag» «Deine Woche: Fr Mittag – Do Abend», nach «Abend» «Deine Woche: Fr Abend – Fr Mittag». Hinweis enthält «bleiben an ihrem Datum» und «neues Wochenraster». Gespeicherte Mahlzeiten und Vorlagen byte-gleich wie vorher; nur der Wochenbeginn in den Einstellungen geändert.
+- Schritt 3: Überschrift «KW 50 · 4.–11. Dez. 2026»; 14 Felder in Reihenfolge «Freitag Abend» (4. Dez.) … «Freitag Mittag» (11. Dez.), Datum je Feld sichtbar; Freitag Abend [Ofenpoulet], Sonntag Abend [Resteessen], Montag Mittag [Spaghetti Bolognese], übrige leer. Tomatensuppe (4.12. M) und Pizza (11.12. A) nicht sichtbar. Heute-Markierung genau auf «Mittwoch Mittag» und «Mittwoch Abend» (9. Dez.). «Heute»-Schaltfläche nicht aktiv.
+- Schritt 4: «Nächste Woche» → «KW 51 · 11.–18. Dez. 2026», «Freitag Abend» (11. Dez.) [Pizza], übrige leer, keine Heute-Markierung. Zweimal zurück → «KW 49 · 27. Nov.–4. Dez. 2026», «Freitag Mittag» (4. Dez.) [Tomatensuppe] als letztes Feld. «Heute» → KW 50 wie Schritt 3.
+- Schritt 5: Datei `wochentisch-KW50-2026.ics` mit genau 4 VEVENT:
+  `UID:20261204-A@wochentisch`, `DTSTART;TZID=Europe/Zurich:20261204T183000`, `DTEND;TZID=Europe/Zurich:20261204T191500`, `SUMMARY:Abend: Ofenpoulet`;
+  `UID:20261206-A@wochentisch`, Start `20261206T183000`, `SUMMARY:Abend: Resteessen`;
+  `UID:20261207-M@wochentisch`, Start `20261207T120000`, Ende `20261207T124500`, `SUMMARY:Mittag: Spaghetti Bolognese`;
+  `UID:20261211-M@wochentisch`, Start `20261211T120000`, `SUMMARY:Mittag: Brot & Käse`.
+  Nicht enthalten: `20261204-M` (Tomatensuppe), `20261211-A` (Pizza).
+- Schritt 6: Namensvorschlag «Vorlage KW 50». Nach «Ergänzen» KW 51: Fr 11.12. A [Pizza, Ofenpoulet], So 13.12. A [Resteessen], Mo 14.12. M [Spaghetti Bolognese], Fr 18.12. M [Brot & Käse]. Nach «Rückgängig» nur Fr 11.12. A [Pizza].
+- Schritt 7: Ziel-Vorgabe als «KW 51 · 11.–18. Dez. 2026» angeboten; Frage Ersetzen/Ergänzen erscheint (Ziel nicht leer). KW 51: Fr 11.12. A [Ofenpoulet], So 13.12. A [Resteessen], Mo 14.12. M [Spaghetti Bolognese], Fr 18.12. M [Brot & Käse]; Pizza entfernt. KW 50 unverändert; 4.12. M [Tomatensuppe] unverändert.
+  Datenstand «S12» danach: 4.12. M [Tomatensuppe], 4.12. A [Ofenpoulet], 6.12. A [Resteessen], 7.12. M [Spaghetti Bolognese], 11.12. M [Brot & Käse], 11.12. A [Ofenpoulet], 13.12. A [Resteessen], 14.12. M [Spaghetti Bolognese], 18.12. M [Brot & Käse].
+- Schritt 8: Wochenübersicht 1 Seite A4 quer, Titel «KW 50 · 4.–11. Dez. 2026», enthält Ofenpoulet, Resteessen, Spaghetti Bolognese, Brot & Käse, jeweils beim richtigen Datum (DA-01); enthält nicht «Tomatensuppe». Wochenraster: 1 Seite, Marker wie F4 Schritt 1, Text «Wochenbeginn: Freitag Abend», 14 Feldbeschriftungen ohne Datum, erste Position «Freitag Abend», letzte «Freitag Mittag».
+- Schritt 9: Prüfansicht: Ziel «KW 50 · Fr 4. Dez. Abend – Fr 11. Dez. Mittag»; «5 Kärtchen erkannt»; Felder «Freitag 4. Dez. Abend» [Pizza], «Montag 7. Dez. Mittag» [Spaghetti Bolognese, Gemischter Salat], «Mittwoch 9. Dez. Abend» [Gemischter Salat], «Freitag 11. Dez. Mittag» [Tomatensuppe]; keine Frage zu Nr. 22 (bekannt, zweimal). Nach «Übernehmen»: Meldung «Plan übernommen: 5 Gerichte»; KW 50 enthält genau diese 4 Felder (Resteessen 6.12. A und Brot & Käse 11.12. M ersetzt bzw. entfernt); ausserhalb unverändert: 4.12. M [Tomatensuppe], 11.12. A [Ofenpoulet], KW 51 wie S12. Nach «Rückgängig»: Datenstand = S12.
+- Schritt 10: Prüfansicht zeigt den Hinweis «Dieses Raster wurde für den Wochenbeginn Montag Mittag gedruckt (eingestellt: Freitag Abend).»; Ziel-Vorgabe «Mo 7. Dez. Mittag – So 13. Dez. Abend» (teilt 9 Mahlzeiten mit der angezeigten Planwoche, die Alternative 30.11.–6.12. nur 5); Felder «Montag 7. Dez. Mittag» [Ofenpoulet], «Sonntag 13. Dez. Abend» [Brot & Käse]. Nach «Übernehmen»: 7.12. M [Ofenpoulet], 13.12. A [Brot & Käse]; entfernt (im Fenster 7.12. M – 13.12. A): Spaghetti Bolognese 7.12. M, Brot & Käse 11.12. M, Ofenpoulet 11.12. A, Resteessen 13.12. A; unverändert: 4.12. M, 4.12. A, 6.12. A, 14.12. M, 18.12. M. Die App zeigt «KW 50 · 4.–11. Dez. 2026» (enthält 7.12. M) mit Freitag Abend [Ofenpoulet], Sonntag Abend [Resteessen], Montag Mittag [Ofenpoulet], Freitag Mittag leer. Nach «Rückgängig»: Datenstand = S12.
+- Schritt 11: Hinweis wie Schritt 2; Datenstand weiterhin S12. Woche «KW 50 · 7.–13. Dez. 2026»: Montag Mittag [Spaghetti Bolognese], Freitag Mittag [Brot & Käse], Freitag Abend [Ofenpoulet], Sonntag Abend [Resteessen]; heute Mittwoch 9. Dez. markiert. iCal `wochentisch-KW50-2026.ics` mit genau 4 VEVENT: `20261207-M`, `20261211-M` (gleiche UID wie Schritt 5 → Kalender ersetzt), `20261211-A` (Start `T183000`, `SUMMARY:Abend: Ofenpoulet`), `20261213-A`. Vorschau «Freitagswoche» (Positionen, jetzt ab Montag Mittag): Montag Mittag [Ofenpoulet], Mittwoch Mittag [Resteessen], Mittwoch Abend [Spaghetti Bolognese], Sonntag Abend [Brot & Käse].
+
+Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
+- F12b Umbruchtag: Uhr `2026-12-11T10:00` → Start in «KW 50 · 4.–11. Dez. 2026», Heute-Markierung nur «Freitag Mittag» (11. Dez.). Uhr `2026-12-11T14:00` → Start in «KW 51 · 11.–18. Dez. 2026», Heute-Markierung nur «Freitag Abend» (11. Dez.).
+- F12c Jahreswechsel: Uhr `2026-12-30T10:00` → «KW 53 · 25. Dez.–1. Jan. 2027»; «Hinzufügen: Freitag Mittag» → Pizza; Export-Datei `wochentisch-KW53-2026.ics` mit `UID:20270101-M@wochentisch`. «Nächste Woche» → «KW 1 · 1.–8. Jan. 2027».
+- F12d Datenexport/-import: Nach Schritt 2 exportiert, in Kontext S0 importiert → Wochenbeginn Freitag Abend übernommen, Woche wie Schritt 3. «Alle Daten löschen» → Wochenbeginn wieder Montag Mittag, Vorschau «Deine Woche: Mo Mittag – So Abend».
+- Unit-Tests (Fachlogik, alle 14 Wochenbeginne): Fenster enthält jede Kombination Wochentag × Mahlzeit genau einmal; Fenster aufeinanderfolgender Wochen überlappen nie und lassen keine Mahlzeit aus; Bezeichnung nach US-37 AK1 für jeden Wochenbeginn um den Jahreswechsel 2026/27.
+
 ---
 
 ## 6 Nicht-funktionale Anforderungen
@@ -621,6 +765,11 @@ Erwartetes Ergebnis:
 - O-08: Zählung in `usageCount()` umfasst heute nur Wochen; US-15 verlangt Wochen und Vorlagen getrennt.
 - O-09: Teilen der Wochenübersicht als Bild/PDF (statt Druck) gewünscht?
 - O-10: Sollen leere Kärtchen nach dem Benennen im Scan automatisch zum Nachdruck vorgemerkt werden?
+- O-11 (Architektur, ergänzt: Wochenbeginn): Maschinenlesbare Kodierung des Wochenbeginns auf dem Raster (US-39 AK1), z. B. über die im Wörterbuch ARUCO_MIP_36h12 noch freien Nummern 244–249 (14 Möglichkeiten → Kombination aus zwei Markern oder Position) oder über eine andere Kodierung. Muss mit NFR-07/08 verträglich sein; ohne Kodierung entfällt US-39 AK4 und die Prüfansicht muss stattdessen immer nach der Planwoche fragen.
+- O-12 (Auftraggeber, ergänzt: Wochenbeginn): Bestätigt, dass Vorlagen positionsweise angewendet werden (US-38 AK2: eine unter Montag Mittag gespeicherte Vorlage beginnt bei Wochenbeginn Fr Abend am Freitag Abend)? Alternative wäre Zuordnung nach Wochentag + Mahlzeit; Projektleitung hat Positionen festgelegt.
+- O-13 (Auftraggeber, ergänzt: Wochenbeginn): Umschaltzeit 14:00 für die «aktuelle Mahlzeit» am Umbruchtag (US-37 AK3) bestätigen; Alternative: Ende des Mittagstermins gemäss Kalender-Einstellungen (Vorgabe 12:45).
+- O-14 (Design, ergänzt: Wochenbeginn): Darstellung der Planwoche bei Beginn mitten am Tag (DA-01).
+- O-15 (Auftraggeber, ergänzt: Mehrfachdruck): Obergrenze 20 Exemplare pro Gericht ausreichend (US-41 AK1)?
 
 ### 7.3 Risiken
 
@@ -635,6 +784,8 @@ Erwartetes Ergebnis:
 | R-07 | Service-Worker-Cache liefert veraltete Version aus. | Fehler nach Update | Versionierter Cache, Update-Hinweis (NFR-12). |
 | R-08 | Playwright (Chrome) bildet Safari-Verhalten (Kamera, Teilen, Druck, HEIC) nicht ab. | Lücken im automatisierten Test | Manuelle Abnahme auf iPhone/iPad gemäss NFR-01, im Testbericht dokumentiert. |
 | R-09 | Nummernwiederverwendung (O-03). | Altes Kärtchen ergibt falsches Gericht | Entscheid O-03, Hinweis beim Löschen (US-15 AK4). |
+| R-10 | Nach Änderung des Wochenbeginns wird ein altes Raster fotografiert (ergänzt: Wochenbeginn). | Gerichte landen auf falschen Tagen | Maschinenlesbarer Wochenbeginn (US-39 AK4/AK5, O-11), Datumsbeschriftung in der Prüfansicht, Hinweis «neues Wochenraster» (US-36 AK4), Rückgängig (US-26). |
+| R-11 | Mehrere Exemplare derselben Nummer im Foto (ergänzt: Mehrfachdruck). | Erkennung verwirft Duplikate oder ordnet falsch zu | US-23 AK5, Fixture `scan-fr-abend.jpg` (F12) mit doppelter Nr. 22. |
 
 ---
 
@@ -642,40 +793,46 @@ Erwartetes Ergebnis:
 
 | Story | Titel | Flows |
 |---|---|---|
-| US-01 | Woche anzeigen | F1, F9 |
-| US-02 | Woche navigieren | F1, F2 |
-| US-03 | Gericht hinzufügen | F1, F2, F9 |
+| US-01 | Woche anzeigen | F1, F9, F12 |
+| US-02 | Woche navigieren | F1, F2, F12 |
+| US-03 | Gericht hinzufügen | F1, F2, F9, F12 |
 | US-04 | Neues Gericht direkt anlegen | F1 |
 | US-05 | Gericht aus Feld entfernen | F1 |
 | US-06 | Reihenfolge ändern | F1 |
-| US-07 | Woche leeren | F10 |
-| US-08 | Woche kopieren | F10 |
-| US-09 | Vorlage speichern | F2 |
-| US-10 | Vorlage anwenden | F2, F4, F10 |
-| US-11 | Vorlagen verwalten | F2, F3 |
+| US-07 | Woche leeren | F10 (Planwoche: Unit-Test, analog F12 Schritt 9 «Ersetzen») |
+| US-08 | Woche kopieren | F10, F12 |
+| US-09 | Vorlage speichern | F2, F12 |
+| US-10 | Vorlage anwenden | F2, F4, F10, F12 |
+| US-11 | Vorlagen verwalten | F2, F3, F12 |
 | US-12 | Gerichteliste | F3, F4 |
 | US-13 | Gericht anlegen | F3, F11 |
 | US-14 | Gericht bearbeiten | F3 |
 | US-15 | Gericht löschen | F3 |
-| US-16 | Wochenraster drucken | F4, F9 |
-| US-17 | Kärtchen drucken | F4 |
+| US-16 | Wochenraster drucken | F4, F9, F12 |
+| US-17 | Kärtchen drucken | F4 (geändert: Mehrfachdruck) |
 | US-18 | Leere Kärtchen drucken | F4, F5 |
-| US-19 | Wochenübersicht drucken | F4 |
+| US-19 | Wochenübersicht drucken | F4, F12 |
 | US-20 | Foto aufnehmen/wählen | F5, F6 |
 | US-21 | Erkennung mit Fortschritt | F5, F9 |
 | US-22 | Fehlermeldungen Erkennung | F5 (ausserhalb), F6 |
-| US-23 | Prüfansicht mit Overlay | F5 |
+| US-23 | Prüfansicht mit Overlay | F5, F12 |
 | US-24 | Unbekannte/leere Kärtchen | F5 |
-| US-25 | Übernehmen in Ziel-Woche | F5 |
-| US-26 | Import rückgängig | F5 |
-| US-27 | iCal exportieren | F7, F9 |
+| US-25 | Übernehmen in Ziel-Woche | F5, F12 |
+| US-26 | Import rückgängig | F5, F12 |
+| US-27 | iCal exportieren | F7, F9, F12 |
 | US-28 | iCal-Einstellungen | F7, F8 |
-| US-29 | Daten exportieren | F8 |
-| US-30 | Daten importieren | F8 |
-| US-31 | Daten zurücksetzen | F11 |
+| US-29 | Daten exportieren | F8, F12d |
+| US-30 | Daten importieren | F8, F12d |
+| US-31 | Daten zurücksetzen | F11, F12d |
 | US-32 | Erster Start | F1, F11 |
 | US-33 | Installation als Web-App | F11 |
 | US-34 | Offline | F9 |
 | US-35 | Datenschutz-Info | F11 |
+| US-36 | Wochenbeginn einstellen (ergänzt: Wochenbeginn) | F12 (Schritte 2, 11), F12d |
+| US-37 | Planwoche anzeigen und navigieren (ergänzt: Wochenbeginn) | F12 (Schritte 3, 4), F12b, F12c, Unit-Tests |
+| US-38 | Wochenfunktionen mit Planwoche (ergänzt: Wochenbeginn) | F12 (Schritte 5–8, 11), F12c |
+| US-39 | Foto-Import mit Wochenbeginn (ergänzt: Wochenbeginn) | F12 (Schritte 8–10) |
+| US-40 | Anleitung Drucken und Scannen (ergänzt: Druckanleitung) | F4 (Schritt 0), F5 (Schritt 1), alle Flows mit «Drucken»/«Scannen» (5.1) |
+| US-41 | Anzahl Exemplare pro Gericht (ergänzt: Mehrfachdruck) | F4 (Schritte 2, 3, 3b, 3c), F12 (Schritt 9, doppelte Nr. 22) |
 
 NFR-Abdeckung durch Flows: NFR-03/16/17 in allen Flows (V1–V3, `getByRole`), NFR-05/07–09 in F5, NFR-11/13 in F9 und allen Flows (Request-Log), NFR-20–23 in F4, NFR-24 in F6/F8, NFR-33 als Zusatzschritt in F3.

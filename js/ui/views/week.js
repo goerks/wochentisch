@@ -1,0 +1,573 @@
+// Woche (design.md 5.1): Tagesliste (iPhone, iPad hoch) bzw. 7×2-Raster (iPad quer).
+import { html } from '../../html.js';
+import { cat } from '../../categories.js';
+import { dayLabel, parseIso, WEEKDAYS } from '../../dates.js';
+import {
+  addPeriods,
+  currentPeriodStart,
+  gridCells,
+  mealName,
+  MEAL_LABEL,
+  periodDays,
+  periodMeals,
+  periodParts,
+  periodShort,
+  periodLabel,
+  weekdayIndex,
+  WEEKDAYS_SHORT,
+} from '../../planweek.js';
+import {
+  addToMeal,
+  applyTemplate,
+  clearPeriod,
+  copyPeriod,
+  dishById,
+  filledCount,
+  effectiveMeal,
+  getPeriodItems,
+  isPeriodEmpty,
+  moveBetweenMeals,
+  moveInMeal,
+  removeFromMeal,
+  saveTemplate,
+  entryCount,
+  templateById,
+} from '../../store.js';
+import { buildIcs, icsFileName } from '../../ics.js';
+import { T, q } from '../../texts.js';
+import { platform } from '../../platform.js';
+import { today } from '../../clock.js';
+import { app, commit, savePrefs, undo, requestRender } from '../state.js';
+import { confirmDialog, openDialog } from '../dialogs.js';
+import { openDishPicker } from '../picker.js';
+import { announce, toast } from '../toast.js';
+import { glyph, ic } from '../icons.js';
+import { navigate } from '../router.js';
+
+const ws = () => app.state.settings.weekStart;
+const todayIso = () => {
+  const d = today();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+export const currentStart = () => currentPeriodStart(today(), ws());
+const key = (date, meal) => date + meal;
+
+// ---------- Bausteine ----------
+
+function chipList(date, meal, ids, raster) {
+  const len = ids.length;
+  return ids.map((id, i) => {
+    const d = dishById(app.state, id);
+    if (!d) return '';
+    const k = key(date, meal);
+    const common = `data-date="${date}" data-meal="${meal}" data-index="${i}"`;
+    const c = cat(d.cat);
+    if (raster) {
+      const sel = app.ui.selected && app.ui.selected.date === date && app.ui.selected.meal === meal && app.ui.selected.index === i;
+      return html`<li class="chip${sel ? ' sel' : ''}" data-cat="${d.cat}" data-drag="1" data-date="${date}" data-meal="${meal}" data-index="${i}">
+        <button type="button" class="chip-sel" aria-expanded="${!!sel}" aria-label="${T.move(d.name)}" data-action="select" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'sel-' + k + '-' + i}">${glyph(d.cat, 'xs')}<span class="nm" lang="de-CH">${d.name}</span></button>
+        <button type="button" class="rm" aria-label="${T.remove(d.name)}" data-action="remove" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'rm-' + k + '-' + i}">${ic('i-x', 's')}</button>
+        ${
+          sel
+            ? html`<span class="move">
+                <button type="button" aria-label="${T.up(d.name)}" data-action="up" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'up-' + k + '-' + i}" ${i === 0 ? html`aria-disabled="true"` : ''}>${ic('i-up', 's')}</button>
+                <button type="button" aria-label="${T.down(d.name)}" data-action="down" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'down-' + k + '-' + i}" ${i === len - 1 ? html`aria-disabled="true"` : ''}>${ic('i-down', 's')}</button>
+              </span>`
+            : ''
+        }
+      </li>`;
+    }
+    void common;
+    return html`<li class="chip" data-cat="${d.cat}" data-drag="1" data-date="${date}" data-meal="${meal}" data-index="${i}">
+      ${glyph(d.cat)}<span class="nm" lang="de-CH">${d.name}<span class="vh">, ${c.label}</span></span>
+      <span class="acts">
+        ${
+          len > 1
+            ? html`<button type="button" aria-label="${T.up(d.name)}" data-action="up" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'up-' + k + '-' + i}" ${i === 0 ? html`aria-disabled="true"` : ''}>${ic('i-up', 's')}</button>
+               <button type="button" aria-label="${T.down(d.name)}" data-action="down" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'down-' + k + '-' + i}" ${i === len - 1 ? html`aria-disabled="true"` : ''}>${ic('i-down', 's')}</button>`
+            : ''
+        }
+        <button type="button" class="rm" aria-label="${T.remove(d.name)}" data-action="remove" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'rm-' + k + '-' + i}">${ic('i-x', 's')}</button>
+      </span>
+    </li>`;
+  });
+}
+
+function field(date, meal, { raster = false, today = false, style = '', note = '' } = {}) {
+  const ids = effectiveMeal(app.state, date, meal);
+  const name = mealName(date, meal);
+  const cls = raster ? 'cell' : 'field';
+  return html`<section class="${cls}${ids.length ? '' : ' empty'}${today ? ' today' : ''}" role="group" aria-label="${name}" data-field="1" data-date="${date}" data-meal="${meal}" ${style ? html`style="${style}"` : ''}>
+    ${raster ? '' : html`<div class="meal-l" aria-hidden="true">${MEAL_LABEL[meal]}</div>`}
+    ${note ? html`<div class="cell-note">${note}</div>` : ''}
+    <ul class="chips">${chipList(date, meal, ids, raster)}</ul>
+    ${ids.length > 4 ? html`<p class="over-hint">${ic('i-warn', 's')}<span>${T.tooMany}</span></p>` : ''}
+    <button type="button" class="add-btn" data-action="add" data-date="${date}" data-meal="${meal}" aria-label="${T.addTo(name)}" data-focus-key="${'add-' + key(date, meal)}">${ic('i-plus', 's')}<span>${T.add}</span></button>
+  </section>`;
+}
+
+function welcomeCard() {
+  return html`<section class="welcome" aria-labelledby="wl-t">
+    <button type="button" class="icon-btn x" aria-label="${T.welcomeClose}" data-action="welcome-close">${ic('i-x', 's')}</button>
+    ${welcomeBody('wl-t')}
+    <button type="button" class="btn primary block" data-action="welcome-close">${T.welcomeGo}</button>
+  </section>`;
+}
+
+function welcomeBody(id) {
+  return html`<h2 id="${id}">${T.welcomeTitle}</h2>
+    <p>${T.welcomeText}</p>
+    <div class="ways">
+      <div class="way"><span class="ico">${ic('i-woche')}</span><div><b>${T.welcomeWay1}</b><span>${T.welcomeWay1Text}</span></div></div>
+      <div class="way"><span class="ico">${ic('i-scannen')}</span><div><b>${T.welcomeWay2}</b><span>${T.welcomeWay2Text}</span></div></div>
+    </div>
+    <p class="small">${T.welcomeSample}</p>`;
+}
+
+function listBody(start) {
+  const t = todayIso();
+  const regular = app.ui.layout === 'regular';
+  return html`<div class="days${regular ? ' two' : ''}">
+    ${periodDays(start, ws()).map((day) => {
+      const isToday = day.date === t;
+      const d = parseIso(day.date);
+      return html`<section class="day${isToday ? ' today' : ''}${day.meals.length === 1 ? ' single' : ''}" aria-labelledby="${'d-' + day.date}" data-day="${day.date}">
+        <div class="day-h">
+          <h2 id="${'d-' + day.date}" aria-label="${WEEKDAYS[day.weekday] + ' ' + dayLabel(d) + (isToday ? ', heute' : '')}">${WEEKDAYS[day.weekday]} <span class="date">${dayLabel(d)}</span></h2>
+          ${isToday ? html`<span class="badge-today" aria-hidden="true">${T.todayBadge}</span>` : ''}
+        </div>
+        <div class="meals">${day.meals.map((m) => field(m.date, m.meal))}</div>
+      </section>`;
+    })}
+  </div>`;
+}
+
+function rasterBody(start) {
+  const t = todayIso();
+  const cells = gridCells(start, ws());
+  let parts = [];
+  for (let col = 0; col < 7; col++) {
+    const colDate = periodMeals(start, ws())[0].date;
+    const date = new Date(parseIso(colDate).getFullYear(), parseIso(colDate).getMonth(), parseIso(colDate).getDate() + col);
+    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const isToday = iso === t;
+    parts.push(html`<h2 class="g-day${isToday ? ' today' : ''}" style="grid-column:${col + 2};grid-row:1"><b>${WEEKDAYS[weekdayIndex(iso)]}</b><span>${isToday ? T.todayShort(dayLabel(date)) : dayLabel(date)}</span></h2>`);
+    for (const meal of ['M', 'A']) {
+      const c = cells.find((x) => x.col === col && x.meal === meal);
+      const note = c.wrapped ? `${WEEKDAYS_SHORT[c.weekday]} ${dayLabel(parseIso(c.date))}` : '';
+      parts.push(field(c.date, meal, { raster: true, today: c.date === t, style: `grid-column:${col + 2};grid-row:${meal === 'M' ? 2 : 3}`, note }));
+    }
+  }
+  parts.push(html`<div class="g-meal" aria-hidden="true" style="grid-column:1;grid-row:2">${T.lunch}</div><div class="g-meal" aria-hidden="true" style="grid-column:1;grid-row:3">${T.dinner}</div>`);
+  return html`<div class="grid">${parts}</div>`;
+}
+
+// ---------- Ansicht ----------
+
+export const title = () => T.tabs.woche;
+
+export function render() {
+  const start = app.ui.start;
+  const p = periodParts(start, ws());
+  const raster = app.ui.layout === 'raster';
+  const isCurrent = start === currentStart();
+  const header = html`<div class="wk-head${raster ? ' wide' : ''}">
+    <h1 class="wk-title" tabindex="-1" aria-live="polite"><span class="kw">${p.kw}</span><span class="sep"> · </span><span class="range">${p.range}</span></h1>
+    ${raster ? html`<div class="spacer"></div>` : ''}
+    ${isCurrent ? '' : html`<button type="button" class="wk-today" data-action="today" data-focus-key="today">${T.today}</button>`}
+    <div class="wk-nav">
+      <button type="button" class="icon-btn" aria-label="${T.prevWeek}" data-action="prev" data-focus-key="prev">${ic('i-chev-l')}</button>
+      <button type="button" class="icon-btn" aria-label="${T.nextWeek}" data-action="next" data-focus-key="next">${ic('i-chev-r')}</button>
+    </div>
+    ${
+      raster
+        ? html`<button type="button" class="btn secondary" aria-label="${T.weekActions}" aria-haspopup="dialog" data-action="actions" data-focus-key="actions">${ic('i-mehr', 's')}<span>${T.weekActionsShort}</span></button>`
+        : html`<button type="button" class="icon-btn tonal" aria-label="${T.weekActions}" aria-haspopup="dialog" data-action="actions" data-focus-key="actions">${ic('i-mehr')}</button>`
+    }
+  </div>`;
+  const showWelcome = !app.prefs.welcomeDone && !raster;
+  const main = html`${showWelcome ? welcomeCard() : ''}${raster ? rasterBody(start) : listBody(start)}`;
+  return { header, main };
+}
+
+let scrolledFor = null;
+let welcomeDlg = null;
+
+export function afterRender({ routeChanged }) {
+  // Heute nach oben scrollen (nur aktuelle Woche, Liste)
+  const start = app.ui.start;
+  if (app.ui.layout !== 'raster' && start === currentStart() && scrolledFor !== start + app.ui.layout) {
+    scrolledFor = start + app.ui.layout;
+    const el = document.querySelector('.day.today');
+    if (el && app.prefs.welcomeDone && routeChanged) el.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  // Willkommen als Dialog im Raster
+  if (app.ui.layout === 'raster' && !app.prefs.welcomeDone && !welcomeDlg) {
+    welcomeDlg = openDialog({
+      kind: 'dialog',
+      className: 'welcome-dlg',
+      render: (ctl) => html`<button type="button" class="icon-btn x" aria-label="${T.welcomeClose}" data-action="dlg-close" data-result="close">${ic('i-x', 's')}</button>
+        ${welcomeBody(ctl.titleId)}
+        <button type="button" class="btn primary block" data-action="dlg-close" data-result="go">${T.welcomeGo}</button>`,
+      onClose: () => {
+        welcomeDlg = null;
+        closeWelcome();
+      },
+    });
+  }
+}
+
+function closeWelcome() {
+  app.prefs.welcomeDone = true;
+  savePrefs();
+  requestRender();
+}
+
+function slotOf(el) {
+  return { date: el.dataset.date, meal: el.dataset.meal, index: Number(el.dataset.index) };
+}
+
+function focusAfterRemove(date, meal, index) {
+  const len = effectiveMeal(app.state, date, meal).length;
+  const k = key(date, meal);
+  const prefix = app.ui.layout === 'raster' ? 'rm-' : 'rm-';
+  if (index < len) return `${prefix}${k}-${index}`;
+  if (index - 1 >= 0) return `${prefix}${k}-${index - 1}`;
+  return `add-${k}`;
+}
+
+function move(el, dir) {
+  const { date, meal, index } = slotOf(el);
+  const ids = effectiveMeal(app.state, date, meal);
+  const to = index + dir;
+  if (to < 0 || to >= ids.length) return;
+  const name = dishById(app.state, ids[index])?.name;
+  const kind = dir < 0 ? 'up' : 'down';
+  commit((s) => moveInMeal(s, date, meal, index, to), { focusKey: `${kind}-${key(date, meal)}-${to}` });
+  if (app.ui.selected) app.ui.selected = { date, meal, index: to };
+  announce(T.movedTo(name, to + 1, ids.length));
+}
+
+export const actions = {
+  prev: () => {
+    app.ui.start = addPeriods(app.ui.start, -1);
+    app.ui.selected = null;
+    requestRender();
+  },
+  next: () => {
+    app.ui.start = addPeriods(app.ui.start, 1);
+    app.ui.selected = null;
+    requestRender();
+  },
+  today: () => {
+    app.ui.start = currentStart();
+    app.ui.selected = null;
+    app.ui.focusKey = 'next';
+    requestRender();
+  },
+  add: (el) => {
+    const { date, meal } = slotOf(el);
+    openDishPicker({
+      title: mealName(date, meal),
+      date,
+      meal,
+      allowCreate: true,
+      onPick: (id) => commit((s) => addToMeal(s, date, meal, id)),
+    });
+  },
+  remove: (el) => {
+    const { date, meal, index } = slotOf(el);
+    app.ui.selected = null;
+    commit((s) => removeFromMeal(s, date, meal, index), { undoLabel: T.removed, undoMs: 6000 });
+    app.ui.focusKey = focusAfterRemove(date, meal, index);
+  },
+  up: (el) => move(el, -1),
+  down: (el) => move(el, 1),
+  select: (el) => {
+    const s = slotOf(el);
+    const cur = app.ui.selected;
+    app.ui.selected = cur && cur.date === s.date && cur.meal === s.meal && cur.index === s.index ? null : s;
+    app.ui.focusKey = `sel-${key(s.date, s.meal)}-${s.index}`;
+    requestRender();
+  },
+  'welcome-close': () => closeWelcome(),
+  actions: () => openWeekActions(),
+};
+
+/** Ziehen (dnd.js) → Verschieben innerhalb/zwischen Feldern. */
+export function onDrop(from, to) {
+  const ids = effectiveMeal(app.state, from.date, from.meal);
+  const name = dishById(app.state, ids[from.index])?.name;
+  commit((s) => moveBetweenMeals(s, from, from.index, to, to.index));
+  if (from.date === to.date && from.meal === to.meal) announce(T.movedTo(name, Math.min(to.index, ids.length - 1) + 1, ids.length));
+  else announce(T.movedField(name, mealName(to.date, to.meal)));
+}
+
+// ---------- Wochenaktionen ----------
+
+function openWeekActions() {
+  const start = app.ui.start;
+  const empty = isPeriodEmpty(app.state, start);
+  const canUndoImport = !!app.ui.lastUndo?.isImport;
+  const dis = empty ? html`disabled aria-describedby="wa-empty"` : '';
+  openDialog({
+    kind: app.ui.layout === 'compact' ? 'sheet' : 'popover',
+    className: 'week-actions',
+    render: (ctl) => html`
+      <div class="sheet-h"><span></span><h2 id="${ctl.titleId}" tabindex="-1">${T.weekActions}</h2><button type="button" class="btn ghost" data-action="dlg-close">${T.done}</button></div>
+      ${empty ? html`<p class="sheet-sub" id="wa-empty">${T.weekEmpty}</p>` : ''}
+      <div class="action-list">
+        <button type="button" class="act" data-action="wa" data-key="export" ${dis}>${ic('i-kalender')}<span>${T.actExport}</span></button>
+        <button type="button" class="act" data-action="wa" data-key="copy">${ic('i-kopieren')}<span>${T.actCopy}</span></button>
+        <button type="button" class="act" data-action="wa" data-key="save" ${dis}>${ic('i-vorlage-plus')}<span>${T.actSaveTpl}</span></button>
+        <button type="button" class="act" data-action="wa" data-key="apply">${ic('i-vorlage')}<span>${T.actApplyTpl}</span></button>
+        <button type="button" class="act" data-action="wa" data-key="manage">${ic('i-vorlage')}<span>${T.actManageTpl}</span>${ic('i-chev-r', 's end')}</button>
+        ${canUndoImport ? html`<button type="button" class="act" data-action="wa" data-key="undo">${ic('i-undo')}<span>${T.actUndoImport}</span></button>` : ''}
+        <hr>
+        <button type="button" class="act danger" data-action="wa" data-key="clear" ${dis}>${ic('i-leeren')}<span>${T.actClear}</span></button>
+      </div>`,
+    actions: {
+      wa: (el, ev, ctl) => {
+        const k = el.dataset.key;
+        ctl.close(k);
+        if (k === 'export') exportIcs();
+        else if (k === 'copy') openCopy();
+        else if (k === 'save') openSaveTemplate();
+        else if (k === 'apply') openApplyTemplate();
+        else if (k === 'manage') navigate('#/vorlagen');
+        else if (k === 'undo') undo();
+        else if (k === 'clear') clearWeek();
+      },
+    },
+  });
+}
+
+async function clearWeek() {
+  const start = app.ui.start;
+  const kw = periodShort(start, ws());
+  const r = await confirmDialog({ title: T.clearTitle(kw), text: T.clearText, buttons: [{ key: 'clear', label: T.clearOk, kind: 'danger' }] });
+  if (r !== 'clear') return;
+  commit((s) => clearPeriod(s, start), { undoLabel: T.cleared(kw), focusKey: 'actions' });
+}
+
+export function exportIcs(start = app.ui.start) {
+  const s = app.state;
+  if (isPeriodEmpty(s, start)) return;
+  const meals = periodMeals(start, ws()).map((m) => ({ ...m, names: effectiveMeal(s, m.date, m.meal).map((id) => dishById(s, id)?.name).filter(Boolean) }));
+  const { text } = buildIcs(meals, s.settings, new Date());
+  const name = icsFileName(start);
+  const file = new File([text], name, { type: 'text/calendar' });
+  platform.shareOrDownload(file).then((r) => {
+    if (r !== 'cancelled') toast(T.icsDone(name));
+  });
+}
+
+function weekPicker(ctl, field, label) {
+  const v = ctl.data[field];
+  return html`<div class="weekpick">
+    <button type="button" class="icon-btn" aria-label="${T.earlierWeek}" data-action="wk-prev" data-field="${field}" ${ctl.data[field + 'Min'] && v <= ctl.data[field + 'Min'] ? html`disabled` : ''}>${ic('i-chev-l')}</button>
+    <span class="wp-l" aria-live="polite">${periodLabel(v, ws())}</span>
+    <button type="button" class="icon-btn" aria-label="${T.laterWeek}" data-action="wk-next" data-field="${field}" ${ctl.data[field + 'Max'] && v >= ctl.data[field + 'Max'] ? html`disabled` : ''}>${ic('i-chev-r')}</button>
+  </div>`;
+}
+
+export const weekPickerActions = {
+  'wk-prev': (el, ev, ctl) => {
+    const f = el.dataset.field;
+    ctl.data[f] = addPeriods(ctl.data[f], -1);
+    ctl.data.mode = null;
+    ctl.render();
+  },
+  'wk-next': (el, ev, ctl) => {
+    const f = el.dataset.field;
+    ctl.data[f] = addPeriods(ctl.data[f], 1);
+    ctl.data.mode = null;
+    ctl.render();
+  },
+};
+export { weekPicker };
+
+function seg(name, label, options, current, action) {
+  return html`<div class="seg" role="radiogroup" aria-label="${label}">
+    ${options.map(
+      ([v, l]) => html`<button type="button" role="radio" aria-checked="${current === v}" data-action="${action}" data-value="${v}" data-focus-key="${name + '-' + v}">${l}</button>`,
+    )}
+  </div>`;
+}
+export { seg };
+
+function openCopy() {
+  const from = app.ui.start;
+  openDialog({
+    kind: 'dialog',
+    data: { target: 'next', other: addPeriods(from, 2), otherMin: addPeriods(from, -52), otherMax: addPeriods(from, 52), mode: null },
+    render: (ctl) => {
+      const to = ctl.data.target === 'next' ? addPeriods(from, 1) : ctl.data.other;
+      const n = filledCount(getPeriodItems(app.state, to));
+      const same = to === from;
+      const needMode = n > 0 && !same;
+      const ready = !same && (!needMode || ctl.data.mode);
+      return html`
+        <h2 class="dlg-title" id="${ctl.titleId}" tabindex="-1">${T.copyTitle}</h2>
+        <div class="form-sec"><span class="lbl">${T.copyTarget}</span>
+          ${seg('target', T.copyTarget, [['next', T.copyNext], ['other', T.copyOther]], ctl.data.target, 'target')}
+          ${ctl.data.target === 'other' ? weekPicker(ctl, 'other') : html`<p class="hint">${periodLabel(to, ws())}</p>`}
+        </div>
+        ${
+          needMode
+            ? html`<div class="form-sec"><p class="hint warn">${T.copyTargetFilled(periodShort(to, ws()), n)}</p>
+                ${seg('mode', T.copyMode, [['replace', T.replace], ['append', T.append]], ctl.data.mode, 'mode')}</div>`
+            : ''
+        }
+        <div class="dlg-actions">
+          <button type="button" class="btn tonal" data-action="dlg-close">${T.cancel}</button>
+          <button type="button" class="btn primary" data-action="do-copy" ${ready ? '' : html`aria-disabled="true" aria-describedby="${ctl.id}-why"`}>${T.copyOk}</button>
+        </div>
+        ${!ready && needMode ? html`<p class="hint" id="${ctl.id + '-why'}">${T.chooseMode}</p>` : ''}`;
+    },
+    actions: {
+      ...weekPickerActions,
+      target: (el, ev, ctl) => {
+        ctl.data.target = el.dataset.value;
+        ctl.data.mode = null;
+        ctl.render();
+      },
+      mode: (el, ev, ctl) => {
+        ctl.data.mode = el.dataset.value;
+        ctl.render();
+      },
+      'do-copy': (el, ev, ctl) => {
+        const to = ctl.data.target === 'next' ? addPeriods(from, 1) : ctl.data.other;
+        const mode = ctl.data.mode || 'replace';
+        ctl.close('copy');
+        const kw = periodShort(to, ws());
+        commit((s) => copyPeriod(s, from, to, mode), {
+          toastText: T.copied(kw),
+          toastOpts: {
+            action: T.goToWeek,
+            onAction: () => {
+              app.ui.start = to;
+              app.ui.focusKey = 'actions';
+              requestRender();
+            },
+          },
+        });
+      },
+    },
+  });
+}
+
+function nameDialog({ title, value, onSave }) {
+  openDialog({
+    kind: 'dialog',
+    focus: 'input',
+    data: { value, error: '' },
+    render: (ctl) => html`
+      <h2 class="dlg-title" id="${ctl.titleId}">${title}</h2>
+      <form class="form" data-input="name-form" novalidate>
+        <label class="lbl" for="${ctl.id + '-n'}">${T.name}</label>
+        <input class="input${ctl.data.error ? ' invalid' : ''}" id="${ctl.id + '-n'}" type="text" maxlength="60" autocomplete="off" value="${ctl.data.value}" data-input="name" ${ctl.data.error ? html`aria-invalid="true" aria-describedby="${ctl.id + '-e'}"` : ''}>
+        ${ctl.data.error ? html`<p class="field-err" id="${ctl.id + '-e'}">${ic('i-warn', 's')}${ctl.data.error}</p>` : ''}
+        <div class="dlg-actions">
+          <button type="button" class="btn tonal" data-action="dlg-close">${T.cancel}</button>
+          <button type="submit" class="btn primary">${T.save}</button>
+        </div>
+      </form>`,
+    afterOpen: (ctl) => ctl.el.querySelector('input')?.select(),
+    inputs: {
+      name: (el, ev, ctl) => {
+        ctl.data.value = el.value;
+      },
+      'name-form': (el, ev, ctl, type) => {
+        if (type !== 'submit') return;
+        ev.preventDefault();
+        const v = ctl.el.querySelector('input').value;
+        ctl.data.value = v;
+        const err = onSave(v, ctl);
+        if (err) {
+          ctl.data.error = err;
+          ctl.render();
+          ctl.el.querySelector('input')?.focus();
+        }
+      },
+    },
+  });
+}
+export { nameDialog };
+
+function openSaveTemplate() {
+  const start = app.ui.start;
+  nameDialog({
+    title: T.saveTplTitle,
+    value: T.tplSuggest(periodShort(start, ws())),
+    onSave: (name, ctl) => {
+      const lists = getPeriodItems(app.state, start);
+      const r = saveTemplate(structuredClone(app.state), name, lists);
+      if (r.error === 'name') return T.tplNameInvalid;
+      if (r.error === 'exists') {
+        confirmDialog({ title: T.overwriteTitle(r.existing.name), buttons: [{ key: 'ow', label: T.overwrite, kind: 'danger' }] }).then((res) => {
+          if (res !== 'ow') return;
+          ctl.close('saved');
+          commit((s) => saveTemplate(s, name, lists, { overwrite: true }), { toastText: T.tplSaved(r.existing.name) });
+        });
+        return '';
+      }
+      ctl.close('saved');
+      commit((s) => saveTemplate(s, name, lists), { toastText: T.tplSaved(r.template.name) });
+      return '';
+    },
+  });
+}
+
+export function openApplyTemplate(start = app.ui.start, presetId = null) {
+  const apply = (id, mode, ctl) => {
+    const t = templateById(app.state, id);
+    ctl?.close('applied');
+    commit((s) => applyTemplate(s, id, start, mode), { undoLabel: T.tplApplied(t.name), focusKey: 'actions' });
+    if (presetId) {
+      app.ui.start = start;
+      navigate('#/woche');
+    }
+  };
+  const empty = isPeriodEmpty(app.state, start);
+  if (presetId && empty) return apply(presetId, 'replace', null);
+  openDialog({
+    kind: 'dialog',
+    data: { chosen: presetId },
+    render: (ctl) => {
+      if (ctl.data.chosen) {
+        const t = templateById(app.state, ctl.data.chosen);
+        return html`<h2 class="dlg-title" id="${ctl.titleId}" tabindex="-1">${T.applyTplTitle}</h2>
+          <p class="dlg-text"><b>${q(t.name)}</b></p>
+          <p class="dlg-text">${T.notEmpty(periodShort(start, ws()))}</p>
+          <div class="dlg-actions many">
+            <button type="button" class="btn tonal" data-action="dlg-close">${T.cancel}</button>
+            <button type="button" class="btn secondary" data-action="mode" data-mode="append">${T.append}</button>
+            <button type="button" class="btn primary" data-action="mode" data-mode="replace">${T.replace}</button>
+          </div>`;
+      }
+      return html`<h2 class="dlg-title" id="${ctl.titleId}" tabindex="-1">${T.applyTplTitle}</h2>
+        ${
+          app.state.templates.length
+            ? html`<div class="rows">${app.state.templates.map(
+                (t) => html`<button type="button" class="row tpl" data-action="choose" data-id="${t.id}"><span class="nm"><b>${t.name}</b><span class="sub">${T.filledFields(filledCount(t.meals))}</span></span>${ic('i-chev-r', 's')}</button>`,
+              )}</div>`
+            : html`<p class="dlg-text">${T.noTemplatesText}</p>`
+        }
+        <div class="dlg-actions"><button type="button" class="btn tonal" data-action="dlg-close">${T.cancel}</button></div>`;
+    },
+    actions: {
+      choose: (el, ev, ctl) => {
+        if (isPeriodEmpty(app.state, start)) apply(el.dataset.id, 'replace', ctl);
+        else {
+          ctl.data.chosen = el.dataset.id;
+          ctl.render();
+          ctl.el.querySelector('h2')?.focus();
+        }
+      },
+      mode: (el, ev, ctl) => apply(ctl.data.chosen, el.dataset.mode, ctl),
+    },
+  });
+}
+
+export { entryCount };
