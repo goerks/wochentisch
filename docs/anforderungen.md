@@ -2,6 +2,7 @@
 
 Status: Entwurf 1.1 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
 
+Änderungen 1.1.1 (Iteration 2, Entwicklung im Auftrag der Projektleitung): A-03, A-04, US-40 AK4/AK5 (Papier 160–250 g/m², Abstand 30–40 cm, Entscheide D-06/D-08), F8 (`meals` statt `weeks`).
 Änderungen 1.1: einstellbarer Wochenbeginn (markiert «(ergänzt: Wochenbeginn)»), Anleitung Drucken und Scannen («(ergänzt: Druckanleitung)»), Anzahl Exemplare pro Gericht beim Kärtchen-Druck («(ergänzt: Mehrfachdruck)»).
 
 Verbindlichkeit: «muss» = Pflicht für Phase 1, «soll» = erwünscht, Abweichung im Testbericht begründen.
@@ -247,7 +248,7 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK2: Danach jederzeit über die Schaltfläche «Anleitung» im jeweiligen Bereich erreichbar, auch offline; zusätzlich bietet jede Fehlermeldung der Erkennung (US-22) einen Weg zur «Anleitung Scannen» (soll).
 - AK3: Kurz und schrittweise: nummerierte Schritte, je Schritt eine Handlung in höchstens 2 kurzen Sätzen; «Anleitung Drucken» höchstens 8 Schritte, «Anleitung Scannen» höchstens 6 Schritte; ergänzende Tipps (z. B. Laminieren) klar als optional abgesetzt. Ohne Fachbegriffe wie «ArUco» oder «Homographie»; der Marker heisst für Nutzer «Code».
 - AK4: «Anleitung Drucken» deckt mindestens ab:
-  1. **Papier:** Raster auf normales A4-Papier (80–120 g/m² genügt; dickeres hält länger, muss flach liegen). Kärtchen auf dickeres Papier oder dünnen Karton (ca. 160–200 g/m²), damit sie sich nicht wellen und gut zu greifen sind – nur so dick, wie der Drucker laut Angaben verarbeitet. Matt, nicht glänzend (Fotopapier spiegelt).
+  1. **Papier:** Raster auf normales A4-Papier (80–120 g/m² genügt; dickeres hält länger, muss flach liegen). Kärtchen auf dickeres Papier oder dünnen Karton (ca. 160–250 g/m², geändert: Entscheid D-06), damit sie sich nicht wellen und gut zu greifen sind – nur so dick, wie der Drucker laut Angaben verarbeitet. Matt, nicht glänzend (Fotopapier spiegelt).
   2. **Druckeinstellungen:** A4, Grösse 100 % bzw. «Tatsächliche Grösse», nicht «An Seite anpassen»/skalieren; Kontrolle mit der 100-mm-Linie und einem Lineal (NFR-20). Farbe empfohlen (Kategoriefarben), Schwarzweiss funktioniert für die Erkennung ebenfalls (NFR-22); kein Tinten-/Tonersparmodus (blasse Codes werden schlechter erkannt). Raster und Kärtchen in Originalgrösse, Raster genau 1 Blatt.
   3. **Laminieren und Alternativen:** Glänzende Laminierfolie und glänzende Klarsichthüllen spiegeln und können die Erkennung stören (Lichtreflexe auf Codes und Eckmarkern); wenn schützen, dann matte Folie bzw. matte (entspiegelte) Hülle, oder Raster für das Foto aus der Hülle nehmen. Alternativen: Kärtchen auf Magnetfolie bzw. mit Magnetstreifen auf der Rückseite (Raster am Kühlschrank), Kärtchen auf festen Karton kleben; kein Klebeband über den Code.
   4. **Ausschneiden:** entlang der gestrichelten Linien; den weissen Rand rund um den Code nicht wegschneiden, Code nicht knicken oder beschriften.
@@ -257,7 +258,7 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
   1. **Kärtchen legen:** jedes Kärtchen ganz in ein Feld, nicht über Feldlinien; Code vollständig sichtbar, nicht überlappen, nicht abdecken; untereinander mit etwas Abstand – die Reihenfolge von oben nach unten wird übernommen; max. 4 Kärtchen pro Feld passen; Eckmarker frei lassen.
   2. **Raster vorbereiten:** flach hinlegen, nicht gewellt oder geknickt, alle vier Eckmarker unverdeckt.
   3. **Licht:** hell und gleichmässig, Blitz aus (Reflexe), keine harten Schatten – nicht selbst zwischen Lampe und Blatt stehen; keine Spiegelungen auf Folien.
-  4. **Foto aufnehmen:** möglichst von oben (leicht schräg geht), ca. 40–80 cm Abstand, ganzes Blatt mit allen vier Ecken im Bild und möglichst bildfüllend, ruhig halten, scharf stellen (A-04, NFR-07).
+  4. **Foto aufnehmen:** möglichst von oben (leicht schräg geht), ca. 30–40 cm Abstand (geändert: Entscheid D-08), ganzes Blatt mit allen vier Ecken im Bild und möglichst bildfüllend, ruhig halten, scharf stellen (A-04, NFR-07).
   5. **Prüfen:** Prüfansicht kontrollieren, fehlende Kärtchen nachtragen oder neues Foto (US-23).
 - AK6: Fachliche Richtigkeit: Jede Aussage muss mit den Anforderungen und Annahmen dieses Dokuments übereinstimmen (A-02–A-05, NFR-07, NFR-09, NFR-20, NFR-22) und darf nichts versprechen, was nicht getestet ist (z. B. keine Zusage, dass glänzend laminierte Kärtchen erkannt werden). Die Texte schreibt das Design (`docs/design.md`); der Tester prüft sie gegen die Themenliste AK4/AK5.
 - AK7: Die Anleitung ist ein `dialog` (oder eine `region`) mit zugänglichem Namen «Anleitung Drucken» bzw. «Anleitung Scannen», per Escape bzw. «Anleitung schliessen» schliessbar; Fokus zurück auf das auslösende Element (NFR-17). Bilder/Symbole sind optional und haben einen Alternativtext.
@@ -590,7 +591,7 @@ Testdaten: zusätzlich `import-kaputt.json` (abgeschnittenes JSON), `import-frem
 5. Gerät B: `import-teilweise.json` importieren.
 
 Erwartetes Ergebnis:
-- Schritt 1: Dateiname `wochentisch-daten-2026-12-09.json`; gültiges JSON mit `schema`, `dishes`, `weeks`, `templates`, `blanks`, `settings`.
+- Schritt 1: Dateiname `wochentisch-daten-2026-12-09.json`; gültiges JSON mit `schema`, `dishes`, `meals`, `templates`, `blanks`, `settings` (geändert: Schema 2, Mahlzeiten pro Datum).
 - Schritt 2: «Die Datei konnte nicht gelesen werden. Es wurde nichts geändert.»; Gerät B unverändert.
 - Schritt 3: `import-fremd.json` → gleiche Meldung wie Schritt 2 (keine Gerichte enthalten); `import-zukunft.json` → «Bitte App aktualisieren»; Gerät B unverändert.
 - Schritt 4: Zusammenfassung nennt «37 Gerichte»; nach Import zeigt Gerät B KW 50 und KW 51 wie Gerät A, Vorlage «Testwoche A», Mittag 11:45; Mo M [Pizza] von B ist ersetzt. `JSON.stringify` der Nutzdaten in A und B gleich.
@@ -748,8 +749,8 @@ Varianten (V2 genügt; Ausgangszustand S0, dann Wochenbeginn Freitag Abend):
 
 - A-01: Die Familie nutzt ein gemeinsames Hauptgerät; mehrere Geräte werden per Export/Import abgeglichen (letzter Import gewinnt, kein Zusammenführen).
 - A-02: Gedruckt wird auf einem AirPrint- oder Desktop-Drucker mit A4; der Nutzer wählt «Tatsächliche Grösse» bzw. 100 %.
-- A-03: Kärtchen werden auf normales Papier (80–160 g/m²) gedruckt; nicht laminiert oder matt laminiert.
-- A-04: Fotos werden aus 40–80 cm Abstand mit der Rückkamera gemacht; das Raster liegt flach.
+- A-03: Das Raster wird auf normales Papier (80–120 g/m²) gedruckt, die Kärtchen auf dickeres Papier oder dünnen Karton (160–250 g/m²); nicht laminiert oder matt laminiert. (geändert: Entscheid D-06)
+- A-04: Fotos werden aus etwa 30–40 cm Abstand mit der Rückkamera gemacht (das A4-Raster füllt das Bild fast ganz); das Raster liegt flach. (geändert: Entscheid D-08)
 - A-05: Safari liefert bei Dateiauswahl Fotos als JPEG (HEIC wird konvertiert); falls nicht, muss HEIC über `createImageBitmap` dekodierbar sein.
 - A-06: Lokale Zeit des Geräts ist Europe/Zurich; iCal verwendet immer Europe/Zurich.
 - A-07: Phase 1 hat nur ein Familienprofil (keine Profile pro Kind).

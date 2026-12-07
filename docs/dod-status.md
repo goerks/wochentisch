@@ -1,20 +1,20 @@
 # Definition of Done – Status (Entwicklung)
 
-Grundlage: `docs/architektur.md` Kap. 9. Stand: Ende Phase 1 Entwicklung. Legende: ✅ erfüllt · ⚠️ teilweise / mit Einschränkung · ⏳ offen (Phase 2 oder manuelle Abnahme).
+Grundlage: `docs/architektur.md` Kap. 9. Stand: Ende Iteration 2 (Fehler T-01–T-14 aus `docs/testbericht.md`, Befunde R-01–R-14 aus `docs/architektur.md` Kap. 10). Legende: ✅ erfüllt · ⚠️ teilweise / mit Einschränkung · ⏳ offen (Phase 2 oder manuelle Abnahme).
 
 ## 9.1 Definition of Done
 
 | Nr. | Punkt | Status | Nachweis / Bemerkung |
 |---|---|---|---|
-| 1 | AK der Stories und Flows F1–F12 automatisiert grün in V1, V2, V3 | ✅ | `tests/e2e/f01…f12.e2e.mjs` (F9 in V1 + V2 gemäss Flow; Varianten F2b, F4 3b/3c, F7b, F12b–d). Ausnahme: F12 Schritt 10 (US-39 AK4) ist Phase 2 (PL-7). |
+| 1 | AK der Stories und Flows F1–F12 automatisiert grün in V1, V2, V3 | ✅ | `tests/e2e/f01…f12.e2e.mjs` (F9 in V1 + V2; Varianten F2b, F4 3b/3c, F7b, F12b–d), F9b Update, F13 Regressionstests (T-01 … T-14, R-01, R-05, R-07, R-08, R-13, R-14, B-04, B-06): 70/70 grün. Ausnahme: F12 Schritt 10 (US-39 AK4) ist Phase 2 (O-11/D-09). |
 | 2 | Korrekturen aus Kap. 2 umgesetzt (L-, G-, D-, I-, M-, W-, P-, S-Befunde) | ✅ | Commits «Reine Logik überarbeitet …» und folgende; Tabelle unten. |
-| 3 | Unit-Tests für jeden Fall aus 6.1, `node --test` in beiden Zeitzonen | ✅ | `tests/unit/*.test.mjs`; `node tests/run-all.mjs --unit` (Europe/Zurich und America/New_York). |
+| 3 | Unit-Tests für jeden Fall aus 6.1, `node --test` in beiden Zeitzonen | ✅ | `tests/unit/*.test.mjs` (106 + 25 in America/New_York); neu: eingefrorene Schema-1-Datei `tests/fixtures/schema-1.json`, `_dropped`, Sicherung (R-05), `alignStart`/`overviewColumns` (R-01), Schreibstellen (R-06), `imageSize` (R-07). |
 | 4 | Keine `pageerror`/`console.error`, keine fremden Requests | ✅ | `helpers.openApp().finish()` prüft in jedem Flow. |
 | 5 | Rollen/Namen nach 4.8, Touch-Ziele ≥ 44 px, Dialoge mit Titel, Escape, Fokusrückgabe | ✅ | `getByRole` in allen Flows, `touchTargets()` in F1, F3, F4, F5; Fokus nach Alert/Anleitung in F4, F6, F10. |
-| 6 | Nutzertexte über `html`/`esc`/`escapeText`, kein `raw()` mit Nutzerdaten | ✅ | `toMarkup()` für jedes `innerHTML`; NFR-33-Test in F3 (fand und behob einen Fehler im Auswahldialog). |
-| 7 | Texte in `texts.js`, Deutsch (CH), kein Eszett, Datumsformate über `dates.js`/`planweek.js` | ✅ | `tests/unit/project.test.mjs` sucht U+00DF. |
+| 6 | Nutzertexte über `html`/`esc`/`escapeText`, kein `raw()` mit Nutzerdaten | ✅ | `toMarkup()` für jedes `innerHTML` der Ansichten; `raw()` nur noch für feste Symbole (Werte escaped, Kategorie geprüft) und fertige Druckseiten aus `print.js` (R-09, Unit-Test). |
+| 7 | Texte in `texts.js`, Deutsch (CH), kein Eszett, Datumsformate über `dates.js`/`planweek.js` | ✅ | `tests/unit/project.test.mjs` sucht U+00DF (ohne erzeugte Ausgaben in `tests/qa/out/`); eine Datumsschicht: `planweek.js` (Wochentage, KW), `dates.js` (Format, Prüfung über UTC); Texte aus Code nach `texts.js` (R-10). |
 | 8 | Neue Dateien in `PRECACHE`, VERSION abgestimmt | ✅ | Unit-Test «PRECACHE vollständig», VERSION 1.0.0 in `sw.js` und `js/version.js`. |
-| 9 | Druckgeometrie nur in `layout.js`, Fixtures nach Layout-Änderung neu | ⚠️ | Geometrie nur in `layout.js`. Fixtures mit der aktuellen Geometrie erzeugt; spätere reine Textänderungen am Raster ohne Neuerzeugung (E-D7). |
+| 9 | Druckgeometrie nur in `layout.js`, Fixtures nach Layout-Änderung neu | ✅ | Geometrie nur in `layout.js` (zentral austauschbar für die neue Druckvariante). Alle Fixtures mit der aktuellen Druckseite neu erzeugt (JPEG 0,5, R-04): Fixture-Satz 360/362 (99,4 %), 0 Falschlesungen. |
 | 10 | Keine Laufzeitabhängigkeit, kein Build, `vendor/` unverändert | ✅ | SHA-256-Test; `package.json` nur mit devDependency `playwright`. |
 | 11 | Keine personenbezogenen Daten, vorkonfigurierte Identität, nicht gepusht | ✅ | Nur Beispielgerichte, synthetische Fotos; Commits unter der vorhandenen Identität; kein Push. |
 | 12 | Abweichungen von «soll» begründet | ✅ | `docs/entscheide-entwicklung.md`. |
@@ -23,7 +23,7 @@ Grundlage: `docs/architektur.md` Kap. 9. Stand: Ende Phase 1 Entwicklung. Legend
 
 **Struktur**
 - ✅ Verzeichnisbaum und Modulgrenzen wie 3.1/3.2 (zusätzlich `planweek.js`, `ui/picker.js`, `ui/guide.js`, `ui/icons.js`); reine Module ohne DOM-Zugriff (Unit-Test).
-- ✅ Plattform-APIs nur in `platform.js` (Ausnahme: `ui/print-run.js` setzt die `@page`-Regel per Stylesheet, ruft aber `platform.print()`).
+- ✅ Plattform-APIs nur in `platform.js` (`init`, `print({ html, orientation })`, `clearPrint`, `shareFile`, R-12). Ausnahmen wie im Review bestätigt: `@page`-Regel in `ui/print-run.js`, Service-Worker-Registrierung, `matchMedia` für das Layout.
 - ✅ Druckgeometrie ausschliesslich in `layout.js`.
 
 **Daten**
@@ -34,7 +34,9 @@ Grundlage: `docs/architektur.md` Kap. 9. Stand: Ende Phase 1 Entwicklung. Legend
 - ✅ O-08 `usage` → Felder und Vorlagen, Einzahl/Mehrzahl.
 - ✅ Undo-Snapshot umfasst den ganzen Zustand (F5 Schritt 7 byte-gleich).
 - ✅ Speicherfehler sichtbar (NFR-25-Test).
-- ✅ Schema 2 (Mahlzeiten pro Datum) mit Migration 1 → 2 (PL-2).
+- ✅ Schema 2 (Mahlzeiten pro Datum) mit Migration 1 → 2 (PL-2); Rohdaten vor dem ersten Speichern gesichert (`wochentisch:backup-schema-1`), Migration/Bereinigung sofort gespeichert, `_dropped` aus Eingaben ignoriert (R-05, Unit + E2E).
+- ✅ Gesperrter Speicher wird beim Start gemeldet (B-04, E2E).
+- ✅ Eine Schreibstelle je Mahlzeit (`editMeal`/`setMeal`, R-06); Semantik «Schlüssel fehlt = erbt, `[]` = bewusst leer» für Schema 3 festgelegt.
 
 **Scan**
 - ✅ Klassischer Worker, cv.js → aruco.js, pro Scan neu, danach `terminate()`.
@@ -42,14 +44,16 @@ Grundlage: `docs/architektur.md` Kap. 9. Stand: Ende Phase 1 Entwicklung. Legend
 - ✅ IDs > 243 verworfen; Ecken-Plausibilität; Markerkante ± 25 %.
 - ✅ Kärtchen-Mittelpunkt, Toleranz 4 mm, Zeilensplit 110 mm.
 - ✅ Fehlermeldungen nach US-22, `role="alert"`, «Neues Foto», «Abbrechen», «Tipps fürs Foto».
-- ✅ Bitmaps freigegeben, keine Fotodaten persistiert.
-- ✅ Fixture-Satz: 360/362 Kärtchen (99,4 %), 0 Falschlesungen, 0 falsche Felder; Long Tasks < 200 ms (F5).
+- ✅ Bitmaps und Stufen-Canvases freigegeben; Fotos > 4800 px direkt verkleinert dekodiert, Fallback über `<img>` (R-07, E2E mit 48-MP-Bild). ⏳ Auf dem iPhone mit echtem 48-MP-/HEIC-Foto noch nicht geprüft (manuelle Abnahme).
+- ✅ Fixture-Satz (JPEG 0,5): 360/362 Kärtchen (99,4 %), 0 Falschlesungen, 0 falsche Felder; Long Tasks < 200 ms (F5).
 
 **Druck**
 - ✅ Ein `@page` je Auftrag; keine gemischte Ausrichtung.
 - ✅ `print-color-adjust: exact`; Kontrolllinie auf jeder Seite.
 - ✅ `page.pdf`-Masse ± 0,2 mm (F4: Eckmarker, 16 mm, Kärtchen 29 × 14, Marker 10, Kontrolllinie 100 mm).
-- ✅ `nameFit`/`overviewFontPt` getestet; keine Namen mit Überlauf (F4).
+- ✅ `nameFit` (mit längstem Wort, B-01)/`overviewFontPt` getestet; keine Namen ≤ 30 Zeichen mit Überlauf (F4, NFR-23); längere Namen mit Hinweis beim Anlegen (T-08).
+- ✅ Vorschau erzeugt nur den sichtbaren Bogen; Druckbereich nach `afterprint` geleert (R-08).
+- ✅ Wochenübersicht nach Wechsel des Wochenbeginns richtig (R-01, Unit + E2E inkl. `storage`-Ereignis).
 
 **iCal / Teilen**
 - ✅ F7 wörtlich; Faltung ≤ 75 Oktette; DST unabhängig von `TZ`; `SEQUENCE`; Dateiname mit ISO-Jahr der KW (US-37).
@@ -62,14 +66,16 @@ Grundlage: `docs/architektur.md` Kap. 9. Stand: Ende Phase 1 Entwicklung. Legend
 
 **Offline / Update**
 - ✅ `PRECACHE` vollständig; `cache: 'reload'`; alte Caches gelöscht.
-- ✅ Update-Hinweis statt stillem Wechsel; ein Reload nach `controllerchange`.
-- ✅ F9 grün; `BUILD` wird im Deploy ersetzt (`pages.yml`).
+- ✅ Update-Hinweis statt stillem Wechsel; genau ein Reload nach «Neu laden»; danach nur der neue Cache, Daten byte-gleich: automatisiert in `tests/e2e/f09b.e2e.mjs` (R-02), lokal in Chrome. ⚠️ Nicht geprüft: Safari/iOS (WebKit-Lauf in CI nur F1/F7) und der echte Deploy auf GitHub Pages (Workflows liefen noch nie, R-11).
+- ✅ F9 grün; `BUILD` = Inhalts-Hash aus `tests/tools/build-site.mjs`, von `pages.yml` und F9b gemeinsam genutzt (R-03).
 
 **Qualität**
 - ✅ Rollen/Namen 4.8; Touch-Ziele; Fokusführung; `aria-live`; `prefers-reduced-motion`.
 - ✅ Kein `maximum-scale`; kein horizontales Scrollen V1/V3; V2 ohne Scrollen (F1).
 - ✅ Kein Eszett; Texte zentral; keine personenbezogenen Daten; `vendor/`-Hash.
-- ✅ Pages-Artefakt ohne `tests/`, `docs/`.
+- ✅ Pages-Artefakt ohne `tests/`, `docs/` (Prüfung in `build-site.mjs`).
+- ⚠️ Workflows (`test.yml`: `workflow_dispatch`, Zeitlimits, Versionsausgabe, Artefakte nur bei Fehler, `concurrency`; R-11) sind ergänzt, aber noch nie auf GitHub gelaufen. Erster Lauf auf einem Branch durch die Projektleitung.
+- ✅ NFR-06 mit Lastdaten NFR-27 gemessen (R-13): Hinzufügen/Entfernen ca. 15–35 ms, Gerichteliste ca. 20–40 ms bis zum nächsten Frame (Chrome, ungedrosselt).
 - ⚠️ axe-core nicht automatisiert (lokal nicht verfügbar, E-D21).
 
 ## Befunde Kap. 2 (Code-Review)
@@ -89,3 +95,51 @@ Grundlage: `docs/architektur.md` Kap. 9. Stand: Ende Phase 1 Entwicklung. Legend
 
 - ⏳ Installation und Offline-Start auf echtem iPhone/iPad, Rückkamera, HEIC, Fotos echter Ausdrucke, AirPrint mit Kontrolllinie, Import der .ics in den iOS-Kalender, Teilen-Menü, VoiceOver F1/F5, Dynamic Type 200 %.
 - ⏳ Phase 2: maschinenlesbarer Wochenbeginn (US-39 AK4/AK5), Capacitor.
+
+## Iteration 2: Fehler aus dem Testbericht
+
+| Nr. | Status | Behebung | Regressionstest |
+|---|---|---|---|
+| T-01 | ✅ | Kein `scrollIntoView` mehr (nur `#main` wird gescrollt), Dokument-Scroll wird zurückgesetzt | F13 «T-01» (V1, V3) |
+| T-02 | ✅ | `ui/tapguard.js` (E-D24) | F13 «T-02» (Doppelklick) |
+| T-03 | ✅ | `ui/tapguard.js` nach dem Schliessen eines Dialogs | F13 «T-03» |
+| T-04 | ✅ | Titel mit Bereich bei abweichendem Wochenbeginn | F13 «T-04» |
+| T-05 | ✅ | `body[data-view="drucken"] .main { padding-bottom: 0 }` | F13 «T-05» (V1–V3) |
+| T-06 | ✅ | Tab-Beschriftung begrenzt und schrumpfbar | F13 «T-06» (200 %, V1, V3) |
+| T-07 | ✅ | «Montag 7. Dez. Mittag», Zellen mit eigenem Namen | F5 |
+| T-08 | ✅ | Hinweis beim Anlegen ab 31 Zeichen (E-D26) | F13 «T-08» |
+| T-09 | ✅ | Link ≥ 44 px | F13 «T-09» |
+| T-10 | ✅ | Name «Wochenbeginn», Wert über `aria-describedby` | F12, F13 «T-10» |
+| T-11 | ✅ | `ui/radios.js` (E-D25) | F13 «T-11» |
+| T-12 | ✅ | «Halte das Gerät …» | F13 «T-12» |
+| T-13 | ✅ | Kategorien als `h3` (Gerichte und Auswahl) | F13 «T-13», F3 |
+| T-14 | ✅ | «Foto mit 4 erkannten Ecken und 12 Kärtchen, davon 1 ausserhalb der Felder» | F5 |
+
+## Iteration 2: Befunde aus dem Architektur-Review
+
+| Nr. | Status | Umsetzung | Nachweis |
+|---|---|---|---|
+| R-01 | ✅ | `alignStart`, `onWeekStartChanged`, `overviewColumns` aus `gridCells`; `storage`: Undo und Auswahl verworfen | Unit (14 × 14 Wochenbeginne), F13 (Drucken + zwei Tabs) |
+| R-02 | ⚠️ | `build-site.mjs` + F9b grün in Chrome | Kein Lauf auf GitHub und in Safari (siehe oben) |
+| R-03 | ✅ | `BUILD` = Inhalts-Hash | F9b «R-03» |
+| R-04 | ✅ | JPEG 0,5, Fixtures und QA-Fixtures neu; Verlauf nach `d62d02f` neu geschrieben | Fixture-Satz 360/362; die bereits gepushten Commits bis `d62d02f` enthalten die alten Fixtures weiterhin |
+| R-05 | ✅ | `upgrade`, `persistAfterLoad`, Sicherung, Zählung fremder Felder | Unit (eingefrorene Schema-1-Datei), F13 «R-05» |
+| R-06 | ✅ | `editMeal`, `setMeal`, `forEachStoredList`, `setInheritedResolver`, `periodsBetween` | Unit mit geerbter Liste |
+| R-07 | ✅ | Canvases freigeben, `imageSize`, verkleinert dekodieren, `<img>`-Fallback | Unit, F13 «R-07»; Gerät: offen |
+| R-08 | ✅ | Vorschau nur sichtbarer Bogen, `afterprint` leert | Unit, F13 «R-08», F4 |
+| R-09 | ✅ | `raw()` ohne Daten | Unit |
+| R-10 | ✅ | Datumsschicht, `ui/components.js`, tote Pfade und ungenutzte Exporte entfernt, Texte zentral, `ICS_MIME` | Unit, alle E2E |
+| R-11 | ⚠️ | `test.yml` ergänzt | Erster Lauf auf GitHub offen |
+| R-12 | ✅ | `platform.init`, `print({ html, orientation })`, `shareFile` | alle E2E (Druck, Teilen) |
+| R-13 | ✅ | Messung mit Lastdaten | F13 «R-13» |
+| R-14 | ✅ | `resetData`/Import heben die Sperre auf | F13 «R-14» |
+
+QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen an den Skripten sind dort mit «(Entwicklung, Iteration 2)» kommentiert (E-D34).
+
+## Iteration 2: neue Anforderung B-07 (Auftraggeber)
+
+| Punkt | Status | Nachweis |
+|---|---|---|
+| «Als Text kopieren» (Export-JSON, Einrückung 1, Zwischenablage + Textfeld, Auswahl «Nur Gerichte») | ✅ | Unit «B-07 Text-Export → Text-Import», F14 (V1, V2), F14b (Zwischenablage verweigert → Text markiert) |
+| «Text einfügen» mit Prüfung, «Zuerst sichern», Ersetzen | ✅ | F14: Roundtrip nach «Alle Daten löschen» ergibt identische Daten |
+| Eigenes Gericht: Kärtchen-Nummer, druckbar, beim Scan erkannt | ✅ | F14c: «Kürbisrisotto» bekommt Nr. 36, steht auf dem Bogen, synthetisches Foto (echtes Raster + Kärtchen aus `print.js`) → Mittwoch Mittag |

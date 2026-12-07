@@ -10,4 +10,11 @@ Entwicklung → Test/Review).
 | B-02 | 7.12.2026 | Anleitung zum Drucken und Scannen in der App (Papier, Laminieren, Legen, Fotografieren) | in Iteration 1 aufgenommen |
 | B-03 | 7.12.2026 | Mehrfachdruck einzelner Gerichte (Anzahl pro Gericht, aus Woche/Vorlage übernehmen) | in Iteration 1 aufgenommen |
 | B-04 | 7.12.2026 | Standardwochen im Zyklus (z. B. 4 Wochen, wiederholend), feste Menüs über alle Wochen, Druck mit vorbelegten Menüs, Überschreiben auf Papier (abdecken) und elektronisch, «leerer» Plan = nur feste Menüs | in Klärung mit Auftraggeber |
+| B-07 | 7.12.2026 | Eigene Daten als Text exportieren/einfügen (zum Übertragen per Chat), eigene Gerichte druck- und scanbar | in Iteration 2 umgesetzt (Mehr → Daten: «Als Text kopieren», «Text einfügen»; Tests F14, Unit) |
 | B-05 | 7.12.2026 | Mehrgeräte-Abgleich ohne eigenen Server: geteilter iCloud-Kalender als «Pseudo-Sync» (nur nativ über EventKit möglich), Alternativen QR-Code/Link, Foto des Papierplans, CloudKit | Bewertung an Auftraggeber, Entscheid offen |
+| B-06 | 7.12.2026 | Testbericht B-02: Gerichtnamen im Overlay der Prüfansicht auf dem iPhone sehr klein (ca. 7 CSS-px, gekürzt); Zoom oder grössere Beschriftung prüfen (E-D20). Die Tabelle darunter gleicht es heute aus. | offen |
+| B-08 | 7.12.2026 | Testbericht B-03: Installationshinweis auf dem iPhone überdeckt die unteren Felder, bis er geschlossen wird; Platzierung mit Design klären. | offen |
+| B-09 | 7.12.2026 | Testbericht B-05: CSP mit `style-src 'unsafe-inline'` (mm-Positionen im Druck-HTML); Umstellung auf Klassen oder CSS-Variablen über CSSOM prüfen. `frame-ancestors` ist mit GitHub Pages (nur Meta-Tag) nicht möglich. | offen |
+| B-10 | 7.12.2026 | Testbericht B-07: Zwei Knöpfe «Speichern» in «Neues Gericht»/«Gericht bearbeiten» (oben und unten); eindeutige zugängliche Namen mit Design klären. | offen |
+| B-11 | 7.12.2026 | Testbericht B-09: Hinweis «Bild unscharf», wenn deutlich weniger Kärtchen-Marker erkannt werden als Kandidaten im Bild (optional; braucht Schätzung der Kandidaten im Worker). | offen |
+| B-12 | 7.12.2026 | Testbericht B-01 (Rest): Silbentrennung kurzer Namen im iPad-Raster der App («Gemisch-ter Salat»); auf den Kärtchen umgesetzt (längstes Wort bestimmt die Schriftgrösse), in der App-Ansicht mit Design klären. | offen |
