@@ -1,6 +1,7 @@
 // <dialog>-Verwaltung (Architektur 3.6, design.md 6.4): showModal, Titel als Name, Escape, Fokusrückgabe.
 import { html, toMarkup } from '../html.js';
 import { T } from '../texts.js';
+import { armTapGuard } from './tapguard.js';
 
 let seq = 0;
 const stack = [];
@@ -50,6 +51,7 @@ export function openDialog(spec) {
     close(result) {
       if (ctl.closed) return;
       ctl.closed = true;
+      armTapGuard(); // T-03: zweiter Tipp auf «Speichern» trifft sonst die Liste darunter
       ctl.result = result;
       if (el.open) el.close();
       el.remove();

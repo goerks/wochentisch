@@ -3,6 +3,8 @@ import { platform } from '../platform.js';
 import { saveState, saveUi } from '../persist.js';
 import { pruneEmpty } from '../store.js';
 import { T } from '../texts.js';
+import { currentPeriodStart } from '../planweek.js';
+import { today } from '../clock.js';
 import { toast } from './toast.js';
 
 export const app = {
@@ -107,4 +109,16 @@ export function undo() {
 
 export function retrySave() {
   return persist();
+}
+
+/**
+ * Nach jedem Wechsel des Wochenbeginns (Einstellung, Import, Zurücksetzen, anderer Tab):
+ * alle gespeicherten Fensterbeginne neu ausrichten (R-01).
+ */
+export function onWeekStartChanged() {
+  const ws = app.state.settings.weekStart;
+  app.ui.start = currentPeriodStart(today(), ws);
+  if (app.ui.print) app.ui.print.overviewStart = null;
+  if (app.ui.scan && app.ui.scan.other) app.ui.scan.other = null;
+  app.ui.selected = null;
 }

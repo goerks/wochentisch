@@ -227,3 +227,63 @@ export function cardOutlineMm(frame) {
     [-hw, hh],
   ].map(([a, b]) => ({ x: c.x + a * ex.x + b * ey.x, y: c.y + a * ex.y + b * ey.y }));
 }
+
+// ---------- Bildgrösse aus dem Dateikopf (R-07) ----------
+
+/**
+ * Breite und Höhe eines JPEG (SOF) oder PNG (IHDR) aus den ersten Bytes, mit EXIF-Ausrichtung
+ * (5–8 vertauscht Breite und Höhe). → { width, height, orientation } | null
+ */
+export function imageSize(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const u16 = (i, le = false) => (le ? b[i] | (b[i + 1] << 8) : (b[i] << 8) | b[i + 1]);
+  const u32 = (i, le = false) => (le ? (b[i] | (b[i + 1] << 8) | (b[i + 2] << 16)) + b[i + 3] * 0x1000000 : b[i] * 0x1000000 + ((b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]));
+  if (b.length >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+    return { width: u32(16), height: u32(20), orientation: 1 };
+  }
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  let orientation = 1;
+  let i = 2;
+  while (i + 4 <= b.length) {
+    if (b[i] !== 0xff) return null;
+    const marker = b[i + 1];
+    if (marker === 0xff) {
+      i++;
+      continue;
+    }
+    if (marker === 0xd8 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
+      i += 2;
+      continue;
+    }
+    const len = u16(i + 2);
+    const seg = i + 4;
+    if (marker === 0xe1 && b[seg] === 0x45 && b[seg + 1] === 0x78 && b[seg + 2] === 0x69 && b[seg + 3] === 0x66) {
+      const t = seg + 6;
+      const le = b[t] === 0x49;
+      const ifd = t + u32(t + 4, le);
+      const n = ifd + 2 <= b.length ? u16(ifd, le) : 0;
+      for (let k = 0; k < n; k++) {
+        const e = ifd + 2 + k * 12;
+        if (e + 12 > b.length) break;
+        if (u16(e, le) === 0x0112) orientation = u16(e + 8, le);
+      }
+    }
+    // SOF0–SOF15 ohne DHT (C4), JPG (C8), DAC (CC)
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      if (seg + 5 > b.length) return null;
+      const height = u16(seg + 1);
+      const width = u16(seg + 3);
+      return orientation >= 5 && orientation <= 8 ? { width: height, height: width, orientation } : { width, height, orientation };
+    }
+    i += 2 + len;
+  }
+  return null;
+}
+
+/** Zielbreite für das Dekodieren (R-07): lange Seite > 2 × max → auf max verkleinern, sonst null (volle Auflösung). */
+export function decodeWidth(size, max = 2400) {
+  if (!size || !size.width || !size.height) return null;
+  const long = Math.max(size.width, size.height);
+  if (long <= 2 * max) return null;
+  return Math.round((size.width * max) / long);
+}

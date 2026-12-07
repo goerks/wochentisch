@@ -50,7 +50,7 @@ async function f4(a) {
     const t = await g.innerText();
     check(/100 %|Tatsächliche Grösse/.test(t) && /g\/m²/.test(t) && /matt/.test(t) && /gestrichelt/.test(t), 'Schritt 0: Pflichtbegriffe', t.slice(0, 80));
     check(!/ArUco|Homographie|Marker/.test(t), 'US-40 AK3: keine Fachbegriffe');
-    check(!/ß/.test(t), 'kein Eszett');
+    check(!/\u00DF/.test(t), 'kein Eszett');
     await a.shot('f04-anleitung');
     const small = await L.smallTargets(p, '[role=dialog]');
     check(small.length === 0, 'Touch-Ziele Anleitung', small);

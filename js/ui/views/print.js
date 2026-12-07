@@ -2,9 +2,8 @@
 import { html, raw } from '../../html.js';
 import { CATEGORIES } from '../../categories.js';
 import { SHEET } from '../../layout.js';
-import { printJob } from '../../print.js';
-import { dayLabel, parseIso, WEEKDAYS } from '../../dates.js';
-import { addDaysIso, addPeriods, gridCells, isDefaultWeekStart, periodLabel, periodShort, weekStartLabel, WEEKDAYS_SHORT } from '../../planweek.js';
+import { cardPageCount, overviewColumns, printJob } from '../../print.js';
+import { addPeriods, alignStart, isDefaultWeekStart, periodLabel, periodShort, weekStartLabel } from '../../planweek.js';
 import { dishById, effectiveMeal, freeCardCount, getPeriodItems, isPeriodEmpty, previewBlanks, reserveBlanks, sortedDishes } from '../../store.js';
 import { T, rangeList, q } from '../../texts.js';
 import { platform } from '../../platform.js';
@@ -15,7 +14,7 @@ import { toast } from '../toast.js';
 import { glyph, ic } from '../icons.js';
 import { navigate } from '../router.js';
 import { autoGuide, openGuide } from '../guide.js';
-import { seg, weekPicker } from './week.js';
+import { seg, weekPicker } from '../components.js';
 import { filterPills } from '../picker.js';
 
 const KINDS = { raster: 'raster', kaertchen: 'cards', uebersicht: 'overview' };
@@ -31,7 +30,7 @@ function pu() {
   }
   for (const id of Object.keys(p.counts)) if (!dishById(app.state, id)) delete p.counts[id];
   for (const d of app.state.dishes) if (d.card !== null && !(d.id in p.counts)) p.counts[d.id] = 1; // neue Gerichte
-  if (!p.overviewStart) p.overviewStart = app.ui.start;
+  p.overviewStart = p.overviewStart ? alignStart(p.overviewStart, ws()) : app.ui.start;
   return p;
 }
 
@@ -50,33 +49,22 @@ function cardItems(p, blanks) {
 }
 
 function overviewData(start) {
-  const cells = gridCells(start, ws());
-  const columns = [];
-  for (let col = 0; col < 7; col++) {
-    const date = addDaysIso(start, col);
-    const colDates = [...new Set(cells.filter((x) => x.col === col).map((x) => x.date))].sort();
-    const c = { day: WEEKDAYS[(ws().day + col) % 7], date: colDates.length === 2 ? `${parseIso(colDates[0]).getDate()}. + ${dayLabel(parseIso(colDates[1]))}` : dayLabel(parseIso(date)) };
-    for (const meal of ['M', 'A']) {
-      const cell = cells.find((x) => x.col === col && x.meal === meal);
-      c[meal] = effectiveMeal(app.state, cell.date, meal)
-        .map((id) => dishById(app.state, id))
-        .filter(Boolean)
-        .map((d) => ({ name: d.name, cat: d.cat }));
-      if (!isDefaultWeekStart(ws()) && (cell.index === 0 || cell.index === 13)) {
-        const d = `${WEEKDAYS_SHORT[cell.weekday]} ${dayLabel(parseIso(cell.date))}`;
-        c['note' + meal] = cell.index === 0 ? T.ovStart(d) : T.ovEnd(d);
-      }
-    }
-    columns.push(c);
-  }
-  return { title: periodLabel(start, ws()), columns };
+  const lookup = (date, meal) =>
+    effectiveMeal(app.state, date, meal)
+      .map((id) => dishById(app.state, id))
+      .filter(Boolean)
+      .map((d) => ({ name: d.name, cat: d.cat }));
+  return overviewColumns(alignStart(start, ws()), ws(), lookup);
 }
 
-function currentJob(p) {
+/** preview: nur den sichtbaren Bogen erzeugen (R-08); alle Seiten erst in der Aktion «Drucken». */
+function currentJob(p, preview = false) {
   if (p.kind === 'raster') return printJob('raster', { weekStart: ws() });
   if (p.kind === 'overview') return printJob('overview', overviewData(p.overviewStart));
   const blanks = p.blanksOn ? previewBlanks(app.state, p.blankCount) : [];
-  return { ...printJob('cards', { items: cardItems(p, blanks) }), blanks };
+  const items = cardItems(p, blanks);
+  const only = preview ? Math.max(0, Math.min(p.sheet, cardPageCount(items.length) - 1)) : null;
+  return { ...printJob('cards', { items, only }), blanks };
 }
 
 function stepper(label, value, min, max, actionKey, data, names, { inputName, inputKey, disabled = false } = {}) {
@@ -126,7 +114,7 @@ function countsList(p) {
       return html`<div class="opt dish-opt disabled" data-cat="${d.cat}" aria-disabled="true"><span class="sw" aria-hidden="true"></span><span class="nm">${d.name}</span><span class="n">${T.notPrintable}</span></div>`;
     const n = p.counts[d.id] || 0;
     return html`<div class="opt dish-opt${n ? '' : ' zero'}" data-cat="${d.cat}"><span class="sw" aria-hidden="true"></span><span class="nm">${d.name}<small>${T.cardNo(d.card)}</small></span>
-      ${stepper(d.name, n, 0, MAX_COPIES, 'count', raw(`data-id="${d.id}"`), [T.fewerOf(d.name), T.moreOf(d.name)], { inputName: T.countOf(d.name), inputKey: 'count' })}</div>`;
+      ${stepper(d.name, n, 0, MAX_COPIES, 'count', html`data-id="${d.id}"`, [T.fewerOf(d.name), T.moreOf(d.name)], { inputName: T.countOf(d.name), inputKey: 'count' })}</div>`;
   };
   return html`${CATEGORIES.map((c) => {
     const l = visible.filter((d) => d.cat === c.key);
@@ -227,7 +215,7 @@ function openTakeCounts() {
 export function render(route) {
   const p = pu();
   if (route.parts[0] && KINDS[route.parts[0]]) p.kind = KINDS[route.parts[0]];
-  const job = currentJob(p);
+  const job = currentJob(p, true);
   const pages = job.pages.length;
   if (p.sheet >= pages) p.sheet = Math.max(0, pages - 1);
   const empty = p.kind === 'overview' && isPeriodEmpty(app.state, p.overviewStart);

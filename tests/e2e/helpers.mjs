@@ -21,8 +21,8 @@ export const NOW = new Date('2026-12-09T10:00:00+01:00');
 
 const IOS_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
-const IPAD_UA =
-  'Mozilla/5.0 (iPad; CPU OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+// B-11: echte iPads (iPadOS ≥ 13) melden sich als «Macintosh»; erkannt werden sie über maxTouchPoints > 1
+const IPAD_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15';
 
 export const V = {
   V1: { name: 'V1 iPhone 390×844', key: 'V1', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: IOS_UA },
@@ -74,7 +74,8 @@ export async function openApp(vp, opts = {}) {
     if (!u.startsWith(origin) && !u.startsWith('blob:') && !u.startsWith('data:')) foreign.push(u);
   });
   await ctx.addInitScript(
-    ({ hint, standalone, init }) => {
+    ({ hint, standalone, init, ipad }) => {
+      if (ipad) Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5, configurable: true });
       // Druck zählen statt Dialog öffnen
       window.__printCount = 0;
       window.print = () => {
@@ -91,7 +92,7 @@ export async function openApp(vp, opts = {}) {
         window.matchMedia = (q) => (q.includes('display-mode: standalone') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q));
       }
     },
-    { hint: !!opts.installHint, standalone: !!opts.standalone, init: opts.init || {} },
+    { hint: !!opts.installHint, standalone: !!opts.standalone, init: opts.init || {}, ipad: /Macintosh/.test(vp.userAgent || '') },
   );
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));

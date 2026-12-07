@@ -26,14 +26,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # BUILD = Inhalts-Hash der App-Dateien (R-03); dasselbe Skript nutzt der Update-Test f09b (R-02)
       - name: App-Dateien zusammenstellen (ohne Tests und Dokumentation)
         run: |
-          mkdir _site
-          cp -r index.html manifest.webmanifest sw.js css js vendor icons LICENSE _site/
-          short="${GITHUB_SHA::7}"
-          sed -i "s/const BUILD = 'dev';/const BUILD = '${short}';/" _site/sw.js
-          grep -q "const BUILD = '${short}'" _site/sw.js
-          touch _site/.nojekyll
+          build="$(node tests/tools/build-site.mjs _site)"
+          echo "BUILD=${build}"
+          grep -q "const BUILD = '${build}'" _site/sw.js
           test ! -e _site/tests && test ! -e _site/docs && test ! -e _site/package.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

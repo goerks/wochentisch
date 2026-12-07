@@ -43,6 +43,27 @@ function download(file) {
 export const platform = {
   storage: makeStorage(),
 
+  /**
+   * Vorbereitung vor dem Start (R-12). Web: sofort erfüllt. Phase 2 (Capacitor): asynchronen Speicher in eine Map
+   * vorladen, damit storage synchron bleibt; Schreiben läuft dann im Hintergrund.
+   */
+  async init() {},
+
+  /** Text in die Zwischenablage (B-07). → true | false (verweigert oder nicht verfügbar) */
+  async copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  /** Datei aus Text erzeugen und teilen bzw. herunterladen (R-12: einzige Stelle mit new File). */
+  shareFile({ name, type, text }) {
+    return this.shareOrDownload(new File([text], name, { type }));
+  },
+
   /** Teilen-Menü (iOS) oder Download (3.11). Ohne await vor share() aufrufen (Nutzeraktivierung). */
   async shareOrDownload(file) {
     if (navigator.canShare?.({ files: [file] })) {
@@ -80,8 +101,28 @@ export const platform = {
     return typeof window.print === 'function';
   },
 
-  print() {
-    window.print();
+  /**
+   * Druckt fertige Seiten (R-12). Web: füllt #print-root (Ausrichtung über print-run.js) und öffnet den Druckdialog.
+   * Phase 2: ein Druck-Plugin erhält dasselbe HTML.
+   */
+  print({ html, orientation }) {
+    const root = document.getElementById('print-root');
+    root.dataset.orientation = orientation;
+    root.innerHTML = html; // nur Ausgabe von print.js (dort escaped)
+    return new Promise((resolve) => {
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          window.print();
+          resolve(true);
+        }),
+      );
+    });
+  },
+
+  /** Druckbereich nach dem Druck leeren (R-08). */
+  clearPrint() {
+    const root = document.getElementById('print-root');
+    if (root) root.innerHTML = '';
   },
 
   async requestPersist() {

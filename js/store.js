@@ -86,21 +86,15 @@ export function setDishCategory(s, id, cat) {
   return true;
 }
 
-function stripLists(day, pred) {
-  for (const k of Object.keys(day)) {
-    day[k] = day[k].filter((x) => !pred(x));
-    if (!day[k].length) delete day[k];
-  }
-}
-
 /** Löschen: aus allen Mahlzeiten und Vorlagen entfernen, Nummer stilllegen (S-04, US-15). */
 export function deleteDish(s, id) {
   const d = dishById(s, id);
   if (!d) return false;
   s.dishes = s.dishes.filter((x) => x.id !== id);
   retire(s, d.card);
-  Object.values(s.meals).forEach((day) => stripLists(day, (x) => x === id));
-  s.templates.forEach((t) => (t.meals = t.meals.map((l) => l.filter((x) => x !== id))));
+  forEachStoredList(s, (l) => {
+    for (let i = l.length - 1; i >= 0; i--) if (l[i] === id) l.splice(i, 1);
+  });
   pruneEmpty(s);
   return true;
 }
@@ -108,9 +102,13 @@ export function deleteDish(s, id) {
 /** Verwendung (E-04): fields = Mahlzeiten (Datum + Mittag/Abend) mit dem Gericht, templates = Vorlagen. */
 export function usage(s, id) {
   let fields = 0;
-  for (const day of Object.values(s.meals)) for (const v of Object.values(day)) if (v.includes(id)) fields++;
-  const templates = s.templates.filter((t) => t.meals.some((v) => v.includes(id))).length;
-  return { fields, templates };
+  const tpl = new Set();
+  forEachStoredList(s, (l, where) => {
+    if (!l.includes(id)) return;
+    if (where.kind === 'meal') fields++;
+    else tpl.add(where.template);
+  });
+  return { fields, templates: tpl.size };
 }
 
 /** Nummer einem Gericht geben; bisherige Nummer wird stillgelegt (S-04, S-10). */
@@ -199,7 +197,46 @@ export function getMeal(s, date, meal) {
  * (feste Menüs, Standardwochen im Zyklus, Überschreibungen pro Feld): Ansichten lesen nur hierüber.
  */
 export function effectiveMeal(s, date, meal) {
-  return getMeal(s, date, meal);
+  const day = s.meals[date];
+  if (day && Object.hasOwn(day, meal)) return day[meal];
+  return (inherited && inherited(s, date, meal)) || EMPTY_LIST;
+}
+
+// R-06: Vorbereitung der Ebenen. Festlegung für Schema 3: Schlüssel fehlt = erbt aus der Ebene darunter,
+// [] = bewusst leer. Heute gibt es keine Ebene darunter (inherited = null) und leere Listen werden entfernt.
+let inherited = null;
+
+/** Nur für Tests und künftige Ebenen: Lieferant der geerbten Liste (s, date, meal) → Array | null. */
+export function setInheritedResolver(fn) {
+  inherited = fn;
+}
+
+/**
+ * Einzige Schreibstelle für Änderungen an einer Mahlzeit (R-06): liefert die gespeicherte, veränderbare Liste.
+ * Fehlt sie, wird die effektive Liste kopiert («copy on write»). Indizes sind damit immer Indizes der Anzeige.
+ */
+export function editMeal(s, date, meal) {
+  const day = (s.meals[date] ||= {});
+  if (!Object.hasOwn(day, meal)) day[meal] = [...effectiveMeal(s, date, meal)];
+  return day[meal];
+}
+
+/** Zweite Schreibstelle: Liste setzen. Heute entfernt [] den Schlüssel; mit Ebenen speichert es [] («bewusst leer»). */
+export function setMeal(s, date, meal, ids) {
+  if (ids.length) {
+    (s.meals[date] ||= {})[meal] = [...ids];
+    return;
+  }
+  if (s.meals[date]) {
+    delete s.meals[date][meal];
+    if (!Object.keys(s.meals[date]).length) delete s.meals[date];
+  }
+}
+
+/** Alle gespeicherten Listen (Mahlzeiten, Vorlagen) durchgehen; fn(list, { kind: 'meal', date, meal } | { kind: 'template', template, index }). */
+export function forEachStoredList(s, fn) {
+  for (const [date, day] of Object.entries(s.meals)) for (const [meal, l] of Object.entries(day)) fn(l, { kind: 'meal', date, meal });
+  for (const t of s.templates) t.meals.forEach((l, index) => fn(l, { kind: 'template', template: t, index }));
 }
 
 const ws = (s) => s.settings.weekStart;
@@ -221,28 +258,22 @@ export function entryCount(lists) {
   return lists.reduce((n, l) => n + (l ? l.length : 0), 0);
 }
 
-function list(s, date, meal) {
-  const day = (s.meals[date] ||= {});
-  return (day[meal] ||= []);
-}
-
 export function addToMeal(s, date, meal, dishId) {
   if (!dishById(s, dishId)) return false;
-  list(s, date, meal).push(dishId);
+  editMeal(s, date, meal).push(dishId);
   return true;
 }
 
 export function removeFromMeal(s, date, meal, index) {
-  const l = s.meals[date]?.[meal];
-  if (!l || index < 0 || index >= l.length) return null;
-  const [id] = l.splice(index, 1);
+  if (index < 0 || index >= effectiveMeal(s, date, meal).length) return null;
+  const [id] = editMeal(s, date, meal).splice(index, 1);
   pruneEmpty(s);
   return id;
 }
 
 export function moveInMeal(s, date, meal, from, to) {
-  const l = s.meals[date]?.[meal];
-  if (!l || from < 0 || from >= l.length) return false;
+  if (from < 0 || from >= effectiveMeal(s, date, meal).length) return false;
+  const l = editMeal(s, date, meal);
   const t = Math.max(0, Math.min(l.length - 1, to));
   const [id] = l.splice(from, 1);
   l.splice(t, 0, id);
@@ -252,10 +283,9 @@ export function moveInMeal(s, date, meal, from, to) {
 /** Verschieben zwischen zwei Mahlzeiten (Ziehen in ein anderes Feld, US-06 AK4). */
 export function moveBetweenMeals(s, from, fromIndex, to, toIndex) {
   if (from.date === to.date && from.meal === to.meal) return moveInMeal(s, from.date, from.meal, fromIndex, toIndex);
-  const src = s.meals[from.date]?.[from.meal];
-  if (!src || fromIndex < 0 || fromIndex >= src.length) return false;
-  const [id] = src.splice(fromIndex, 1);
-  const dst = list(s, to.date, to.meal);
+  if (fromIndex < 0 || fromIndex >= effectiveMeal(s, from.date, from.meal).length) return false;
+  const [id] = editMeal(s, from.date, from.meal).splice(fromIndex, 1);
+  const dst = editMeal(s, to.date, to.meal);
   dst.splice(Math.max(0, Math.min(dst.length, toIndex)), 0, id);
   pruneEmpty(s);
   return true;
@@ -263,17 +293,16 @@ export function moveBetweenMeals(s, from, fromIndex, to, toIndex) {
 
 /** Planwoche leeren (US-07). */
 export function clearPeriod(s, start) {
-  for (const m of periodMeals(start, ws(s))) if (s.meals[m.date]) delete s.meals[m.date][m.meal];
-  pruneEmpty(s);
+  for (const m of periodMeals(start, ws(s))) setMeal(s, m.date, m.meal, []);
 }
 
 /** 14 Listen in die Planwoche schreiben; mode 'replace' (vorher leeren) | 'append'. Unbekannte IDs werden übersprungen. */
 export function setPeriodItems(s, start, lists, mode = 'replace') {
   const meals = periodMeals(start, ws(s));
-  if (mode === 'replace') clearPeriod(s, start);
   meals.forEach((m, i) => {
     const add = (lists[i] || []).filter((id) => dishById(s, id));
-    if (add.length) list(s, m.date, m.meal).push(...add);
+    if (mode === 'replace') setMeal(s, m.date, m.meal, add);
+    else if (add.length) editMeal(s, m.date, m.meal).push(...add);
   });
   pruneEmpty(s);
 }

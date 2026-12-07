@@ -1,20 +1,20 @@
 // Mehr (design.md 5.7): Kalender-Einstellungen, Wochenbeginn, Vorlagen, Daten, App, Datenschutz, Über, Anleitung.
 import { html } from '../../html.js';
-import { longDate, parseIso, WEEKDAYS } from '../../dates.js';
-import { MAX_IMPORT_BYTES, parseImport, sampleState, serializeExport } from '../../model.js';
-import { currentPeriodStart, weekStartLabel, weekStartSpan } from '../../planweek.js';
+import { isoDate, longDate } from '../../dates.js';
+import { MAX_IMPORT_BYTES, parseImport, sampleState, serializeExport, serializeText } from '../../model.js';
+import { currentPeriodStart, weekStartLabel, weekStartSpan, WEEKDAYS } from '../../planweek.js';
 import { resetAll } from '../../persist.js';
 import { validateSettings, updateSettings } from '../../store.js';
 import { T } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { VERSION } from '../../version.js';
 import { today } from '../../clock.js';
-import { app, commit, replaceState, requestRender, savePrefs } from '../state.js';
+import { app, commit, onWeekStartChanged, replaceState, requestRender, savePrefs } from '../state.js';
 import { confirmDialog, openDialog } from '../dialogs.js';
 import { toast } from '../toast.js';
 import { ic } from '../icons.js';
 import { navigate } from '../router.js';
-import { seg } from './week.js';
+import { seg } from '../components.js';
 import { guideBody } from '../guide.js';
 
 export const SOURCE_URL = 'https://github.com/goerks/wochentisch';
@@ -29,17 +29,13 @@ export function title(route) {
   return T.moreTitle;
 }
 
-const isoToday = () => {
-  const d = today();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const isoToday = () => isoDate(today());
 
 // ---------- Export / Import / Zurücksetzen ----------
 
 export function exportData() {
   const { filename, text } = serializeExport(app.state, { now: today(), appVersion: VERSION });
-  const file = new File([text], filename, { type: 'application/json' });
-  return platform.shareOrDownload(file).then((r) => {
+  return platform.shareFile({ name: filename, type: 'application/json', text }).then((r) => {
     if (r !== 'cancelled') {
       app.prefs.lastExportAt = isoToday();
       savePrefs();
@@ -72,6 +68,12 @@ async function importData() {
     return requestRender();
   }
   requestRender();
+  return confirmImport(r);
+}
+
+/** Bestätigung und Ersetzen (gemeinsam für Datei- und Text-Import, B-07). r: Ergebnis von parseImport. */
+async function confirmImport(r) {
+  const m = mu();
   const res = await confirmDialog({
     title: T.importTitle,
     text: T.importSummary(r.summary.dishes, r.summary.weeks, r.summary.templates),
@@ -94,11 +96,98 @@ async function importData() {
     ],
   });
   if (res !== 'import') return;
+  app.readOnly = false; // R-14: Import ersetzt die Daten und hebt die Sperre auf
   replaceState(r.state, { toastText: r.cleaned ? T.importedCleaned(r.cleaned) : T.imported });
-  app.ui.start = currentPeriodStart(today(), app.state.settings.weekStart);
+  onWeekStartChanged();
   app.ui.print = null;
   m.msg = null;
   navigate('#/woche');
+}
+
+// ---------- Text-Export und -Import (B-07) ----------
+
+function openCopyText() {
+  openDialog({
+    kind: 'sheet',
+    className: 'text-data',
+    data: { scope: 'all', status: null },
+    render: (ctl) => {
+      const text = serializeText(app.state, { now: today(), appVersion: VERSION, scope: ctl.data.scope });
+      ctl.data.text = text;
+      return html`
+        <div class="sheet-h"><span></span><h2 id="${ctl.titleId}" tabindex="-1">${T.copyAsText}</h2><button type="button" class="btn ghost" data-action="dlg-close">${T.done}</button></div>
+        <div class="form-body">
+          ${seg('scope', T.textScope, [['all', T.scopeAll], ['dishes', T.scopeDishes]], ctl.data.scope, 'text-scope')}
+          <p class="hint">${ctl.data.scope === 'dishes' ? T.copyHintDishes : T.copyHint}</p>
+          <label class="lbl" for="${ctl.id + '-txt'}">${T.textLabel}</label>
+          <textarea class="input textdata" id="${ctl.id + '-txt'}" rows="10" readonly spellcheck="false" autocomplete="off">${text}</textarea>
+          <div role="status" aria-live="polite">${ctl.data.status ? html`<p class="${ctl.data.status === 'ok' ? 'saved' : 'hint warn'}">${ctl.data.status === 'ok' ? T.textCopied : T.textCopyFailed}</p>` : ''}</div>
+          <button type="button" class="btn primary block" data-action="copy-text" data-focus-key="copy-text">${ic('i-export', 's')}${T.copyNow}</button>
+        </div>`;
+    },
+    actions: {
+      'text-scope': (el, ev, ctl) => {
+        ctl.data.scope = el.dataset.value;
+        ctl.data.status = null;
+        ctl.render();
+      },
+      'copy-text': async (el, ev, ctl) => {
+        const ok = await platform.copyText(ctl.data.text);
+        ctl.data.status = ok ? 'ok' : 'failed';
+        ctl.render();
+        if (!ok) {
+          const ta = ctl.el.querySelector('textarea');
+          ta?.focus();
+          ta?.select(); // Fallback: von Hand kopieren
+        }
+      },
+    },
+  });
+}
+
+function openPasteText() {
+  openDialog({
+    kind: 'sheet',
+    className: 'text-data',
+    focus: 'textarea',
+    data: { text: '', error: '' },
+    render: (ctl) => html`
+      <div class="sheet-h"><button type="button" class="btn ghost" data-action="dlg-close">${T.cancel}</button><h2 id="${ctl.titleId}" tabindex="-1">${T.pasteText}</h2><span></span></div>
+      <div class="form-body">
+        <p class="hint">${T.pasteHint}</p>
+        <label class="lbl" for="${ctl.id + '-txt'}">${T.pasteLabel}</label>
+        <textarea class="input textdata${ctl.data.error ? ' invalid' : ''}" id="${ctl.id + '-txt'}" rows="10" spellcheck="false" autocomplete="off" data-input="paste" ${ctl.data.error ? html`aria-invalid="true" aria-describedby="${ctl.id + '-e'}"` : ''}>${ctl.data.text}</textarea>
+        ${ctl.data.error ? html`<p class="field-err" id="${ctl.id + '-e'}" role="alert">${ic('i-warn', 's')}<span>${ctl.data.error}</span></p>` : ''}
+        <button type="button" class="btn primary block" data-action="paste-check">${T.pasteCheck}</button>
+      </div>`,
+    inputs: {
+      paste: (el, ev, ctl) => {
+        ctl.data.text = el.value;
+      },
+    },
+    actions: {
+      'paste-check': (el, ev, ctl) => {
+        const text = ctl.el.querySelector('textarea').value;
+        ctl.data.text = text;
+        let err = '';
+        let r = null;
+        if (!text.trim()) err = T.pasteEmpty;
+        else if (text.length > MAX_IMPORT_BYTES) err = T.importTooBig;
+        else {
+          r = parseImport(text.trim());
+          if (!r.ok) err = r.code === 'newer' ? T.importNewer : T.pasteUnreadable;
+        }
+        if (err) {
+          ctl.data.error = err;
+          ctl.render();
+          ctl.el.querySelector('textarea')?.focus();
+          return;
+        }
+        ctl.close('checked');
+        confirmImport(r);
+      },
+    },
+  });
 }
 
 async function resetData() {
@@ -121,7 +210,8 @@ async function resetData() {
   app.ui.dishes = null;
   app.ui.more = null;
   app.ui.saveFailed = false;
-  app.ui.start = currentPeriodStart(today(), app.state.settings.weekStart);
+  app.readOnly = false; // R-14
+  onWeekStartChanged();
   toast(T.resetDone);
   navigate('#/woche');
 }
@@ -166,7 +256,7 @@ function mainPage() {
 
     <h2 class="sec-l">${T.secPlanning}</h2>
     <div class="box">
-      <button type="button" class="opt act" data-action="week-start" data-focus-key="week-start">${ic('i-woche')}<span>${T.weekStart}</span><span class="n">${weekStartLabel(ws)}</span>${ic('i-chev-r', 's')}</button>
+      <button type="button" class="opt act" data-action="week-start" data-focus-key="week-start" aria-label="${T.weekStart}" aria-describedby="ws-value">${ic('i-woche')}<span aria-hidden="true">${T.weekStart}</span><span class="n" id="ws-value">${weekStartLabel(ws)}</span>${ic('i-chev-r', 's')}</button>
       <a class="opt nav" href="#/vorlagen"><span>${T.templatesRow}</span><span class="n">${app.state.templates.length}</span>${ic('i-chev-r', 's')}</a>
     </div>
 
@@ -174,9 +264,11 @@ function mainPage() {
     <div class="box">
       <button type="button" class="opt act" data-action="export">${ic('i-export')}<span>${T.exportData}</span></button>
       <button type="button" class="opt act" data-action="import">${ic('i-import')}<span>${T.importData}</span></button>
+      <button type="button" class="opt act" data-action="copy-as-text" data-focus-key="copy-as-text">${ic('i-export')}<span>${T.copyAsText}</span></button>
+      <button type="button" class="opt act" data-action="paste-text" data-focus-key="paste-text">${ic('i-import')}<span>${T.pasteText}</span></button>
       <button type="button" class="opt act danger" data-action="reset">${ic('i-leeren')}<span>${T.resetData}</span></button>
     </div>
-    <p class="foot">${T.backupHint}<br>${last ? T.lastExport(longDate(parseIso(last))) : T.neverExported}</p>
+    <p class="foot">${T.backupHint}<br>${last ? T.lastExport(longDate(last)) : T.neverExported}</p>
 
     <h2 class="sec-l">${T.secApp}</h2>
     <div class="box">
@@ -196,7 +288,7 @@ function privacyPage() {
     <p>${T.privacyP3}</p>
     <p>${T.privacyP4}</p>
     <p>${T.privacyP5}</p>
-    <p>${T.privacyP6a} <a href="${SOURCE_URL}" rel="noopener noreferrer">${T.sourceCode}</a> · <a href="LICENSE">${T.licenseMit}</a>. ${T.privacyP6b} <a href="vendor/js-aruco2/LICENSE.txt">js-aruco2 (MIT)</a>.</p>
+    <p>${T.privacyP6a} <a href="${SOURCE_URL}" rel="noopener noreferrer">${T.sourceCode}</a> · <a href="LICENSE" target="_blank" rel="noopener">${T.licenseMit}</a>. ${T.privacyP6b} <a href="vendor/js-aruco2/LICENSE.txt" target="_blank" rel="noopener">js-aruco2 (MIT)</a>.</p>
   </div>`;
 }
 
@@ -206,8 +298,8 @@ function aboutPage() {
     <p>${T.aboutPurpose}</p>
     <h2>${T.licenses}</h2>
     <ul>
-      <li>${T.aboutLicense} <a href="LICENSE">LICENSE</a> · <a href="${SOURCE_URL}" rel="noopener noreferrer">${T.sourceCode}</a></li>
-      <li>${T.aboutAruco} <a href="vendor/js-aruco2/LICENSE.txt">LICENSE.txt</a> · <a href="vendor/js-aruco2/SOURCE.txt">SOURCE.txt</a></li>
+      <li>${T.aboutLicense} <a href="LICENSE" target="_blank" rel="noopener">LICENSE</a> · <a href="${SOURCE_URL}" rel="noopener noreferrer">${T.sourceCode}</a></li>
+      <li>${T.aboutAruco} <a href="vendor/js-aruco2/LICENSE.txt" target="_blank" rel="noopener">LICENSE.txt</a> · <a href="vendor/js-aruco2/SOURCE.txt" target="_blank" rel="noopener">SOURCE.txt</a></li>
     </ul>
     <h2>${T.aboutNumbersTitle}</h2>
     <p>${T.aboutNumbers}</p>
@@ -261,7 +353,7 @@ function setWeekStart(wsNew) {
   const cur = app.state.settings.weekStart;
   if (cur.day === wsNew.day && cur.meal === wsNew.meal) return;
   commit((s) => updateSettings(s, { weekStart: wsNew }));
-  app.ui.start = currentPeriodStart(today(), wsNew);
+  onWeekStartChanged();
   mu().wsChanged = true;
 }
 
@@ -310,6 +402,8 @@ function openWeekStart() {
 export const actions = {
   export: () => exportData(),
   import: () => importData(),
+  'copy-as-text': () => openCopyText(),
+  'paste-text': () => openPasteText(),
   reset: () => resetData(),
   'week-start': () => openWeekStart(),
   install: () => {

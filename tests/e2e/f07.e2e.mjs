@@ -94,6 +94,6 @@ test('F7b Teilen-Menü erhält eine Datei text/calendar', async () => {
   await page.waitForFunction(() => window.__shared.length === 1);
   const s = await page.evaluate(() => window.__shared[0]);
   assert.equal(s.name, 'wochentisch-KW50-2026.ics');
-  assert.equal(s.type, 'text/calendar');
+  assert.equal(s.type, 'text/calendar;charset=utf-8'); // I-05: ICS_MIME
   await app.finish();
 });

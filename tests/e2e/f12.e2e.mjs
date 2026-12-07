@@ -16,7 +16,8 @@ const meals = (s) => {
 
 async function setWeekStart(page, day, meal) {
   await nav(page, 'Mehr');
-  await btn(page, /^Wochenbeginn/, false).click();
+  const wsBtn = btn(page, 'Wochenbeginn'); // T-10: Name ohne Wert, Wert als Beschreibung
+  await wsBtn.click();
   const d = dialog(page, 'Wochenbeginn');
   const preview = [];
   preview.push(await d.getByRole('status').filter({ hasText: 'Deine Woche' }).textContent());

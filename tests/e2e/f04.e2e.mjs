@@ -28,9 +28,6 @@ async function printAndPdf(page, name) {
   await page.emulateMedia({ media: 'print' });
   const hidden = await page.evaluate(() => getComputedStyle(document.querySelector('.app')).display);
   assert.equal(hidden, 'none', 'Bedienelemente nicht im Druck');
-  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-  fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, name + '.pdf'), pdf);
   const geo = await page.evaluate(() => {
     const pg = document.querySelector('#print-root .pg');
     const o = pg.getBoundingClientRect();
@@ -50,6 +47,11 @@ async function printAndPdf(page, name) {
       pages: document.querySelectorAll('#print-root .pg').length,
     };
   });
+  // PDF nach der Messung: page.pdf löst «afterprint» aus, danach ist der Druckbereich leer (R-08)
+  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, name + '.pdf'), pdf);
+  assert.equal(await page.evaluate(() => document.getElementById('print-root').innerHTML), '', 'Druckbereich nach afterprint geleert');
   await page.emulateMedia({ media: 'screen' });
   return { pdf: pdfInfo(pdf), geo };
 }

@@ -9,7 +9,7 @@ import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const SHOTS = path.join(ROOT, 'docs/qa');
+export const SHOTS = path.join(ROOT, 'tests/qa/out/shots'); // erzeugte Screenshots (ignoriert); ausgewählte liegen in docs/qa/
 export const TMP = path.join(ROOT, 'tests/qa/out');
 export const FIX = (n) => path.join(ROOT, 'tests/fixtures', n);
 export const QFIX = (n) => path.join(ROOT, 'tests/qa/fixtures', n);
@@ -167,7 +167,7 @@ export async function openApp(browser, server, vpKey, opts = {}) {
       const f = `${name}-${vpKey}${a.scheme === 'dark' ? '-dunkel' : ''}.png`;
       await page.waitForTimeout(120);
       await page.screenshot({ path: path.join(SHOTS, f) });
-      return 'docs/qa/' + f;
+      return 'tests/qa/out/shots/' + f;
     },
     async close() {
       check(log.errors.length === 0, 'keine Konsolenfehler', log.errors.slice(0, 5));

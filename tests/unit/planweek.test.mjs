@@ -46,8 +46,6 @@ test('periodMeals: 14 Mahlzeiten ab Beginn', () => {
   const f = P.periodMeals('2026-12-11', FRI_A);
   assert.deepEqual(short(f).slice(0, 3), ['12-11A', '12-12M', '12-12A']);
   assert.deepEqual(short(f).slice(-1), ['12-18M']);
-  assert.equal(P.mealIndex('2026-12-11', FRI_A, '2026-12-18', 'M'), 13);
-  assert.equal(P.mealIndex('2026-12-11', FRI_A, '2026-12-11', 'M'), -1);
   assert.equal(P.periodDays('2026-12-11', FRI_A).length, 8);
   assert.equal(P.periodDays('2026-12-07', MON_M).length, 7);
 });
@@ -120,4 +118,45 @@ test('alle 14 Wochenbeginne: Bijektion, lückenlos, Bezeichnung um den Jahreswec
       }
     }
   }
+});
+
+// ---------- Iteration 2 (R-01, R-06, T-04, T-07) ----------
+const ALL_WS = Array.from({ length: 14 }, (_, i) => ({ day: i >> 1, meal: i % 2 ? 'A' : 'M' }));
+
+test('R-01 alignStart: gültiger Beginn bleibt, Altwert aus jedem anderen Wochenbeginn wird ausgerichtet (14 × 14)', () => {
+  for (const ws of ALL_WS) {
+    const cur = P.currentPeriodStart(new Date('2026-12-09T10:00:00'), ws);
+    for (let k = -60; k <= 60; k++) {
+      const start = P.addPeriods(cur, k);
+      assert.equal(P.alignStart(start, ws), start, 'idempotent ' + JSON.stringify(ws));
+    }
+    for (const old of ALL_WS) {
+      const oldStart = P.currentPeriodStart(new Date('2026-12-09T10:00:00'), old);
+      const a = P.alignStart(oldStart, ws);
+      assert.equal(P.weekdayIndex(a), ws.day, `${JSON.stringify(old)} → ${JSON.stringify(ws)}`);
+      assert.equal(P.alignStart(a, ws), a);
+      // Die Planwoche enthält die Mahlzeit des Wochenbeginns am alten Datum
+      assert.ok(P.periodMeals(a, ws).some((m) => m.date === oldStart && m.meal === ws.meal));
+    }
+  }
+  assert.equal(P.alignStart('2026-12-07', FRI_A), '2026-12-04'); // Montag bei Fr Abend → vorangehender Freitag
+  assert.equal(P.alignStart('2026-12-11', FRI_A), '2026-12-11');
+});
+
+test('R-06 periodsBetween: ganze Planwochen', () => {
+  assert.equal(P.periodsBetween('2026-12-07', '2026-12-07'), 0);
+  assert.equal(P.periodsBetween('2026-12-07', '2026-12-21'), 2);
+  assert.equal(P.periodsBetween('2026-12-21', '2026-12-07'), -2);
+  assert.equal(P.periodsBetween('2026-12-28', '2027-03-29'), 13);
+  assert.equal(P.periodsBetween('2026-03-23', '2026-11-02'), 32); // über Sommerzeit hinweg
+});
+
+test('T-04/T-07 Bereich ohne Jahr, ausgeschriebene Mahlzeit, Spaltendaten', () => {
+  assert.equal(P.periodRangeShort('2026-12-04', FRI_A), '4.–11. Dez.');
+  assert.equal(P.periodRangeShort('2026-12-28', MON_M), '28. Dez.–3. Jan.');
+  assert.equal(P.mealLongDate('2026-12-07', 'M'), 'Montag 7. Dez. Mittag');
+  assert.equal(P.mealLongDate('2026-12-04', 'A'), 'Freitag 4. Dez. Abend');
+  assert.equal(P.datesLabel(['2026-12-04', '2026-12-11']), '4. + 11. Dez.');
+  assert.equal(P.datesLabel(['2026-12-28', '2027-01-04']), '28. Dez. + 4. Jan.');
+  assert.equal(P.dateLabel('2027-01-01'), '1. Jan.');
 });

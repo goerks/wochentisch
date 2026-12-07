@@ -1,5 +1,6 @@
 // Overlay der Prüfansicht (Architektur 3.10 Schritt 5): Canvas, Beschriftung nur mit fillText (keine Injektion).
-import { CORNER_IDS, RASTER } from '../layout.js';
+import { RASTER } from '../layout.js';
+import { T } from '../texts.js';
 import { project } from '../geometry.js';
 import { cardOutlineMm } from '../scan-logic.js';
 
@@ -41,10 +42,9 @@ export function drawOverlay(canvas, display, size, analysis, labelFor) {
     for (let d = 0; d < 7; d++) poly(rect(R.gridX + d * R.colW + R.gap / 2, top, R.colW - R.gap, R.rowH), COL.grid, { dash: [8, 5], width: lw * 0.8 });
   }
   // Eckmarker
-  analysis.cornerQuads.forEach((q, i) => {
+  analysis.cornerQuads.forEach((q) => {
     const pts = q.map((p) => ({ x: p.x * k, y: p.y * k }));
     poly(pts, COL.ok, { width: lw * 1.4 });
-    void CORNER_IDS[i];
   });
   const font = Math.max(12, Math.round(display.width / 80));
   ctx.font = `700 ${font}px -apple-system, system-ui, sans-serif`;
@@ -82,6 +82,6 @@ export function drawOverlay(canvas, display, size, analysis, labelFor) {
   for (const c of analysis.outside) {
     const out = cardOutlineMm(c.frame).map(P);
     poly(out, COL.outside, { dash: [6, 4] });
-    label('ausserhalb', { x: out[3].x, y: out[3].y + font });
+    label(T.outsideShort, { x: out[3].x, y: out[3].y + font });
   }
 }

@@ -180,3 +180,49 @@ test('errorMessage nach US-22', () => {
   assert.equal(errorMessage({ code: 'no-cards' }).title, 'Keine Kärtchen im Raster erkannt.');
   assert.equal(errorMessage({ code: 'not-image' }).title, 'Diese Datei ist kein Bild.');
 });
+
+// ---------- R-07 Bildgrösse aus dem Dateikopf ----------
+import fsR07 from 'node:fs';
+import { imageSize, decodeWidth } from '../../js/scan-logic.js';
+
+function jpegHead(w, h, orientation = null, le = false) {
+  const seg = [];
+  const be16 = (v) => [(v >> 8) & 255, v & 255];
+  const x16 = (v) => (le ? [v & 255, (v >> 8) & 255] : be16(v));
+  const x32 = (v) => (le ? [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255] : [(v >>> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255]);
+  seg.push(0xff, 0xd8);
+  seg.push(0xff, 0xe0, ...be16(16), 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0); // JFIF
+  if (orientation) {
+    const tiff = [...(le ? [0x49, 0x49] : [0x4d, 0x4d]), ...x16(42), ...x32(8), ...x16(1), ...x16(0x0112), ...x16(3), ...x32(1), ...x16(orientation), 0, 0, ...x32(0)];
+    const body = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
+    seg.push(0xff, 0xe1, ...be16(body.length + 2), ...body);
+  }
+  seg.push(0xff, 0xdb, ...be16(4), 0, 0); // DQT (gekürzt)
+  seg.push(0xff, 0xc4, ...be16(4), 0, 0); // DHT darf nicht als SOF gelten
+  seg.push(0xff, 0xc0, ...be16(17), 8, ...be16(h), ...be16(w), 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1);
+  return new Uint8Array(seg);
+}
+
+test('R-07 imageSize: JPEG mit/ohne EXIF-Ausrichtung, PNG, Unbekanntes', () => {
+  assert.deepEqual(imageSize(jpegHead(8064, 6048)), { width: 8064, height: 6048, orientation: 1 });
+  assert.deepEqual(imageSize(jpegHead(8064, 6048, 6)), { width: 6048, height: 8064, orientation: 6 });
+  assert.deepEqual(imageSize(jpegHead(8064, 6048, 8, true)), { width: 6048, height: 8064, orientation: 8 });
+  assert.deepEqual(imageSize(jpegHead(4000, 3000, 3, true)), { width: 4000, height: 3000, orientation: 3 });
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0x0f, 0xa0, 0, 0, 0x0b, 0xb8]);
+  assert.deepEqual(imageSize(png), { width: 4000, height: 3000, orientation: 1 });
+  assert.equal(imageSize(new Uint8Array([1, 2, 3, 4])), null);
+  assert.equal(imageSize(new Uint8Array([0xff, 0xd8, 0xff])), null);
+  // echte Fixtures: 12-MP-Fotos und das EXIF-gedrehte Hochformat
+  const dir = new URL('../fixtures/', import.meta.url);
+  for (const f of fsR07.readdirSync(dir).filter((n) => n.endsWith('.jpg'))) {
+    const s = imageSize(fsR07.readFileSync(new URL(f, dir)).subarray(0, 65536));
+    assert.ok(s && s.width > 1000 && s.height > 1000, f);
+  }
+});
+
+test('R-07 decodeWidth: erst ab langer Seite > 4800 px verkleinern', () => {
+  assert.equal(decodeWidth({ width: 4000, height: 3000 }), null);
+  assert.equal(decodeWidth({ width: 8064, height: 6048 }), 2400);
+  assert.equal(decodeWidth({ width: 6048, height: 8064 }), 1800);
+  assert.equal(decodeWidth(null), null);
+});

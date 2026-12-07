@@ -38,7 +38,7 @@ Danach öffnet sich Wochentisch wie eine App, auch ohne Internet. Neue Versionen
 
 - Im Druckdialog **«Tatsächliche Grösse» bzw. 100 %** wählen, nie «An Seite anpassen».
 - Jede Druckseite hat eine **100-mm-Linie** – mit einem Lineal nachmessen.
-- Raster und Kärtchen getrennt drucken (Raster quer, Kärtchen hoch). Raster auf normalem Papier (80–160 g/m²), Kärtchen auf dünnem, mattem Karton (160–250 g/m²).
+- Raster und Kärtchen getrennt drucken (Raster quer, Kärtchen hoch). Raster auf normalem Papier (80–120 g/m²), Kärtchen auf dünnem, mattem Karton (160–250 g/m²).
 - Schwarzweiss funktioniert für die Erkennung genauso; Farbe zeigt die Kategorien.
 - Kärtchen genau auf der gestrichelten Linie ausschneiden, den weissen Rand um den Code stehen lassen.
 - Nach einer Änderung des Wochenbeginns ein neues Wochenraster drucken.
@@ -77,7 +77,8 @@ Aufbau:
 | `js/scan-worker.js` | klassischer Web Worker für die Marker-Erkennung |
 | `css/` | `tokens.css` (Design-Tokens), `app.css`, `print.css` |
 | `tests/unit/` | Unit-Tests (`node --test`) |
-| `tests/e2e/` | E2E-Flows F1–F12 und Erkennungs-Fixture-Satz (Playwright-Bibliothek, Chrome) |
+| `tests/e2e/` | E2E-Flows F1–F12, Update-Test F9b, Regressionstests F13 (Testbericht T-xx, Architektur R-xx) und Erkennungs-Fixture-Satz (Playwright-Bibliothek, Chrome) |
+| `tests/qa/` | QA-Suite des Testers mit eigenen Testfotos (`node tests/run-all.mjs --qa`) |
 | `tests/fixtures/` | synthetische Testfotos (aus der echten Druckseite gerendert, ohne Personen oder Räume) und Importdateien |
 | `tests/tools/` | Erzeugung von Szenen, Fixtures, Icons und Screenshots |
 | `docs/` | Briefing, Anforderungen, Architektur, Design, Entscheide, DoD-Status |
@@ -88,13 +89,16 @@ Tests (Node 22, Playwright mit Chrome):
 node tests/run-all.mjs            # alles: Unit (zwei Zeitzonen) + E2E
 node tests/run-all.mjs --unit     # nur Unit-Tests
 node tests/run-all.mjs --e2e      # nur E2E
+node tests/run-all.mjs --qa       # zusätzlich: QA-Suite des Testers (tests/qa/, ca. 20 min, braucht python3)
 ```
+
+Die QA-Suite (`tests/qa/flows-a.mjs`, `flows-b.mjs`, `flows-c.mjs`, `explorativ.mjs`) stammt aus dem Test und läuft unabhängig von den E2E-Hilfen über `python3 -m http.server`. Einzeln: `node tests/qa/flows-a.mjs [light|dark|both]`, `node tests/qa/explorativ.mjs [teil …]`. Ergebnisse (JSON, Screenshots, PDFs) landen in `tests/qa/out/` (nicht eingecheckt); ausgewählte Screenshots zum Testbericht liegen in `docs/qa/`.
 
 Playwright wird gesucht als `require('playwright')` oder unter `PLAYWRIGHT_DIR` (Vorgabe `/opt/npm-tools/node_modules/`); Chrome über `CHROME_PATH` (Vorgabe `/usr/bin/google-chrome`). In CI (`.github/workflows/test.yml`) installiert `npm install` nur das Testwerkzeug `playwright` (devDependency). PDFs, Screenshots und Downloads der Tests landen in `test-results/`.
 
 Testfotos neu erzeugen (nach Änderungen an `js/layout.js` oder `js/print.js`): `node tests/tools/make-scenes.mjs && node tests/tools/make-fixtures.mjs`. Icons: `python3 tests/tools/make-icons.py`.
 
-Deploy: `.github/workflows/pages.yml` testet und veröffentlicht nur die App-Dateien auf GitHub Pages; der Commit-Hash wird als `BUILD` in `sw.js` eingesetzt (neuer Cache, Update-Hinweis).
+Deploy: `.github/workflows/pages.yml` testet und veröffentlicht nur die App-Dateien auf GitHub Pages. `tests/tools/build-site.mjs` stellt sie zusammen und setzt als `BUILD` in `sw.js` einen Inhalts-Hash der App-Dateien ein: Nur wenn sich die App ändert, entsteht ein neuer Cache mit Update-Hinweis. Derselbe Ablauf wird im Update-Test `tests/e2e/f09b.e2e.mjs` geprüft.
 
 ## Phase 2: native App
 

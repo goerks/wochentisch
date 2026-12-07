@@ -1,17 +1,20 @@
 // Start, Router, Render-Schleife, Ereignis-Delegation (Architektur 3.3–3.5).
 import { html, toMarkup } from './html.js';
-import { loadState, loadUi, KEYS } from './persist.js';
+import { loadState, loadUi, KEYS, persistAfterLoad } from './persist.js';
 import { currentPeriodStart } from './planweek.js';
 import { T } from './texts.js';
 import { platform } from './platform.js';
 import { today } from './clock.js';
+import { isoDate } from './dates.js';
 import { VERSION } from './version.js';
-import { app, requestRender, renderNow, savePrefs, setRenderer, retrySave } from './ui/state.js';
+import { app, onWeekStartChanged, requestRender, renderNow, savePrefs, setRenderer, retrySave } from './ui/state.js';
 import { parseRoute, navigate } from './ui/router.js';
 import { closeAllDialogs, dispatchDialogEvent, openDialogs } from './ui/dialogs.js';
 import { hideToast, toast } from './ui/toast.js';
 import { ic } from './ui/icons.js';
 import { enableDrag } from './ui/dnd.js';
+import { armTapGuard, blockedByTapGuard, noteClick } from './ui/tapguard.js';
+import { initRadios } from './ui/radios.js';
 import * as week from './ui/views/week.js';
 import * as dishes from './ui/views/dishes.js';
 import * as templates from './ui/views/templates.js';
@@ -71,8 +74,7 @@ function installHint() {
   if (!platform.isIosSafari() || platform.isStandalone()) return '';
   if (!app.prefs.welcomeDone) return '';
   const until = app.prefs.installHintUntil;
-  const t = today();
-  const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  const iso = isoDate(today());
   if (until && until > iso) return '';
   const where = platform.isIpad() ? T.where.top : T.where.bottom;
   return html`<div class="install" role="region" aria-label="${T.installHintLabel}">${ic('i-home')}
@@ -109,6 +111,9 @@ function render() {
   if (!routeChanged) main.scrollTop = scrollTop;
   else main.scrollTop = 0;
   view.afterRender?.({ routeChanged });
+  // T-01: Das Dokument selbst scrollt nie (nur #main); ein Versatz würde Kopf und Tab-Leiste verschieben.
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
 
   if (routeChanged) {
     lastRouteKey = routeKey;
@@ -134,12 +139,12 @@ const GLOBAL = {
   },
   'g-export-raw': () => {
     const raw = platform.storage.getItem(KEYS.data) || '';
-    platform.shareOrDownload(new File([raw], 'wochentisch-daten-neuere-version.json', { type: 'application/json' }));
+    platform.shareFile({ name: T.rawExportName, type: 'application/json', text: raw });
   },
   'g-install-close': () => {
     const t = today();
     t.setDate(t.getDate() + 30);
-    app.prefs.installHintUntil = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    app.prefs.installHintUntil = isoDate(t);
     savePrefs();
     requestRender();
   },
@@ -152,6 +157,16 @@ const GLOBAL = {
 
 function currentView() {
   return VIEWS[app.ui.route.name] || week;
+}
+
+/** T-02/T-03: ungewollten zweiten Tipp vor allen anderen Handlern abfangen (Capture-Phase). */
+function guardClick(e) {
+  if (blockedByTapGuard(e)) {
+    document.body.dataset.tapBlocked = String(Number(document.body.dataset.tapBlocked || 0) + 1); // für Tests sichtbar
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  noteClick(e);
 }
 
 function onClick(e) {
@@ -170,6 +185,7 @@ function onClick(e) {
   if (fn) {
     e.preventDefault();
     fn(el, e, regionRefresher(view));
+    if (name === 'remove') armTapGuard();
   }
 }
 
@@ -243,14 +259,26 @@ function registerSw() {
 
 // ---------- Start ----------
 
+function probeStorage(storage) {
+  try {
+    storage.setItem(KEYS.probe, '1');
+    storage.removeItem(KEYS.probe);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function loadAll() {
   const r = loadState(platform.storage);
   app.state = r.state;
   app.readOnly = r.status === 'newer';
-  app.ui.saveFailed = r.status === 'unavailable';
+  // B-04: gesperrten Speicher schon beim Start erkennen, nicht erst beim ersten Speichern
+  app.ui.saveFailed = r.status === 'unavailable' || (!app.readOnly && !probeStorage(platform.storage));
   app.ui.banners = [];
   if (r.status === 'corrupt') app.ui.banners.push({ kind: 'warn', text: T.corrupt });
   if (r.cleaned > 0) app.ui.banners.push({ kind: 'info', text: T.cleanedOnLoad(r.cleaned) });
+  persistAfterLoad(platform.storage, r); // R-05: Sicherung der Rohdaten, Migration/Bereinigung einmal speichern
   app.prefs = loadUi(platform.storage);
 }
 
@@ -261,7 +289,9 @@ function boot() {
   if (app.ui.route.unknown) history.replaceState(null, '', '#/woche');
   app.ui.build = 'dev';
   setRenderer(render);
+  document.addEventListener('click', guardClick, true);
   document.addEventListener('click', onClick);
+  initRadios();
   document.addEventListener('input', onInput('input'));
   document.addEventListener('change', onInput('change'));
   document.addEventListener('submit', onInput('submit'));
@@ -285,16 +315,28 @@ function boot() {
     if (e.key !== KEYS.data && e.key !== null) return;
     loadAll();
     closeAllDialogs();
+    app.ui.lastUndo = null; // R-01: Rückgängig darf Änderungen des anderen Tabs nicht überschreiben
+    hideToast(); // samt «Rückgängig»-Knopf
+    onWeekStartChanged();
     requestRender();
   });
   enableDrag($('main'), (from, to) => week.onDrop(from, to));
+  // T-01: Dokument-Versatz (z. B. durch focus() oder scrollIntoView) sofort zurücksetzen,
+  // ausser während einer Texteingabe (iOS verschiebt dann den sichtbaren Bereich für die Tastatur).
+  window.addEventListener('scroll', () => {
+    const a = document.activeElement;
+    if (a && a.matches?.('input, textarea, select')) return;
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  });
   renderNow();
   booted = true;
   registerSw();
   window.__wochentisch = { version: VERSION };
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-else boot();
+// R-12: Plattform zuerst vorbereiten (Web: sofort erfüllt; Phase 2: Speicher vorladen)
+const start = () => platform.init().then(boot);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+else start();
 
 export { navigate, hideToast, toast };

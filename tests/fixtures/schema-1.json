@@ -1,0 +1,23 @@
+{
+  "app": "wochentisch",
+  "schema": 1,
+  "appVersion": "0.9.0",
+  "exportedAt": "2026-11-20T18:00:00.000Z",
+  "dishes": [
+    { "id": "d-spag", "name": "Spaghetti Bolognese", "cat": "haupt", "card": 0 },
+    { "id": "d-salat", "name": "Gemischter Salat", "cat": "gemuese", "card": 22 },
+    { "id": "d-pizza", "name": "Pizza", "cat": "haupt", "card": 3 },
+    { "id": "d-reis", "name": "Reis", "cat": "beilage", "card": 16 },
+    { "id": "d-suppe", "name": "Tomatensuppe", "cat": "haupt", "card": null }
+  ],
+  "weeks": {
+    "2026-11-30": { "slots": { "0M": ["d-spag", "d-salat"], "4A": ["d-pizza"], "6A": ["d-suppe"] } },
+    "2026-12-07": { "slots": { "1M": ["d-reis"], "2A": ["d-spag"] } }
+  },
+  "templates": [
+    { "id": "t-std", "name": "Standardwoche", "slots": { "0M": ["d-spag"], "0A": ["d-salat"], "6A": ["d-pizza", "d-reis"] } }
+  ],
+  "blanks": [40, 41],
+  "retired": [7],
+  "settings": { "lunch": "12:15", "dinner": "19:00", "duration": 60, "calName": "Familie" }
+}

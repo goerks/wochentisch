@@ -227,3 +227,38 @@ test('Kapazität NFR-27: 240 Gerichte, 520 Wochen, 50 Vorlagen < 5 MB', () => {
   assert.ok(size < 5 * 1024 * 1024, 'zu gross: ' + size);
   checkInvariants(s);
 });
+
+test('R-06 Schreibstellen editMeal/setMeal: Indizes der Anzeige, copy on write über geerbte Liste', async () => {
+  const St = await import('../../js/store.js');
+  const { sampleState } = await import('../../js/model.js');
+  const s = sampleState();
+  s.meals = {};
+  const [a, b, c] = s.dishes.map((d) => d.id);
+  St.setInheritedResolver((st, date, meal) => (date === '2026-12-08' && meal === 'M' ? Object.freeze([a, b, c]) : null));
+  try {
+    assert.deepEqual(St.effectiveMeal(s, '2026-12-08', 'M'), [a, b, c]);
+    assert.equal(St.removeFromMeal(s, '2026-12-08', 'M', 1), b);
+    assert.deepEqual(s.meals['2026-12-08'].M, [a, c], 'Überschreibung = effektive Liste ohne Eintrag 1');
+    assert.equal(St.moveInMeal(s, '2026-12-08', 'M', 0, 1), true);
+    assert.deepEqual(St.effectiveMeal(s, '2026-12-08', 'M'), [c, a]);
+    // Verschieben aus einer geerbten Liste in ein anderes Feld
+    delete s.meals['2026-12-08'];
+    assert.equal(St.moveBetweenMeals(s, { date: '2026-12-08', meal: 'M' }, 2, { date: '2026-12-09', meal: 'A' }, 0), true);
+    assert.deepEqual(s.meals['2026-12-08'].M, [a, b]);
+    assert.deepEqual(s.meals['2026-12-09'].A, [c]);
+    assert.equal(St.removeFromMeal(s, '2026-12-10', 'M', 0), null, 'ungültiger Index legt nichts an');
+    assert.equal(s.meals['2026-12-10'], undefined);
+    // forEachStoredList sieht Mahlzeiten und Vorlagen
+    const kinds = new Set();
+    St.forEachStoredList(s, (l, w) => kinds.add(w.kind));
+    assert.deepEqual([...kinds].sort(), ['meal', 'template']);
+    assert.equal(St.usage(s, c).fields, 1);
+  } finally {
+    St.setInheritedResolver(null);
+  }
+  // heute: setMeal([]) entfernt den Schlüssel (später: [] = bewusst leer)
+  St.setMeal(s, '2026-12-09', 'A', []);
+  assert.equal(s.meals['2026-12-09'], undefined);
+  St.setMeal(s, '2026-12-09', 'A', [a]);
+  assert.deepEqual(s.meals['2026-12-09'], { A: [a] });
+});

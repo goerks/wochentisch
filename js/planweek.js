@@ -3,7 +3,9 @@
 // Mahlzeiten werden pro Kalenderdatum gespeichert. Eine Planwoche ist ein Fenster von 14 aufeinander-
 // folgenden Mahlzeiten ab dem eingestellten Beginn { day: 0–6 (0 = Montag), meal: 'M' | 'A' }.
 // Alle Datumsrechnungen laufen über Date.UTC und sind deshalb unabhängig von Zeitzone und Sommerzeit.
-import { MONTHS, WEEKDAYS, pad } from './dates.js';
+import { MONTHS, pad } from './dates.js';
+
+export const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
 export const DEFAULT_WEEK_START = Object.freeze({ day: 0, meal: 'M' });
 export const PERIOD_LENGTH = 14;
@@ -66,23 +68,26 @@ export function currentPeriodStart(now, setting = DEFAULT_WEEK_START) {
   return periodStart(now, setting, now.getHours() >= EVENING_HOUR ? 'A' : 'M');
 }
 
-/** Ist startIso ein gültiger Beginn für diese Einstellung? */
-export function isPeriodStart(startIso, setting = DEFAULT_WEEK_START) {
-  return weekdayIndex(startIso) === weekStartOf({ weekStart: setting }).day;
+/**
+ * Fensterbeginn auf die Einstellung ausrichten (R-01): Beginn der Planwoche, die an diesem Datum die
+ * Mahlzeit des Wochenbeginns enthält. Ein gültiger Beginn bleibt unverändert (idempotent).
+ */
+export function alignStart(iso, setting = DEFAULT_WEEK_START) {
+  const ws = weekStartOf({ weekStart: setting });
+  return periodStart(iso, ws, ws.meal);
 }
+
+/** Ganze Planwochen zwischen zwei Fensterbeginnen (UTC), Grundlage für Zyklen (R-06). */
+export function periodsBetween(aStart, bStart) {
+  return Math.floor((dayNumber(bStart) - dayNumber(aStart)) / 7);
+}
+
 
 /** Die 14 Mahlzeiten der Planwoche: [{ index, date, meal }] */
 export function periodMeals(startIso, setting = DEFAULT_WEEK_START) {
   const ws = weekStartOf({ weekStart: setting });
   const first = mealOrdinal(startIso, ws.meal);
   return Array.from({ length: PERIOD_LENGTH }, (_, i) => ({ index: i, ...fromOrdinal(first + i) }));
-}
-
-/** Position 0–13 einer Mahlzeit in der Planwoche, sonst -1. */
-export function mealIndex(startIso, setting, date, meal) {
-  const ws = weekStartOf({ weekStart: setting });
-  const i = mealOrdinal(date, meal) - mealOrdinal(startIso, ws.meal);
-  return i >= 0 && i < PERIOD_LENGTH ? i : -1;
 }
 
 export function addPeriods(startIso, n) {
@@ -166,6 +171,11 @@ export function periodRange(startIso, setting = DEFAULT_WEEK_START) {
   return `${left}–${b.d}. ${MONTHS[b.m]} ${b.y}`;
 }
 
+/** «4.–11. Dez.» (ohne Jahr; T-04) */
+export function periodRangeShort(startIso, setting = DEFAULT_WEEK_START) {
+  return periodRange(startIso, setting).replace(/ \d{4}$/, '');
+}
+
 /** { kw, range } */
 export function periodParts(startIso, setting = DEFAULT_WEEK_START) {
   return { kw: periodShort(startIso, setting), range: periodRange(startIso, setting) };
@@ -199,6 +209,26 @@ export function weekStartSpan(setting = DEFAULT_WEEK_START) {
   const lastMeal = ws.meal === 'M' ? 'A' : 'M';
   const lastDay = ws.meal === 'M' ? (ws.day + 6) % 7 : ws.day;
   return `${WEEKDAYS_SHORT[ws.day]} ${MEAL_LABEL[ws.meal]} – ${WEEKDAYS_SHORT[lastDay]} ${MEAL_LABEL[lastMeal]}`;
+}
+
+/** «4. Dez.» (UTC, unabhängig von der Zeitzone) */
+export function dateLabel(iso) {
+  const p = parts(iso);
+  return `${p.d}. ${MONTHS[p.m]}`;
+}
+
+/** Datum(e) einer Rasterspalte: «4. Dez.» bzw. «4. + 11. Dez.» */
+export function datesLabel(isos) {
+  const ds = [...new Set(isos)].sort();
+  if (ds.length === 1) return dateLabel(ds[0]);
+  const a = parts(ds[0]);
+  const b = parts(ds[1]);
+  return a.m === b.m ? `${a.d}. + ${dateLabel(ds[1])}` : `${dateLabel(ds[0])} + ${dateLabel(ds[1])}`;
+}
+
+/** «Montag 7. Dez. Mittag» (US-39 AK3) */
+export function mealLongDate(date, meal) {
+  return `${WEEKDAYS[weekdayIndex(date)]} ${dateLabel(date)} ${MEAL_LABEL[meal]}`;
 }
 
 /** «Fr 4. Dez. Abend» */

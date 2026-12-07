@@ -58,11 +58,18 @@ test('rasterPage mit Wochenbeginn Freitag Abend: Spalten ab Freitag, Hinweis Fol
 });
 
 test('nameFit-Grenzen und overviewFontPt', () => {
-  assert.equal(nameFit('x'.repeat(14)), 'n1');
-  assert.equal(nameFit('x'.repeat(15)), 'n2');
-  assert.equal(nameFit('x'.repeat(24)), 'n2');
-  assert.equal(nameFit('x'.repeat(25)), 'n3');
-  assert.equal(nameFit('😀'.repeat(14)), 'n1');
+  const w = (n) => Array.from({ length: n }, (_, i) => (i % 5 === 4 ? ' ' : 'x')).join(''); // Wörter mit 4 Zeichen
+  assert.equal(nameFit(w(14)), 'n1');
+  assert.equal(nameFit(w(15)), 'n2');
+  assert.equal(nameFit(w(24)), 'n2');
+  assert.equal(nameFit(w(25)), 'n3');
+  assert.equal(nameFit('😀😀😀😀 😀😀😀😀 😀😀😀😀'), 'n1');
+  // B-01: längstes Wort bestimmt die Schrift mit
+  assert.equal(nameFit('Rösti'), 'n1');
+  assert.equal(nameFit('Pfannkuchen'), 'n2');
+  assert.equal(nameFit('Älplermagronen'), 'n3');
+  assert.equal(nameFit('Gemischter Salat'), 'n2');
+  assert.equal(nameFit('Spaghetti-Bolognese'), 'n2');
   assert.deepEqual([1, 4, 5, 6, 7, 8, 20].map(overviewFontPt), [10, 10, 9, 8, 7, 7, 7]);
 });
 
@@ -95,4 +102,43 @@ test('printJob: Ausrichtung je Auftrag (P-01)', () => {
   assert.equal(printJob('overview', { title: 't', columns: [] }).orientation, 'landscape');
   assert.throws(() => printJob('x'));
   assert.ok(controlLine('port').includes('width:100mm'));
+});
+
+test('R-01 overviewColumns: Spalten nur aus gridCells (Fr Abend ab 4.12.2026)', async () => {
+  const { overviewColumns } = await import('../../js/print.js');
+  const lookup = (date, meal) => (date === '2026-12-04' && meal === 'A' ? [{ name: 'Pizza', cat: 'haupt' }] : date === '2026-12-07' && meal === 'M' ? [{ name: 'Reis', cat: 'beilage' }] : []);
+  const o = overviewColumns('2026-12-04', { day: 4, meal: 'A' }, lookup);
+  assert.equal(o.title, 'KW 50 · 4.–11. Dez. 2026');
+  assert.deepEqual(o.columns.map((c) => `${c.day} ${c.date}`), ['Freitag 4. + 11. Dez.', 'Samstag 5. Dez.', 'Sonntag 6. Dez.', 'Montag 7. Dez.', 'Dienstag 8. Dez.', 'Mittwoch 9. Dez.', 'Donnerstag 10. Dez.']);
+  assert.deepEqual(o.columns[0].A.map((d) => d.name), ['Pizza']);
+  assert.deepEqual(o.columns[3].M.map((d) => d.name), ['Reis']);
+  assert.ok(o.columns[0].noteA.includes('Fr 4. Dez.') && o.columns[0].noteM.includes('Fr 11. Dez.'));
+  const std = overviewColumns('2026-12-07', { day: 0, meal: 'M' }, () => []);
+  assert.equal(std.title, 'KW 50 · 7.–13. Dez. 2026');
+  assert.equal(std.columns[0].date, '7. Dez.');
+  assert.equal(std.columns[0].noteM, undefined);
+});
+
+test('R-08 cardPages({ only }): nur die sichtbare Seite wird erzeugt', async () => {
+  const { cardPageCount } = await import('../../js/print.js');
+  const items = Array.from({ length: 240 * 20 }, (_, i) => ({ card: i % 240, name: 'Gericht ' + (i % 240), cat: 'haupt' }));
+  assert.equal(cardPageCount(items.length), 45);
+  const t0 = performance.now();
+  const one = printJob('cards', { items, only: 3 });
+  const ms = performance.now() - t0;
+  assert.equal(one.pages.length, 45);
+  assert.equal(one.pages.filter(Boolean).length, 1);
+  assert.ok(one.pages[3].includes('Seite 4'));
+  assert.equal(one.count, 4800);
+  assert.ok(ms < 40, 'Vorschau ' + ms + ' ms');
+  assert.equal(printJob('cards', { items }).pages.filter(Boolean).length, 45);
+});
+
+test('R-09 Symbole: unbekannte Kategorie → «haupt», Werte escaped', async () => {
+  const { ic, glyph } = await import('../../js/ui/icons.js');
+  assert.ok(String(glyph('gemuese')).includes('#g-gemuese'));
+  assert.ok(String(glyph('blank')).includes('#g-blank'));
+  const bad = String(glyph('"><img src=x onerror=alert(1)>'));
+  assert.ok(bad.includes('#g-haupt') && !bad.includes('<img'));
+  assert.ok(!String(ic('x"><b>', 'a"b')).includes('"><b>'));
 });

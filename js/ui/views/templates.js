@@ -7,7 +7,8 @@ import { app, commit } from '../state.js';
 import { confirmDialog } from '../dialogs.js';
 import { ic } from '../icons.js';
 import { navigate } from '../router.js';
-import { nameDialog, openApplyTemplate } from './week.js';
+import { openApplyTemplate } from './week.js';
+import { nameDialog } from '../components.js';
 
 export const title = (route) => {
   const t = route.parts[0] && templateById(app.state, route.parts[0]);

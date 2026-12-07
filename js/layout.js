@@ -2,8 +2,6 @@
 // Einzige Quelle aller Druck- und Erkennungsmasse (NFR-29): print.js, scan-logic.js
 // und die Fixture-Erzeugung lesen ausschliesslich diese Werte.
 
-export const DAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-export const DAYS_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 export const MEALS = [
   { key: 'M', label: 'Mittag' },
   { key: 'A', label: 'Abend' },
@@ -93,7 +91,6 @@ export const CONTROL = {
   h: 2,
 };
 
-export const MM_PER_INCH = 25.4;
 
 export const slotKey = (day, meal) => `${day}${meal}`;
 

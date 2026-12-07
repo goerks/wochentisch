@@ -1,11 +1,13 @@
 // Startet alle Tests: Unit-Tests (Europe/Zurich und America/New_York) und E2E (Playwright, Chrome).
-// Aufruf: node tests/run-all.mjs [--unit | --e2e] [weitere Dateien/Muster für E2E]
+// Aufruf: node tests/run-all.mjs [--unit | --e2e | --qa] [weitere Dateien/Muster für E2E]
+// --qa: zusätzlich die QA-Suite des Testers (tests/qa/, ca. 20 min); ohne Option nicht enthalten.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
+const qa = args.includes('--qa');
 const only = args.find((a) => a === '--unit' || a === '--e2e');
 const extra = args.filter((a) => !a.startsWith('--'));
 const results = [];
@@ -23,6 +25,10 @@ if (only !== '--e2e') {
 }
 if (only !== '--unit') {
   run('E2E (Playwright, Chrome)', ['--test', '--test-concurrency=1', '--test-timeout=600000', ...(extra.length ? extra : ['tests/e2e/**/*.e2e.mjs'])], { TZ: 'Europe/Zurich' });
+}
+
+if (qa) {
+  for (const f of ['flows-a', 'flows-b', 'flows-c', 'explorativ']) run(`QA ${f} (tests/qa)`, [`tests/qa/${f}.mjs`], { TZ: 'Europe/Zurich' });
 }
 
 console.log('\n=== Zusammenfassung ===');

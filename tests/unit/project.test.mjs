@@ -27,7 +27,7 @@ test('PRECACHE vollständig (NFR-11)', () => {
 });
 
 test('kein Eszett (U+00DF) in App, Tests und Dokumenten', () => {
-  const files = ['index.html', 'sw.js', 'manifest.webmanifest', 'README.md', ...walk('js'), ...walk('css'), ...walk('tests').filter((f) => /\.(mjs|js|json|py|txt)$/.test(f)), ...walk('docs').filter((f) => /\.(md|html|css)$/.test(f) && !f.endsWith('PROJEKT-BRIEF.md'))];
+  const files = ['index.html', 'sw.js', 'manifest.webmanifest', 'README.md', ...walk('js'), ...walk('css'), ...walk('tests').filter((f) => /\.(mjs|js|json|py|txt)$/.test(f) && !f.split(path.sep).includes('out')) /* tests/qa/out: erzeugte, ignorierte Ausgaben */, ...walk('docs').filter((f) => /\.(md|html|css)$/.test(f) && !f.endsWith('PROJEKT-BRIEF.md'))];
   const bad = files.filter((f) => fs.existsSync(path.join(ROOT, f)) && read(f).includes(String.fromCharCode(0xdf)));
   assert.deepEqual(bad, []);
 });
@@ -73,4 +73,10 @@ test('Manifest: Name, display, Icons vorhanden', () => {
   for (const i of m.icons) assert.ok(fs.existsSync(path.join(ROOT, i.src)), i.src);
   const sizes = m.icons.map((i) => i.sizes);
   assert.ok(sizes.includes('192x192') && sizes.includes('512x512'));
+});
+
+test('texts.js: keine doppelten Schlüssel (ein späterer Schlüssel würde einen früheren still überschreiben)', () => {
+  const keys = [...read('js/texts.js').matchAll(/^  ([A-Za-z0-9_]+):/gm)].map((m) => m[1]);
+  const dup = keys.filter((k, i) => keys.indexOf(k) !== i);
+  assert.deepEqual(dup, []);
 });

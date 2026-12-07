@@ -1,5 +1,7 @@
 // Steuerung des Scan-Workers (Architektur 3.10): pro Scan ein neuer Worker, danach terminate().
-import { DISPLAY_MAX, SCAN_LEVELS } from '../scan-logic.js';
+import { decodeWidth, DISPLAY_MAX, imageSize, SCAN_LEVELS } from '../scan-logic.js';
+
+const SCAN_LEVELS_MAX = Math.max(...SCAN_LEVELS);
 
 let jobNo = 0;
 
@@ -50,17 +52,40 @@ function runWorker(payload, transfer, { onProgress, signal }) {
  * → Promise<{ width, height, levels, display }>; Fehler: ScanError mit code 'decode' | 'internal' | 'aborted'
  */
 export async function scanFile(file, { onProgress, signal } = {}) {
+  // R-07: Grösse aus dem Dateikopf; sehr grosse Fotos werden im Worker verkleinert dekodiert
+  let size = null;
   try {
-    return await runWorker({ file }, [], { onProgress, signal });
+    size = imageSize(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer()));
+  } catch {
+    size = null;
+  }
+  const resizeWidth = decodeWidth(size, SCAN_LEVELS_MAX);
+  try {
+    return await runWorker({ file, resizeWidth, origWidth: resizeWidth ? size.width : null }, [], { onProgress, signal });
   } catch (err) {
     if (err.code !== 'decode') throw err;
   }
-  // Fallback: Dekodieren im Hauptthread (z. B. wenn der Worker das Format nicht kennt)
-  let bitmap;
+  // Fallback (R-07): Bilddecoder der Seite über <img> (kann Formate, die createImageBitmap(file) nicht kennt, z. B. HEIC in Safari)
+  const bitmap = await decodeViaImg(file, resizeWidth);
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    return await runWorker({ bitmap }, [bitmap], { onProgress, signal });
+  } catch (err) {
+    bitmap.close?.();
+    throw err;
+  }
+}
+
+async function decodeViaImg(file, resizeWidth) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    await img.decode();
+    return await createImageBitmap(img, resizeWidth ? { resizeWidth, resizeQuality: 'high' } : {});
   } catch {
     throw new ScanError('decode');
+  } finally {
+    URL.revokeObjectURL(url);
   }
-  return runWorker({ bitmap }, [bitmap], { onProgress, signal });
 }

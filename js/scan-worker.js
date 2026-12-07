@@ -21,13 +21,23 @@ function canvasFor(bitmap, scale) {
   return { c: c, ctx: ctx, w: w, h: h };
 }
 
-function detectLevel(bitmap, level) {
-  var scale = Math.min(1, level / Math.max(bitmap.width, bitmap.height));
-  var cv = canvasFor(bitmap, scale);
+// R-07: Canvas nach jeder Stufe sofort freigeben (Safari begrenzt den Canvas-Speicher je Seite).
+function release(cv) {
+  cv.c.width = 0;
+  cv.c.height = 0;
+  cv.ctx = null;
+}
+
+// orig: Grösse des Originalbilds (bei verkleinertem Dekodieren); Koordinaten werden in Originalpixeln gemeldet.
+function detectLevel(bitmap, level, orig) {
+  var scale = Math.min(1, level / Math.max(orig.width, orig.height));
+  var cv = canvasFor(bitmap, Math.min(1, (scale * orig.width) / bitmap.width));
   var img = cv.ctx.getImageData(0, 0, cv.w, cv.h);
   var found = detector.detect(img);
-  var sx = bitmap.width / cv.w;
-  var sy = bitmap.height / cv.h;
+  img = null;
+  release(cv);
+  var sx = orig.width / cv.w;
+  var sy = orig.height / cv.h;
   var markers = [];
   for (var i = 0; i < found.length; i++) {
     var m = found[i];
@@ -51,13 +61,19 @@ self.onmessage = async function (e) {
     if (d.bitmap) bitmap = d.bitmap;
     else {
       try {
-        bitmap = await createImageBitmap(d.file, { imageOrientation: 'from-image' });
+        // R-07: grosse Fotos (z. B. 48 MP) direkt verkleinert dekodieren; Breite aus dem Dateikopf (scan-logic.decodeWidth)
+        bitmap = d.resizeWidth
+          ? await createImageBitmap(d.file, { imageOrientation: 'from-image', resizeWidth: d.resizeWidth, resizeQuality: 'high' })
+          : await createImageBitmap(d.file, { imageOrientation: 'from-image' });
       } catch (err) {
         self.postMessage({ type: 'error', job: job, code: 'decode', message: String(err && err.message ? err.message : err) });
         return;
       }
     }
     var levels = d.levels || [1600, 2400, 1100];
+    // Originalgrösse: aus dem Dateikopf (bei verkleinertem Dekodieren), sonst die des Bitmaps; Seitenverhältnis des Bitmaps gilt
+    var orig = { width: bitmap.width, height: bitmap.height };
+    if (d.origWidth && d.resizeWidth) orig = { width: d.origWidth, height: Math.round((d.origWidth * bitmap.height) / bitmap.width) };
     var results = [];
     var seen = {};
     for (var i = 0; i < levels.length; i++) {
@@ -65,7 +81,7 @@ self.onmessage = async function (e) {
       var isFallback = i >= 2;
       if (isFallback && CORNERS.every(function (id) { return seen[id]; })) break; // 1100 nur bei fehlender Ecke
       self.postMessage({ type: 'progress', job: job, phase: 'detect', level: lv });
-      var r = detectLevel(bitmap, lv);
+      var r = detectLevel(bitmap, lv, orig);
       r.markers.forEach(function (m) { seen[m.id] = true; });
       results.push(r);
     }
@@ -73,8 +89,9 @@ self.onmessage = async function (e) {
     var dScale = Math.min(1, (d.displayMax || 1600) / Math.max(bitmap.width, bitmap.height));
     var dc = canvasFor(bitmap, dScale);
     var display = dc.c.transferToImageBitmap();
-    var width = bitmap.width;
-    var height = bitmap.height;
+    release(dc);
+    var width = orig.width;
+    var height = orig.height;
     bitmap.close();
     bitmap = null;
     self.postMessage({ type: 'result', job: job, width: width, height: height, levels: results, display: display }, [display]);

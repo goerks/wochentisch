@@ -1,11 +1,11 @@
 // Laden und Speichern (Architektur 3.7, S-02, S-08). Der Speicher wird übergeben → in Node testbar.
-import { migrate, normalize, sampleState, SCHEMA } from './model.js';
+import { sampleState, SCHEMA, upgrade } from './model.js';
 
-export const KEYS = { data: 'wochentisch:data', ui: 'wochentisch:ui', corrupt: 'wochentisch:corrupt' };
+export const KEYS = { data: 'wochentisch:data', ui: 'wochentisch:ui', corrupt: 'wochentisch:corrupt', probe: 'wochentisch:probe' };
 export const PREFIX = 'wochentisch:';
 
 /**
- * → { state, status: 'ok'|'fresh'|'corrupt'|'newer'|'unavailable', cleaned, raw? }
+ * → { state, status: 'ok'|'fresh'|'corrupt'|'newer'|'unavailable', cleaned, migratedFrom?, raw? }
  * 'newer': Daten einer neueren Version; die App darf dann nicht speichern.
  */
 export function loadState(storage) {
@@ -35,8 +35,10 @@ export function loadState(storage) {
     return { state: sampleState(), status: 'newer', cleaned: 0, raw: text };
   }
   try {
-    const { state, cleaned } = normalize(migrate({ ...raw, schema: Number.isInteger(schema) && schema >= 1 ? schema : 1 }));
-    return { state, status: 'ok', cleaned };
+    const from = Number.isInteger(schema) && schema >= 1 ? schema : 1;
+    const { state, cleaned } = upgrade(raw, from);
+    // R-05: migrierte Daten liefern den Rohtext mit, damit er vor dem ersten Speichern gesichert werden kann
+    return from < SCHEMA ? { state, status: 'ok', cleaned, migratedFrom: from, raw: text } : { state, status: 'ok', cleaned };
   } catch {
     try {
       storage.setItem(KEYS.corrupt, text);
@@ -73,6 +75,24 @@ export function saveUi(storage, ui) {
   } catch {
     return false;
   }
+}
+
+export const backupKey = (schema) => `${PREFIX}backup-schema-${schema}`;
+
+/**
+ * Nach dem Laden (R-05): migrierte Rohdaten sichern (Fehler ignorieren), dann den migrierten bzw. bereinigten
+ * Zustand einmal speichern, damit die Meldung «bereinigt» nicht bei jedem Start erscheint. → true, wenn gespeichert.
+ */
+export function persistAfterLoad(storage, loaded) {
+  if (loaded.status !== 'ok' || (!loaded.migratedFrom && !(loaded.cleaned > 0))) return false;
+  if (loaded.migratedFrom) {
+    try {
+      if (storage.getItem(backupKey(loaded.migratedFrom)) === null) storage.setItem(backupKey(loaded.migratedFrom), loaded.raw);
+    } catch {
+      /* kein Platz: Migration trotzdem speichern */
+    }
+  }
+  return saveState(storage, loaded.state).ok;
 }
 
 /** Löscht alle Schlüssel mit Präfix «wochentisch:». */

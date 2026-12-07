@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { APP_ID, SCHEMA, MIGRATIONS, migrate, normalize, parseImport, payload, sampleState, serializeExport, emptyState } from '../../js/model.js';
+import { APP_ID, SCHEMA, MIGRATIONS, migrate, normalize, upgrade, parseImport, payload, sampleState, serializeExport, emptyState } from '../../js/model.js';
 import { checkInvariants } from './_invariants.mjs';
 
 const fixture = (n) => fs.readFileSync(new URL(`../fixtures/${n}`, import.meta.url), 'utf8');
@@ -91,14 +91,17 @@ test('Migration 1 → 2: Wochen → Mahlzeiten pro Datum, Vorlagen → Positione
     templates: [{ id: 't', name: 'T', slots: { '0M': ['a'], '1A': ['b'] } }],
     settings: { lunch: '11:45' },
   };
-  const m = migrate(raw);
+  const counter = { dropped: 0 };
+  const m = migrate(raw, MIGRATIONS, SCHEMA, counter);
   assert.equal(m.schema, 2);
   assert.deepEqual(m.meals, { '2026-12-07': { M: ['a', 'b'] }, '2026-12-13': { A: ['b'] } });
-  assert.equal(m._dropped, 2);
+  assert.equal(counter.dropped, 2);
+  assert.equal(m._dropped, undefined);
   assert.deepEqual(m.templates[0].meals[0], ['a']);
   assert.deepEqual(m.templates[0].meals[3], ['b']);
   const { state, cleaned } = normalize(m);
-  assert.equal(cleaned, 2);
+  assert.equal(cleaned, 0, 'normalize zählt die Migration nicht doppelt');
+  assert.equal(upgrade(raw, 1).cleaned, 2);
   assert.equal(state.settings.lunch, '11:45');
   assert.deepEqual(state.settings.weekStart, { day: 0, meal: 'M' });
   checkInvariants(state);
@@ -171,4 +174,31 @@ test('migrate: Kette und Lücke', () => {
 
 test('emptyState hat alle Felder', () => {
   assert.deepEqual(Object.keys(emptyState()), ['app', 'schema', 'dishes', 'meals', 'templates', 'blanks', 'retired', 'settings']);
+});
+
+test('B-07 Text-Export → Text-Import ergibt identische Daten (alle und nur Gerichte)', async () => {
+  const { serializeText } = await import('../../js/model.js');
+  const St = await import('../../js/store.js');
+  const s = sampleState();
+  St.updateSettings(s, { weekStart: { day: 4, meal: 'A' }, lunch: '12:15' });
+  St.applyTemplate(s, s.templates[0].id, '2026-12-04', 'replace');
+  St.createDish(s, { name: 'Kürbis «Spezial» & Co.', cat: 'spezial' });
+  St.reserveBlanks(s, 3);
+  const text = serializeText(s, { now: new Date('2026-12-09T10:00:00Z'), appVersion: '1.0.0' });
+  assert.ok(text.startsWith('{\n "app": "wochentisch",\n "schema": 2,'), 'Einrückung 1, App-Kennung und Schema zuerst');
+  const r = parseImport(text);
+  assert.equal(r.ok, true);
+  assert.equal(r.cleaned, 0);
+  assert.deepEqual(payload(r.state), payload(s), 'Roundtrip identisch');
+  checkInvariants(r.state);
+  const d = serializeText(s, { scope: 'dishes' });
+  const j = JSON.parse(d);
+  assert.equal(j.scope, 'dishes');
+  assert.equal(j.meals, undefined);
+  assert.equal(j.templates, undefined);
+  assert.deepEqual(j.dishes, s.dishes);
+  const rd = parseImport(d);
+  assert.equal(rd.ok, true);
+  assert.deepEqual(rd.state.dishes, s.dishes);
+  assert.deepEqual(rd.state.blanks, s.blanks);
 });

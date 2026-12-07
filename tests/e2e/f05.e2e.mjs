@@ -58,7 +58,11 @@ for (const vp of ALL) {
     const summary = await page.locator('.summary').textContent();
     assert.ok(summary.includes('11 Kärtchen erkannt, davon 2 neu zu benennen'), summary);
     assert.ok(summary.includes('1 Kärtchen ausserhalb der Felder'), summary);
-    await page.getByRole('img', { name: 'Foto mit 4 erkannten Ecken und 11 Kärtchen' }).waitFor();
+    // T-14: Kärtchen ausserhalb wird im zugänglichen Namen mitgezählt
+    await page.getByRole('img', { name: 'Foto mit 4 erkannten Ecken und 12 Kärtchen, davon 1 ausserhalb der Felder' }).waitFor();
+    // T-07: Zellen mit ausgeschriebenem Wochentag und eigenem Namen
+    await page.getByRole('cell', { name: 'Montag 7. Dez. Mittag', exact: true }).getByText('Montag 7. Dez. Mittag').waitFor();
+    assert.equal(await page.getByRole('cell', { name: /^Mo 7/ }).count(), 0);
     const rw = await reviewWeek(page);
     assert.deepEqual(rw, { ...EXPECT, 'Donnerstag Mittag': ['Nr. 36'], 'Samstag Mittag': ['Nr. 200'] });
     const apply = btn(page, 'Übernehmen');

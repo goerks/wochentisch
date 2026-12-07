@@ -4,7 +4,7 @@ import { CATEGORIES, cat } from '../../categories.js';
 import { CORNER_IDS } from '../../layout.js';
 import { analyze, applyReview, buildReview, errorMessage, mergeDetections, resolutionComplete, toResolveOf } from '../../scan-logic.js';
 import { dishByCard, dishById, filledCount, getPeriodItems } from '../../store.js';
-import { addPeriods, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealShortDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
+import { addPeriods, alignStart, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealLongDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
 import { T, CORNER_LABELS } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { app, commit, requestRender } from '../state.js';
@@ -14,7 +14,7 @@ import { openDishPicker } from '../picker.js';
 import { toast } from '../toast.js';
 import { glyph, ic } from '../icons.js';
 import { navigate } from '../router.js';
-import { seg, weekPicker, weekPickerActions } from './week.js';
+import { seg, weekPicker, weekPickerActions } from '../components.js';
 import { openDialog } from '../dialogs.js';
 import { autoGuide, openGuide } from '../guide.js';
 
@@ -150,7 +150,7 @@ function idleView() {
       <button type="button" class="btn secondary" data-action="photos" data-focus-key="photos">${ic('i-fotos', 's')}${T.pickPhoto}</button>
     </div>
     <p class="foot">${ic('i-schloss', 's')}<span>${T.photoPrivacy}</span></p>
-    <p class="foot"><a href="#/drucken/raster">${T.toPrint}</a></p>
+    <p class="foot"><a class="foot-link" href="#/drucken/raster">${T.toPrint}</a></p>
   </div>`;
 }
 
@@ -191,7 +191,7 @@ function errorView() {
 const targetStart = () => {
   const s = sc();
   if (s.target === 'next') return addPeriods(app.ui.start, 1);
-  if (s.target === 'other') return s.other;
+  if (s.target === 'other') return (s.other = alignStart(s.other || addPeriods(app.ui.start, 2), ws()));
   return app.ui.start;
 };
 
@@ -274,7 +274,8 @@ function weekTable() {
     const key = `${col}${meal}`;
     const entries = s.review.slots[key] || [];
     const target = cellToMeal(col, meal, start, ws());
-    const dl = html`<small class="cell-date">${mealShortDate(target.date, target.meal)}${target.index === 0 && !isDefaultWeekStart(ws()) ? ' · ' + T.startMark : ''}${target.index === 13 && !isDefaultWeekStart(ws()) ? ' · ' + T.endMark : ''}</small>`;
+    const mark = !isDefaultWeekStart(ws()) ? (target.index === 0 ? ' · ' + T.startMark : target.index === 13 ? ' · ' + T.endMark : '') : '';
+    const dl = html`<small class="cell-date">${mealLongDate(target.date, target.meal)}${mark}</small>`; // T-07
     if (!entries.length) return html`${dl}<span class="empty-d">${T.noEntries}</span>`;
     return html`${dl}${entries.map((e, i) => {
       const l = labelFor(e.card);
@@ -282,11 +283,15 @@ function weekTable() {
       return html`<span class="mini${l.unknown ? ' q' : ''}" ${d ? html`data-cat="${d.cat}"` : ''}>${l.unknown ? html`<span class="qbadge sm" aria-hidden="true">?</span>` : ''}<span>${l.text}</span><button type="button" class="mini-x" aria-label="${T.removeEntry(l.text)}" data-action="drop" data-slot="${key}" data-index="${i}">${ic('i-x', 'xs')}</button></span>`;
     })}${entries.length > 4 ? html`<span class="over">${T.overFull(entries.length)}</span>` : ''}`;
   };
+  const cellBox = (col, meal) => {
+    const t = cellToMeal(col, meal, start, ws());
+    return html`<div role="cell" aria-label="${mealLongDate(t.date, t.meal)}">${cell(col, meal)}</div>`;
+  };
   return html`<div class="wkgrid" role="table" aria-label="${T.recognizedWeek}">
     <div class="hd" role="columnheader"></div><div class="hd" role="columnheader">${MEAL_LABEL.M}</div><div class="hd" role="columnheader">${MEAL_LABEL.A}</div>
     ${cols.map((wd, col) => {
       const mM = cellToMeal(col, 'M', start, ws());
-      return html`<div class="dl" role="rowheader">${WEEKDAYS_SHORT[wd]}${mM && mM.index === 13 ? html`<small>*</small>` : ''}</div><div role="cell">${cell(col, 'M')}</div><div role="cell">${cell(col, 'A')}</div>`;
+      return html`<div class="dl" role="rowheader">${WEEKDAYS_SHORT[wd]}${mM && mM.index === 13 ? html`<small>*</small>` : ''}</div>${cellBox(col, 'M')}${cellBox(col, 'A')}`;
     })}
   </div>`;
 }
@@ -324,9 +329,10 @@ function actionbar(open = pending()) {
 function reviewView() {
   const s = sc();
   const n = s.analysis.placed.length;
+  const nOut = (s.analysis.outside || []).length; // T-14: Kärtchen ausserhalb mitzählen
   return html`<div class="scan-review">
     <figure class="photo">
-      <canvas id="scan-canvas" role="img" aria-label="${T.overlayLabel(n)}"></canvas>
+      <canvas id="scan-canvas" role="img" aria-label="${T.overlayLabel(n + nOut, nOut)}"></canvas>
       <figcaption class="legend">
         <span><i class="lg ok"></i>${T.legendOk}</span>
         <span><span class="qbadge sm" aria-hidden="true">?</span>${T.legendNew}</span>

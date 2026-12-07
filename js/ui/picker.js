@@ -33,7 +33,7 @@ export function groupedList(dishes, row) {
   return CATEGORIES.map((c) => {
     const list = dishes.filter((d) => d.cat === c.key);
     if (!list.length) return '';
-    return html`<div class="l-sec" data-cat="${c.key}">${glyph(c.key)}<span>${c.label}</span><span class="n">${list.length}</span></div>
+    return html`<h3 class="l-sec" data-cat="${c.key}">${glyph(c.key)}<span>${c.label}</span><span class="n">${list.length}</span></h3>
       <div class="rows">${list.map(row)}</div>`;
   });
 }

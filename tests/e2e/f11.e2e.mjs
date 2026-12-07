@@ -16,6 +16,8 @@ for (const vp of ALL) {
     const hint = page.getByRole('region', { name: 'Installationshinweis' });
     await hint.waitFor();
     assert.ok((await hint.textContent()).includes('Zum Home-Bildschirm'));
+    // B-11: iPad mit «Macintosh»-User-Agent wird als iPad erkannt (Teilen-Knopf oben)
+    assert.ok((await hint.textContent()).includes(vp.key === 'V1' ? 'unten auf Teilen' : 'oben auf Teilen'), await hint.textContent());
     await screenshot(page, `f11-${vp.key}-installation`);
     await btn(page, 'Installationshinweis schliessen').click();
     await page.reload();

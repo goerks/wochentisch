@@ -1,10 +1,13 @@
 // Woche (design.md 5.1): Tagesliste (iPhone, iPad hoch) bzw. 7×2-Raster (iPad quer).
 import { html } from '../../html.js';
 import { cat } from '../../categories.js';
-import { dayLabel, parseIso, WEEKDAYS } from '../../dates.js';
+import { isoDate } from '../../dates.js';
 import {
   addPeriods,
+  alignStart,
   currentPeriodStart,
+  dateLabel,
+  datesLabel,
   gridCells,
   isDefaultWeekStart,
   mealName,
@@ -13,8 +16,10 @@ import {
   periodMeals,
   periodParts,
   periodShort,
+  periodRangeShort,
   periodLabel,
   weekdayIndex,
+  WEEKDAYS,
   WEEKDAYS_SHORT,
 } from '../../planweek.js';
 import {
@@ -34,22 +39,20 @@ import {
   entryCount,
   templateById,
 } from '../../store.js';
-import { buildIcs, icsFileName } from '../../ics.js';
+import { buildIcs, ICS_MIME, icsFileName } from '../../ics.js';
 import { T, q } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { today } from '../../clock.js';
 import { app, commit, savePrefs, undo, requestRender } from '../state.js';
 import { confirmDialog, openDialog } from '../dialogs.js';
+import { nameDialog, seg, weekPicker, weekPickerActions } from '../components.js';
 import { openDishPicker } from '../picker.js';
 import { announce, toast } from '../toast.js';
 import { glyph, ic } from '../icons.js';
 import { navigate } from '../router.js';
 
 const ws = () => app.state.settings.weekStart;
-const todayIso = () => {
-  const d = today();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const todayIso = () => isoDate(today());
 export const currentStart = () => currentPeriodStart(today(), ws());
 const key = (date, meal) => date + meal;
 
@@ -61,7 +64,6 @@ function chipList(date, meal, ids, raster) {
     const d = dishById(app.state, id);
     if (!d) return '';
     const k = key(date, meal);
-    const common = `data-date="${date}" data-meal="${meal}" data-index="${i}"`;
     const c = cat(d.cat);
     if (raster) {
       const sel = app.ui.selected && app.ui.selected.date === date && app.ui.selected.meal === meal && app.ui.selected.index === i;
@@ -78,7 +80,6 @@ function chipList(date, meal, ids, raster) {
         }
       </li>`;
     }
-    void common;
     return html`<li class="chip" data-cat="${d.cat}" data-drag="1" data-date="${date}" data-meal="${meal}" data-index="${i}">
       ${glyph(d.cat)}<span class="nm" lang="de-CH">${d.name}<span class="vh">, ${c.label}</span></span>
       <span class="acts">
@@ -96,7 +97,7 @@ function chipList(date, meal, ids, raster) {
 
 function pill(kind, date, isToday) {
   if (!kind) return '';
-  const d = dayLabel(parseIso(date));
+  const d = dateLabel(date);
   const text = isToday ? `${T.todayBadge} · ${d}` : `${kind === 'start' ? T.startMark : T.endMark} · ${d}`;
   return html`<span class="pill-mark ${kind}">${kind === 'start' ? '▶' : '■'} ${text}</span>`;
 }
@@ -114,7 +115,7 @@ function field(date, meal, { raster = false, today = false, style = '', index = 
   const mark = markOf(index);
   const descId = 'dt-' + date + meal;
   return html`<section class="${cls}${ids.length ? '' : ' empty'}${today ? ' today' : ''}${mark ? ' mark-' + mark : ''}" role="group" aria-label="${name}" aria-describedby="${descId}" data-field="1" data-date="${date}" data-meal="${meal}" ${style ? html`style="${style}"` : ''}>
-    <span class="vh" id="${descId}">${dayLabel(parseIso(date))}${mark ? ', ' + (mark === 'start' ? T.startMark : T.endMark) : ''}</span>
+    <span class="vh" id="${descId}">${dateLabel(date)}${mark ? ', ' + (mark === 'start' ? T.startMark : T.endMark) : ''}</span>
     ${raster ? '' : html`<div class="meal-l" aria-hidden="true">${MEAL_LABEL[meal]}</div>`}
     ${raster && mark ? pill(mark, date, today) : ''}
     <ul class="chips">${chipList(date, meal, ids, raster)}</ul>
@@ -149,7 +150,7 @@ function listBody(start) {
   return html`<div class="days${regular ? ' two' : ''}">
     ${days.map((day, di) => {
       const isToday = day.date === t;
-      const d = parseIso(day.date);
+      const d = dateLabel(day.date);
       const first = di === 0;
       const last = di === days.length - 1;
       const mark = def ? null : first ? 'start' : last ? 'end' : null;
@@ -159,7 +160,7 @@ function listBody(start) {
       if (day.meals.length === 1 && day.meals[0].meal === 'M') fields.push(html`<p class="half-hint">${ic('i-info', 's')}<span>${T.dinnerNextWeek(periodShort(addPeriods(start, 1), ws()))}</span></p>`);
       return html`<section class="day${isToday ? ' today' : ''}" aria-labelledby="${'d-' + day.date}" data-day="${day.date}">
         <div class="day-h">
-          <h2 id="${'d-' + day.date}" aria-label="${WEEKDAYS[day.weekday] + ' ' + dayLabel(d) + (isToday ? ', heute' : '')}">${WEEKDAYS[day.weekday]} <span class="date">${dayLabel(d)}</span></h2>
+          <h2 id="${'d-' + day.date}" aria-label="${isToday ? T.todayHeading(WEEKDAYS[day.weekday] + ' ' + d) : WEEKDAYS[day.weekday] + ' ' + d}">${WEEKDAYS[day.weekday]} <span class="date">${d}</span></h2>
           <span class="day-badges">${mark ? pill(mark, day.date, false) : ''}${isToday ? html`<span class="badge-today" aria-hidden="true">${T.todayBadge}</span>` : ''}</span>
         </div>
         <div class="meals">${fields}</div>
@@ -178,11 +179,8 @@ function rasterBody(start) {
     const wd = colCells[0].weekday;
     const isToday = dates.length === 1 && dates[0] === t;
     let sub;
-    if (dates.length === 2) {
-      const a = parseIso(dates[0]);
-      const b = parseIso(dates[1]);
-      sub = a.getMonth() === b.getMonth() ? `${a.getDate()}. + ${dayLabel(b)}` : `${dayLabel(a)} + ${dayLabel(b)}`;
-    } else sub = isToday ? T.todayShort(dayLabel(parseIso(dates[0]))) : dayLabel(parseIso(dates[0]));
+    if (dates.length === 2) sub = datesLabel(dates);
+    else sub = isToday ? T.todayShort(dateLabel(dates[0])) : dateLabel(dates[0]);
     parts.push(html`<h2 class="g-day${isToday ? ' today' : ''}" style="${'grid-column:' + (col + 2) + ';grid-row:1'}"><b>${WEEKDAYS[wd]}</b><span>${sub}</span></h2>`);
   }
   // Felder in Positionsreihenfolge 0–13 (VoiceOver chronologisch), Lage per Grid
@@ -198,6 +196,7 @@ function rasterBody(start) {
 export const title = () => T.tabs.woche;
 
 export function render() {
+  app.ui.start = alignStart(app.ui.start, ws());
   const start = app.ui.start;
   const p = periodParts(start, ws());
   const raster = app.ui.layout === 'raster';
@@ -230,7 +229,11 @@ export function afterRender({ routeChanged }) {
   if (app.ui.layout !== 'raster' && start === currentStart() && scrolledFor !== start + app.ui.layout) {
     scrolledFor = start + app.ui.layout;
     const el = document.querySelector('.day.today');
-    if (el && app.prefs.welcomeDone && routeChanged) el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const main = document.getElementById('main');
+    // T-01: nur #main scrollen, nie das Dokument (scrollIntoView verschiebt auch Vorfahren)
+    if (el && main && app.prefs.welcomeDone && routeChanged) {
+      main.scrollTop = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 8;
+    }
   }
   // Willkommen als Dialog im Raster
   if (app.ui.layout === 'raster' && !app.prefs.welcomeDone && !welcomeDlg) {
@@ -261,7 +264,7 @@ function slotOf(el) {
 function focusAfterRemove(date, meal, index) {
   const len = effectiveMeal(app.state, date, meal).length;
   const k = key(date, meal);
-  const prefix = app.ui.layout === 'raster' ? 'rm-' : 'rm-';
+  const prefix = 'rm-';
   if (index < len) return `${prefix}${k}-${index}`;
   if (index - 1 >= 0) return `${prefix}${k}-${index - 1}`;
   return `add-${k}`;
@@ -302,7 +305,7 @@ export const actions = {
     const mark = markOf(idx);
     openDishPicker({
       title: mealName(date, meal),
-      dateLine: dayLabel(parseIso(date)) + (mark ? ' · ' + (mark === 'start' ? T.startMark : T.endMark) : ''),
+      dateLine: dateLabel(date) + (mark ? ' · ' + (mark === 'start' ? T.startMark : T.endMark) : ''),
       date,
       meal,
       allowCreate: true,
@@ -379,7 +382,8 @@ function openWeekActions() {
 async function clearWeek() {
   const start = app.ui.start;
   const kw = periodShort(start, ws());
-  const r = await confirmDialog({ title: T.clearTitle(kw), text: T.clearText, buttons: [{ key: 'clear', label: T.clearOk, kind: 'danger' }] });
+  const range = isDefaultWeekStart(ws()) ? '' : periodRangeShort(start, ws()); // T-04
+  const r = await confirmDialog({ title: T.clearTitle(kw, range), text: T.clearText, buttons: [{ key: 'clear', label: T.clearOk, kind: 'danger' }] });
   if (r !== 'clear') return;
   commit((s) => clearPeriod(s, start), { undoLabel: T.cleared(kw), focusKey: 'actions' });
 }
@@ -390,45 +394,12 @@ export function exportIcs(start = app.ui.start) {
   const meals = periodMeals(start, ws()).map((m) => ({ ...m, names: effectiveMeal(s, m.date, m.meal).map((id) => dishById(s, id)?.name).filter(Boolean) }));
   const { text } = buildIcs(meals, s.settings, new Date());
   const name = icsFileName(start, ws());
-  const file = new File([text], name, { type: 'text/calendar' });
-  platform.shareOrDownload(file).then((r) => {
+  platform.shareFile({ name, type: ICS_MIME, text }).then((r) => {
     if (r !== 'cancelled') toast(T.icsDone(name));
   });
 }
 
-function weekPicker(ctl, field, label) {
-  const v = ctl.data[field];
-  return html`<div class="weekpick">
-    <button type="button" class="icon-btn" aria-label="${T.earlierWeek}" data-action="wk-prev" data-field="${field}" ${ctl.data[field + 'Min'] && v <= ctl.data[field + 'Min'] ? html`disabled` : ''}>${ic('i-chev-l')}</button>
-    <span class="wp-l" aria-live="polite">${periodLabel(v, ws())}</span>
-    <button type="button" class="icon-btn" aria-label="${T.laterWeek}" data-action="wk-next" data-field="${field}" ${ctl.data[field + 'Max'] && v >= ctl.data[field + 'Max'] ? html`disabled` : ''}>${ic('i-chev-r')}</button>
-  </div>`;
-}
 
-export const weekPickerActions = {
-  'wk-prev': (el, ev, ctl) => {
-    const f = el.dataset.field;
-    ctl.data[f] = addPeriods(ctl.data[f], -1);
-    ctl.data.mode = null;
-    ctl.render();
-  },
-  'wk-next': (el, ev, ctl) => {
-    const f = el.dataset.field;
-    ctl.data[f] = addPeriods(ctl.data[f], 1);
-    ctl.data.mode = null;
-    ctl.render();
-  },
-};
-export { weekPicker };
-
-function seg(name, label, options, current, action) {
-  return html`<div class="seg" role="radiogroup" aria-label="${label}">
-    ${options.map(
-      ([v, l]) => html`<button type="button" role="radio" aria-checked="${current === v}" data-action="${action}" data-value="${v}" data-focus-key="${name + '-' + v}">${l}</button>`,
-    )}
-  </div>`;
-}
-export { seg };
 
 function openCopy() {
   const from = app.ui.start;
@@ -491,43 +462,6 @@ function openCopy() {
   });
 }
 
-function nameDialog({ title, value, onSave }) {
-  openDialog({
-    kind: 'dialog',
-    focus: 'input',
-    data: { value, error: '' },
-    render: (ctl) => html`
-      <h2 class="dlg-title" id="${ctl.titleId}">${title}</h2>
-      <form class="form" data-input="name-form" novalidate>
-        <label class="lbl" for="${ctl.id + '-n'}">${T.name}</label>
-        <input class="input${ctl.data.error ? ' invalid' : ''}" id="${ctl.id + '-n'}" type="text" maxlength="60" autocomplete="off" value="${ctl.data.value}" data-input="name" ${ctl.data.error ? html`aria-invalid="true" aria-describedby="${ctl.id + '-e'}"` : ''}>
-        ${ctl.data.error ? html`<p class="field-err" id="${ctl.id + '-e'}">${ic('i-warn', 's')}${ctl.data.error}</p>` : ''}
-        <div class="dlg-actions">
-          <button type="button" class="btn tonal" data-action="dlg-close">${T.cancel}</button>
-          <button type="submit" class="btn primary">${T.save}</button>
-        </div>
-      </form>`,
-    afterOpen: (ctl) => ctl.el.querySelector('input')?.select(),
-    inputs: {
-      name: (el, ev, ctl) => {
-        ctl.data.value = el.value;
-      },
-      'name-form': (el, ev, ctl, type) => {
-        if (type !== 'submit') return;
-        ev.preventDefault();
-        const v = ctl.el.querySelector('input').value;
-        ctl.data.value = v;
-        const err = onSave(v, ctl);
-        if (err) {
-          ctl.data.error = err;
-          ctl.render();
-          ctl.el.querySelector('input')?.focus();
-        }
-      },
-    },
-  });
-}
-export { nameDialog };
 
 function openSaveTemplate() {
   const start = app.ui.start;

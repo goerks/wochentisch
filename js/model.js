@@ -14,13 +14,14 @@ export const slotIndex = (key) => Number(key[0]) * 2 + (key[1] === 'A' ? 1 : 0);
 
 /**
  * Migrationen { [von]: (raw) => raw der Version von+1 } (NFR-26). Reine Funktionen, nichts wird verworfen;
- * nicht umwandelbare Einträge werden in _dropped gezählt und von normalize() gemeldet.
+ * nicht umwandelbare Einträge werden im Zähler counter.dropped gezählt (R-05: nie aus den Eingabedaten gelesen).
  */
 export const MIGRATIONS = {
   // Schema 1 → 2: Wochen { Montag: { slots: { '0M': [...] } } } → Mahlzeiten pro Datum; Vorlagen → Positionen 0–13.
-  1: (raw) => {
+  1: (raw, counter = { dropped: 0 }) => {
     const out = { ...raw };
-    let dropped = Number.isInteger(raw._dropped) ? raw._dropped : 0;
+    let dropped = 0;
+    if (own(raw, 'meals')) dropped++; // R-05: Feld aus Schema 2 in Schema-1-Daten wird ersetzt und gezählt
     const meals = {};
     const weeks = raw.weeks && typeof raw.weeks === 'object' && !Array.isArray(raw.weeks) ? raw.weeks : {};
     for (const k of Object.keys(weeks)) {
@@ -49,7 +50,7 @@ export const MIGRATIONS = {
       });
     }
     out.settings = { ...(raw.settings && typeof raw.settings === 'object' ? raw.settings : {}), weekStart: { ...DEFAULT_WEEK_START } };
-    out._dropped = dropped;
+    counter.dropped += dropped;
     return out;
   },
 };
@@ -128,17 +129,30 @@ export function sampleState() {
 }
 
 /** Wendet Migrationen schema … SCHEMA−1 an (NFR-26); wirft bei fehlender Migration. */
-export function migrate(raw, migrations = MIGRATIONS, target = SCHEMA) {
+export function migrate(raw, migrations = MIGRATIONS, target = SCHEMA, counter = { dropped: 0 }) {
   let cur = raw;
   let v = Number.isInteger(raw.schema) ? raw.schema : 1;
   while (v < target) {
     const m = migrations[v];
     if (typeof m !== 'function') throw new Error(`Keine Migration von Schema ${v}`);
-    cur = m(cur);
+    cur = m(cur, counter);
     v += 1;
     cur = { ...cur, schema: v };
   }
   return cur;
+}
+
+/**
+ * Rohdaten (Schema 1 … SCHEMA) → { state, cleaned } (R-05). Ein Feld _dropped in den Eingabedaten wird ignoriert;
+ * cleaned = bei der Migration verworfene + bei normalize bereinigte Einträge.
+ */
+export function upgrade(raw, schema) {
+  const { _dropped, ...rest } = raw;
+  void _dropped;
+  const counter = { dropped: 0 };
+  const migrated = migrate({ ...rest, schema }, MIGRATIONS, SCHEMA, counter);
+  const { state, cleaned } = normalize(migrated);
+  return { state, cleaned: cleaned + counter.dropped };
 }
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -199,7 +213,7 @@ export function normalize(raw) {
       if (Object.keys(out).length) s.meals[k] = out;
     }
   }
-  if (Number.isInteger(raw._dropped) && raw._dropped > 0) cleaned += raw._dropped;
+  if (own(raw, 'weeks')) cleaned++; // R-05: Schema-1-Feld in Schema-2-Daten
 
   // Vorlagen (Positionen 0–13 ab Wochenbeginn)
   const tids = new Set();
@@ -276,14 +290,13 @@ export function parseImport(text) {
   const schema = own(raw, 'schema') ? raw.schema : 1;
   if (!Number.isInteger(schema) || schema < 1) return { ok: false, code: 'foreign' };
   if (schema > SCHEMA) return { ok: false, code: 'newer' };
-  let migrated;
+  let up;
   try {
-    migrated = migrate({ ...raw, schema });
+    up = upgrade(raw, schema);
   } catch {
     return { ok: false, code: 'unreadable' };
   }
-  const { state, cleaned } = normalize(migrated);
-  return { ok: true, state, cleaned, summary: summarize(state) };
+  return { ok: true, state: up.state, cleaned: up.cleaned, summary: summarize(up.state) };
 }
 
 /** Nutzdaten (ohne appVersion/exportedAt) in fester Reihenfolge. */
@@ -298,6 +311,18 @@ export function payload(state) {
     retired: state.retired,
     settings: state.settings,
   };
+}
+
+/**
+ * Text-Export (B-07): dasselbe Export-JSON, Einrückung 1 (kompakt, aber lesbar, z. B. für einen Chat).
+ * scope 'dishes': nur die Gerichteliste (mit Kategorie und Kärtchen-Nummer, leeren und stillgelegten Nummern), ohne Planung.
+ * Der Text lässt sich mit parseImport wieder einlesen.
+ */
+export function serializeText(state, { now = new Date(), appVersion = '', scope = 'all' } = {}) {
+  const p = payload(state);
+  const head = { app: p.app, schema: p.schema, appVersion, exportedAt: now.toISOString() };
+  const data = scope === 'dishes' ? { ...head, scope: 'dishes', dishes: p.dishes, blanks: p.blanks, retired: p.retired } : { ...head, dishes: p.dishes, meals: p.meals, templates: p.templates, blanks: p.blanks, retired: p.retired, settings: p.settings };
+  return JSON.stringify(data, null, 1);
 }
 
 /** Exportdatei (4.4): → { filename, text } */

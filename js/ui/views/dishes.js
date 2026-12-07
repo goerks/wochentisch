@@ -8,6 +8,9 @@ import { confirmDialog, openDialog } from '../dialogs.js';
 import { catRadios, filterPills, groupedList } from '../picker.js';
 import { glyph, ic } from '../icons.js';
 
+/** Ab dieser Länge passt ein Name nicht mehr sicher aufs Kärtchen (NFR-23: 30 Zeichen garantiert; T-08). */
+const LONG_NAME = 30;
+
 export const title = () => T.dishesTitle;
 
 const ui = () => (app.ui.dishes ||= { query: '', filter: null });
@@ -26,7 +29,7 @@ function listHtml() {
   const blanks = app.state.blanks;
   const blankSec =
     blanks.length && !u.query.trim() && !u.filter
-      ? html`<div class="l-sec" data-cat="blank">${glyph('blank')}<span>${T.blanksTitle}</span><span class="n">${blanks.length}</span></div>
+      ? html`<h3 class="l-sec" data-cat="blank">${glyph('blank')}<span>${T.blanksTitle}</span><span class="n">${blanks.length}</span></h3>
         <div class="rows">${blanks.map(
           (n) => html`<div class="row blank-row" data-cat="blank"><span class="sw" aria-hidden="true"></span><span class="nm">Nr. ${n}</span><span class="no">${T.blankReserved}</span>
             <button type="button" class="btn ghost" data-action="release" data-card="${n}" data-focus-key="${'rel-' + n}">${T.releaseBlank(n)}</button></div>`,
@@ -100,7 +103,7 @@ export function openDishForm(id, { name = '', onCreated } = {}) {
         <div class="form-body">
           <label class="lbl" for="${ctl.id + '-n'}">${T.name}</label>
           <input class="input${ctl.data.error ? ' invalid' : ''}" id="${ctl.id + '-n'}" type="text" maxlength="80" autocomplete="off" data-input="name" value="${ctl.data.name}" ${ctl.data.error ? html`aria-invalid="true" aria-describedby="${ctl.id + '-e'}"` : ''}>
-          ${len >= 60 ? html`<p class="hint">${len} / 80</p>` : ''}
+          <p class="hint len-hint" id="${ctl.id + '-lh'}" ${len > LONG_NAME ? '' : html`hidden`}>${T.longNameHint}</p>
           ${
             ctl.data.error
               ? html`<div class="field-err" id="${ctl.id + '-e'}">${ic('i-warn', 's')}<span>${ctl.data.error}</span>${
@@ -120,6 +123,8 @@ export function openDishForm(id, { name = '', onCreated } = {}) {
     inputs: {
       name: (el, ev, ctl) => {
         ctl.data.name = el.value;
+        const h = ctl.el.querySelector('.len-hint'); // T-08: Hinweis sofort beim Tippen
+        if (h) h.hidden = Array.from(el.value.trim()).length <= LONG_NAME;
       },
       cat: (el, ev, ctl) => {
         ctl.data.cat = el.value;
@@ -178,7 +183,7 @@ export function openDishForm(id, { name = '', onCreated } = {}) {
       const test = createDish(structuredClone(app.state), { name: nm, cat: ctl.data.cat });
       if (test.error === 'duplicate') return fail(T.errDuplicate(test.existing.name, test.existing.card), test.existing.id);
       ctl.close('created');
-      const r = commit((s) => createDish(s, { name: nm, cat: ctl.data.cat }), { toastText: T.created(nm.trim()) });
+      const r = commit((s) => createDish(s, { name: nm, cat: ctl.data.cat }), { toastText: test.dish && test.dish.card === null ? T.createdNoCard(nm.trim()) : T.created(nm.trim()) }); // US-13 AK2
       if (r?.dish) {
         app.ui.focusKey = 'edit-' + r.dish.id;
         onCreated?.(r.dish);
