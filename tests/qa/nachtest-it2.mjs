@@ -1,7 +1,7 @@
 // QA Nachtest Iteration 2: T-01–T-14 mit den ursprünglichen Reproduktionsschritten, F14 (Text-Export/-Import, B-07)
 // und explorative Tests der geänderten Bereiche (Migration, Update-Hinweis, Doppeltipp, grosse Texte, eigenes Gericht → Scan).
 // Aufruf: node tests/qa/nachtest-it2.mjs [Teil …]
-// Teile: tfix, f14, migration, update, doppelt, gross, eigen
+// Teile: tfix, f14, f14tn, migration, update, doppelt, gross, eigen
 // Ergebnis: tests/qa/out/nachtest-it2[-teile].json, Screenshots in tests/qa/out/shots/ (nicht eingecheckt).
 import fs from 'node:fs';
 import os from 'node:os';
@@ -275,6 +275,8 @@ if (want('tfix')) {
       check(/Langer Name/.test(t) && /gekürzt/.test(t), 'T-08: ab 31 Zeichen Hinweis «Langer Name … gekürzt»', t.slice(0, 200));
       const live = await d.evaluate((el) => [...el.querySelectorAll('*')].find((e) => /Langer Name/.test(e.textContent) && e.children.length < 3)?.closest('[aria-live],[role=status],[role=alert]')?.getAttribute('role') || null);
       note('T-08 Hinweis angekündigt (role): ' + live);
+      const desc = await d.getByRole('textbox').evaluate((el) => (el.getAttribute('aria-describedby') || '').split(/\s+/).map((i) => document.getElementById(i)?.textContent || '').join(' '));
+      check(/Langer Name/.test(desc), 'T-17: Namensfeld verweist per aria-describedby auf den Hinweis', desc);
       if (vp === 'V1') await a.shot('n2-t08-hinweis');
       await d.getByRole('button', { name: 'Speichern' }).last().click();
     });
@@ -291,8 +293,40 @@ if (want('tfix')) {
       await pd.getByRole('button', { name: /neu anlegen/ }).first().click();
       await p.waitForTimeout(150);
       const txt = (await p.getByRole('dialog').allInnerTexts()).join(' ');
-      check(/Langer Name/.test(txt), 'T-08 (explorativ): Hinweis auch beim Anlegen aus der Auswahl (US-04)', txt.slice(0, 300));
+      check(/Langer Name/.test(txt), 'T-08/T-17: Hinweis auch beim Anlegen aus der Auswahl (US-04)', txt.slice(0, 300));
+      // In der Auswahl gibt es kein eigenes Namensfeld (der Name ist der Suchtext); der Hinweis ist mit der Schaltfläche
+      // «Hinzufügen» der Neuanlage verknüpft. Geprüft wird darum: ein Bedienelement des Dialogs verweist auf den Hinweis.
+      const pdesc = await p.evaluate(() =>
+        [...document.querySelectorAll('dialog[open] [aria-describedby]')]
+          .map((el) => el.textContent.trim().slice(0, 30) + ' → ' + el.getAttribute('aria-describedby').split(/\s+/).map((i) => document.getElementById(i)?.textContent || '').join(' '))
+          .filter((t) => /Langer Name/.test(t))
+          .join(' | '),
+      );
+      check(/Langer Name/.test(pdesc), 'T-17: Hinweis in der Auswahl per aria-describedby mit der Anlege-Schaltfläche verknüpft', pdesc.slice(0, 200));
+      note('T-17 Verknüpfung in der Auswahl: ' + pdesc.slice(0, 200));
       await closeAllDialogs(p);
+    });
+    await a.close();
+  }
+
+  // F13 Schritt 11 (Anforderungen 1.2, geändert: PL): Neuladen mit offenem, halb ausgefülltem Dialog
+  for (const vp of ['V1', 'V3']) {
+    L.begin('F13 Schritt 11', vp);
+    const a = await open(vp);
+    const p = a.page;
+    await startPage(a, [BW]);
+    await step('Neuladen mit halb eingegebenem Gericht', async () => {
+      const before = await L.stored(p);
+      await navTo(p, 'Gerichte');
+      await B(p, 'Neues Gericht').click();
+      await D(p, 'Neues Gericht').getByRole('textbox').fill('Halb eingegeben');
+      await a.reload();
+      await p.waitForTimeout(200);
+      eq(await p.evaluate(() => location.hash), '#/gerichte', 'F13-11: App bleibt auf der aufgerufenen Route');
+      eq(await h1(p), 'Gerichte', 'F13-11: Bereich «Gerichte» sichtbar');
+      eq(await p.locator('dialog[open]').count(), 0, 'F13-11: kein offener Dialog');
+      eq(await p.getByRole('alert').count(), 0, 'F13-11: keine Fehlermeldung');
+      eq(await L.stored(p), before, 'F13-11: Nutzdaten byte-gleich, kein «Halb eingegeben»');
     });
     await a.close();
   }
@@ -447,7 +481,7 @@ if (want('f14'))
         eq([k.scope, !!k.meals, !!k.templates, !!k.settings], ['dishes', false, false, false], '«Nur Gerichte»: nur Gerichte, ohne Planung/Vorlagen/Einstellungen');
         eq(k.dishes, orig.dishes, '«Nur Gerichte»: alle Gerichte mit Nummer');
         eq([k.blanks, k.retired], [orig.blanks, orig.retired], '«Nur Gerichte»: leere und stillgelegte Nummern');
-        check(/ohne Planung/.test(await d.innerText()), 'Hinweis «ohne Planung»');
+        check(/ohne Planung/.test(await d.innerText()) && /Planung bleibt erhalten/.test(await d.innerText()), 'US-42 AK3: Hinweis «ohne Planung» und «Planung bleibt erhalten»');
         await d.getByRole('button', { name: 'Fertig' }).click();
         await d.waitFor({ state: 'detached' });
         eq(await p.evaluate(() => document.activeElement?.textContent?.trim()), 'Als Text kopieren', 'Fokus zurück auf «Als Text kopieren»');
@@ -476,12 +510,13 @@ if (want('f14'))
         }
         eq(await L.stored(p), before, 'Fehlerfälle: Daten byte-gleich');
         // Text, der nur aus { dishes: [] } besteht (ohne app/schema): wird angenommen?
+        // (Nachtest 2, T-19 / US-43 AK2): {"dishes":[]} ohne App-Kennung ist ein fremder Text
         const d = await pasteAndCheck(p, '{"dishes":[]}');
-        const dl = await p.getByRole('dialog').last().locator('h2').innerText();
-        note('Einfügen «{"dishes":[]}» (ohne app-Kennung) → ' + dl + ' / ' + (await p.getByRole('dialog').last().innerText()).replace(/\s+/g, ' ').slice(0, 160));
+        const al = await d.getByRole('alert').innerText().catch(() => '');
+        check(/keine Wochentisch-Sicherung/.test(al), 'T-19: «{"dishes":[]}» → «keine Wochentisch-Sicherung»', al);
+        eq(await D(p, 'Daten importieren?').count(), 0, 'T-19: keine Bestätigung «Daten importieren?»');
         await closeAllDialogs(p);
-        eq(await L.stored(p), before, 'Abbrechen nach Prüfung: Daten byte-gleich');
-        void d;
+        eq(await L.stored(p), before, 'T-19: Daten byte-gleich');
       });
       await step('Schritt 3: Text einfügen ersetzt alle Daten (Rundreise)', async () => {
         // Gerät B simulieren: Daten ändern
@@ -501,28 +536,48 @@ if (want('f14'))
         check(/Daten importiert/.test((await p.getByRole('status').allInnerTexts()).join(' ')), 'Meldung «Daten importiert»');
         eq(await h1(p), 'KW 50 · 7.–13. Dez. 2026', 'Woche nach Import (Wochenbeginn wieder Montag Mittag)');
       });
-      await step('Schritt 4: «Nur Gerichte» einfügen ersetzt alles – Bestätigung', async () => {
+      // (Nachtest 2) Angepasst an Anforderungen 1.2 (US-44, Entscheid PL zu T-15): «Nur Gerichte» gleicht die Gerichteliste ab
+      // statt alles zu ersetzen. Vorher erwartete dieser Schritt «Daten importieren?» / «werden ersetzt» (E-D39).
+      await step('Schritt 4: «Nur Gerichte» einfügen gleicht die Gerichteliste ab (US-44)', async () => {
         await L.seed(p, [BW, ['setting', 'weekStart', { day: 4, meal: 'A' }], ['setting', 'lunch', '11:45']]);
         const pre = await stored(p);
+        const preRaw = await L.stored(p);
         await pasteAndCheck(p, dishesText);
-        const c = D(p, 'Daten importieren?');
+        eq(await D(p, 'Daten importieren?').count(), 0, 'US-44 AK1: keine Bestätigung «Daten importieren?»');
+        const c = D(p, 'Gerichte abgleichen?');
         await c.waitFor();
         const t = (await c.innerText()).replace(/\s+/g, ' ');
         note('Bestätigung «Nur Gerichte»: ' + t);
-        check(/37 Gerichte, 0 Wochen, 0 Vorlagen/.test(t), 'Zahlen 37/0/0 in der Bestätigung', t);
-        check(/werden ersetzt/.test(t), '«Alle Daten auf diesem Gerät werden ersetzt»');
-        const planWarn = /(Planung|geplante Mahlzeiten|Wochen).{0,40}(gelöscht|entfernt|gehen verloren)|nur Gerichte/i.test(t);
-        check(planWarn, 'Bestätigung sagt bei «Nur Gerichte» ausdrücklich, dass Planung und Vorlagen dieses Geräts gelöscht werden', t);
-        const setWarn = /Einstellungen|Wochenbeginn/.test(t);
-        check(setWarn, 'Bestätigung sagt, dass Einstellungen (Wochenbeginn, Zeiten) zurückgesetzt werden', t);
-        await a.shot('n2-f14-nur-gerichte-bestaetigung');
-        await c.getByRole('button', { name: 'Importieren' }).click();
+        check(/1 neu, 0 geändert, 36 unverändert, Planung bleibt erhalten\./.test(t), 'US-44 AK5: «1 neu, 0 geändert, 36 unverändert, Planung bleibt erhalten.»', t);
+        check(/Vorlagen und Einstellungen bleiben ebenfalls unverändert\./.test(t), 'US-44 AK5: «Vorlagen und Einstellungen bleiben ebenfalls unverändert.»', t);
+        check(!/werden ersetzt/.test(t), 'US-44 AK1: kein «werden ersetzt»', t);
+        await a.shot('n2-f14-nur-gerichte-abgleich');
+        await c.getByRole('button', { name: 'Abbrechen' }).click();
+        await p.waitForTimeout(200);
+        eq(await L.stored(p), preRaw, 'US-44 AK5: «Abbrechen» ändert nichts');
+        await pasteAndCheck(p, dishesText);
+        await D(p, 'Gerichte abgleichen?').getByRole('button', { name: 'Abgleichen' }).click();
         await p.waitForTimeout(300);
         const post = await stored(p);
-        eq(post.dishes, orig.dishes, '«Nur Gerichte»: Gerichte übernommen');
-        note(`«Nur Gerichte» nach Import: meals ${Object.keys(post.meals).length} (vorher ${Object.keys(pre.meals).length}), Vorlagen ${post.templates.length} (vorher ${pre.templates.length}), weekStart ${JSON.stringify(post.settings.weekStart)} (vorher ${JSON.stringify(pre.settings.weekStart)}), lunch ${post.settings.lunch} (vorher ${pre.settings.lunch})`);
-        const ub = await p.getByRole('button', { name: 'Rückgängig' }).count();
-        note('«Nur Gerichte»: Rückgängig nach Import angeboten: ' + ub);
+        eq([post.meals, post.templates, post.settings], [pre.meals, pre.templates, pre.settings], 'US-44 AK6: Mahlzeiten, Vorlagen, Einstellungen byte-gleich');
+        eq(post.blanks, pre.blanks, 'US-44 AK6: Reservierungen aus dem Text nicht übernommen');
+        const k = post.dishes.find((x) => x.name === 'Kürbisrisotto');
+        check(k && k.card === 36 && k.cat === 'haupt', 'US-44 AK3: «Kürbisrisotto» neu mit Nr. 36', k);
+        eq(post.dishes.length, 37, '37 Gerichte, keine Duplikate');
+        const msg = (await p.getByRole('status').allInnerTexts()).join(' | ');
+        check(/Gerichte abgeglichen: 1 neu, 0 geändert/.test(msg), 'US-44 AK7: Meldung «Gerichte abgeglichen: 1 neu, 0 geändert»', msg);
+        await p.getByRole('button', { name: 'Rückgängig' }).first().click();
+        await p.waitForTimeout(300);
+        eq(await L.stored(p), preRaw, 'US-44 AK7: «Rückgängig» stellt den Stand byte-gleich her');
+        // Gleicher Text noch einmal nach dem Abgleich: keine Änderungen nötig
+        await pasteAndCheck(p, dishesText);
+        await D(p, 'Gerichte abgleichen?').getByRole('button', { name: 'Abgleichen' }).click();
+        await p.waitForTimeout(300);
+        await pasteAndCheck(p, dishesText);
+        const c2 = p.getByRole('dialog').last();
+        const t2 = (await c2.innerText()).replace(/\s+/g, ' ');
+        check(/Keine Änderungen nötig: alle 37 Gerichte sind schon gleich\./.test(t2) && (await c2.getByRole('button', { name: 'Fertig' }).count()) === 1, 'US-44 AK5: «Keine Änderungen nötig …» nur mit «Fertig»', t2.slice(0, 200));
+        await closeAllDialogs(p);
       });
       await a.close();
 
@@ -559,6 +614,71 @@ if (want('f14'))
       });
       await b.close();
     }
+
+// =====================================================================================
+// F14 Schritte 9–11 (Text TN mit Konflikten, US-44) und F13 Schritt 8 (Doppeltipp «Importieren»/«Abgleichen»)
+// =====================================================================================
+if (want('f14tn'))
+  for (const vp of VPS) {
+    L.begin('F14 Schritt 9–11 / F13 Schritt 8', vp);
+    const a = await open(vp);
+    const p = a.page;
+    const TN = fs.readFileSync(L.FIX('text-nur-gerichte-konflikt.json'), 'utf8');
+    const C = [['dish', 'Hörnli mit Ghackets', 'haupt'], ['blanks', 4], ['setting', 'weekStart', { day: 4, meal: 'A' }], ['setting', 'lunch', '11:45'], ['add', '2026-12-07', 'M', 'Lasagne'], ['add', '2026-12-07', 'M', 'Pizza'], ['add', '2026-12-09', 'A', 'Hörnli mit Ghackets'], ['add', '2026-12-11', 'M', 'Reis']];
+    await startPage(a, C);
+    await step('Schritt 9–11', async () => {
+      const pre = await stored(p);
+      const preRaw = await L.stored(p);
+      eq([pre.dishes.find((d) => d.name === 'Hörnli mit Ghackets')?.card, pre.blanks], [36, [37, 38, 39, 40]], 'Vorbedingung Gerät C');
+      await pasteAndCheck(p, TN);
+      const c = D(p, 'Gerichte abgleichen?');
+      await c.waitFor();
+      const t = (await c.innerText()).replace(/\s+/g, ' ');
+      note('Bestätigung TN: ' + t.slice(0, 600));
+      check(/3 neu, 4 geändert, 33 unverändert, Planung bleibt erhalten\./.test(t), 'Schritt 9: «3 neu, 4 geändert, 33 unverändert …»', t.slice(0, 200));
+      check(/Nr\. 3: Pizza bekommt Nr\. 41, Nr\. 3 wird Pizza Margherita\./.test(t), 'Schritt 9: Konflikt Nr. 3');
+      check(/Nr\. 36: Hörnli mit Ghackets bekommt Nr\. 42, Nr\. 36 wird Kürbis «Spezial» & Co\./.test(t), 'Schritt 9: Konflikt Nr. 36');
+      check(/Lasagne: Nr\. 12 wird Nr\. 40/.test(t) && /Nr\. 40: Reservierung aufgehoben/.test(t), 'Schritt 9: Konflikte Lasagne / Reservierung Nr. 40');
+      check(!/werden ersetzt/.test(t), 'Schritt 9: kein «werden ersetzt»');
+      if (vp === 'V1') await a.shot('n2-f14-tn-konflikte');
+      // F13 Schritt 8: Doppeltipp auf «Abgleichen»
+      await touchDouble(p, c.getByRole('button', { name: 'Abgleichen' }));
+      eq(await p.locator('dialog[open]').count(), 0, 'F13-8: nach Doppeltipp «Abgleichen» kein Dialog offen');
+      const post = await stored(p);
+      const by = (n) => post.dishes.find((d) => d.name === n);
+      eq(post.dishes.length, 40, 'Schritt 10: 40 Gerichte');
+      eq(['Pizza Margherita', 'Pizza', 'Hörnli mit Ghackets', 'Lasagne', 'Hirsotto', 'Kürbis «Spezial» & Co.'].map((n) => by(n)?.card), [3, 41, 42, 40, 12, 36], 'Schritt 10: Nummern');
+      eq([by('Reis')?.cat, by('Reis')?.card, by('Hirsotto')?.cat], ['haupt', 16, 'beilage'], 'Schritt 10: Reis Hauptgericht Nr. 16, Hirsotto Beilage');
+      eq(new Set(post.dishes.map((d) => d.card).filter((x) => x !== null)).size, post.dishes.filter((d) => d.card !== null).length, 'Schritt 10: keine doppelte Nummer');
+      eq(post.blanks, [37, 38, 39], 'Schritt 10: leere Kärtchen 37–39');
+      eq([post.meals, post.templates, post.settings], [pre.meals, pre.templates, pre.settings], 'Schritt 10: Mahlzeiten, Vorlagen, Einstellungen byte-gleich');
+      await navTo(p, 'Woche');
+      eq(await h1(p), 'KW 50 · 4.–11. Dez. 2026', 'Schritt 10: Woche');
+      eq(await weekContent(p), { 'Montag Mittag': ['Lasagne', 'Pizza'], 'Mittwoch Abend': ['Hörnli mit Ghackets'], 'Freitag Mittag': ['Reis'] }, 'Schritt 10: Inhalt');
+      await L.weekAction(p, 'Import rückgängig');
+      await p.waitForTimeout(300);
+      await closeAllDialogs(p);
+      eq(await L.stored(p), preRaw, 'Schritt 11 / F13-8: ein «Import rückgängig» stellt den Stand vor dem Abgleich byte-gleich her');
+    });
+    await step('F13 Schritt 8: Doppeltipp «Importieren» (voller Text)', async () => {
+      const d0 = await openCopy(p);
+      const full = await d0.getByRole('textbox').inputValue();
+      await closeAllDialogs(p);
+      await L.seed(p, [BW]);
+      const preRaw = await L.stored(p);
+      await pasteAndCheck(p, full);
+      const c = D(p, 'Daten importieren?');
+      await c.waitFor();
+      await touchDouble(p, c.getByRole('button', { name: 'Importieren' }));
+      eq(await p.locator('dialog[open]').count(), 0, 'F13-8: nach Doppeltipp «Importieren» kein Dialog offen');
+      const u = p.getByRole('button', { name: 'Rückgängig' }).first();
+      await u.click();
+      await p.waitForTimeout(300);
+      eq(await L.stored(p), preRaw, 'F13-8: ein «Rückgängig» stellt den Stand vor dem Import byte-gleich her');
+      check(/Rückgängig gemacht/.test((await p.getByRole('status').allInnerTexts()).join(' ')), 'US-43 AK5: Meldung «Rückgängig gemacht»');
+    });
+    await a.close();
+  }
 
 // =====================================================================================
 // Migration Schema 1 → 2
@@ -667,7 +787,7 @@ if (want('migration')) {
       await p.waitForTimeout(300);
       const msg = (await p.getByRole('status').allInnerTexts()).join(' | ');
       note('Meldung nach bereinigtem Import: ' + msg);
-      check(/bereinigt/.test(msg), 'Meldung nennt bereinigte Einträge (US-30 AK3)', msg);
+      check(/3 Einträge bereinigt/.test(msg), 'T-20 / US-30 AK3: Meldung nennt alle 3 bereinigten Einträge (Slot 9X, Woche ohne Datum, unbekanntes Gericht)', msg);
       const s = await stored(p);
       eq(s.meals, EXP_MEALS, 'ungültige Einträge verworfen, gültige erhalten');
       check(!('_dropped' in s), '_dropped nicht gespeichert');
@@ -956,7 +1076,8 @@ if (want('gross')) {
   await step('über 5 MB', async () => {
     const d = await pasteAndCheck(p, '{"app":"wochentisch","dishes":[],"x":"' + 'y'.repeat(5 * 1024 * 1024 + 10) + '"}');
     const al = await d.getByRole('alert').innerText();
-    check(/zu gross/.test(al), '> 5 MB: «zu gross»', al);
+    // (Nachtest 2) Wortlaut nach US-43 AK2 (T-18); vorher «zu gross» (E-D39)
+    check(/^Der Text ist zu lang \(über 5 MB\)\. Es wurde nichts geändert\./.test(al.trim()), '> 5 MB: «Der Text ist zu lang (über 5 MB). Es wurde nichts geändert.»', al);
     note('Meldung > 5 MB beim Text: ' + al);
     check(!/Datei/.test(al), 'Meldung beim Text spricht nicht von «Datei»', al);
     await closeAllDialogs(p);

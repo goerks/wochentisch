@@ -802,7 +802,7 @@ Erwartetes Ergebnis:
 - Schritt 8: genau ein Import bzw. Abgleich; ein einziges «Rückgängig» stellt den Datenstand vor dem Import byte-gleich her (kein zweiter Import im Verlauf).
 - Schritt 9: `window.scrollY` = 0, Kopfzeile sichtbar, Tab-Leiste am unteren Rand; zuletzt «KW 50 · 8.–14. Dez. 2026».
 - Schritt 10: Titel «Alle 14 Felder der KW 50 (4.–11. Dez.) leeren?» bzw. bei Montag Mittag «Alle 14 Felder der KW 50 leeren?».
-- Schritt 11: Nach dem Neuladen startet die App im Bereich «Woche» ohne offenen Dialog und ohne Fehlermeldung; kein Gericht «Halb eingegeben»; localStorage byte-gleich wie vor Schritt 11 (ausser Merkern, die nicht zu den Nutzdaten gehören).
+- Schritt 11: Nach dem Neuladen bleibt die App auf der aufgerufenen Route (Bereich «Gerichte», `#/gerichte`) ohne offenen Dialog und ohne Fehlermeldung; kein Gericht «Halb eingegeben»; localStorage byte-gleich wie vor Schritt 11 (ausser Merkern, die nicht zu den Nutzdaten gehören). (geändert: PL)
 - Schritt 12: «Import rückgängig» ist nach dem Neuladen vorhanden und stellt den Stand vor dem Import her.
 - Schritt 13: Tab 1 zeigt die Planwoche nach dem neuen Wochenbeginn (Wochenübersicht mit Titel nach US-37 AK1); das «Rückgängig» aus Tab 1 ist verworfen; keine Konsolenfehler.
 - Schritt 14: Die Druckleiste liegt direkt über der Tab-Leiste (Abstand ≤ 1 px), am Listenende darunter die Vorschau; bei 200 % kein horizontales Scrollen, Tab-Beschriftungen nicht abgeschnitten und nicht überlappend.

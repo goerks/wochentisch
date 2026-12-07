@@ -471,3 +471,67 @@ Hinweis: In `--qa` laufen die QA-Skripte ohne Argument, also F1–F12 in V1–V3
 **Nein**: Der Push auf `main` wird jetzt nicht empfohlen. Alle 14 alten Fehler sind behoben bzw. teilweise behoben, und es gibt keinen kritischen oder hohen Fehler. Die neue Funktion B-07 hat aber mit T-15 einen Datenverlust-Pfad, dessen Bestätigung nicht klar genug ist. Der Doppeltipp-Schutz, der mit T-02/T-03 eingeführt wurde, greift zudem an drei weiteren Stellen nicht (T-16). Beide Korrekturen sind klein. Nach der Behebung und einem Nachtest (`node tests/qa/nachtest-it2.mjs f14 doppelt`) ist die Freigabe zu erwarten. T-17 … T-20 und B-12 … B-16 können ins Backlog.
 
 Neue Bilder in `docs/qa/` (JPEG, Qualität 60): `t15-nur-gerichte-bestaetigung-V1.jpg`, `t16-vorlage-ersetzen-unter-finger-V1.jpg`, `t16-freigeben-oeffnet-gericht-V1.jpg`.
+
+---
+
+## 9 Nachtest 2 (Iteration 2)
+
+Stand: 7. Dez. 2026 · Code: `main`, Commit `6465eaa` (Behebung `6465eaa`, Anforderungen 1.2 `db427e5`) · Grundlage: `docs/anforderungen.md` 1.2 (US-42 … US-44, NFR-34, F13, F14), E-D36 … E-D39, Entscheid PL zu F13 Schritt 11.
+
+### 9.1 Anpassungen des Testers
+
+| Stelle | Änderung | Begründung |
+|---|---|---|
+| `nachtest-it2.mjs` F14 Schritt 4 (6 Prüfungen, je Viewport/Farbschema) | Erwartet jetzt «Gerichte abgleichen?» mit «1 neu, 0 geändert, 36 unverändert, Planung bleibt erhalten.» und «Vorlagen und Einstellungen bleiben ebenfalls unverändert.», kein «werden ersetzt», «Abbrechen» ändert nichts, nach «Abgleichen» Mahlzeiten/Vorlagen/Einstellungen/Reservierungen byte-gleich, «Gerichte abgeglichen: 1 neu, 0 geändert», «Rückgängig» byte-gleich, zweiter Abgleich «Keine Änderungen nötig …» nur mit «Fertig». | US-44 AK1, AK3, AK5–AK7 (E-D39 Punkt 1). Vorher erwartete die Prüfung «Daten importieren?» und «werden ersetzt». |
+| `nachtest-it2.mjs` F14d (1 Prüfung) | Erwartet jetzt «Der Text ist zu lang (über 5 MB). Es wurde nichts geändert.» statt «zu gross». | US-43 AK2 (E-D39 Punkt 2). |
+| F13 Schritt 11 in `anforderungen.md` | Erwartet jetzt: App bleibt auf der aufgerufenen Route (`#/gerichte`), ohne Dialog, ohne Fehlermeldung, Nutzdaten byte-gleich; markiert «(geändert: PL)». | Entscheid PL. Neue Prüfung «F13 Schritt 11» (V1, V3) im Teil `tfix`. Der E2E-Test der Entwicklung prüft die Route nicht und widerspricht dem Entscheid nicht. |
+| `nachtest-it2.mjs` (neu) | Nachtest T-17 (`aria-describedby`), T-19 (`{"dishes":[]}` fremd), T-20 (genau «3 Einträge bereinigt»), F14 Hinweis «Planung bleibt erhalten», neuer Teil `f14tn`: F14 Schritte 9–11 mit `text-nur-gerichte-konflikt.json` und F13 Schritt 8 (Doppeltipp «Abgleichen»/«Importieren», ein Rückgängig). | Eigene Reproduktionen bzw. Abdeckung von F13/F14 nach 1.2. |
+| T-17 in der Auswahl | Die Prüfung verlangt nicht mehr, dass «das Namensfeld» verknüpft ist, sondern ein Bedienelement des Dialogs. | Beim Anlegen aus der Auswahl gibt es kein eigenes Namensfeld (der Name ist der Suchtext). Der Hinweis ist mit «Anlegen und hinzufügen» und «… neu anlegen» verknüpft; in «Neues Gericht» mit dem Namensfeld (geprüft). Die Formulierung in F13 Schritt 15 sollte das RE präzisieren (B-17). |
+
+Andere Prüfungen wurden nicht geändert.
+
+### 9.2 Nachtest der Fehler (eigene Reproduktionen aus 3 und 8.3)
+
+| ID | Schwere | Viewports | Status | Befund |
+|---|---|---|---|---|
+| T-08 | niedrig | V1, V2 | behoben | Hinweis ab 31 Zeichen in «Neues Gericht», «Gericht bearbeiten» und beim Anlegen aus der Auswahl. |
+| T-15 | mittel | V1, V2, V3 × hell/dunkel | behoben | «Nur Gerichte» gleicht ab (siehe 9.1); Planung, Vorlagen und Einstellungen bleiben byte-gleich. Konfliktfall TN (F14 Schritte 9–11): «3 neu, 4 geändert, 33 unverändert», die 4 Konflikte wörtlich wie spezifiziert, Nummern 3/41/42/40/12/36, leere Kärtchen 37–39, Woche KW 50 unverändert. «Import rückgängig» ist byte-gleich. |
+| T-16 | mittel | V1, V2 (`doppelt`), V1–V3 (F13 Schritt 8) | behoben | Vorlage: Die Frage bleibt offen, Pizza bleibt. «Alle Daten löschen»: Der erste Schritt «Alle Daten löschen?» bleibt offen. «Nr. 36 freigeben»: Nur eine Nummer wird frei, es öffnet sich kein Dialog, und «Rückgängig» ist bedienbar. «Importieren»/«Abgleichen» doppelt: genau ein Import bzw. Abgleich; ein Rückgängig stellt den Stand her. T-02/T-03 und die getrennten Tipps (700 ms) sind unverändert in Ordnung. |
+| T-17 | niedrig | V1, V2 | behoben | «Neues Gericht»: Namensfeld `aria-describedby` → Hinweis; Auswahl: Anlege-Schaltflächen → Hinweis (9.1). |
+| T-18 | niedrig | V1 | behoben | «Der Text ist zu lang (über 5 MB). Es wurde nichts geändert.» |
+| T-19 | niedrig | V1, V2, V3 × hell/dunkel | behoben | `{"dishes":[]}` → «Dieser Text ist keine Wochentisch-Sicherung …», keine Bestätigung, Daten byte-gleich. |
+| T-20 | niedrig | V1 | behoben | Slot `9X` + Woche ohne Datum + unbekanntes Gericht → «Daten importiert – 3 Einträge bereinigt.»; gültige Daten vollständig. |
+
+Neue Fehler: **keine**.
+
+### 9.3 Regressionslauf F1–F14 (hell und dunkel)
+
+| Flow | V1 | V2 | V3 | Quelle |
+|---|---|---|---|---|
+| F1–F12 (+Varianten) | ✔ | ✔ | ✔ | `flows-a/b/c.mjs` im Lauf `--qa` |
+| F13 Teil A (Doppeltipp) | ✔ | ✔ | ✔ | `tfix` (T-02/T-03), `doppelt` (V1, V2), `f14tn` (Schritt 8) |
+| F13 Teil B (Schritte 9–12) | ✔ | ✔ | ✔ | `tfix` (T-01, T-04, Schritt 11 V1/V3), `f14tn` (Import rückgängig) |
+| F13 Teil C (Layout, Zugänglichkeit) | ✔ | ✔ | ✔ | `tfix` (T-05 … T-14, T-17) |
+| F14 Schritte 1–8, F14b | ✔ | ✔ | ✔ | `f14` |
+| F14 Schritte 9–11 | ✔ | ✔ | ✔ | `f14tn` (hell) |
+| F14c/d/e | ✔ | – | ✔ | `eigen` (V1, V3), `gross` (V1), Emoji/HTML (V1) |
+
+Explorativ unverändert grün: Migration Schema 1 → 2, Update-Hinweis, 1 MB Text, eigenes Gericht → synthetisches Foto → Scan.
+
+### 9.4 Testsuiten
+
+| Lauf | Ergebnis |
+|---|---|
+| `node tests/run-all.mjs` | grün: Unit 113/113, Unit New York 25/25, E2E 91/91 |
+| `node tests/run-all.mjs --qa` | grün: zusätzlich QA 2780 Prüfungen, 0 Fehler |
+| `node tests/qa/nachtest-it2.mjs` (alle Teile) | grün: 915 Prüfungen, 0 Fehler (Exit-Code 0) |
+
+### 9.5 Beobachtungen
+
+- **B-17:** F13 Schritt 15 spricht beim Anlegen aus der Auswahl vom «Namensfeld». Dort gibt es keines, sinngemäss ist die Anlege-Schaltfläche gemeint (9.1).
+- **B-13** bleibt offen: US-17 AK4 sagt weiter «nie abgeschnitten über 2 Zeilen hinaus» (Widerspruch zu E-D26).
+- Die manuelle Gerätecheckliste (Kapitel 6, dazu B-15) ist weiterhin offen. Sie ist Teil der Abnahme, nicht dieser Freigabe.
+
+### 9.6 Freigabe-Empfehlung
+
+**Ja: Der Push auf `main` wird empfohlen.** Alle Fehler T-01 … T-20 sind behoben, es gibt keine neuen Fehler, und alle drei Testläufe sind grün. Für das Backlog bleiben B-13, B-17 und die Gerätecheckliste.
