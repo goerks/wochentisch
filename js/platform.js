@@ -109,17 +109,12 @@ export const platform = {
     const root = document.getElementById('print-root');
     root.dataset.orientation = orientation;
     root.innerHTML = html; // nur Ausgabe von print.js (dort escaped)
-    return new Promise((resolve) => {
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          window.print();
-          resolve(true);
-        }),
-      );
-    });
+    // E-D51: synchron im Klick aufrufen (Safari verlangt die Nutzeraktivierung, kein await/rAF davor)
+    window.print();
+    return true;
   },
 
-  /** Druckbereich nach dem Druck leeren (R-08). */
+  /** Druckbereich leeren (R-08, E-D51: beim Verlassen von «Drucken», nicht bei afterprint). */
   clearPrint() {
     const root = document.getElementById('print-root');
     if (root) root.innerHTML = '';

@@ -348,6 +348,10 @@ async function journey(browser, server, devKey, variant) {
     window.__printCount = 0;
     window.print = () => {
       window.__printCount++;
+      // (Entwicklung, E-D51) Druckdialog nachbilden: «beforeprint» wie ein echter Browser (sonst erscheint nach 1,5 s der Ausweg
+      // «Drucken hat nicht geklappt?»), «afterprint» sofort wie iOS-Safari/Firefox – der Druckbereich muss erhalten bleiben.
+      window.dispatchEvent(new Event('beforeprint'));
+      window.dispatchEvent(new Event('afterprint'));
     };
     // Ereignisse an Meldungen (Toast) mitschreiben – Diagnose für verdeckte Ziele
     window.__toastEv = [];

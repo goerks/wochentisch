@@ -47,11 +47,11 @@ async function printAndPdf(page, name) {
       pages: document.querySelectorAll('#print-root .pg').length,
     };
   });
-  // PDF nach der Messung: page.pdf löst «afterprint» aus, danach ist der Druckbereich leer (R-08)
+  // E-D51: der Druck-Stub meldet «afterprint» sofort (wie iOS-Safari), page.pdf noch einmal – der Druckbereich bleibt gefüllt
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, name + '.pdf'), pdf);
-  assert.equal(await page.evaluate(() => document.getElementById('print-root').innerHTML), '', 'Druckbereich nach afterprint geleert');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#print-root .pg').length), geo.pages, 'Druckbereich nach afterprint erhalten');
   await page.emulateMedia({ media: 'screen' });
   return { pdf: pdfInfo(pdf), geo };
 }

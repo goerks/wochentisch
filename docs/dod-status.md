@@ -178,3 +178,4 @@ QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen 
 | Performance 106 Gerichte | ✅ Auswahl ≈ 25 ms, Tippen ≈ 15 ms, Gerichte ≈ 20 ms | F15 «Performance» |
 | Journey J-01, J-02, U-04 … U-13 | ✅ (E-D48) | F15 «J-02/J-01», «U-09», «U-06/U-07»; Journey-Prüfkopie grün (E-D47) |
 | Journey J-03, J-04, U-15 … U-18 | ✅ (E-D50) | F15 «V-10 Übersicht» (CDP-Touch), «J-04/U-15», «U-16/U-17/U-18» |
+| Drucken iPhone/iPad (afterprint, Nutzeraktivierung, Ausweg) | ✅ (E-D51), Gerät offen | F16 (Chromium, WebKit-Smoke), F4, F13 «R-08/E-D51» |

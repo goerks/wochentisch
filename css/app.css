@@ -611,3 +611,17 @@ dialog.dlg.sheet .grabber { touch-action: none; }
 dialog.dlg.sheet.cal-guide { height: auto; max-height: calc(100dvh - env(safe-area-inset-top) - 10px); }
 /* U-16: Prüfansicht ohne Abstand unter der festen Leiste */
 body[data-view="scannen"][data-scan-state="review"] .main { padding-bottom: 0; }
+
+/* Druck-Ausweg (E-D51) */
+.print-trouble { margin: 4px 0 0; }
+.print-trouble .btn { padding-left: 0; }
+dialog.print-help .guide-box { display: grid; gap: 8px; margin-top: 12px; }
+.ph-steps { list-style: decimal; padding-left: 20px; display: grid; gap: 4px; font-size: var(--text-sm); color: var(--text-2); }
+.ph-url { font-size: var(--text-sm); overflow-wrap: anywhere; }
+dialog.dlg.print-view { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; padding: 0; }
+dialog.print-view .dlg-in { display: flex; flex-direction: column; height: 100%; }
+.pvw-bar { flex: none; display: grid; gap: 8px; padding: 0 16px 10px; border-bottom: 1px solid var(--line); }
+.pvw-pages { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 8px calc(12px + env(safe-area-inset-bottom)); background: var(--surface-sunken); }
+.pvw-page { flex: none; position: relative; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); overflow: hidden; }
+.pvw-in { position: absolute; top: 0; left: 0; transform-origin: top left; }
+.pvw-in > .pg { box-shadow: none; }

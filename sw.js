@@ -40,6 +40,7 @@ const PRECACHE = [
   './js/ui/overlay.js',
   './js/ui/picker.js',
   './js/ui/print-run.js',
+  './js/ui/print-help.js',
   './js/ui/router.js',
   './js/ui/scan-client.js',
   './js/ui/state.js',

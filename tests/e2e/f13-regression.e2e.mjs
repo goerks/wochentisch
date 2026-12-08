@@ -109,13 +109,19 @@ for (const vp of [V.V1, V.V2, V.V3]) {
     await seedState(page, []);
     await nav(page, 'Drucken');
     await page.getByRole('radio', { name: 'Kärtchen' }).click();
-    await page.evaluate(() => {
-      const m = document.getElementById('main');
-      m.scrollTop = m.scrollHeight;
-    });
-    await page.waitForTimeout(100);
-    const r = await page.evaluate(() => ({ bar: document.querySelector('.print-bar').getBoundingClientRect().bottom, main: document.getElementById('main').getBoundingClientRect().bottom }));
-    assert.ok(Math.abs(r.bar - r.main) <= 1, JSON.stringify(r));
+    // E-D51: Liste erst fertig gerendert abwarten; vorher setzte ein Neurendern das Scrollen manchmal auf 0 zurück (Test lief nur
+    // dadurch grün). Auf dem iPhone folgt unter der Liste die Vorschau – geprüft wird darum in der Liste und genau am Listenende.
+    await page.locator('.opts input[data-input="count"]').last().waitFor();
+    await page.waitForTimeout(300);
+    for (const at of [0.5, 1]) {
+      const r = await page.evaluate((at) => {
+        const m = document.getElementById('main');
+        const delta = document.querySelector('.opts').getBoundingClientRect().bottom - m.getBoundingClientRect().bottom;
+        m.scrollTop = Math.min(m.scrollHeight, m.scrollTop + Math.max(0, delta) * at);
+        return new Promise((res) => requestAnimationFrame(() => res({ top: m.scrollTop, bar: document.querySelector('.print-bar').getBoundingClientRect().bottom, main: m.getBoundingClientRect().bottom })));
+      }, at);
+      assert.ok(Math.abs(r.bar - r.main) <= 1, JSON.stringify(r));
+    }
     await app.finish();
   });
 }
@@ -352,7 +358,7 @@ test('R-07 grosses Foto (48 MP) wird verkleinert dekodiert und gleich erkannt', 
   await app.finish();
 });
 
-test('R-08 Druckbereich wird nach dem Druck geleert; Vorschau enthält nur einen Bogen', async () => {
+test('R-08/E-D51 Druckbereich bleibt nach afterprint, wird beim Verlassen von «Drucken» geleert; Vorschau enthält nur einen Bogen', async () => {
   const app = await openApp(V.V2);
   const { page } = app;
   await app.goto();
@@ -361,10 +367,13 @@ test('R-08 Druckbereich wird nach dem Druck geleert; Vorschau enthält nur einen
   await page.getByRole('radio', { name: 'Kärtchen' }).click();
   await btn(page, 'Drucken').click();
   await page.waitForFunction(() => window.__printCount === 1);
-  assert.ok((await page.locator('#print-root section.pg').count()) >= 1);
+  const n = await page.locator('#print-root section.pg').count();
+  assert.ok(n >= 1);
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-  assert.equal(await page.locator('#print-root').innerHTML(), '');
+  assert.equal(await page.locator('#print-root section.pg').count(), n, 'nach afterprint erhalten (iOS meldet es zu früh)');
   assert.equal(await page.getByRole('region', { name: 'Vorschau' }).locator('section.pg').count(), 1);
+  await nav(page, 'Woche');
+  assert.equal(await page.locator('#print-root').innerHTML(), '', 'beim Verlassen von «Drucken» geleert');
   await app.finish();
 });
 

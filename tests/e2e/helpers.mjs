@@ -81,6 +81,10 @@ export async function openApp(vp, opts = {}) {
       window.__printCount = 0;
       window.print = () => {
         window.__printCount++;
+        // Druckdialog nachbilden: «beforeprint» wie ein echter Browser (sonst erscheint nach 1,5 s der Ausweg
+        // «Drucken hat nicht geklappt?»), «afterprint» sofort wie iOS-Safari/Firefox – der Druckbereich muss erhalten bleiben.
+        window.dispatchEvent(new Event('beforeprint'));
+        window.dispatchEvent(new Event('afterprint'));
       };
       try {
         if (!hint && !localStorage.getItem('wochentisch:ui')) localStorage.setItem('wochentisch:ui', JSON.stringify({ installHintUntil: '2099-01-01' }));

@@ -1,5 +1,9 @@
 # Wochentisch
 
+**Zur App:** https://goerks.github.io/wochentisch/
+
+Auf iPhone/iPad in Safari öffnen → Teilen → «Zum Home-Bildschirm».
+
 Wochentisch ist eine Web-App (PWA) für iPhone und iPad, mit der eine Familie Mittag- und Abendessen für die Woche plant – auf zwei Wegen:
 
 - **Direkt in der App:** Bei einem Feld auf «Hinzufügen» tippen und Gerichte wählen.

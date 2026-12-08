@@ -224,6 +224,7 @@ function onRoute() {
   }
   const prev = app.ui.route;
   if (prev.name === 'scannen' && r.name !== 'scannen') scan.leave();
+  if (prev.name === 'drucken' && r.name !== 'drucken') platform.clearPrint(); // R-08 / E-D51
   if (prev.name !== r.name || prev.parts.join('/') !== r.parts.join('/')) closeAllDialogs();
   if (prev.name !== r.name) onAreaChange(); // V-07q
   app.ui.route = r;

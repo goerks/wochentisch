@@ -128,6 +128,10 @@ export async function openApp(browser, server, vpKey, opts = {}) {
       window.__prints = 0;
       window.print = () => {
         window.__prints++;
+        // (Entwicklung, E-D51) Druckdialog nachbilden: «beforeprint» wie ein echter Browser (sonst erscheint nach 1,5 s der Ausweg
+        // «Drucken hat nicht geklappt?»), «afterprint» sofort wie iOS-Safari/Firefox – der Druckbereich muss erhalten bleiben.
+        window.dispatchEvent(new Event('beforeprint'));
+        window.dispatchEvent(new Event('afterprint'));
       };
       try {
         for (const [k, v] of Object.entries(init || {})) if (localStorage.getItem(k) === null) localStorage.setItem(k, v);

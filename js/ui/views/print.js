@@ -10,6 +10,7 @@ import { platform } from '../../platform.js';
 import { app, commit, requestRender } from '../state.js';
 import { openDialog } from '../dialogs.js';
 import { runPrint } from '../print-run.js';
+import { openPrintHelp } from '../print-help.js';
 import { toast } from '../toast.js';
 import { glyph, ic } from '../icons.js';
 import { navigate } from '../router.js';
@@ -253,6 +254,7 @@ export function render(route) {
         : ''
     }
     ${platform.canPrint() ? '' : html`<div class="banner error" role="alert">${ic('i-warn')}<p>${T.printUnavailable}</p></div>`}
+    ${platform.canPrint() ? html`<p class="print-trouble"><button type="button" class="btn ghost" data-action="print-help" data-focus-key="print-help">${T.printTrouble}</button></p>` : ''}
     <div class="actionbar print-bar">
       <span class="why sum" role="status"><b>${summary}</b>${summary2 ? html`<small>${summary2}</small>` : ''}</span>
       <button type="button" class="btn primary" data-action="print" ${disabled ? html`disabled` : ''} data-focus-key="print">${ic('i-drucken', 's')}${T.print}</button>
@@ -336,21 +338,31 @@ export const actions = {
     pu().overviewStart = addPeriods(pu().overviewStart, 1);
     requestRender();
   },
-  print: async () => {
-    const p = pu();
-    let job = currentJob(p);
-    if (p.kind === 'cards' && p.blanksOn && job.blanks.length) {
-      let reserved = [];
-      commit((s) => {
-        reserved = reserveBlanks(s, p.blankCount);
-      });
-      p.reserved = reserved;
-      job = { ...printJob('cards', { items: cardItems(p, reserved) }), blanks: reserved };
-      toast(T.reserved(rangeList(reserved)));
-    }
-    await runPrint(job);
-  },
+  // E-D51: synchron bis window.print (keine await/rAF), sonst verliert Safari die Nutzeraktivierung
+  print: () => printNow(),
+  'print-help': () => openPrintHelp(helpOpts()),
 };
+
+function helpOpts() {
+  return { getJob: () => currentJob(pu()), printAgain: (onNoDialog) => printNow(onNoDialog) };
+}
+
+/** Druckt den aktuellen Auftrag; ohne Druckdialog öffnet sich der Ausweg (bzw. onNoDialog aus der Druckansicht). */
+function printNow(onNoDialog = null) {
+  const p = pu();
+  let job = currentJob(p);
+  if (p.kind === 'cards' && p.blanksOn && job.blanks.length) {
+    let reserved = [];
+    commit((s) => {
+      reserved = reserveBlanks(s, p.blankCount);
+    });
+    p.reserved = reserved;
+    job = { ...printJob('cards', { items: cardItems(p, reserved) }), blanks: reserved };
+    toast(T.reserved(rangeList(reserved)));
+  }
+  const printed = job;
+  runPrint(job, { onNoDialog: onNoDialog || (() => app.ui.route.name === 'drucken' && openPrintHelp({ ...helpOpts(), getJob: () => printed })) });
+}
 
 export const inputs = {
   count: (el, ev, type) => {
