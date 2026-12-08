@@ -296,3 +296,82 @@ Die Dateien für den Auftraggeber in `tests/journey/out/fuer-auftraggeber/` sind
 **Ja: Der Push auf `main` wird empfohlen.** Alle vier Testläufe sind grün, J-01 und J-02 sind behoben, das Planen braucht 31 % weniger Taps, und Papier- und Digitalweg liefern weiterhin dieselbe Woche und dieselbe Kalenderdatei.
 
 J-03 blockiert nicht, weil Wischen eine Zusatzbedienung ist und die Pfeile funktionieren. Es sollte aber in der nächsten Iteration behoben werden, zusammen mit einem F15-Test mit echten Touch-Gesten. J-04 und U-15 … U-18 gehören ins Backlog. Für den Familienkalender bleibt die Geräteprüfung (Kapitel 6, M-01 … M-16) Teil der Abnahme.
+
+## 10 Freigabetest Iteration 4
+
+Stand: 8. Dez. 2026 · Code: `main`, Commit `c95c402` (Iteration 4: F17 visuelle Hilfen, Einkauf, Erklärblatt, Feinschliff E-D52 … E-D56). Der Arbeitsbaum war beim Test sauber. Eigene Schritte, unabhängig von F17-E2E: `tests/journey/freigabe-it4.mjs`. Die Ausgabe (Screenshots, PDFs, Fotos, `ergebnis.json`) liegt in `tests/journey/out/freigabe-it4/`.
+
+### 10.1 Ergebnis
+
+| Prüfung | Ergebnis |
+|---|---|
+| `node tests/run-all.mjs` | grün: Unit 119/119, Unit New York 26/26, E2E 118/118 |
+| `node tests/run-all.mjs --qa` | grün: flows-a/b/c und explorativ, 2780 Prüfungen, 0 Fehler (hell und dunkel) |
+| `node tests/qa/nachtest-it2.mjs` | grün: 915/915 |
+| `node tests/run-all.mjs --journey` | grün: 4/4 Läufe (306/306) |
+| F17 eigene Schritte, 8 Kombinationen (iPhone 390, iPhone 375, iPad quer, iPad hoch × hell/dunkel) | **alles in Ordnung ausser J-05**, je 2 Fehler pro Kombination |
+| Druck, Erklärblatt, Gegenprobe Erkennung, B-06 | 26/26 |
+
+### 10.2 F17 im Einzelnen
+
+Die Uhr stand auf Mi 9.12.2026 10:00, der Wochenbeginn wurde über die UI auf Freitag Abend gestellt. Alle Screenshots habe ich als Kontaktbogen pro Gerät angesehen, hell und dunkel.
+
+- **Wochengrenze:**
+  - iPhone «Übersicht»: «KW 49 / Vorwoche» schraffiert, Start-Marke, Schnitt.
+  - «Tage»: zwei Schnittzeilen «Wochenwechsel · ab hier KW 50/51».
+  - iPad quer: Ende-Feld «Ende · 11. Dez. – nächster Freitag · letzte Mahlzeit», Balken «Wochenwechsel», Start umrandet, Hinweis einzeilig, kein Scrollen.
+  - iPad hoch: Freitag 11. Dez. mit «Abend gehört zu KW 51 · KW 51 planen».
+  - Im Dunkelmodus sind Schraffur, Schnittlinie, Marken und Hinweisband gut sichtbar. Ich habe keine Kontrast- oder Überlappungsfehler gesehen. Kein horizontales Scrollen.
+- **KW-Knöpfe** (echte Touch-Tipps):
+  - iPhone: «Abend gehört zur nächsten Woche (KW 51) – KW 51 öffnen» ist frei und ≥ 44 px und führt zu «KW 51 · 11.–18. Dez. 2026».
+  - iPad: «KW 51 planen» führt zu KW 51, dort steht kein Hinweis mehr.
+- **Wischen mit echter Touch-Geste** (CDP, iPhone 390/375): links → KW 51, rechts → KW 50. **J-03 ist behoben.**
+- **Einkaufshinweis:**
+  - 9.12.: «Einkauf Fr Nachmittag (in 2 Tagen)», auf dem iPad «…, in 2 Tagen».
+  - 12.12. 10:00: Die aktuelle Woche ist KW 51, es erscheint **kein Hinweis** (Einkauf für KW 52 erst Fr 18.12.).
+- **Einstellung Einkauf:** «Mehr» → «Einkauf für die nächste Woche» → «Anderer Tag …» → Donnerstag → Abend → «Fertig». Ergebnis: «Einkauf: Do Abend» und in der Woche «Einkauf Do Abend (morgen)». Der Ablauf funktioniert, aber nur mit Tipp auf das Eingabeelement selbst; ein Tipp auf die Beschriftung wählt nichts (J-05).
+- **Druck Raster Fr Abend** (PDF angesehen):
+  - 1 Seite, A4 quer.
+  - Ende-Feld Freitag Mittag getönt (rgb 235,235,235) mit «Ende · nächster Freitag».
+  - Balken mit «Wochenwechsel», Start dick umrandet mit «Start · Freitag Abend».
+  - Kopfzeile «Einkauf für die nächste Woche: Freitag Nachmittag», «So lesen: …» einzeilig.
+- **Erklärblatt** (PDF angesehen): 1 Seite, A4 hoch, «So liest du unseren Wochenplan». Enthält das Schema 1 → 14 mit Pfeilen, «Welcher Freitag ist welcher?», Kärtchen-Regeln und den Einkaufstag. Klar und gut lesbar.
+- **Wochenbeginn Montag Mittag unverändert** (alle 8 Kombinationen):
+  - Woche ohne Hinweis und ohne Schnitt.
+  - «Mehr» ohne Zeile «Einkauf».
+  - Drucken ohne Knopf «Erklärblatt drucken (A4 hoch)».
+
+### 10.3 Prüfansicht B-06 und Erkennungs-Gegenprobe
+
+- **B-06:** Im Dialog «Foto» auf dem iPhone meldet ein echter Tipp auf ein Kärtchen «Nr. 24: Rüebli». Die tippbare Fläche pro Kärtchen ist ein Kreis von 31–50 px Durchmesser (gemessen mit `scan-fr-abend.jpg`, 390 px breit), also knapp an 44 px.
+- **Gegenprobe:** 3 eigene Fotos aus den **echten PDFs** dieser Version, erzeugt mit `foto.py` (neu: Graustufen und Unschärfe). Jedes Foto: 12 Kärtchen, davon **3 im getönten Ende-Feld** Freitag Mittag, der Rest verteilt. Alle drei: 12/12 Kärtchen im richtigen Feld, die 3 im Ende-Feld richtig dem 11. Dez. zugeordnet, keine Falschlesung.
+
+| Foto | Neigung / Drehung | Farbe | Unschärfe σ | Ergebnis |
+|---|---|---|---|---|
+| `gegenprobe-1-farbe-22grad.jpg` | 22° / 8° | Farbe | 1,3 | 12/12 |
+| `gegenprobe-2-schraeg-28grad.jpg` | 28° / −25° | Farbe | 1,6 | 12/12 |
+| `gegenprobe-3-graustufen.jpg` | 20° / 3° | Graustufen | 1,4 | 12/12 |
+
+### 10.4 Fehler und Reibungspunkte
+
+| ID | Schwere | Geräte | Befund | Repro / Vorschlag |
+|---|---|---|---|---|
+| **J-05** | **hoch** | alle (Chrome mit Touch-Emulation; auf iOS **am Gerät prüfen**) | **Ein Tipp auf die Beschriftung einer Auswahlzeile wählt die Option nicht.** Betroffen sind alle Zeilen, deren Eingabeelement unsichtbar (1 px) am Rand liegt: «Wochenbeginn» Wochentag (z. B. «Freitag»), «Einkauf» («Anderer Tag …», «Keine Erinnerung»), «Einkaufstag» und Kategorie in «Neues Gericht» (z. B. «Beilage»). Segment-Schalter (Mittag/Abend, Übersicht/Tage, Wochenraster/Kärtchen) sind nicht betroffen. Ursache: Das Label leitet den Tipp als zweiten Klick an das `input` weiter. Der Doppeltipp-Schutz (`js/ui/tapguard.js`) sieht ein *anderes* Bedienelement innerhalb von 40 px und 300 ms mit `pointerType` «touch» und verwirft diesen Klick. Ereignisse: `click` (Label), `click` mit `defaultPrevented` (input). Mit der Maus funktioniert es, darum melden E2E- und QA-Tests (`click()`) nichts. Wahrscheinlich besteht der Fehler seit Iteration 2 (Doppeltipp-Schutz). Ob WebKit den weitergeleiteten Klick gleich auszeichnet, ist offen. Falls ja, kann der Auftraggeber morgen auf dem iPhone den Wochenbeginn nicht über den Tagesnamen umstellen. | Mehr → Wochenbeginn → auf den Text «Freitag» tippen → bleibt Montag. Vorschlag: In `controlSignature` ein Label auf sein Steuerelement abbilden (`label.control`), oder weitergeleitete Label-Klicks (Ziel ist das `control` des vorigen Labels) nie verwerfen. Dazu ein Test mit echtem Touch-Tipp auf die Beschriftung (`page.touchscreen.tap` auf den Text, nicht `click()`). |
+| U-19 | niedrig | iPhone 390/375 | Mit Planungshinweis («KW 51 noch nicht geplant», 3 Zeilen) und Installationshinweis passt die Übersicht nicht mehr ganz auf den Bildschirm. Do und das Ende-Feld Fr 11. Dez. liegen unter dem Installationshinweis (hell und dunkel). | `out/freigabe-it4/V1-light-woche-fr-abend.png` |
+| U-20 | niedrig | iPhone | «Mehr» → «Einkauf für die nächste Woche» öffnet das Sheet «Wochenbeginn» oben. Der Abschnitt «Einkauf» beginnt erst unten am Bildschirm, man muss scrollen. | Vorschlag: Sheet beim Einkauf-Abschnitt öffnen. |
+| U-21 | sehr niedrig | Druck | Das Beispielkärtchen auf dem Erklärblatt zeigt «Spaghetti Bolognese · Nr. 4». Das Beispielgericht hat in den Daten eine andere Nummer. Das ist ein Muster und ohne Wirkung auf die Erkennung, nur zur Kenntnis. | – |
+
+### 10.5 Freigabe-Empfehlung
+
+**Nein, für den Gerätetest morgen nicht ohne Weiteres.** Alle automatischen Läufe sind grün, F17 funktioniert hell und dunkel auf allen vier Grössen, J-03 ist behoben und die Erkennung mit getöntem Ende-Feld besteht die Gegenprobe. **J-05 trifft aber genau die Einstellungen, die der Auftraggeber morgen ausprobiert** (Wochenbeginn Freitag, Einkaufstag, Kategorie).
+
+Zwei Wege:
+
+1. Der Entwickler behebt J-05 vor dem Termin. Die Änderung ist klein und betrifft nur `tapguard.js`. Danach genügt ein kurzer Nachtest (`freigabe-it4.mjs`, etwa 5 min). **Dann Freigabe ja.**
+2. Der Auftraggeber prüft auf dem iPhone zuerst M-17: «Mehr → Wochenbeginn → auf den Text ‹Freitag› tippen». Wählt das korrekt, betrifft J-05 nur Chrome bzw. Android und blockiert die Freigabe nicht.
+
+Zusätzlich am Gerät zu prüfen:
+
+- **M-17:** J-05, Tipp auf Beschriftungen in «Wochenbeginn», «Einkauf» und «Neues Gericht».
+- **M-18:** Druck Raster Fr Abend auf echtem Drucker: Ist die Tönung sichtbar und der «Wochenwechsel»-Text lesbar? Danach scannen.
+- **M-19:** B-06: Ist ein Kärtchen im Foto-Vollbild mit dem Finger sicher zu treffen?

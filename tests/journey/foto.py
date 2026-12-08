@@ -28,6 +28,7 @@ import numpy as np
 
 DPI = 300
 PX = DPI / 25.4  # Pixel pro mm
+BLUR = 1.3  # Unschärfe σ in Pixeln (spec «blur» überschreibt)
 
 
 def render(pdf):
@@ -80,6 +81,9 @@ def paste_card(dst, card, x_mm, y_mm, angle, rng):
 def main():
     spec = json.load(open(sys.argv[1], encoding='utf-8'))
     rng = np.random.default_rng(spec.get('seed', 7))
+    if spec.get('blur'):
+        global BLUR
+        BLUR = float(spec['blur'])
     report = {}
 
     raster = render(spec['raster_pdf'])
@@ -160,6 +164,7 @@ def main():
     src = np.array([[0, 0], [paper.shape[1], 0], [paper.shape[1], paper.shape[0]], [0, paper.shape[0]]], np.float32)
     Hmat = cv2.getPerspectiveTransform(src, proj.astype(np.float32))
     report['neigung_grad'] = spec.get('tilt', 22)
+    report['graustufen'] = bool(spec.get('gray'))
     report['blatt_ecken_px'] = proj.round(1).tolist()
 
     table = wood(OW, OH, rng).astype(np.float32)
@@ -178,9 +183,11 @@ def main():
     light = (grad * vig)[..., None] * np.array([0.86, 0.95, 1.04], np.float32)  # BGR: warm
     img = img * light
     # Unschärfe (leichter Fokus-/Wackelfehler) und Sensorrauschen
-    img = cv2.GaussianBlur(img, (0, 0), 1.3)
+    img = cv2.GaussianBlur(img, (0, 0), BLUR)
     img += rng.normal(0, 4.5, img.shape).astype(np.float32)
     img = np.clip(img, 0, 255).astype(np.uint8)
+    if spec.get('gray'):  # Graustufen-Foto (z. B. Kamera-Filter «Mono»)
+        img = cv2.cvtColor(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
     cv2.imwrite(spec['out'], img, [cv2.IMWRITE_JPEG_QUALITY, 82])
 
     # Selbstkontrolle: wie viele Marker findet OpenCV im fertigen Foto?
