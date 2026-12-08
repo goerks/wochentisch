@@ -83,3 +83,38 @@
 .pg .r-cell.start { border-width: 0.8mm; }
 .pg .r-mark { display: flex; align-items: center; justify-content: center; font-size: 6.5pt; font-weight: 700; }
 .pg.ov .ov-note { font-size: 8pt; font-weight: 700; margin-bottom: 1.5mm; }
+
+/* ---------- Visuelle Hilfen Wochenbeginn (visuelle-hilfen.md § 1.6, § 2) ---------- */
+.pg .r-cell.wrap-end { background: #EBEBEB; }
+.pg .r-cut { background: #000; border-radius: 0.3mm; }
+.pg .r-cut-arrow { fill: #000; }
+.pg .r-cut-t { display: flex; align-items: center; justify-content: center; }
+.pg .r-cut-t span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 6.5pt; font-weight: 700; white-space: nowrap; }
+.pg .r-shop { display: flex; align-items: center; justify-content: flex-end; gap: 1.2mm; font-size: 8pt; white-space: nowrap; }
+.pg .r-bag { width: 3.4mm; height: 3.4mm; }
+.pg .r-read { display: flex; align-items: center; gap: 2mm; font-size: 7.5pt; white-space: nowrap; overflow: hidden; }
+.pg .r-read.tight { font-size: 7pt; }
+.pg .r-mini { width: 15mm; height: 4.5mm; flex: none; }
+
+/* Erklärblatt A4 hoch */
+.pg.guide { font-size: 11pt; }
+.pg.guide p { margin: 0; }
+.pg .g-title { font-size: 23pt; font-weight: 700; line-height: 1.1; }
+.pg .g-intro { font-size: 12pt; line-height: 1.3; }
+.pg .g-schema { display: block; font-family: inherit; }
+.pg .g-cap { font-size: 9pt; text-align: right; }
+.pg .g-box { border: 0.4mm solid #000; border-radius: 2.5mm; padding: 3mm 3.5mm; overflow: hidden; line-height: 1.3; }
+.pg .g-box h3 { margin: 0 0 2mm; font-size: 13pt; display: flex; align-items: center; gap: 2mm; }
+.pg .g-n { display: inline-grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; border: 0.4mm solid #000; font-style: normal; font-size: 10pt; }
+.pg .g-n.f { background: #000; color: #fff; }
+.pg .g-strip { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1.2mm; margin-bottom: 2mm; }
+.pg .g-strip span { border: 0.3mm solid #000; border-radius: 1mm; text-align: center; font-size: 9pt; line-height: 1.15; padding: 1mm 0.5mm; min-height: 12mm; }
+.pg .g-strip b { display: block; font-size: 10pt; }
+.pg .g-strip .start { border-width: 0.8mm; }
+.pg .g-strip .end { background: #EBEBEB; }
+.pg .g-strip .next { border-style: dashed; color: #444; }
+.pg .g-cards ul { position: absolute; top: 11mm; right: 3mm; margin: 0; padding-left: 4mm; font-size: 11pt; line-height: 1.25; }
+.pg .g-cards li { margin-bottom: 1mm; list-style: disc; }
+.pg .g-shop { display: flex; align-items: center; gap: 4mm; }
+.pg .g-bag { width: 9mm; height: 9mm; }
+.pg .g-foot { display: flex; justify-content: space-between; font-size: 8pt; }

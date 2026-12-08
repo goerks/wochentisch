@@ -113,7 +113,7 @@ export function openDishForm(id, { name = '', onCreated } = {}) {
           ${catRadios(ctl.id + '-cat', ctl.data.cat)}
           <p class="cardno">${d ? T.cardNoRow(no) : T.cardNoNew(no)}</p>
           ${no === null && !d ? html`<p class="hint warn">${T.noCardFree}</p>` : ''}
-          <button type="submit" class="btn primary block">${T.save}</button>
+          <button type="submit" class="btn primary block">${T.saveDish}</button>
           ${d ? html`<button type="button" class="btn ghost danger block" data-action="delete">${ic('i-leeren', 's')}${T.deleteDish}</button>` : ''}
         </div>
       </form>`;

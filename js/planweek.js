@@ -242,3 +242,58 @@ export function periodSpan(startIso, setting = DEFAULT_WEEK_START) {
   const m = periodMeals(startIso, setting);
   return `${periodShort(startIso, setting)} · ${mealShortDate(m[0].date, m[0].meal)} – ${mealShortDate(m[13].date, m[13].meal)}`;
 }
+
+// ---------- Einkauf für die nächste Woche (visuelle-hilfen.md § 3) ----------
+
+export const DAY_PARTS = ['V', 'N', 'A'];
+export const DAY_PART_LABEL = { V: 'Vormittag', N: 'Nachmittag', A: 'Abend' };
+export const DAY_PART_HOUR = { V: 8, N: 14, A: 18 };
+
+export function isValidShopping(v) {
+  if (v === 'auto' || v === 'off') return true;
+  return !!v && typeof v === 'object' && Number.isInteger(v.day) && v.day >= 0 && v.day <= 6 && DAY_PARTS.includes(v.part) && Object.keys(v).length === 2;
+}
+
+/** Wirksame Einstellung: fehlt der Wert, gilt 'auto' – ausser bei Wochenbeginn Montag Mittag ('off'). */
+export function shoppingOf(settings) {
+  const v = settings?.shopping;
+  if (isValidShopping(v)) return v;
+  return isDefaultWeekStart(settings?.weekStart) ? 'off' : 'auto';
+}
+
+/** Automatisch: Beginn Abend → Beginntag Nachmittag, Beginn Mittag → Vortag Nachmittag; Sonntag → Samstag. → { day, part } */
+export function autoShopping(setting = DEFAULT_WEEK_START) {
+  const ws = weekStartOf({ weekStart: setting });
+  let day = ws.meal === 'A' ? ws.day : (ws.day + 6) % 7;
+  if (day === 6) day = 5;
+  return { day, part: 'N' };
+}
+
+/** Einkaufstermin vor der Planwoche, die bei nextStart beginnt. → { date, day, part, hour } oder null (aus). */
+export function shoppingTime(nextStart, settings) {
+  const sh = shoppingOf(settings);
+  if (sh === 'off') return null;
+  const ws = weekStartOf(settings);
+  const { day, part } = sh === 'auto' ? autoShopping(ws) : sh;
+  // spätester passender Zeitpunkt vor dem Beginn (Mittag 12 Uhr, Abend 18 Uhr)
+  const startHour = ws.meal === 'A' ? 18 : 12;
+  for (let k = 0; k <= 7; k++) {
+    const date = addDaysIso(nextStart, -k);
+    if (weekdayIndex(date) !== day) continue;
+    if (k === 0 && DAY_PART_HOUR[part] >= startHour) continue;
+    return { date, day, part, hour: DAY_PART_HOUR[part] };
+  }
+  return null;
+}
+
+/** «Freitag Nachmittag» bzw. kurz «Fr Nachmittag» */
+export function shoppingLabel(t, short = false) {
+  return `${(short ? WEEKDAYS_SHORT : WEEKDAYS)[t.day]} ${DAY_PART_LABEL[t.part]}`;
+}
+
+/** Gewählter Einkaufszeitpunkt (Wochentag, Tagesteil) oder null (keine Erinnerung). */
+export function shoppingSlot(settings) {
+  const sh = shoppingOf(settings);
+  if (sh === 'off') return null;
+  return sh === 'auto' ? autoShopping(weekStartOf(settings)) : sh;
+}

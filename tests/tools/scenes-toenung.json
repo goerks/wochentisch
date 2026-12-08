@@ -1,0 +1,2369 @@
+[
+ {
+  "name": "toenung/t-01",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 22.97,
+  "rotate": -20.37,
+  "width": 65.29,
+  "blur": 1.89,
+  "noise": 4.83,
+  "gray": true,
+  "laser": false,
+  "seed": 301,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 96,
+    "x": 42.19,
+    "y": 40.03,
+    "rot": 1.2,
+    "name": "Gericht 96",
+    "cat": "spezial"
+   },
+   {
+    "id": 164,
+    "x": 43.54,
+    "y": 56.9,
+    "rot": 2.91,
+    "name": "Gericht 164",
+    "cat": "spezial"
+   },
+   {
+    "id": 231,
+    "x": 41.5,
+    "y": 72.51,
+    "rot": 177.9,
+    "name": "Gericht 231",
+    "cat": "spezial"
+   },
+   {
+    "id": 153,
+    "x": 43.91,
+    "y": 89.92,
+    "rot": -3.93,
+    "name": "Gericht 153",
+    "cat": "spezial"
+   },
+   {
+    "id": 225,
+    "x": 41.22,
+    "y": 113.33,
+    "rot": -0.14,
+    "name": "Gericht 225",
+    "cat": "spezial"
+   },
+   {
+    "id": 98,
+    "x": 42.62,
+    "y": 147.33,
+    "rot": -1.89,
+    "name": "Gericht 98",
+    "cat": "spezial"
+   },
+   {
+    "id": 5,
+    "x": 73.95,
+    "y": 73.75,
+    "rot": -0.21,
+    "name": "Pilzrisotto",
+    "cat": "haupt"
+   },
+   {
+    "id": 180,
+    "x": 107.43,
+    "y": 39.6,
+    "rot": -1.06,
+    "name": "Gericht 180",
+    "cat": "spezial"
+   },
+   {
+    "id": 59,
+    "x": 236.4,
+    "y": 112.56,
+    "rot": 0.32,
+    "name": "Gericht 59",
+    "cat": "spezial"
+   },
+   {
+    "id": 66,
+    "x": 203.97,
+    "y": 40.68,
+    "rot": 0.98,
+    "name": "Gericht 66",
+    "cat": "spezial"
+   },
+   {
+    "id": 230,
+    "x": 234.62,
+    "y": 146.49,
+    "rot": -2.2,
+    "name": "Gericht 230",
+    "cat": "spezial"
+   },
+   {
+    "id": 184,
+    "x": 73.37,
+    "y": 146.07,
+    "rot": -0.92,
+    "name": "Gericht 184",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    225,
+    98
+   ],
+   "0M": [
+    96,
+    164,
+    231,
+    153
+   ],
+   "1A": [
+    184
+   ],
+   "1M": [
+    5
+   ],
+   "2M": [
+    180
+   ],
+   "5M": [
+    66
+   ],
+   "6A": [
+    59,
+    230
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-02",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 14.69,
+  "rotate": -15.37,
+  "width": 69.71,
+  "blur": 1.49,
+  "noise": 4.18,
+  "gray": false,
+  "laser": false,
+  "seed": 302,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 202,
+    "x": 41.35,
+    "y": 40.4,
+    "rot": 1,
+    "name": "Gericht 202",
+    "cat": "spezial"
+   },
+   {
+    "id": 69,
+    "x": 42.87,
+    "y": 56.07,
+    "rot": -1.96,
+    "name": "Gericht 69",
+    "cat": "spezial"
+   },
+   {
+    "id": 18,
+    "x": 43.91,
+    "y": 72.74,
+    "rot": 177.39,
+    "name": "Nudeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 71,
+    "x": 42.01,
+    "y": 90.07,
+    "rot": 177.23,
+    "name": "Gericht 71",
+    "cat": "spezial"
+   },
+   {
+    "id": 120,
+    "x": 43.6,
+    "y": 113.3,
+    "rot": -0.76,
+    "name": "Gericht 120",
+    "cat": "spezial"
+   },
+   {
+    "id": 84,
+    "x": 42.61,
+    "y": 145.96,
+    "rot": -0.52,
+    "name": "Gericht 84",
+    "cat": "spezial"
+   },
+   {
+    "id": 167,
+    "x": 203.8,
+    "y": 146.98,
+    "rot": -0.2,
+    "name": "Gericht 167",
+    "cat": "spezial"
+   },
+   {
+    "id": 154,
+    "x": 236.45,
+    "y": 41.4,
+    "rot": -1.47,
+    "name": "Gericht 154",
+    "cat": "spezial"
+   },
+   {
+    "id": 210,
+    "x": 172.58,
+    "y": 74.28,
+    "rot": -2.44,
+    "name": "Gericht 210",
+    "cat": "spezial"
+   },
+   {
+    "id": 98,
+    "x": 108.07,
+    "y": 41.29,
+    "rot": 3.2,
+    "name": "Gericht 98",
+    "cat": "spezial"
+   },
+   {
+    "id": 22,
+    "x": 105.79,
+    "y": 146.14,
+    "rot": 2.14,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 105,
+    "x": 204.27,
+    "y": 39.8,
+    "rot": 2.18,
+    "name": "Gericht 105",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    120,
+    84
+   ],
+   "0M": [
+    202,
+    69,
+    18,
+    71
+   ],
+   "2A": [
+    22
+   ],
+   "2M": [
+    98
+   ],
+   "4M": [
+    210
+   ],
+   "5A": [
+    167
+   ],
+   "5M": [
+    105
+   ],
+   "6M": [
+    154
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-03",
+  "weekStart": {
+   "day": 0,
+   "meal": "A"
+  },
+  "tilt": 26.18,
+  "rotate": -2.42,
+  "width": 84.85,
+  "blur": 1.46,
+  "noise": 9.59,
+  "gray": false,
+  "laser": true,
+  "seed": 303,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 85,
+    "x": 42.52,
+    "y": 40.47,
+    "rot": 3.26,
+    "name": "Gericht 85",
+    "cat": "spezial"
+   },
+   {
+    "id": 158,
+    "x": 42.3,
+    "y": 56.9,
+    "rot": 183.11,
+    "name": "Gericht 158",
+    "cat": "spezial"
+   },
+   {
+    "id": 53,
+    "x": 42.6,
+    "y": 72.64,
+    "rot": -0.9,
+    "name": "Gericht 53",
+    "cat": "spezial"
+   },
+   {
+    "id": 95,
+    "x": 42.83,
+    "y": 89.33,
+    "rot": 3.88,
+    "name": "Gericht 95",
+    "cat": "spezial"
+   },
+   {
+    "id": 84,
+    "x": 41.53,
+    "y": 113.67,
+    "rot": 1.78,
+    "name": "Gericht 84",
+    "cat": "spezial"
+   },
+   {
+    "id": 45,
+    "x": 41.3,
+    "y": 147.43,
+    "rot": 3.35,
+    "name": "Gericht 45",
+    "cat": "spezial"
+   },
+   {
+    "id": 204,
+    "x": 202.52,
+    "y": 145.58,
+    "rot": 1.31,
+    "name": "Gericht 204",
+    "cat": "spezial"
+   },
+   {
+    "id": 142,
+    "x": 106.52,
+    "y": 147.04,
+    "rot": 181.98,
+    "name": "Gericht 142",
+    "cat": "spezial"
+   },
+   {
+    "id": 178,
+    "x": 106.41,
+    "y": 114.28,
+    "rot": -1.92,
+    "name": "Gericht 178",
+    "cat": "spezial"
+   },
+   {
+    "id": 94,
+    "x": 202.16,
+    "y": 72.68,
+    "rot": 178.18,
+    "name": "Gericht 94",
+    "cat": "spezial"
+   },
+   {
+    "id": 191,
+    "x": 170.47,
+    "y": 74.46,
+    "rot": 2.31,
+    "name": "Gericht 191",
+    "cat": "spezial"
+   },
+   {
+    "id": 59,
+    "x": 74.69,
+    "y": 114.48,
+    "rot": 180.13,
+    "name": "Gericht 59",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    84,
+    45
+   ],
+   "0M": [
+    85,
+    158,
+    53,
+    95
+   ],
+   "1A": [
+    59
+   ],
+   "2A": [
+    178,
+    142
+   ],
+   "4M": [
+    191
+   ],
+   "5A": [
+    204
+   ],
+   "5M": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-04",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 1.56,
+  "rotate": 172.2,
+  "width": 65.01,
+  "blur": 1.13,
+  "noise": 7.54,
+  "gray": false,
+  "laser": false,
+  "seed": 304,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 145,
+    "x": 42.47,
+    "y": 41.05,
+    "rot": 177.78,
+    "name": "Gericht 145",
+    "cat": "spezial"
+   },
+   {
+    "id": 3,
+    "x": 41.67,
+    "y": 57.98,
+    "rot": 0.94,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 212,
+    "x": 41.19,
+    "y": 73.41,
+    "rot": 176.38,
+    "name": "Gericht 212",
+    "cat": "spezial"
+   },
+   {
+    "id": 46,
+    "x": 42.19,
+    "y": 90.58,
+    "rot": 180.69,
+    "name": "Gericht 46",
+    "cat": "spezial"
+   },
+   {
+    "id": 72,
+    "x": 43.42,
+    "y": 112.6,
+    "rot": -3.35,
+    "name": "Gericht 72",
+    "cat": "spezial"
+   },
+   {
+    "id": 191,
+    "x": 42.43,
+    "y": 146.9,
+    "rot": 1.52,
+    "name": "Gericht 191",
+    "cat": "spezial"
+   },
+   {
+    "id": 89,
+    "x": 106.45,
+    "y": 74.42,
+    "rot": 2.57,
+    "name": "Gericht 89",
+    "cat": "spezial"
+   },
+   {
+    "id": 13,
+    "x": 75.68,
+    "y": 39.58,
+    "rot": 1.32,
+    "name": "Chili sin Carne",
+    "cat": "haupt"
+   },
+   {
+    "id": 227,
+    "x": 203.08,
+    "y": 113.33,
+    "rot": 1.07,
+    "name": "Gericht 227",
+    "cat": "spezial"
+   },
+   {
+    "id": 48,
+    "x": 172.04,
+    "y": 40.08,
+    "rot": 3.34,
+    "name": "Gericht 48",
+    "cat": "spezial"
+   },
+   {
+    "id": 118,
+    "x": 75.3,
+    "y": 113.11,
+    "rot": -3.15,
+    "name": "Gericht 118",
+    "cat": "spezial"
+   },
+   {
+    "id": 167,
+    "x": 236.74,
+    "y": 145.65,
+    "rot": -2.17,
+    "name": "Gericht 167",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    72,
+    191
+   ],
+   "0M": [
+    145,
+    3,
+    212,
+    46
+   ],
+   "1A": [
+    118
+   ],
+   "1M": [
+    13
+   ],
+   "2M": [
+    89
+   ],
+   "4M": [
+    48
+   ],
+   "5A": [
+    227
+   ],
+   "6A": [
+    167
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-05",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 1.5,
+  "rotate": 3.18,
+  "width": 74.43,
+  "blur": 1.84,
+  "noise": 5.29,
+  "light": [
+   0.78,
+   0.72,
+   0.62
+  ],
+  "gray": true,
+  "laser": false,
+  "seed": 305,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 125,
+    "x": 42.11,
+    "y": 41.3,
+    "rot": -3.85,
+    "name": "Gericht 125",
+    "cat": "spezial"
+   },
+   {
+    "id": 36,
+    "x": 43.94,
+    "y": 56.6,
+    "rot": -2.03,
+    "name": "Gericht 36",
+    "cat": "spezial"
+   },
+   {
+    "id": 232,
+    "x": 41.48,
+    "y": 73.34,
+    "rot": -1.06,
+    "name": "Gericht 232",
+    "cat": "spezial"
+   },
+   {
+    "id": 78,
+    "x": 43.22,
+    "y": 89.57,
+    "rot": -3.44,
+    "name": "Gericht 78",
+    "cat": "spezial"
+   },
+   {
+    "id": 97,
+    "x": 43.06,
+    "y": 113.55,
+    "rot": -2.51,
+    "name": "Gericht 97",
+    "cat": "spezial"
+   },
+   {
+    "id": 111,
+    "x": 41.74,
+    "y": 145.58,
+    "rot": -2.71,
+    "name": "Gericht 111",
+    "cat": "spezial"
+   },
+   {
+    "id": 63,
+    "x": 106.41,
+    "y": 114.17,
+    "rot": 3.16,
+    "name": "Gericht 63",
+    "cat": "spezial"
+   },
+   {
+    "id": 4,
+    "x": 107.13,
+    "y": 74.1,
+    "rot": 3.81,
+    "name": "Gemüsewähe",
+    "cat": "haupt"
+   },
+   {
+    "id": 237,
+    "x": 106.84,
+    "y": 147.12,
+    "rot": 2.1,
+    "name": "Gericht 237",
+    "cat": "spezial"
+   },
+   {
+    "id": 77,
+    "x": 139.49,
+    "y": 39.63,
+    "rot": -1.48,
+    "name": "Gericht 77",
+    "cat": "spezial"
+   },
+   {
+    "id": 29,
+    "x": 172.56,
+    "y": 112.82,
+    "rot": -1.93,
+    "name": "Birchermüesli",
+    "cat": "kalt"
+   },
+   {
+    "id": 83,
+    "x": 75.94,
+    "y": 73.53,
+    "rot": -2.52,
+    "name": "Gericht 83",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    97,
+    111
+   ],
+   "0M": [
+    125,
+    36,
+    232,
+    78
+   ],
+   "1M": [
+    83
+   ],
+   "2A": [
+    63,
+    237
+   ],
+   "2M": [
+    4
+   ],
+   "3M": [
+    77
+   ],
+   "4A": [
+    29
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-06",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 0.5,
+  "rotate": 5.13,
+  "width": 64.54,
+  "blur": 1.14,
+  "noise": 4.62,
+  "gray": false,
+  "laser": true,
+  "seed": 306,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 202,
+    "x": 42.97,
+    "y": 41.15,
+    "rot": -2.09,
+    "name": "Gericht 202",
+    "cat": "spezial"
+   },
+   {
+    "id": 2,
+    "x": 43.84,
+    "y": 56.97,
+    "rot": 3.67,
+    "name": "Älplermagronen",
+    "cat": "haupt"
+   },
+   {
+    "id": 53,
+    "x": 41.72,
+    "y": 74.22,
+    "rot": 3.21,
+    "name": "Gericht 53",
+    "cat": "spezial"
+   },
+   {
+    "id": 170,
+    "x": 42.81,
+    "y": 89.29,
+    "rot": 176.47,
+    "name": "Gericht 170",
+    "cat": "spezial"
+   },
+   {
+    "id": 163,
+    "x": 43.57,
+    "y": 113.09,
+    "rot": -3.41,
+    "name": "Gericht 163",
+    "cat": "spezial"
+   },
+   {
+    "id": 137,
+    "x": 43.06,
+    "y": 145.69,
+    "rot": 3.19,
+    "name": "Gericht 137",
+    "cat": "spezial"
+   },
+   {
+    "id": 34,
+    "x": 236.65,
+    "y": 146.55,
+    "rot": -3.45,
+    "name": "Bestellen",
+    "cat": "spezial"
+   },
+   {
+    "id": 79,
+    "x": 204.3,
+    "y": 41.47,
+    "rot": 3.26,
+    "name": "Gericht 79",
+    "cat": "spezial"
+   },
+   {
+    "id": 109,
+    "x": 169.74,
+    "y": 73.3,
+    "rot": -0.8,
+    "name": "Gericht 109",
+    "cat": "spezial"
+   },
+   {
+    "id": 204,
+    "x": 76.16,
+    "y": 40.41,
+    "rot": -3.5,
+    "name": "Gericht 204",
+    "cat": "spezial"
+   },
+   {
+    "id": 47,
+    "x": 234.71,
+    "y": 39.56,
+    "rot": 176.65,
+    "name": "Gericht 47",
+    "cat": "spezial"
+   },
+   {
+    "id": 36,
+    "x": 203.49,
+    "y": 146.4,
+    "rot": -1.11,
+    "name": "Gericht 36",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    163,
+    137
+   ],
+   "0M": [
+    202,
+    2,
+    53,
+    170
+   ],
+   "1M": [
+    204
+   ],
+   "4M": [
+    109
+   ],
+   "5A": [
+    36
+   ],
+   "5M": [
+    79
+   ],
+   "6A": [
+    34
+   ],
+   "6M": [
+    47
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-07",
+  "weekStart": {
+   "day": 0,
+   "meal": "A"
+  },
+  "tilt": 27.86,
+  "rotate": 24.41,
+  "width": 62.43,
+  "blur": 1.42,
+  "noise": 7.2,
+  "gray": false,
+  "laser": false,
+  "seed": 307,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 65,
+    "x": 42.83,
+    "y": 40.89,
+    "rot": -1.98,
+    "name": "Gericht 65",
+    "cat": "spezial"
+   },
+   {
+    "id": 211,
+    "x": 44.05,
+    "y": 57.87,
+    "rot": -1.06,
+    "name": "Gericht 211",
+    "cat": "spezial"
+   },
+   {
+    "id": 10,
+    "x": 42.59,
+    "y": 72.64,
+    "rot": 176.72,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 170,
+    "x": 42.96,
+    "y": 89.88,
+    "rot": -0.23,
+    "name": "Gericht 170",
+    "cat": "spezial"
+   },
+   {
+    "id": 103,
+    "x": 43.95,
+    "y": 113.22,
+    "rot": 182.41,
+    "name": "Gericht 103",
+    "cat": "spezial"
+   },
+   {
+    "id": 117,
+    "x": 42.05,
+    "y": 146.88,
+    "rot": 1.33,
+    "name": "Gericht 117",
+    "cat": "spezial"
+   },
+   {
+    "id": 184,
+    "x": 203.42,
+    "y": 112.76,
+    "rot": -1.34,
+    "name": "Gericht 184",
+    "cat": "spezial"
+   },
+   {
+    "id": 57,
+    "x": 235.26,
+    "y": 147.35,
+    "rot": 0.64,
+    "name": "Gericht 57",
+    "cat": "spezial"
+   },
+   {
+    "id": 49,
+    "x": 74.1,
+    "y": 113.91,
+    "rot": 0.95,
+    "name": "Gericht 49",
+    "cat": "spezial"
+   },
+   {
+    "id": 0,
+    "x": 75.31,
+    "y": 40.16,
+    "rot": 1.43,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 52,
+    "x": 171.98,
+    "y": 41.43,
+    "rot": 3.32,
+    "name": "Gericht 52",
+    "cat": "spezial"
+   },
+   {
+    "id": 126,
+    "x": 202.54,
+    "y": 73.07,
+    "rot": 2.47,
+    "name": "Gericht 126",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    103,
+    117
+   ],
+   "0M": [
+    65,
+    211,
+    10,
+    170
+   ],
+   "1A": [
+    49
+   ],
+   "1M": [
+    0
+   ],
+   "4M": [
+    52
+   ],
+   "5A": [
+    184
+   ],
+   "5M": [
+    126
+   ],
+   "6A": [
+    57
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-08",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 5.74,
+  "rotate": 171.33,
+  "width": 77.67,
+  "blur": 1.93,
+  "noise": 9.96,
+  "gray": false,
+  "laser": false,
+  "seed": 308,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 73,
+    "x": 43.85,
+    "y": 41.41,
+    "rot": 2.67,
+    "name": "Gericht 73",
+    "cat": "spezial"
+   },
+   {
+    "id": 61,
+    "x": 42.57,
+    "y": 57.27,
+    "rot": 183.56,
+    "name": "Gericht 61",
+    "cat": "spezial"
+   },
+   {
+    "id": 142,
+    "x": 42.69,
+    "y": 73.23,
+    "rot": -3.47,
+    "name": "Gericht 142",
+    "cat": "spezial"
+   },
+   {
+    "id": 165,
+    "x": 41.65,
+    "y": 89.03,
+    "rot": -2.71,
+    "name": "Gericht 165",
+    "cat": "spezial"
+   },
+   {
+    "id": 150,
+    "x": 42.39,
+    "y": 113.29,
+    "rot": -3.46,
+    "name": "Gericht 150",
+    "cat": "spezial"
+   },
+   {
+    "id": 217,
+    "x": 43.08,
+    "y": 146.63,
+    "rot": -3.85,
+    "name": "Gericht 217",
+    "cat": "spezial"
+   },
+   {
+    "id": 198,
+    "x": 172.07,
+    "y": 112.73,
+    "rot": 0.17,
+    "name": "Gericht 198",
+    "cat": "spezial"
+   },
+   {
+    "id": 163,
+    "x": 139.5,
+    "y": 39.99,
+    "rot": -1.5,
+    "name": "Gericht 163",
+    "cat": "spezial"
+   },
+   {
+    "id": 72,
+    "x": 75.77,
+    "y": 72.94,
+    "rot": 0.99,
+    "name": "Gericht 72",
+    "cat": "spezial"
+   },
+   {
+    "id": 141,
+    "x": 171.37,
+    "y": 146.32,
+    "rot": 178.3,
+    "name": "Gericht 141",
+    "cat": "spezial"
+   },
+   {
+    "id": 131,
+    "x": 236.91,
+    "y": 40.21,
+    "rot": -1.06,
+    "name": "Gericht 131",
+    "cat": "spezial"
+   },
+   {
+    "id": 63,
+    "x": 234.32,
+    "y": 145.78,
+    "rot": -2.36,
+    "name": "Gericht 63",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    150,
+    217
+   ],
+   "0M": [
+    73,
+    61,
+    142,
+    165
+   ],
+   "1M": [
+    72
+   ],
+   "3M": [
+    163
+   ],
+   "4A": [
+    198,
+    141
+   ],
+   "6A": [
+    63
+   ],
+   "6M": [
+    131
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-09",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 0.62,
+  "rotate": 2.45,
+  "width": 69.25,
+  "blur": 1.17,
+  "noise": 7.48,
+  "gray": true,
+  "laser": true,
+  "seed": 309,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 79,
+    "x": 41.73,
+    "y": 40.51,
+    "rot": 0.42,
+    "name": "Gericht 79",
+    "cat": "spezial"
+   },
+   {
+    "id": 19,
+    "x": 43.72,
+    "y": 56.68,
+    "rot": -3.55,
+    "name": "Couscous",
+    "cat": "beilage"
+   },
+   {
+    "id": 207,
+    "x": 42.01,
+    "y": 73.77,
+    "rot": 1.94,
+    "name": "Gericht 207",
+    "cat": "spezial"
+   },
+   {
+    "id": 81,
+    "x": 41.48,
+    "y": 90.49,
+    "rot": 1.93,
+    "name": "Gericht 81",
+    "cat": "spezial"
+   },
+   {
+    "id": 115,
+    "x": 41.55,
+    "y": 112.7,
+    "rot": 3.2,
+    "name": "Gericht 115",
+    "cat": "spezial"
+   },
+   {
+    "id": 121,
+    "x": 42.57,
+    "y": 147.39,
+    "rot": -1.89,
+    "name": "Gericht 121",
+    "cat": "spezial"
+   },
+   {
+    "id": 124,
+    "x": 234.82,
+    "y": 146.77,
+    "rot": 0.98,
+    "name": "Gericht 124",
+    "cat": "spezial"
+   },
+   {
+    "id": 236,
+    "x": 75.59,
+    "y": 113.12,
+    "rot": -3.9,
+    "name": "Gericht 236",
+    "cat": "spezial"
+   },
+   {
+    "id": 228,
+    "x": 202.23,
+    "y": 114.37,
+    "rot": 179.89,
+    "name": "Gericht 228",
+    "cat": "spezial"
+   },
+   {
+    "id": 161,
+    "x": 137.97,
+    "y": 145.51,
+    "rot": -3.99,
+    "name": "Gericht 161",
+    "cat": "spezial"
+   },
+   {
+    "id": 61,
+    "x": 235.83,
+    "y": 40.01,
+    "rot": 179.88,
+    "name": "Gericht 61",
+    "cat": "spezial"
+   },
+   {
+    "id": 175,
+    "x": 171.76,
+    "y": 72.73,
+    "rot": -0.89,
+    "name": "Gericht 175",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    115,
+    121
+   ],
+   "0M": [
+    79,
+    19,
+    207,
+    81
+   ],
+   "1A": [
+    236
+   ],
+   "3A": [
+    161
+   ],
+   "4M": [
+    175
+   ],
+   "5A": [
+    228
+   ],
+   "6A": [
+    124
+   ],
+   "6M": [
+    61
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-10",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 11.58,
+  "rotate": -9.02,
+  "width": 66.98,
+  "blur": 1.98,
+  "noise": 8.04,
+  "light": [
+   0.78,
+   0.72,
+   0.62
+  ],
+  "gray": false,
+  "laser": false,
+  "seed": 310,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 189,
+    "x": 42.65,
+    "y": 41.45,
+    "rot": 179.49,
+    "name": "Gericht 189",
+    "cat": "spezial"
+   },
+   {
+    "id": 89,
+    "x": 42.57,
+    "y": 57.05,
+    "rot": 0.24,
+    "name": "Gericht 89",
+    "cat": "spezial"
+   },
+   {
+    "id": 210,
+    "x": 41.65,
+    "y": 74.01,
+    "rot": -3.79,
+    "name": "Gericht 210",
+    "cat": "spezial"
+   },
+   {
+    "id": 170,
+    "x": 43.51,
+    "y": 90.52,
+    "rot": 177.7,
+    "name": "Gericht 170",
+    "cat": "spezial"
+   },
+   {
+    "id": 217,
+    "x": 41.1,
+    "y": 112.72,
+    "rot": 183.78,
+    "name": "Gericht 217",
+    "cat": "spezial"
+   },
+   {
+    "id": 171,
+    "x": 43.15,
+    "y": 145.88,
+    "rot": 180.61,
+    "name": "Gericht 171",
+    "cat": "spezial"
+   },
+   {
+    "id": 64,
+    "x": 139.25,
+    "y": 41.16,
+    "rot": -3.54,
+    "name": "Gericht 64",
+    "cat": "spezial"
+   },
+   {
+    "id": 196,
+    "x": 201.96,
+    "y": 40.58,
+    "rot": -0.79,
+    "name": "Gericht 196",
+    "cat": "spezial"
+   },
+   {
+    "id": 44,
+    "x": 203.35,
+    "y": 112.92,
+    "rot": -0.37,
+    "name": "Gericht 44",
+    "cat": "spezial"
+   },
+   {
+    "id": 155,
+    "x": 171.9,
+    "y": 145.56,
+    "rot": 2.36,
+    "name": "Gericht 155",
+    "cat": "spezial"
+   },
+   {
+    "id": 220,
+    "x": 73.61,
+    "y": 41.03,
+    "rot": 1.47,
+    "name": "Gericht 220",
+    "cat": "spezial"
+   },
+   {
+    "id": 45,
+    "x": 169.93,
+    "y": 74.35,
+    "rot": 182.85,
+    "name": "Gericht 45",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    217,
+    171
+   ],
+   "0M": [
+    189,
+    89,
+    210,
+    170
+   ],
+   "1M": [
+    220
+   ],
+   "3M": [
+    64
+   ],
+   "4A": [
+    155
+   ],
+   "4M": [
+    45
+   ],
+   "5A": [
+    44
+   ],
+   "5M": [
+    196
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-11",
+  "weekStart": {
+   "day": 0,
+   "meal": "A"
+  },
+  "tilt": 12.39,
+  "rotate": 1.35,
+  "width": 74.21,
+  "blur": 1.27,
+  "noise": 4.42,
+  "gray": false,
+  "laser": false,
+  "seed": 311,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 135,
+    "x": 41.64,
+    "y": 39.94,
+    "rot": 3.73,
+    "name": "Gericht 135",
+    "cat": "spezial"
+   },
+   {
+    "id": 66,
+    "x": 41.12,
+    "y": 56.6,
+    "rot": -0.79,
+    "name": "Gericht 66",
+    "cat": "spezial"
+   },
+   {
+    "id": 49,
+    "x": 42.62,
+    "y": 73.41,
+    "rot": 179.95,
+    "name": "Gericht 49",
+    "cat": "spezial"
+   },
+   {
+    "id": 228,
+    "x": 42.74,
+    "y": 90.39,
+    "rot": -0.37,
+    "name": "Gericht 228",
+    "cat": "spezial"
+   },
+   {
+    "id": 140,
+    "x": 41.87,
+    "y": 113.46,
+    "rot": 0.93,
+    "name": "Gericht 140",
+    "cat": "spezial"
+   },
+   {
+    "id": 198,
+    "x": 43.19,
+    "y": 146.39,
+    "rot": -0.74,
+    "name": "Gericht 198",
+    "cat": "spezial"
+   },
+   {
+    "id": 150,
+    "x": 138.87,
+    "y": 74.09,
+    "rot": -2.74,
+    "name": "Gericht 150",
+    "cat": "spezial"
+   },
+   {
+    "id": 64,
+    "x": 171.62,
+    "y": 146.3,
+    "rot": -1.42,
+    "name": "Gericht 64",
+    "cat": "spezial"
+   },
+   {
+    "id": 20,
+    "x": 169.99,
+    "y": 112.83,
+    "rot": -2.31,
+    "name": "Polenta",
+    "cat": "beilage"
+   },
+   {
+    "id": 93,
+    "x": 75.29,
+    "y": 72.77,
+    "rot": 179.74,
+    "name": "Gericht 93",
+    "cat": "spezial"
+   },
+   {
+    "id": 227,
+    "x": 234.57,
+    "y": 112.59,
+    "rot": 1.38,
+    "name": "Gericht 227",
+    "cat": "spezial"
+   },
+   {
+    "id": 61,
+    "x": 235.29,
+    "y": 41.2,
+    "rot": 0.3,
+    "name": "Gericht 61",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    140,
+    198
+   ],
+   "0M": [
+    135,
+    66,
+    49,
+    228
+   ],
+   "1M": [
+    93
+   ],
+   "3M": [
+    150
+   ],
+   "4A": [
+    20,
+    64
+   ],
+   "6A": [
+    227
+   ],
+   "6M": [
+    61
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-12",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 26.72,
+  "rotate": 165.36,
+  "width": 70.45,
+  "blur": 1.43,
+  "noise": 3.78,
+  "gray": false,
+  "laser": true,
+  "seed": 312,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 92,
+    "x": 41.37,
+    "y": 40.47,
+    "rot": -0.83,
+    "name": "Gericht 92",
+    "cat": "spezial"
+   },
+   {
+    "id": 1,
+    "x": 43.59,
+    "y": 56.43,
+    "rot": -2.51,
+    "name": "Gemüsecurry",
+    "cat": "haupt"
+   },
+   {
+    "id": 63,
+    "x": 43.66,
+    "y": 73.87,
+    "rot": 183.49,
+    "name": "Gericht 63",
+    "cat": "spezial"
+   },
+   {
+    "id": 200,
+    "x": 41.42,
+    "y": 89.45,
+    "rot": -0.19,
+    "name": "Gericht 200",
+    "cat": "spezial"
+   },
+   {
+    "id": 218,
+    "x": 41.19,
+    "y": 113.14,
+    "rot": 177.76,
+    "name": "Gericht 218",
+    "cat": "spezial"
+   },
+   {
+    "id": 54,
+    "x": 41.36,
+    "y": 145.8,
+    "rot": 3.64,
+    "name": "Gericht 54",
+    "cat": "spezial"
+   },
+   {
+    "id": 97,
+    "x": 105.75,
+    "y": 145.69,
+    "rot": -1.43,
+    "name": "Gericht 97",
+    "cat": "spezial"
+   },
+   {
+    "id": 95,
+    "x": 235.42,
+    "y": 147.46,
+    "rot": 182.57,
+    "name": "Gericht 95",
+    "cat": "spezial"
+   },
+   {
+    "id": 32,
+    "x": 107.66,
+    "y": 40.41,
+    "rot": -0.43,
+    "name": "Resteessen",
+    "cat": "spezial"
+   },
+   {
+    "id": 86,
+    "x": 74.69,
+    "y": 40.6,
+    "rot": -1.23,
+    "name": "Gericht 86",
+    "cat": "spezial"
+   },
+   {
+    "id": 208,
+    "x": 236.27,
+    "y": 40.4,
+    "rot": 0.06,
+    "name": "Gericht 208",
+    "cat": "spezial"
+   },
+   {
+    "id": 139,
+    "x": 106.89,
+    "y": 74.08,
+    "rot": -1.64,
+    "name": "Gericht 139",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    218,
+    54
+   ],
+   "0M": [
+    92,
+    1,
+    63,
+    200
+   ],
+   "1M": [
+    86
+   ],
+   "2A": [
+    97
+   ],
+   "2M": [
+    32,
+    139
+   ],
+   "6A": [
+    95
+   ],
+   "6M": [
+    208
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-13",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 18.66,
+  "rotate": 13.11,
+  "width": 72.09,
+  "blur": 1.93,
+  "noise": 3.65,
+  "gray": true,
+  "laser": false,
+  "seed": 313,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 150,
+    "x": 43.51,
+    "y": 40.24,
+    "rot": 180.3,
+    "name": "Gericht 150",
+    "cat": "spezial"
+   },
+   {
+    "id": 132,
+    "x": 42.31,
+    "y": 57.45,
+    "rot": -3.58,
+    "name": "Gericht 132",
+    "cat": "spezial"
+   },
+   {
+    "id": 97,
+    "x": 42.96,
+    "y": 73.61,
+    "rot": 3.68,
+    "name": "Gericht 97",
+    "cat": "spezial"
+   },
+   {
+    "id": 148,
+    "x": 43.23,
+    "y": 89.29,
+    "rot": 2.21,
+    "name": "Gericht 148",
+    "cat": "spezial"
+   },
+   {
+    "id": 91,
+    "x": 41.32,
+    "y": 112.54,
+    "rot": 2.98,
+    "name": "Gericht 91",
+    "cat": "spezial"
+   },
+   {
+    "id": 233,
+    "x": 44.03,
+    "y": 146.89,
+    "rot": 178.12,
+    "name": "Gericht 233",
+    "cat": "spezial"
+   },
+   {
+    "id": 89,
+    "x": 138.21,
+    "y": 73.93,
+    "rot": 2.78,
+    "name": "Gericht 89",
+    "cat": "spezial"
+   },
+   {
+    "id": 164,
+    "x": 234.89,
+    "y": 39.52,
+    "rot": -2.22,
+    "name": "Gericht 164",
+    "cat": "spezial"
+   },
+   {
+    "id": 23,
+    "x": 172.07,
+    "y": 73.42,
+    "rot": 1.37,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 13,
+    "x": 172.27,
+    "y": 41.15,
+    "rot": -0.64,
+    "name": "Chili sin Carne",
+    "cat": "haupt"
+   },
+   {
+    "id": 123,
+    "x": 202.79,
+    "y": 113.69,
+    "rot": -3.9,
+    "name": "Gericht 123",
+    "cat": "spezial"
+   },
+   {
+    "id": 126,
+    "x": 105.53,
+    "y": 73.74,
+    "rot": 182.23,
+    "name": "Gericht 126",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    91,
+    233
+   ],
+   "0M": [
+    150,
+    132,
+    97,
+    148
+   ],
+   "2M": [
+    126
+   ],
+   "3M": [
+    89
+   ],
+   "4M": [
+    13,
+    23
+   ],
+   "5A": [
+    123
+   ],
+   "6M": [
+    164
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-14",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 16.69,
+  "rotate": -0.93,
+  "width": 80.78,
+  "blur": 1.13,
+  "noise": 6.08,
+  "gray": false,
+  "laser": false,
+  "seed": 314,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 103,
+    "x": 42.59,
+    "y": 39.73,
+    "rot": -0.68,
+    "name": "Gericht 103",
+    "cat": "spezial"
+   },
+   {
+    "id": 108,
+    "x": 43.35,
+    "y": 57.9,
+    "rot": -1.69,
+    "name": "Gericht 108",
+    "cat": "spezial"
+   },
+   {
+    "id": 210,
+    "x": 41.12,
+    "y": 73.87,
+    "rot": -1.8,
+    "name": "Gericht 210",
+    "cat": "spezial"
+   },
+   {
+    "id": 47,
+    "x": 42.81,
+    "y": 90.75,
+    "rot": -1.7,
+    "name": "Gericht 47",
+    "cat": "spezial"
+   },
+   {
+    "id": 216,
+    "x": 41.82,
+    "y": 113.67,
+    "rot": -0.65,
+    "name": "Gericht 216",
+    "cat": "spezial"
+   },
+   {
+    "id": 17,
+    "x": 43.41,
+    "y": 146.39,
+    "rot": -1.55,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 144,
+    "x": 202.34,
+    "y": 113.76,
+    "rot": 0.43,
+    "name": "Gericht 144",
+    "cat": "spezial"
+   },
+   {
+    "id": 203,
+    "x": 73.89,
+    "y": 39.86,
+    "rot": 2.42,
+    "name": "Gericht 203",
+    "cat": "spezial"
+   },
+   {
+    "id": 35,
+    "x": 236.36,
+    "y": 145.71,
+    "rot": 2.32,
+    "name": "Freie Wahl",
+    "cat": "spezial"
+   },
+   {
+    "id": 213,
+    "x": 75.05,
+    "y": 112.94,
+    "rot": -1.73,
+    "name": "Gericht 213",
+    "cat": "spezial"
+   },
+   {
+    "id": 239,
+    "x": 204.08,
+    "y": 73.09,
+    "rot": 177.26,
+    "name": "Gericht 239",
+    "cat": "spezial"
+   },
+   {
+    "id": 84,
+    "x": 107.48,
+    "y": 72.95,
+    "rot": 1.03,
+    "name": "Gericht 84",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    216,
+    17
+   ],
+   "0M": [
+    103,
+    108,
+    210,
+    47
+   ],
+   "1A": [
+    213
+   ],
+   "1M": [
+    203
+   ],
+   "2M": [
+    84
+   ],
+   "5A": [
+    144
+   ],
+   "5M": [
+    239
+   ],
+   "6A": [
+    35
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-15",
+  "weekStart": {
+   "day": 0,
+   "meal": "A"
+  },
+  "tilt": 3.22,
+  "rotate": -4.37,
+  "width": 69.06,
+  "blur": 1.88,
+  "noise": 4.64,
+  "light": [
+   0.78,
+   0.72,
+   0.62
+  ],
+  "gray": false,
+  "laser": true,
+  "seed": 315,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 61,
+    "x": 43.88,
+    "y": 40.95,
+    "rot": -3.05,
+    "name": "Gericht 61",
+    "cat": "spezial"
+   },
+   {
+    "id": 162,
+    "x": 43.56,
+    "y": 57,
+    "rot": -3.92,
+    "name": "Gericht 162",
+    "cat": "spezial"
+   },
+   {
+    "id": 73,
+    "x": 42.56,
+    "y": 74.48,
+    "rot": 2.53,
+    "name": "Gericht 73",
+    "cat": "spezial"
+   },
+   {
+    "id": 41,
+    "x": 43.08,
+    "y": 89.93,
+    "rot": 3.91,
+    "name": "Gericht 41",
+    "cat": "spezial"
+   },
+   {
+    "id": 231,
+    "x": 43.85,
+    "y": 112.52,
+    "rot": -3.01,
+    "name": "Gericht 231",
+    "cat": "spezial"
+   },
+   {
+    "id": 158,
+    "x": 43.43,
+    "y": 147.27,
+    "rot": -1.16,
+    "name": "Gericht 158",
+    "cat": "spezial"
+   },
+   {
+    "id": 169,
+    "x": 107.53,
+    "y": 145.91,
+    "rot": 1.6,
+    "name": "Gericht 169",
+    "cat": "spezial"
+   },
+   {
+    "id": 102,
+    "x": 236.61,
+    "y": 114.3,
+    "rot": 0.17,
+    "name": "Gericht 102",
+    "cat": "spezial"
+   },
+   {
+    "id": 111,
+    "x": 74.7,
+    "y": 145.77,
+    "rot": 3.29,
+    "name": "Gericht 111",
+    "cat": "spezial"
+   },
+   {
+    "id": 179,
+    "x": 234.12,
+    "y": 73.05,
+    "rot": 0.83,
+    "name": "Gericht 179",
+    "cat": "spezial"
+   },
+   {
+    "id": 105,
+    "x": 138.59,
+    "y": 72.92,
+    "rot": 3.4,
+    "name": "Gericht 105",
+    "cat": "spezial"
+   },
+   {
+    "id": 82,
+    "x": 202.95,
+    "y": 113.22,
+    "rot": 2.72,
+    "name": "Gericht 82",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    231,
+    158
+   ],
+   "0M": [
+    61,
+    162,
+    73,
+    41
+   ],
+   "1A": [
+    111
+   ],
+   "2A": [
+    169
+   ],
+   "3M": [
+    105
+   ],
+   "5A": [
+    82
+   ],
+   "6A": [
+    102
+   ],
+   "6M": [
+    179
+   ]
+  }
+ },
+ {
+  "name": "toenung/t-16",
+  "weekStart": {
+   "day": 4,
+   "meal": "A"
+  },
+  "tilt": 1.64,
+  "rotate": 199.34,
+  "width": 66.11,
+  "blur": 1.82,
+  "noise": 3.09,
+  "gray": false,
+  "laser": false,
+  "seed": 316,
+  "size": [
+   3264,
+   2448
+  ],
+  "quality": 0.5,
+  "cards": [
+   {
+    "id": 130,
+    "x": 43.39,
+    "y": 40.58,
+    "rot": 3.07,
+    "name": "Gericht 130",
+    "cat": "spezial"
+   },
+   {
+    "id": 89,
+    "x": 41.79,
+    "y": 56.17,
+    "rot": 177.08,
+    "name": "Gericht 89",
+    "cat": "spezial"
+   },
+   {
+    "id": 189,
+    "x": 41.96,
+    "y": 73.94,
+    "rot": 1.28,
+    "name": "Gericht 189",
+    "cat": "spezial"
+   },
+   {
+    "id": 66,
+    "x": 43.28,
+    "y": 90.19,
+    "rot": -2.26,
+    "name": "Gericht 66",
+    "cat": "spezial"
+   },
+   {
+    "id": 153,
+    "x": 42.51,
+    "y": 112.95,
+    "rot": 183.76,
+    "name": "Gericht 153",
+    "cat": "spezial"
+   },
+   {
+    "id": 172,
+    "x": 43.46,
+    "y": 146.33,
+    "rot": 2.73,
+    "name": "Gericht 172",
+    "cat": "spezial"
+   },
+   {
+    "id": 213,
+    "x": 235.98,
+    "y": 147.02,
+    "rot": -3.91,
+    "name": "Gericht 213",
+    "cat": "spezial"
+   },
+   {
+    "id": 9,
+    "x": 74.85,
+    "y": 39.96,
+    "rot": 182.38,
+    "name": "Omelette",
+    "cat": "haupt"
+   },
+   {
+    "id": 126,
+    "x": 106.53,
+    "y": 112.83,
+    "rot": 1.7,
+    "name": "Gericht 126",
+    "cat": "spezial"
+   },
+   {
+    "id": 42,
+    "x": 106.12,
+    "y": 146.68,
+    "rot": -0.11,
+    "name": "Gericht 42",
+    "cat": "spezial"
+   },
+   {
+    "id": 141,
+    "x": 108.01,
+    "y": 39.83,
+    "rot": 3.49,
+    "name": "Gericht 141",
+    "cat": "spezial"
+   },
+   {
+    "id": 125,
+    "x": 169.75,
+    "y": 114.33,
+    "rot": 178.22,
+    "name": "Gericht 125",
+    "cat": "spezial"
+   }
+  ],
+  "expect": {
+   "0A": [
+    153,
+    172
+   ],
+   "0M": [
+    130,
+    89,
+    189,
+    66
+   ],
+   "1M": [
+    9
+   ],
+   "2A": [
+    126,
+    42
+   ],
+   "2M": [
+    141
+   ],
+   "4A": [
+    125
+   ],
+   "6A": [
+    213
+   ]
+  }
+ }
+]

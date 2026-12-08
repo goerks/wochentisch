@@ -179,3 +179,16 @@ QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen 
 | Journey J-01, J-02, U-04 … U-13 | ✅ (E-D48) | F15 «J-02/J-01», «U-09», «U-06/U-07»; Journey-Prüfkopie grün (E-D47) |
 | Journey J-03, J-04, U-15 … U-18 | ✅ (E-D50) | F15 «V-10 Übersicht» (CDP-Touch), «J-04/U-15», «U-16/U-17/U-18» |
 | Drucken iPhone/iPad (afterprint, Nutzeraktivierung, Ausweg) | ✅ (E-D51), Gerät offen | F16 (Chromium, WebKit-Smoke), F4, F13 «R-08/E-D51» |
+
+## Iteration 4: visuelle Hilfen Wochenbeginn, Feinschliff
+
+| Punkt | Status | Nachweis |
+|---|---|---|
+| A1 Wochengrenze (Druck, iPad quer, iPhone Übersicht/Tage, iPad hoch) | ✅ (E-D52) | F17, Unit `print`, Screenshots hell/dunkel |
+| A1 Erkennung mit getöntem Ende-Feld | ✅ 192/192 vorher und nachher (E-D53) | `scan-set.e2e.mjs` «Tönung Ende-Feld» |
+| A2 «So lesen», Erklärblatt | ✅ (E-D54) | F17 Schritt 4 (PDF), Unit `printJob guide` |
+| A3 Einkauf (Einstellung, Hinweis, Druckkopf) | ✅ (E-D55) | F17 Schritte 1, 3, 5; Unit `planweek`, `store` |
+| Montag Mittag unverändert | ✅ | F17 «Regression Montag Mittag» V1–V3, Unit `rasterPage()` |
+| B-06, B-08, B-10, B-12, U-05 iPad, U-12 | ✅ (E-D56) | Backlog-Status, Sichtprüfung |
+| Langdruck-Umordnen | Backlog B-20 | – |
+| US-49 … US-51, F17 in anforderungen.md | ✅ (ergänzt: visuelle Hilfen), RE-Prüfung offen | – |

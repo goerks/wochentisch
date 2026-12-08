@@ -1,6 +1,8 @@
 # Anforderungen: Wochentisch (Phase 1)
 
-Status: Entwurf 1.3 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+Status: Entwurf 1.4 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+
+Änderungen 1.4 (Iteration 4, ergänzt durch Entwicklung im Auftrag der Projektleitung; markiert «(ergänzt: visuelle Hilfen)»; Grundlage `docs/design/visuelle-hilfen.md`, vom Auftraggeber freigegeben): neue Stories US-49 (Wochengrenze sichtbar), US-50 (Leseanleitung und Erklärblatt), US-51 (Einkauf für die nächste Woche); neuer Flow F17; Kapitel 8. Prüfung durch das RE steht aus.
 
 Änderungen 1.3 (Iteration 3, Bedienung iPhone/iPad; von der Projektleitung als gewollt bestätigt; markiert «(geändert: Iteration 3)»; Grundlage `docs/usability-review.md`, `docs/design.md` § 12, `docs/journey-bericht.md`, Entscheide E-D40 … E-D48): Ziel in 1.1; US-01 AK5, US-02 AK4–AK6, US-03 (Fokus, Suche ohne Akzente/Umlaute, Suche leert sich, «Im Feld», Doppeltipp), US-05 AK4, US-23 AK4/AK6, US-25 AK4, US-27 AK1/AK2/AK6, US-28 AK1, US-44 AK2 (Zuordnung ausdrücklich «Umlaute exakt»); neue Stories US-45 (Ansicht «Übersicht»/«Tage»), US-46 (Woche nach Datum wählen), US-47 (Vorschläge aus der Historie), US-48 (Weg in den Familienkalender); NFR-34 (Ausnahme Auswahl), neue NFR-35 (≤ 40 Taps) und NFR-36 (Auswahl mit 100+ Gerichten); Tabelle 4.8; 5.1, F7, F13 (Schritte 7 und 11), neuer Flow F15; Kapitel 7 (O-05, O-18 … O-20, R-14) und 8.
 
@@ -202,6 +204,22 @@ Hintergrund (Auftraggeber): Bei manchen Familien beginnt die Planungs- und Einka
 - die zeitliche Reihenfolge (Position 0–13) ist erkennbar, Anfang und Ende der Planwoche sind markiert;
 - bei Vorgabe Montag Mittag bleibt die bisherige Darstellung (Mo–So × Mittag/Abend) erhalten;
 - US-01 AK5 (iPad quer ohne Scrollen, iPhone ohne horizontales Scrollen), NFR-15/16 und die Feldgeometrie für die Erkennung (NFR-09) gelten weiter; ein für einen Wochenbeginn gedrucktes Raster muss auch Kindern (P3) zeigen, wohin welches Kärtchen gehört.
+
+**US-49 Wochengrenze sichtbar** (ergänzt: visuelle Hilfen) – Als Familienmitglied möchte ich bei einem Wochenbeginn am Abend sofort sehen, wo die Planwoche wechselt, damit ich die beiden Felder desselben Wochentags nicht verwechsle (DA-01, `docs/design/visuelle-hilfen.md` § 1, Variante A).
+- AK1: Beginnt die Planwoche am Abend, ist im gedruckten Wochenraster das Ende-Feld (Spalte 0, Mittag) hellgrau getönt (#EBEBEB), zwischen Ende- und Start-Feld liegt ein schwarzer Balken mit «Wochenwechsel», das Start-Feld ist dick umrandet; die Felder tragen «▶ Start · Freitag Abend» bzw. «■ Ende · nächster Freitag». Feldgeometrie, Eckmarker und Zuordnung bleiben unverändert.
+- AK2: iPad quer: Ende-Feld schraffiert mit «nächster Freitag · letzte Mahlzeit», Schnitt «Wochenwechsel» zwischen Mittag und Abend der ersten Spalte, Start-Feld mit 2-px-Rahmen; das Raster bleibt ohne Scrollen sichtbar (US-01 AK5).
+- AK3: iPhone «Übersicht»: Halbtage schraffiert mit «KW 49 / Vorwoche» (kein Knopf) und «KW 51 › / nächste Woche» (Knopf «Abend gehört zur nächsten Woche (KW 51) – KW 51 öffnen», wechselt zur nächsten Woche); senkrechter Schnitt in der ersten und letzten Zeile. «Tage» und iPad hoch: Schnittzeile «Wochenwechsel · ab hier KW 50/51», am Ende Knopf «KW 51 planen».
+- AK4: Die Erkennung (NFR-07–09) erreicht mit Kärtchen im getönten Feld dieselbe Rate wie ohne Tönung, auch im Graustufen-Foto und im Schwarzweiss-Laserdruck (Prüfsatz `tests/fixtures/toenung/`).
+- AK5: Bei Wochenbeginn Montag Mittag ändert sich in App und Druck nichts Sichtbares (keine neuen Elemente).
+
+**US-50 Leseanleitung und Erklärblatt** (ergänzt: visuelle Hilfen) – Als Elternteil möchte ich, dass das Blatt erklärt, wie es zu lesen ist, damit auch Kinder und Gäste es verstehen (§ 2).
+- AK1: Bei jedem Wochenbeginn ausser Montag Mittag steht im Fuss des Rasters eine Zeile «So lesen: …» mit Piktogramm (Text für Beginn Abend bzw. Mittag nach § 2.1), einzeilig zwischen den unteren Eckmarkern.
+- AK2: Unter «Drucken» → «Wochenraster» gibt es bei Wochenbeginn ≠ Montag Mittag den Knopf «Erklärblatt drucken (A4 hoch)»: ein eigener Druckauftrag, eine Seite A4 hoch, ohne Eckmarker, mit Kontrolllinie, Weg 1–14, «Welcher Freitag ist welcher?» (bzw. «Wann kommt das neue Blatt?»), Kärtchen-Regeln und – bei Erinnerung – «Einkaufen».
+
+**US-51 Einkauf für die nächste Woche** (ergänzt: visuelle Hilfen) – Als Elternteil möchte ich rechtzeitig daran erinnert werden, die nächste Woche zu planen und einzukaufen (§ 3).
+- AK1: Mehr → Wochenbeginn → radiogroup «Einkauf für die nächste Woche»: «Automatisch: <Tag> Nachmittag», «Anderer Tag …» (Wochentag und Vormittag/Nachmittag/Abend), «Keine Erinnerung». Automatisch: Beginn Abend → Beginntag Nachmittag, Beginn Mittag → Vortag Nachmittag, Sonntag → Samstag. Fehlt die Einstellung, gilt «Automatisch», bei Montag Mittag «Keine Erinnerung». Die Einstellung ist Teil von Export/Import (`settings.shopping`).
+- AK2: In der aktuellen Planwoche erscheint ab 72 h vor dem Einkauf ein Hinweis «KW 51 noch nicht geplant» bzw. «KW 51: erst n von 14 Mahlzeiten geplant» mit «Beginnt Fr 11. Dez. Abend · Einkauf Fr Nachmittag (in 2 Tagen)» und Knopf «Planen ›»/«KW 51 planen» (wechselt zur nächsten Woche). Er verschwindet bei 7 geplanten Mahlzeiten und wenn die neue Woche beginnt; in anderen Wochen erscheint er nicht.
+- AK3: Bei Erinnerung steht im Druckkopf des Rasters «Einkauf für die nächste Woche: Freitag Nachmittag».
 
 ### 4.2 Vorlagen
 
@@ -946,6 +964,17 @@ Erwartetes Ergebnis:
 
 ---
 
+### F17 Wochenbeginn Freitag Abend: Wochengrenze, Erklärblatt, Einkauf (ergänzt: visuelle Hilfen)
+
+Uhr 9.12.2026 10:00 (Mittwoch), Wochenbeginn Freitag Abend, KW 50 mit «Beispielwoche», Vorgaben der App (5.1, wie F15). Test: `tests/e2e/f17-wochenbeginn-hilfen.e2e.mjs`.
+1. iPhone «Übersicht»: region «KW 51 noch nicht geplant» mit «Beginnt Fr 11. Dez. Abend · Einkauf Fr Nachmittag (in 2 Tagen)»; img «Mittag gehört zur Vorwoche (KW 49)» zeigt «KW 49 / Vorwoche»; button «Abend gehört zur nächsten Woche (KW 51) – KW 51 öffnen» ≥ 44 px hoch; Schnitt in erster und letzter Zeile.
+2. «Tage»: Schnittzeilen «Wochenwechsel · ab hier KW 50» und «… KW 51»; «Abend gehört zu KW 51». «KW 51 planen» im Hinweis → Überschrift «KW 51 · 11.–18. Dez. 2026», kein Hinweis.
+3. iPad quer: Schnitt «Wochenwechsel», Feld «Freitag Mittag» mit Beschreibung «11. Dez., Ende, nächster Freitag», Hinweis einzeilig «Nächste Woche (KW 51) ist noch nicht geplant · beginnt Fr 11. Dez. Abend · Einkauf Fr Nachmittag, in 2 Tagen», kein Scrollen. Mit 7 geplanten Mahlzeiten in KW 51 kein Hinweis.
+4. Drucken → Wochenraster → «Drucken»: Feld 0M getönt (rgb 235,235,235), Balken, «Einkauf für die nächste Woche: Freitag Nachmittag», «So lesen:» einzeilig; PDF 1 Seite A4 quer. «Erklärblatt drucken (A4 hoch)»: «So liest du unseren Wochenplan», PDF 1 Seite A4 hoch.
+5. Mehr → «Einkauf für die nächste Woche» → «Anderer Tag …» → Donnerstag, «Abend» → «Fertig»: Zeile «Einkauf: Do Abend»; Woche: «Einkauf Do Abend (morgen)». «Keine Erinnerung»: kein Hinweis, gespeichert `shopping: "off"`.
+6. Regression V1–V3 mit Montag Mittag: keine neuen Elemente in Woche (beide Ansichten), Mehr und Druck; kein Knopf «Erklärblatt drucken (A4 hoch)».
+Ergänzend: Erkennung mit getöntem Ende-Feld `tests/e2e/scan-set.e2e.mjs` («Tönung Ende-Feld», 16 Bilder, je 4 Kärtchen im getönten Feld, Graustufen und Laserdruck).
+
 ## 6 Nicht-funktionale Anforderungen
 
 | ID | Bereich | Anforderung (messbar) | Prüfung |
@@ -1098,6 +1127,9 @@ Erwartetes Ergebnis:
 | US-46 | Woche nach Datum wählen (geändert: Iteration 3) | F15 (Schritt 7) |
 | US-47 | Vorschläge aus der Historie (geändert: Iteration 3) | F15 (Schritt 3), Unit-Test `suggestions` |
 | US-48 | Weg in den Familienkalender (geändert: Iteration 3) | F15 (Schritt 6); Gerät: O-18 |
+| US-49 | Wochengrenze sichtbar (ergänzt: visuelle Hilfen) | F17 (Schritte 1–4, 6), Erkennung «Tönung Ende-Feld» |
+| US-50 | Leseanleitung und Erklärblatt (ergänzt: visuelle Hilfen) | F17 (Schritt 4), Unit-Test `print` |
+| US-51 | Einkauf für die nächste Woche (ergänzt: visuelle Hilfen) | F17 (Schritte 1, 3, 5), Unit-Tests `planweek`, `store` |
 
 Ergänzend (ergänzt: Text-Export): US-30 AK5/AK6 → F14f, F14 Schritt 4 (`{"dishes":[]}`); US-03, US-05, US-07, US-10, US-12, US-13, US-31 (Doppeltipp) → F13 Teil A; US-04 (Hinweis langer Name) → F13 Schritt 15; US-36/US-37 → F13 Schritte 9, 10, 13; US-13, US-17, US-23 für eigene Gerichte → F14c. Backlog B-07 → US-42 … US-44, F14.
 

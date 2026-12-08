@@ -230,3 +230,8 @@
   --print-ov-dish: 10pt;          /* bis 4 Gerichte; mehr: bis min. 7pt (US-19) */
   --print-ov-dish-min: 7pt;
 }
+
+/* Visuelle Hilfen Wochenbeginn (visuelle-hilfen.md § 1.2) */
+:root { --hatch-a: var(--surface); --hatch-b: #ECE7DF; --cut: var(--text); }
+@media (prefers-color-scheme: dark) { :root { --hatch-b: #34302B; } }
+@media (prefers-contrast: more) { :root { --hatch-b: var(--line-strong); } }

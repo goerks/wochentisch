@@ -4,7 +4,7 @@ import { CARD_ID_MAX } from './layout.js';
 import { CATEGORY_KEYS, isCategory } from './categories.js';
 import { cleanName, DEFAULT_SETTINGS, uid } from './model.js';
 import { validDuration, validTime } from './ics.js';
-import { addDaysIso, isValidWeekStart, periodMeals, PERIOD_LENGTH } from './planweek.js';
+import { addDaysIso, isValidShopping, isValidWeekStart, periodMeals, PERIOD_LENGTH } from './planweek.js';
 
 export const clone = (o) => structuredClone(o);
 const lower = (s) => s.toLocaleLowerCase('de-CH');
@@ -462,6 +462,10 @@ export function validateSettings(input) {
     } else if (k === 'weekStart') {
       if (isValidWeekStart(v)) value[k] = { day: v.day, meal: v.meal };
       else errors[k] = 'weekStart';
+    } else if (k === 'shopping') {
+      // Einkauf für die nächste Woche (visuelle-hilfen.md § 3.2)
+      if (isValidShopping(v)) value[k] = typeof v === 'object' ? { day: v.day, part: v.part } : v;
+      else errors[k] = 'shopping';
     } else if (k === 'calName') {
       // US-28 AK1/AK2: «Name in der Datei (optional)»; leer ist kein Fehler und ergibt die Vorgabe «Wochentisch»
       const n = typeof v === 'string' ? cleanName(v, 41) : '';

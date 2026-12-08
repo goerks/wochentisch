@@ -1,6 +1,7 @@
 // Erzeugt tests/tools/scenes.json: Szenen für F5/F6 und den Fixture-Satz NFR-07 (fester Seed).
 // Positionen aus js/layout.js (cardSlotPosition), damit Layout-Änderungen einfliessen.
 // Aufruf: node tests/tools/make-scenes.mjs
+// Schreibt zusätzlich scenes-toenung.json: Prüfsatz «getöntes Ende-Feld» (visuelle-hilfen.md § 1.6), Ausgabe tests/fixtures/toenung/.
 import fs from 'node:fs';
 import { cardSlotPosition, cellAt, CARD } from '../../js/layout.js';
 import { SAMPLE } from '../../js/model.js';
@@ -99,3 +100,66 @@ for (let n = 1; n <= 24; n++) {
 
 fs.writeFileSync(new URL('./scenes.json', import.meta.url), JSON.stringify(scenes, null, 1) + '\n');
 console.log(scenes.length, 'Szenen,', scenes.filter((s) => s.name.startsWith('set/')).reduce((n, s) => n + s.cards.length, 0), 'Kärtchen im Satz');
+
+// ---------- Prüfsatz Tönung (visuelle-hilfen.md § 1.6): Wochenbeginn Abend, Kärtchen im getönten Ende-Feld ----------
+// 16 Bilder: 4 Kärtchen im Ende-Feld (Spalte 0 Mittag), 2 im Start-Feld, 6 weitere; Graustufen-Foto und
+// Schwarzweiss-Laserdruck (laser: Seite in Graustufen, Tönung als Punktraster) im Wechsel.
+seed = 20261210;
+const tint = [];
+for (let n = 1; n <= 16; n++) {
+  const rotate = r2(pick(-25, 25) + (n % 4 === 0 ? 180 : 0));
+  const a = (rotate * Math.PI) / 180;
+  const c = Math.abs(Math.cos(a));
+  const s = Math.abs(Math.sin(a));
+  const k = 210 / 297;
+  const fit = 0.88 * Math.min(1 / (c + k * s), 0.75 / (s + k * c));
+  const width = r2(Math.min(pick(62, 88) / 100, fit) * 100);
+  const used = new Set();
+  const ids = new Set();
+  const cards = [];
+  const expect = {};
+  const place = (d, m, kk) => {
+    let id;
+    do id = Math.floor(rnd() * 240);
+    while (ids.has(id));
+    ids.add(id);
+    const p = cardSlotPosition(d, m, kk);
+    const x = r2(p.x + pick(-1.5, 1.5));
+    const y = r2(p.y + pick(-1, 1));
+    const rot = r2((rnd() < 0.2 ? 180 : 0) + pick(-4, 4));
+    const cell = cellAt(x + CARD.w / 2, y + CARD.h / 2, 0);
+    cards.push({ id, x, y, rot, ...dish(id) });
+    (expect[`${cell.day}${cell.meal}`] ||= []).push({ id, y });
+    used.add(`${d}${m}${kk}`);
+  };
+  for (let kk = 0; kk < 4; kk++) place(0, 'M', kk); // getöntes Ende-Feld, voll belegt
+  place(0, 'A', 0);
+  place(0, 'A', 2);
+  while (cards.length < 12) {
+    const d = 1 + Math.floor(rnd() * 6);
+    const m = rnd() < 0.5 ? 'M' : 'A';
+    const kk = rnd() < 0.5 ? 0 : 2;
+    if (!used.has(`${d}${m}${kk}`)) place(d, m, kk);
+  }
+  const ex = {};
+  for (const key of Object.keys(expect).sort()) ex[key] = expect[key].sort((p, q) => p.y - q.y).map((e) => e.id);
+  tint.push({
+    name: `toenung/t-${String(n).padStart(2, '0')}`,
+    weekStart: n % 4 === 3 ? { day: 0, meal: 'A' } : { day: 4, meal: 'A' },
+    tilt: r2(pick(0, 28)),
+    rotate,
+    width,
+    blur: r2(pick(0.5, 2)),
+    noise: r2(pick(3, 10)),
+    light: n % 5 === 0 ? [0.78, 0.72, 0.62] : undefined,
+    gray: n % 4 === 1,
+    laser: n % 3 === 0,
+    seed: 300 + n,
+    size: [3264, 2448],
+    quality: 0.5,
+    cards,
+    expect: ex,
+  });
+}
+fs.writeFileSync(new URL('./scenes-toenung.json', import.meta.url), JSON.stringify(tint, null, 1) + '\n');
+console.log(tint.length, 'Szenen Tönung,', tint.reduce((n, s) => n + s.cards.length, 0), 'Kärtchen');

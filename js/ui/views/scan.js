@@ -383,11 +383,28 @@ function openPhoto() {
     kind: 'dialog',
     className: 'photo-dlg',
     render: (ctl) => html`<div class="sheet-h"><span></span><h2 id="${ctl.titleId}" tabindex="-1">${T.photo}</h2><button type="button" class="btn ghost" data-action="dlg-close">${T.close}</button></div>
-      <div class="photo-zoom"><canvas id="scan-canvas-big" role="img" aria-label="${T.overlayLabel(s.analysis.placed.length + (s.analysis.outside || []).length, (s.analysis.outside || []).length)}"></canvas></div>`,
+      <div class="photo-zoom"><canvas id="scan-canvas-big" role="img" aria-label="${T.overlayLabel(s.analysis.placed.length + (s.analysis.outside || []).length, (s.analysis.outside || []).length)}"></canvas></div>
+      ${app.ui.layout === 'compact' ? html`<p class="photo-pick" role="status" aria-live="polite">${T.photoTapHint}</p>` : ''}`,
     afterOpen: (ctl) => {
       const c = ctl.el.querySelector('canvas');
-      if (c && s.display) drawOverlay(c, s.display, s.size, s.analysis, labelFor);
+      // B-06: auf dem iPhone Nummern gross, ein Tipp auf ein Kärtchen zeigt dessen Namen
+      const compact = app.ui.layout === 'compact';
+      const hits = c && s.display ? drawOverlay(c, s.display, s.size, s.analysis, labelFor, compact ? { numbersOnly: true, fontScale: 2 } : {}) : [];
       c?.addEventListener('dblclick', () => c.classList.toggle('zoomed'));
+      if (compact && c) {
+        c.addEventListener('click', (e) => {
+          const r = c.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width) * c.width;
+          const y = ((e.clientY - r.top) / r.height) * c.height;
+          let best = null;
+          for (const h of hits) {
+            const d = Math.hypot(h.x - x, h.y - y);
+            if (d <= h.r * 1.2 && (!best || d < best.d)) best = { ...h, d };
+          }
+          const out = ctl.el.querySelector('.photo-pick');
+          if (out) out.textContent = best ? T.photoTapName(best.id, labelFor(best.id).text) : T.photoTapHint;
+        });
+      }
     },
   });
 }

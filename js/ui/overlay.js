@@ -10,7 +10,8 @@ const COL = { ok: '#1E8A4C', unknown: '#C2410C', outside: '#6E6860', grid: '#0E5
  * canvas: Ziel; display: ImageBitmap (max. 1600 px); size: { width, height } des Originals;
  * analysis: Ergebnis von analyze(); labelFor(id) → { text, unknown }
  */
-/** opts.numbersOnly: nur «Nr. n» (kleines Vorschaubild, U-07). Namen werden auf die Kärtchenbreite gekürzt (keine Überlappung). */
+/** → [{ id, x, y, r }] Kärtchen-Mitten in Canvas-Pixeln (B-06: Tipp zeigt den Namen). opts.fontScale: grössere Beschriftung.
+ * opts.numbersOnly: nur «Nr. n» (kleines Vorschaubild, U-07). Namen werden auf die Kärtchenbreite gekürzt (keine Überlappung). */
 export function drawOverlay(canvas, display, size, analysis, labelFor, opts = {}) {
   if (!display) return;
   canvas.width = display.width;
@@ -47,7 +48,7 @@ export function drawOverlay(canvas, display, size, analysis, labelFor, opts = {}
     const pts = q.map((p) => ({ x: p.x * k, y: p.y * k }));
     poly(pts, COL.ok, { width: lw * 1.4 });
   });
-  const font = Math.max(12, Math.round(display.width / 80));
+  const font = Math.max(12, Math.round((display.width / 80) * (opts.fontScale || 1)));
   ctx.font = `700 ${font}px -apple-system, system-ui, sans-serif`;
   ctx.textBaseline = 'middle';
   const label = (text, p, color = '#111') => {
@@ -71,11 +72,13 @@ export function drawOverlay(canvas, display, size, analysis, labelFor, opts = {}
     ctx.fillText('?', p.x, p.y + 1);
     ctx.textAlign = 'left';
   };
+  const hits = [];
   for (const c of analysis.placed) {
     const out = cardOutlineMm(c.frame).map(P);
     const l = labelFor(c.id);
     poly(out, l.unknown ? COL.unknown : COL.ok);
     const mid = { x: (out[0].x + out[1].x + out[2].x + out[3].x) / 4, y: (out[0].y + out[1].y + out[2].y + out[3].y) / 4 };
+    hits.push({ id: c.id, x: mid.x, y: mid.y, r: Math.hypot(out[2].x - out[0].x, out[2].y - out[0].y) / 2 });
     let t = opts.numbersOnly ? String(c.id) : l.text;
     const maxW = Math.hypot(out[1].x - out[0].x, out[1].y - out[0].y) * 0.95;
     while (t.length > 1 && ctx.measureText(t).width > maxW) t = t.slice(0, -2) + '…';
@@ -87,4 +90,5 @@ export function drawOverlay(canvas, display, size, analysis, labelFor, opts = {}
     poly(out, COL.outside, { dash: [6, 4] });
     label(T.outsideShort, { x: out[3].x, y: out[3].y + font });
   }
+  return hits;
 }

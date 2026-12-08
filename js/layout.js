@@ -43,6 +43,10 @@ export const RASTER = {
   legend: { x: 31, y: 186, w: 235, h: 8 },
   guides: [18.5, 35, 51.5], // Legehilfen ab Feldoberkante
   guideInset: 2,
+  // Visuelle Hilfen (visuelle-hilfen.md § 1.6), nur bei Wochenbeginn ≠ Montag Mittag; Feldgeometrie unverändert
+  cut: { y: 109.4, h: 1.2, arrow: { x: 38.9, y: 108.6 }, label: { x: 31, y: 95, w: 7.6, h: 30 } },
+  shop: { x: 151, y: 24, w: 115, h: 4.2 },
+  readHint: { x: 31, y: 195.2, w: 235, h: 4.6 },
 };
 RASTER.colW = (RASTER.gridRight - RASTER.gridX) / 7;
 

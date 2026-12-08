@@ -52,3 +52,46 @@ test('Fixture-Satz NFR-07/08/09 (24 Bilder) und Graustufen (NFR-22)', async () =
   assert.ok(expected >= 300);
   await app.finish();
 });
+
+// visuelle-hilfen.md § 1.6: getöntes Ende-Feld (#EBEBEB) bei Wochenbeginn Abend, auch Graustufen-Foto und
+// Schwarzweiss-Laserdruck (Punktraster). Vergleich vor der Tönung (gleiche Szenen, Raster ohne Tönung): 192/192.
+test('Tönung Ende-Feld: 16 Bilder, je 4 Kärtchen im getönten Feld – Erkennung wie ohne Tönung', async () => {
+  const app = await openApp(V.V2);
+  const { page } = app;
+  await app.goto();
+  const names = fs.readdirSync(path.join(FIXTURES, 'toenung')).filter((f) => f.endsWith('.jpg')).map((f) => 'toenung/' + f.slice(0, -4));
+  assert.equal(names.length, 16);
+  let expected = 0;
+  let found = 0;
+  let endExp = 0;
+  let endFound = 0;
+  const wrong = [];
+  for (const n of names) {
+    const truth = JSON.parse(fs.readFileSync(path.join(FIXTURES, n + '.truth.json'), 'utf8')).expect;
+    const r = await page.evaluate(async (n) => {
+      const { scanFile } = await import('/js/ui/scan-client.js');
+      const L = await import('/js/scan-logic.js');
+      const blob = await (await fetch('/tests/fixtures/' + n + '.jpg')).blob();
+      const res = await scanFile(blob);
+      res.display?.close?.();
+      const a = L.analyze(L.mergeDetections(res.levels), res);
+      return { ok: a.ok, slots: a.slots || {} };
+    }, n);
+    assert.ok(r.ok, n + ': Raster nicht erkannt');
+    for (const [slot, ids] of Object.entries(truth)) {
+      const got = r.slots[slot] || [];
+      const f = ids.filter((id) => got.includes(id)).length;
+      expected += ids.length;
+      found += f;
+      if (slot === '0M') {
+        endExp += ids.length;
+        endFound += f;
+      }
+    }
+    for (const [slot, ids] of Object.entries(r.slots)) for (const id of ids) if (!(truth[slot] || []).includes(id)) wrong.push(`${n}: Nr. ${id} in ${slot}`);
+  }
+  console.log(`Tönung: ${found}/${expected} Kärtchen, Ende-Feld ${endFound}/${endExp}`);
+  assert.deepEqual(wrong, []);
+  assert.equal(found, expected, 'Erkennungsrate darf gegenüber ohne Tönung (100 %) nicht sinken');
+  await app.finish();
+});

@@ -2,7 +2,7 @@
 import { html } from '../../html.js';
 import { isoDate, longDate } from '../../dates.js';
 import { MAX_IMPORT_BYTES, parseImport, sampleState, serializeExport, serializeText } from '../../model.js';
-import { currentPeriodStart, weekStartLabel, weekStartSpan, WEEKDAYS } from '../../planweek.js';
+import { autoShopping, currentPeriodStart, DAY_PART_LABEL, DAY_PARTS, isDefaultWeekStart, shoppingLabel, shoppingOf, shoppingSlot, weekStartLabel, weekStartSpan, WEEKDAYS } from '../../planweek.js';
 import { backupBeforeImport, canBackup, markImportDone, resetAll } from '../../persist.js';
 import { mergeDishes, validateSettings, updateSettings } from '../../store.js';
 import { T } from '../../texts.js';
@@ -306,6 +306,12 @@ function mainPage() {
     <h2 class="sec-l">${T.secPlanning}</h2>
     <div class="box">
       <button type="button" class="opt act" data-action="week-start" data-focus-key="week-start" aria-label="${T.weekStart}" aria-describedby="ws-value">${ic('i-woche')}<span aria-hidden="true">${T.weekStart}</span><span class="n" id="ws-value">${weekStartLabel(ws)}</span>${ic('i-chev-r', 's')}</button>
+      ${
+        // Einkauf (visuelle-hilfen.md § 3.2); bei Montag Mittag ohne eigene Wahl bleibt «Mehr» unverändert
+        isDefaultWeekStart(ws) && s.shopping === undefined
+          ? ''
+          : html`<button type="button" class="opt act" data-action="week-start" data-focus-key="shop-row" aria-label="${T.shopTitle}" aria-describedby="shop-value">${ic('i-einkauf')}<span aria-hidden="true">${T.shopTitle}</span><span class="n" id="shop-value">${shopValue(s)}</span>${ic('i-chev-r', 's')}</button>`
+      }
       <a class="opt nav" href="#/vorlagen"><span>${T.templatesRow}</span><span class="n">${app.state.templates.length}</span>${ic('i-chev-r', 's')}</a>
     </div>
 
@@ -396,6 +402,38 @@ function setWeekStart(wsNew) {
   mu().wsChanged = true;
 }
 
+/** «Fr Nachmittag» bzw. «aus» (Zeile in «Mehr») */
+function shopValue(settings) {
+  const t = shoppingSlot(settings);
+  return t ? T.shopRowValue(shoppingLabel(t, true)) : T.shopRowOff;
+}
+
+/** Abschnitt «Einkauf für die nächste Woche» im Sheet Wochenbeginn (visuelle-hilfen.md § 3.2) */
+function shopSection(ctl) {
+  const st = app.state.settings;
+  const sh = shoppingOf(st);
+  const mode = typeof sh === 'object' ? 'other' : sh;
+  const auto = autoShopping(st.weekStart);
+  const gid = ctl.id + '-shop';
+  const opt = (value, title, sub) =>
+    html`<label class="catopt two"><input type="radio" name="${gid}" value="${value}" data-input="shop-mode" ${mode === value ? html`checked` : ''}><span>${title}${sub ? html`<span class="sub">${sub}</span>` : ''}</span><span class="radio" aria-hidden="true"></span></label>`;
+  return html`<h3 class="lbl shop-l" id="${gid}">${T.shopTitle}</h3>
+    <div class="catpick" role="radiogroup" aria-labelledby="${gid}">
+      ${opt('auto', T.shopAuto(shoppingLabel(auto)), st.weekStart.meal === 'A' ? T.shopAutoEvening : T.shopAutoLunch)}
+      ${opt('other', T.shopOther, mode === 'other' ? shoppingLabel(sh) : T.shopOtherEx)}
+      ${opt('off', T.shopOff, '')}
+    </div>
+    ${
+      mode === 'other'
+        ? html`<span class="lbl" aria-hidden="true">${T.shopDay}</span><div class="catpick shop-days" role="radiogroup" aria-label="${T.shopDay}">
+            ${WEEKDAYS.map((d, i) => html`<label class="catopt"><input type="radio" name="${gid + '-d'}" value="${i}" data-input="shop-day" ${sh.day === i ? html`checked` : ''}><span>${d}</span><span class="radio" aria-hidden="true"></span></label>`)}
+          </div>
+          ${seg('shoppart', T.shopPart, DAY_PARTS.map((k) => [k, DAY_PART_LABEL[k]]), sh.part, 'shop-part')}`
+        : ''
+    }
+    <p class="hint">${T.shopHelp}</p>`;
+}
+
 function openWeekStart() {
   openDialog({
     kind: 'sheet',
@@ -415,9 +453,27 @@ function openWeekStart() {
           <div class="card ws-preview" role="status" aria-live="polite"><b>${T.yourWeek(weekStartSpan(ws))}</b>
             <span class="dots" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i class="${i === 0 ? 'first' : i === 13 ? 'last' : ''}"></i>`)}</span></div>
           <p class="hint">${T.weekStartHint(weekStartLabel(ws))}</p>
+          ${shopSection(ctl)}
         </div>`;
     },
     inputs: {
+      'shop-mode': (el, ev, ctl, type) => {
+        if (type !== 'change') return;
+        const cur = shoppingOf(app.state.settings);
+        const v = el.value === 'other' ? (typeof cur === 'object' ? cur : autoShopping(app.state.settings.weekStart)) : el.value;
+        commit((st) => updateSettings(st, { shopping: v }));
+        ctl.data.saved = true;
+        ctl.render();
+        ctl.el.querySelector('input[data-input="shop-mode"]:checked')?.focus();
+      },
+      'shop-day': (el, ev, ctl, type) => {
+        if (type !== 'change') return;
+        const cur = shoppingOf(app.state.settings);
+        commit((st) => updateSettings(st, { shopping: { day: Number(el.value), part: typeof cur === 'object' ? cur.part : 'N' } }));
+        ctl.data.saved = true;
+        ctl.render();
+        ctl.el.querySelector('input[data-input="shop-day"]:checked')?.focus();
+      },
       'ws-day': (el, ev, ctl, type) => {
         if (type !== 'change') return;
         setWeekStart({ ...app.state.settings.weekStart, day: Number(el.value) });
@@ -427,6 +483,13 @@ function openWeekStart() {
       },
     },
     actions: {
+      'shop-part': (el, ev, ctl) => {
+        const cur = shoppingOf(app.state.settings);
+        commit((st) => updateSettings(st, { shopping: { day: typeof cur === 'object' ? cur.day : 3, part: el.dataset.value } }));
+        ctl.data.saved = true;
+        ctl.render();
+        ctl.el.querySelector(`[data-action="shop-part"][data-value="${el.dataset.value}"]`)?.focus();
+      },
       'ws-meal': (el, ev, ctl) => {
         setWeekStart({ ...app.state.settings.weekStart, meal: el.dataset.value });
         ctl.data.saved = true;

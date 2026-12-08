@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as St from '../../js/store.js';
-import { sampleState, emptyState } from '../../js/model.js';
+import { sampleState, emptyState, normalize } from '../../js/model.js';
 import { checkInvariants } from './_invariants.mjs';
 
 const W = '2026-12-07';
@@ -335,4 +335,17 @@ test('US-28 AK1/AK2: «Name in der Datei (optional)» leer → «Wochentisch», 
   assert.equal(s.settings.calName, 'Wochentisch');
   const { text } = buildIcs([{ date: '2026-12-07', meal: 'M', names: ['Pizza'] }], { ...s.settings, calName: '' }, new Date('2026-12-09T09:00:00Z'));
   assert.ok(text.includes('X-WR-CALNAME:Wochentisch'));
+});
+
+test('Einstellung Einkauf (visuelle-hilfen.md § 3.2): prüfen, speichern, laden; fehlt = Vorgabe', () => {
+  assert.deepEqual(St.validateSettings({ shopping: { day: 3, part: 'A' } }), { ok: true, value: { shopping: { day: 3, part: 'A' } } });
+  assert.deepEqual(St.validateSettings({ shopping: 'nie' }).errors, { shopping: 'shopping' });
+  const s = sampleState();
+  St.updateSettings(s, { shopping: 'off' });
+  assert.equal(s.settings.shopping, 'off');
+  assert.equal(normalize(JSON.parse(JSON.stringify(s))).state.settings.shopping, 'off');
+  const n = normalize({ ...JSON.parse(JSON.stringify(sampleState())), settings: { shopping: { day: 9, part: 'N' } } });
+  assert.equal(n.state.settings.shopping, undefined);
+  assert.ok(n.cleaned >= 1);
+  assert.ok(!('shopping' in sampleState().settings), 'Vorgabe: nicht gespeichert');
 });

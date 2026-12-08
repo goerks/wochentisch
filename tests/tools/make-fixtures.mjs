@@ -123,6 +123,10 @@ for (const c of sc.cards || []) {
   if (c.rot) { el.style.transformOrigin = 'center'; el.style.transform = 'rotate(' + c.rot + 'deg)'; }
   host.appendChild(el);
 }
+if (sc.laser) { // Schwarzweiss-Laserdruck: Seite in Graustufen, Flächentönung als Punktraster (≈ 8 % Deckung)
+  scene.style.filter = 'grayscale(1) contrast(1.08)';
+  for (const t of scene.querySelectorAll('.r-cell.wrap-end')) t.style.background = 'radial-gradient(circle, #000 0.075mm, transparent 0.09mm) 0 0 / 0.5mm 0.5mm';
+}
 for (const o of sc.occlude || []) { // z. B. Teller über einer Ecke
   const d = document.createElement('div');
   Object.assign(d.style, { position: 'absolute', left: o.x + 'mm', top: o.y + 'mm', width: o.w + 'mm', height: o.h + 'mm', background: o.color || '#e8e4dc', borderRadius: '50%' });

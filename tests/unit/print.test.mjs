@@ -53,8 +53,39 @@ test('rasterPage mit Wochenbeginn Freitag Abend: Spalten ab Freitag, Hinweis Fol
   const days = [...h.matchAll(/class="ab r-day"[^>]*>([^<]+)</g)].map((m) => m[1]);
   assert.deepEqual(days, ['Freitag', 'Samstag', 'Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag']);
   assert.ok(h.includes('Wochenbeginn: Freitag Abend'));
-  assert.ok(h.includes('▶ Start der Woche'));
-  assert.ok(h.includes('■ Ende · Freitag danach'));
+  // visuelle-hilfen.md § 1.6 (Iteration 4): Start/Ende benannt, Ende-Feld getönt, Schnitt, «So lesen»
+  assert.ok(h.includes('▶ Start · Freitag Abend'));
+  assert.ok(h.includes('■ Ende · nächster Freitag'));
+  assert.equal((h.match(/r-cell wrap-end" data-slot="0M"/g) || []).length, 1);
+  assert.ok(h.includes('class="ab r-cut"') && h.includes('Wochenwechsel'));
+  assert.ok(h.includes('So lesen:') && h.includes('<b>nächsten</b>'));
+  assert.ok(!h.includes('r-shop'), 'ohne Einkauf keine Zeile');
+  assert.ok(rasterPage({ day: 4, meal: 'A' }, { shop: 'Freitag Nachmittag' }).includes('Einkauf für die nächste Woche: <b>Freitag Nachmittag</b>'));
+});
+
+test('rasterPage: Montag Mittag unverändert (keine neuen Elemente), Mittwoch Mittag ohne Tönung/Schnitt', () => {
+  const mo = rasterPage({ day: 0, meal: 'M' }, { shop: null });
+  assert.equal(mo, rasterPage());
+  for (const c of ['wrap-end', 'r-cut', 'r-read', 'r-shop', 'r-mark', 'So lesen']) assert.ok(!mo.includes(c), c);
+  const mi = rasterPage({ day: 2, meal: 'M' });
+  assert.ok(!mi.includes('wrap-end') && !mi.includes('r-cut'));
+  assert.ok(mi.includes('▶ Start · Mittwoch Mittag') && mi.includes('■ Ende der Woche'));
+  assert.ok(mi.includes('Ende unten rechts (Dienstag Abend)'));
+});
+
+test('printJob guide: Erklärblatt A4 hoch, eine Seite, Weg 1–14, Einkauf nur mit Erinnerung', () => {
+  const j = printJob('guide', { weekStart: { day: 4, meal: 'A' }, shop: 'Freitag Nachmittag' });
+  assert.equal(j.orientation, 'portrait');
+  assert.equal(j.pages.length, 1);
+  const h = j.pages[0];
+  assert.ok(h.includes('So liest du unseren Wochenplan'));
+  assert.ok(h.includes('Welcher Freitag ist welcher?'));
+  assert.ok(h.includes('Einkaufen') && h.includes('<b>Freitag Nachmittag</b>'));
+  assert.ok(h.includes('100 mm – mit Lineal prüfen'));
+  assert.ok(!h.includes('data-marker'), 'keine Eckmarker');
+  for (let n = 1; n <= 14; n++) assert.ok(h.includes(`>${n}</text>`), 'Zahl ' + n);
+  const mi = printJob('guide', { weekStart: { day: 2, meal: 'M' } }).pages[0];
+  assert.ok(mi.includes('Wann kommt das neue Blatt?') && !mi.includes('Einkaufen'));
 });
 
 test('nameFit-Grenzen und overviewFontPt', () => {

@@ -160,3 +160,25 @@ test('T-04/T-07 Bereich ohne Jahr, ausgeschriebene Mahlzeit, Spaltendaten', () =
   assert.equal(P.datesLabel(['2026-12-28', '2027-01-04']), '28. Dez. + 4. Jan.');
   assert.equal(P.dateLabel('2027-01-01'), '1. Jan.');
 });
+
+// visuelle-hilfen.md § 3.1/3.2 (Iteration 4): Einkauf für die nächste Woche
+test('Einkauf: Vorgabe aus Wochenbeginn, Automatisch-Regel, Sonntag → Samstag, eigene Wahl', () => {
+  assert.equal(P.shoppingOf({ weekStart: MON_M }), 'off');
+  assert.equal(P.shoppingOf({ weekStart: FRI_A }), 'auto');
+  assert.equal(P.shoppingOf({ weekStart: MON_M, shopping: 'auto' }), 'auto');
+  assert.deepEqual(P.autoShopping(FRI_A), { day: 4, part: 'N' }); // Fr Abend → Fr Nachmittag
+  assert.deepEqual(P.autoShopping({ day: 2, meal: 'M' }), { day: 1, part: 'N' }); // Mi Mittag → Di Nachmittag
+  assert.deepEqual(P.autoShopping(MON_M), { day: 5, part: 'N' }); // Vortag Sonntag → Samstag
+  assert.deepEqual(P.autoShopping(SUN_A), { day: 5, part: 'N' }); // Sonntag → Samstag
+  const t = P.shoppingTime('2026-12-11', { weekStart: FRI_A });
+  assert.deepEqual(t, { date: '2026-12-11', day: 4, part: 'N', hour: 14 });
+  assert.equal(P.shoppingLabel(t), 'Freitag Nachmittag');
+  assert.equal(P.shoppingLabel(t, true), 'Fr Nachmittag');
+  // Fr Abend als eigene Wahl am Beginntag liegt nicht vor dem Beginn (18 Uhr) → eine Woche früher
+  assert.equal(P.shoppingTime('2026-12-11', { weekStart: FRI_A, shopping: { day: 4, part: 'A' } }).date, '2026-12-04');
+  assert.equal(P.shoppingTime('2026-12-11', { weekStart: FRI_A, shopping: { day: 3, part: 'A' } }).date, '2026-12-10');
+  assert.equal(P.shoppingTime('2026-12-11', { weekStart: FRI_A, shopping: 'off' }), null);
+  assert.equal(P.shoppingSlot({ weekStart: MON_M }), null);
+  for (const v of ['auto', 'off', { day: 0, part: 'V' }]) assert.ok(P.isValidShopping(v));
+  for (const v of ['x', { day: 7, part: 'N' }, { day: 1, part: 'M' }, { day: 1, part: 'N', x: 1 }, null]) assert.ok(!P.isValidShopping(v));
+});

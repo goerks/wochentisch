@@ -3,7 +3,7 @@ import { html, raw } from '../../html.js';
 import { CATEGORIES } from '../../categories.js';
 import { SHEET } from '../../layout.js';
 import { cardPageCount, overviewColumns, printJob } from '../../print.js';
-import { addPeriods, alignStart, isDefaultWeekStart, periodLabel, periodShort, weekStartLabel } from '../../planweek.js';
+import { addPeriods, alignStart, isDefaultWeekStart, periodLabel, periodShort, shoppingLabel, shoppingSlot, weekStartLabel } from '../../planweek.js';
 import { dishById, effectiveMeal, freeCardCount, getPeriodItems, isPeriodEmpty, previewBlanks, reserveBlanks, sortedDishes } from '../../store.js';
 import { T, rangeList, q } from '../../texts.js';
 import { platform } from '../../platform.js';
@@ -58,9 +58,20 @@ function overviewData(start) {
   return overviewColumns(alignStart(start, ws()), ws(), lookup);
 }
 
+/** Einkaufszeitpunkt für Druckkopf und Erklärblatt («Freitag Nachmittag») oder null. */
+function shopText() {
+  const t = shoppingSlot(app.state.settings);
+  return t ? shoppingLabel(t) : null;
+}
+
+/** Erklärblatt (visuelle-hilfen.md § 2.2), nur bei Wochenbeginn ≠ Montag Mittag. */
+function guideJob() {
+  return printJob('guide', { weekStart: ws(), shop: shopText() });
+}
+
 /** preview: nur den sichtbaren Bogen erzeugen (R-08); alle Seiten erst in der Aktion «Drucken». */
 function currentJob(p, preview = false) {
-  if (p.kind === 'raster') return printJob('raster', { weekStart: ws() });
+  if (p.kind === 'raster') return printJob('raster', { weekStart: ws(), shop: shopText() });
   if (p.kind === 'overview') return printJob('overview', overviewData(p.overviewStart));
   const blanks = p.blanksOn ? previewBlanks(app.state, p.blankCount) : [];
   const items = cardItems(p, blanks);
@@ -239,7 +250,9 @@ export function render(route) {
     ${seg('kind', T.printWhat, [['raster', T.kindRaster], ['cards', T.kindCards], ['overview', T.kindOverview]], p.kind, 'kind')}
     ${
       p.kind === 'raster'
-        ? html`<p class="lead">${isDefaultWeekStart(ws()) ? T.rasterText : T.rasterTextWs(weekStartLabel(ws()))}</p><p class="note info">${ic('i-info', 's')}<span>${T.rasterNewHint}</span></p>`
+        ? html`<p class="lead">${isDefaultWeekStart(ws()) ? T.rasterText : T.rasterTextWs(weekStartLabel(ws()))}</p><p class="note info">${ic('i-info', 's')}<span>${T.rasterNewHint}</span></p>${
+            isDefaultWeekStart(ws()) ? '' : html`<p class="guide-sheet"><button type="button" class="btn ghost" data-action="print-guide" data-focus-key="print-guide">${ic('i-drucken', 's')}${T.printGuideSheet}</button><span class="hint">${T.printGuideSheetHint}</span></p>`
+          }`
         : ''
     }
     ${p.kind === 'cards' ? cardsOptions(p, job) : ''}
@@ -341,6 +354,8 @@ export const actions = {
   // E-D51: synchron bis window.print (keine await/rAF), sonst verliert Safari die Nutzeraktivierung
   print: () => printNow(),
   'print-help': () => openPrintHelp(helpOpts()),
+  // Erklärblatt: eigener Druckauftrag A4 hoch (P-01), synchron im Klick (E-D51)
+  'print-guide': () => runPrint(guideJob(), { onNoDialog: () => app.ui.route.name === 'drucken' && openPrintHelp({ getJob: guideJob, printAgain: (f) => runPrint(guideJob(), { onNoDialog: f }) }) }),
 };
 
 function helpOpts() {

@@ -18,6 +18,8 @@ import {
   periodShort,
   periodRangeShort,
   periodLabel,
+  shoppingLabel,
+  shoppingTime,
   weekdayIndex,
   WEEKDAYS,
   WEEKDAYS_SHORT,
@@ -54,6 +56,8 @@ const ws = () => app.state.settings.weekStart;
 const todayIso = () => isoDate(today());
 export const currentStart = () => currentPeriodStart(today(), ws());
 const key = (date, meal) => date + meal;
+/** Wochenbeginn mitten am Tag (Abend): Umlauf-Spalte, Schnitt «Wochenwechsel» (visuelle-hilfen.md § 1) */
+const isEvening = () => !isDefaultWeekStart(ws()) && ws().meal === 'A';
 
 // ---------- Bausteine ----------
 
@@ -61,6 +65,12 @@ const key = (date, meal) => date + meal;
 export function wordClass(name) {
   const w = Math.max(0, ...String(name).split(/[\s\-/]+/).map((x) => Array.from(x).length));
   return w <= 10 ? 'w1' : w <= 13 ? 'w2' : 'w3';
+}
+
+/** B-12: Raster iPad – Schrift nach dem längsten Wort; Trennung erst ab 16 Zeichen (kurze Namen nie getrennt). */
+export function rasterWordClass(name) {
+  const w = Math.max(0, ...String(name).split(/[\s\-/]+/).map((x) => Array.from(x).length));
+  return w <= 9 ? 'r1' : w <= 11 ? 'r2' : w <= 13 ? 'r3' : w <= 15 ? 'r4' : 'r5';
 }
 
 function chipList(date, meal, ids, raster) {
@@ -73,7 +83,7 @@ function chipList(date, meal, ids, raster) {
     if (raster) {
       const sel = app.ui.selected && app.ui.selected.date === date && app.ui.selected.meal === meal && app.ui.selected.index === i;
       return html`<li class="chip${sel ? ' sel' : ''}" data-cat="${d.cat}" data-drag="1" data-date="${date}" data-meal="${meal}" data-index="${i}">
-        <button type="button" class="chip-sel" aria-expanded="${!!sel}" aria-label="${T.move(d.name)}" data-action="select" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'sel-' + k + '-' + i}">${glyph(d.cat, 'xs')}<span class="${'nm ' + wordClass(d.name)}" lang="de-CH">${d.name}</span></button>
+        <button type="button" class="chip-sel" aria-expanded="${!!sel}" aria-label="${T.move(d.name)}" data-action="select" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'sel-' + k + '-' + i}">${glyph(d.cat, 'xs')}<span class="${'nm ' + rasterWordClass(d.name)}" lang="de-CH">${d.name}</span></button>
         <button type="button" class="rm" aria-label="${T.remove(d.name)}" data-action="remove" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'rm-' + k + '-' + i}">${ic('i-x', 's')}</button>
         ${
           sel
@@ -119,10 +129,12 @@ function field(date, meal, { raster = false, today = false, style = '', index = 
   const cls = raster ? 'cell' : 'field';
   const mark = markOf(index);
   const descId = 'dt-' + date + meal;
-  return html`<section class="${cls}${ids.length ? '' : ' empty'}${today ? ' today' : ''}${mark ? ' mark-' + mark : ''}" role="group" aria-label="${name}" aria-describedby="${descId}" data-field="1" data-date="${date}" data-meal="${meal}" ${style ? html`style="${style}"` : ''}>
-    <span class="vh" id="${descId}">${dateLabel(date)}${mark ? ', ' + (mark === 'start' ? T.startMark : T.endMark) : ''}</span>
+  const wrapEnd = raster && mark === 'end' && isEvening();
+  return html`<section class="${cls}${ids.length ? '' : ' empty'}${today ? ' today' : ''}${mark ? ' mark-' + mark : ''}${wrapEnd ? ' wrap-end' : ''}" role="group" aria-label="${name}" aria-describedby="${descId}" data-field="1" data-date="${date}" data-meal="${meal}" ${style ? html`style="${style}"` : ''}>
+    <span class="vh" id="${descId}">${dateLabel(date)}${mark ? ', ' + (mark === 'start' ? T.startMark : T.endMark) : ''}${wrapEnd ? ', ' + T.nextWeekday(WEEKDAYS[ws().day]) : ''}</span>
     ${raster ? '' : html`<div class="meal-l" aria-hidden="true">${MEAL_LABEL[meal]}</div>`}
     ${raster && mark ? pill(mark, date, today) : ''}
+    ${wrapEnd ? html`<span class="end-next" aria-hidden="true">${T.endNext(WEEKDAYS[ws().day])}</span>` : ''}
     <ul class="chips">${chipList(date, meal, ids, raster)}</ul>
     ${ids.length > 4 ? html`<p class="over-hint">${ic('i-warn', 's')}<span>${T.tooMany}</span></p>` : ''}
     <button type="button" class="add-btn" data-action="add" data-date="${date}" data-meal="${meal}" aria-label="${T.addTo(name)}" data-focus-key="${'add-' + key(date, meal)}">${ic('i-plus', 's')}<span>${T.add}</span></button>
@@ -160,9 +172,16 @@ function listBody(start) {
       const last = di === days.length - 1;
       const mark = def ? null : first ? 'start' : last ? 'end' : null;
       const fields = [];
-      if (day.meals.length === 1 && day.meals[0].meal === 'A') fields.push(html`<p class="half-hint">${ic('i-info', 's')}<span>${T.lunchPrevWeek(periodShort(addPeriods(start, -1), ws()))}</span></p>`);
+      const kwThis = periodShort(start, ws());
+      const kwNext = periodShort(addPeriods(start, 1), ws());
+      if (day.meals.length === 1 && day.meals[0].meal === 'A') {
+        // iPad hoch: Hinweis und Schnittzeile gemeinsam in der fehlenden Spalte
+        fields.push(html`<div class="half-col"><p class="half-hint hatch">${ic('i-info', 's')}<span>${T.lunchPrevWeek(periodShort(addPeriods(start, -1), ws()))}</span></p>${cutRow(kwThis)}</div>`);
+      }
       for (const m of day.meals) fields.push(field(m.date, m.meal, { index: m.index }));
-      if (day.meals.length === 1 && day.meals[0].meal === 'M') fields.push(html`<p class="half-hint">${ic('i-info', 's')}<span>${T.dinnerNextWeek(periodShort(addPeriods(start, 1), ws()))}</span></p>`);
+      if (day.meals.length === 1 && day.meals[0].meal === 'M') {
+        fields.push(html`<div class="half-col">${cutRow(kwNext)}<p class="half-hint hatch end"><span class="hh-t">${ic('i-info', 's')}<span>${T.dinnerKw(kwNext)}</span></span><button type="button" class="btn ghost plan-next" data-action="next" data-focus-key="plan-next-day" aria-label="${T.planNext(kwNext)}">${T.planNext(kwNext)} ›</button></p></div>`);
+      }
       return html`<section class="day${isToday ? ' today' : ''}" aria-labelledby="${'d-' + day.date}" data-day="${day.date}">
         <div class="day-h">
           <h2 id="${'d-' + day.date}" aria-label="${isToday ? T.todayHeading(WEEKDAYS[day.weekday] + ' ' + d) : WEEKDAYS[day.weekday] + ' ' + d}">${WEEKDAYS[day.weekday]} <span class="date">${d}</span></h2>
@@ -172,6 +191,49 @@ function listBody(start) {
       </section>`;
     })}
   </div>`;
+}
+
+/** Schnittzeile «Wochenwechsel · ab hier KW …» (aria-hidden, Aussage steht im Hinweis) */
+function cutRow(kw) {
+  return html`<div class="wb-cutrow" aria-hidden="true"><i></i><span>${T.wbCutFrom(kw)}</span><i></i></div>`;
+}
+
+// ---------- Planungshinweis (visuelle-hilfen.md § 3.3) ----------
+
+const dayDiff = (a, b) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 864e5);
+
+/** → null oder { kw, title, line, wide } für die angezeigte Woche */
+export function planHint(start) {
+  if (start !== currentStart()) return null;
+  const next = addPeriods(start, 1);
+  const t = shoppingTime(next, app.state.settings);
+  if (!t) return null;
+  const now = today();
+  const [y, mo, d] = t.date.split('-').map(Number);
+  const shopAt = new Date(y, mo - 1, d, t.hour, 0, 0);
+  if (now.getTime() < shopAt.getTime() - 72 * 3600e3) return null;
+  const filled = filledCount(getPeriodItems(app.state, next));
+  if (filled >= 7) return null;
+  const kw = periodShort(next, ws());
+  const first = periodMeals(next, ws())[0];
+  const begins = `${WEEKDAYS_SHORT[weekdayIndex(first.date)]} ${dateLabel(first.date)} ${MEAL_LABEL[first.meal]}`;
+  const label = shoppingLabel(t, true);
+  const diff = dayDiff(todayIso(), t.date);
+  const past = now.getTime() >= shopAt.getTime();
+  const rel = past ? null : diff <= 0 ? T.relToday : diff === 1 ? T.relTomorrow : T.relInDays(diff);
+  const shop = past ? (diff === 0 ? T.shopWasToday(T.dayPart[t.part]) : T.shopWas(label)) : T.shopAt(label, rel);
+  return { kw, title: filled ? T.planHintSome(kw, filled) : T.planHintNone(kw), line: T.planHintLine(begins, shop), wide: T.planHintWide(kw, filled, begins, shop) };
+}
+
+function planHintCard(start) {
+  const h = planHint(start);
+  if (!h) return '';
+  const raster = app.ui.layout === 'raster';
+  return html`<section class="plan-hint${raster ? ' wide' : ''}" aria-labelledby="ph-t">
+    <span class="ph-ico" aria-hidden="true">${ic('i-einkauf')}</span>
+    ${raster ? html`<div class="ph-txt one"><h2 id="ph-t">${h.wide[0]}</h2><span>${h.wide[1]}</span></div>` : html`<div class="ph-txt"><h2 id="ph-t">${h.title}</h2><p>${h.line}</p></div>`}
+    <button type="button" class="ph-go" data-action="plan-next" data-focus-key="plan-next" aria-label="${T.planNext(h.kw)}">${raster ? T.planNext(h.kw) : T.planShort}${ic('i-chev-r', 's')}</button>
+  </section>`;
 }
 
 // ---------- Übersicht iPhone (design.md § 12.2, V-10) ----------
@@ -187,7 +249,7 @@ function overviewCell(date, meal, index) {
   const ids = effectiveMeal(app.state, date, meal);
   const names = ids.map((id) => dishById(app.state, id)?.name).filter(Boolean);
   const mark = markOf(index);
-  const pillM = mark ? html`<span class="ov-mark">${mark === 'start' ? T.startMark : T.endMark}</span>` : '';
+  const pillM = mark ? html`<span class="ov-mark">${mark === 'start' ? '▶ ' + T.startMark : '■ ' + T.endMark}</span>` : '';
   const did = 'ovd-' + date + meal;
   if (!names.length) {
     return html`<button type="button" class="ov-field empty" data-action="add" data-date="${date}" data-meal="${meal}" aria-label="${T.addTo(mealName(date, meal))}" aria-describedby="${did}" data-focus-key="${'add-' + date + meal}">${pillM}<span class="plus">${ic('i-plus', 's')}${T.add}</span><span class="vh" id="${did}">${dateLabel(date)}${mark ? ', ' + (mark === 'start' ? T.startMark : T.endMark) : ''}</span></button>`;
@@ -209,9 +271,17 @@ function overviewBody(start) {
       ${days.map((day) => {
         const isToday = day.date === t;
         const by = Object.fromEntries(day.meals.map((m) => [m.meal, m]));
-        const half = (meal) =>
-          html`<span class="ov-field half" aria-label="${meal === 'M' ? T.lunchPrevWeek(periodShort(addPeriods(start, -1), ws())) : T.dinnerNextWeek(periodShort(addPeriods(start, 1), ws()))}">–</span>`;
-        return html`<div class="ov-row${isToday ? ' today' : ''}" role="row">
+        // visuelle-hilfen.md § 1.4: Halbtage schraffiert mit KW; Ende ist ein Knopf zur nächsten Woche
+        const half = (meal) => {
+          if (meal === 'M') {
+            const kw = periodShort(addPeriods(start, -1), ws());
+            return html`<span class="ov-field half hatch" role="img" aria-label="${T.lunchPrevWeek(kw)}"><b aria-hidden="true">${kw}</b><small aria-hidden="true">${T.halfPrev}</small></span>`;
+          }
+          const kw = periodShort(addPeriods(start, 1), ws());
+          return html`<button type="button" class="ov-field half hatch next" data-action="next" data-focus-key="half-next" aria-label="${T.dinnerNextWeek(kw) + ' – ' + T.openKw(kw)}"><b aria-hidden="true">${kw} ›</b><small aria-hidden="true">${T.halfNext}</small></button>`;
+        };
+        const cut = isEvening() && (day === days[0] || day === days[days.length - 1]);
+        return html`<div class="ov-row${isToday ? ' today' : ''}${cut ? ' cut-row' : ''}" role="row">
           <span class="ov-lab" role="rowheader" aria-label="${WEEKDAYS[day.weekday] + ' ' + dateLabel(day.date) + (isToday ? ', ' + T.todayWord : '')}"><b aria-hidden="true">${WEEKDAYS_SHORT[day.weekday]}</b><span aria-hidden="true">${Number(day.date.slice(8)) + '.'}</span>${isToday ? html`<span class="tw" aria-hidden="true">${T.todayWord}</span>` : ''}</span>
           <span role="cell">${by.M ? html`<span class="ov-g" role="group">${overviewCell(day.date, 'M', by.M.index)}</span>` : half('M')}</span>
           <span role="cell">${by.A ? html`<span class="ov-g" role="group">${overviewCell(day.date, 'A', by.A.index)}</span>` : half('A')}</span>
@@ -241,11 +311,15 @@ function rasterBody(start) {
     parts.push(html`<h2 class="g-day${isToday ? ' today' : ''}" style="${'grid-column:' + (col + 2) + ';grid-row:1'}"><b>${WEEKDAYS[wd]}</b><span>${sub}</span></h2>`);
   }
   // Felder in Positionsreihenfolge 0–13 (VoiceOver chronologisch), Lage per Grid
+  // visuelle-hilfen.md § 1.3: mit Umlauf-Spalte eigene Zeile für den Schnitt «Wochenwechsel»
+  const wrap = isEvening();
+  const aRow = wrap ? 4 : 3;
   for (const c of [...cells].sort((a, b) => a.index - b.index)) {
-    parts.push(field(c.date, c.meal, { raster: true, today: c.date === t, index: c.index, style: `grid-column:${c.col + 2};grid-row:${c.meal === 'M' ? 2 : 3}` }));
+    parts.push(field(c.date, c.meal, { raster: true, today: c.date === t, index: c.index, style: `grid-column:${c.col + 2};grid-row:${c.meal === 'M' ? 2 : aRow}` }));
   }
-  parts.push(html`<div class="g-meal" aria-hidden="true" style="grid-column:1;grid-row:2">${T.lunch}</div><div class="g-meal" aria-hidden="true" style="grid-column:1;grid-row:3">${T.dinner}</div>`);
-  return html`<div class="grid">${parts}</div>`;
+  parts.push(html`<div class="g-meal" aria-hidden="true" style="grid-column:1;grid-row:2">${T.lunch}</div><div class="g-meal" aria-hidden="true" style="${'grid-column:1;grid-row:' + aRow}">${T.dinner}</div>`);
+  if (wrap) parts.push(html`<div class="wb-cut" aria-hidden="true" style="grid-column:2;grid-row:3"><span>${T.wbCut}</span></div>`);
+  return html`<div class="grid${wrap ? ' wrap' : ''}">${parts}</div>`;
 }
 
 // ---------- Ansicht ----------
@@ -275,7 +349,7 @@ export function render() {
   </div>`;
   const showWelcome = !app.prefs.welcomeDone && !raster;
   const body = raster ? rasterBody(start) : weekView() === 'uebersicht' ? overviewBody(start) : listBody(start);
-  const main = html`${showWelcome ? welcomeCard() : ''}${raster ? '' : viewSwitch()}${body}`;
+  const main = html`${showWelcome ? welcomeCard() : ''}${raster ? '' : viewSwitch()}${planHintCard(start)}${body}`;
   return { header, main };
 }
 
@@ -418,6 +492,13 @@ export const actions = {
     requestRender();
   },
   'welcome-close': () => closeWelcome(),
+  // Planungshinweis: zur nächsten Woche, Fokus auf die Wochenbezeichnung
+  'plan-next': () => {
+    app.ui.start = addPeriods(app.ui.start, 1);
+    app.ui.selected = null;
+    app.ui.focusKey = 'jump';
+    requestRender();
+  },
   actions: () => openWeekActions(),
 };
 
@@ -513,7 +594,7 @@ async function clearWeek() {
   const start = app.ui.start;
   const kw = periodShort(start, ws());
   const range = isDefaultWeekStart(ws()) ? '' : periodRangeShort(start, ws()); // T-04
-  const r = await confirmDialog({ title: T.clearTitle(kw, range), text: T.clearText, buttons: [{ key: 'clear', label: T.clearOk, kind: 'danger' }] });
+  const r = await confirmDialog({ title: T.clearTitle(kw, range), text: T.clearText, extra: T.clearCalHint, buttons: [{ key: 'clear', label: T.clearOk, kind: 'danger' }] });
   if (r !== 'clear') return;
   commit((s) => clearPeriod(s, start), { undoLabel: T.cleared(kw), focusKey: 'actions' });
 }

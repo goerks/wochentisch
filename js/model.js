@@ -1,7 +1,7 @@
 // Datenmodell: Schema, Beispieldaten, Normalisierung, Migration, Import und Export (S-01, S-03).
 // Rein, ohne DOM.
 import { isoDate, isValidIsoDate, isWeekKey } from './dates.js';
-import { addDaysIso, DEFAULT_WEEK_START, isValidWeekStart, periodStart, PERIOD_LENGTH } from './planweek.js';
+import { addDaysIso, DEFAULT_WEEK_START, isValidShopping, isValidWeekStart, periodStart, PERIOD_LENGTH } from './planweek.js';
 import { CARD_ID_MAX } from './layout.js';
 import { isCategory } from './categories.js';
 import { SAMPLE_TEMPLATE_NAME } from './texts.js';
@@ -278,6 +278,11 @@ export function normalize(raw) {
     weekStart: (({ day, meal }) => ({ day, meal }))(field('weekStart', isValidWeekStart)),
   };
   if (s.settings.calName !== DEFAULT_SETTINGS.calName) s.settings.calName = cleanName(s.settings.calName, 40);
+  // Einkauf (visuelle-hilfen.md § 3.2): nur gespeichert, wenn gewählt; sonst gilt die Vorgabe aus dem Wochenbeginn
+  if (own(st, 'shopping') && st.shopping !== undefined) {
+    if (isValidShopping(st.shopping)) s.settings.shopping = typeof st.shopping === 'object' ? { day: st.shopping.day, part: st.shopping.part } : st.shopping;
+    else cleaned++;
+  }
   return { state: s, cleaned };
 }
 
