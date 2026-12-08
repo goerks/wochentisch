@@ -123,7 +123,7 @@ export async function openApp(browser, server, vpKey, opts = {}) {
   });
   ctx.on('requestfailed', (r) => log.failed.push(r.url() + ' ' + (r.failure()?.errorText || '')));
   await ctx.addInitScript(
-    ({ standalone, init, ipad }) => {
+    ({ standalone, init, ipad, appDefaults }) => {
       if (ipad) Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
       window.__prints = 0;
       window.print = () => {
@@ -134,13 +134,38 @@ export async function openApp(browser, server, vpKey, opts = {}) {
       } catch {
         /* */
       }
+      // (Entwicklung, Iteration 3, E-D40): bestehende Flows laufen in der Ansicht «Tage» und ohne Anleitung «In den Familienkalender».
+      // Fehlen die Merker in wochentisch:ui, werden sie beim Schreiben ergänzt (die App selbst bleibt unverändert).
+      if (!appDefaults) {
+        const W = { weekView: 'tage', calendarGuideOff: true };
+        const orig = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'wochentisch:ui') {
+            try {
+              const o = JSON.parse(v);
+              for (const [a, b] of Object.entries(W)) if (!(a in o)) o[a] = b;
+              v = JSON.stringify(o);
+            } catch {
+              /* unverändert */
+            }
+          }
+          return orig.call(this, k, v);
+        };
+        try {
+          const cur = localStorage.getItem('wochentisch:ui');
+          localStorage.setItem('wochentisch:ui', cur === null ? JSON.stringify({}) : cur);
+        } catch {
+          /* about:blank */
+        }
+      }
+
       if (standalone) {
         const mm = window.matchMedia.bind(window);
         window.matchMedia = (q) => (q.includes('standalone') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q));
         Object.defineProperty(navigator, 'standalone', { get: () => true });
       }
     },
-    { standalone: !!opts.standalone, init: opts.init || {}, ipad: vpKey !== 'V1' },
+    { standalone: !!opts.standalone, init: opts.init || {}, ipad: vpKey !== 'V1', appDefaults: !!opts.appDefaults },
   );
   const page = await ctx.newPage();
   page.setDefaultTimeout(10000);

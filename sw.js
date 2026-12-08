@@ -31,6 +31,7 @@ const PRECACHE = [
   './js/version.js',
   './js/ui/dialogs.js',
   './js/ui/dnd.js',
+  './js/ui/calendar.js',
   './js/ui/components.js',
   './js/ui/guide.js',
   './js/ui/radios.js',

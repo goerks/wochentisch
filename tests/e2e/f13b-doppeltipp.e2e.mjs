@@ -122,8 +122,19 @@ for (const [vp, gap] of MODES) {
     await doubleTap(page, pk.getByRole('button', { name: 'Pizza', exact: true }), gap);
     await settle(page);
     await pk.getByRole('button', { name: 'Fertig' }).click();
-    const tue = await fieldNames(page, 'Dienstag Mittag');
-    assert.equal(tue.filter((n) => n === 'Pizza').length, 2, 'Pizza zweimal (B-14 zulässig)');
+    // Iteration 3 (design.md § 12.3, V-09q): ein Doppeltipp auf dieselbe Zeile fügt das Gericht nur einmal hinzu;
+    // getrennte Tipps (> 400 ms) fügen weiterhin mehrfach hinzu (US-03 AK4).
+    let tue = await fieldNames(page, 'Dienstag Mittag');
+    assert.equal(tue.filter((n) => n === 'Pizza').length, 1, 'Doppeltipp: Pizza einmal');
+    await btn(page, 'Hinzufügen: Dienstag Mittag').click();
+    await pk.getByRole('searchbox', { name: 'Gericht suchen' }).fill('Pizza');
+    await pk.getByRole('button', { name: 'Pizza', exact: true }).click();
+    await page.waitForTimeout(500);
+    await pk.getByRole('searchbox', { name: 'Gericht suchen' }).fill('Pizza');
+    await pk.getByRole('button', { name: 'Pizza', exact: true }).click();
+    await pk.getByRole('button', { name: 'Fertig' }).click();
+    tue = await fieldNames(page, 'Dienstag Mittag');
+    assert.equal(tue.filter((n) => n === 'Pizza').length, 3, 'getrennte Tipps zählen');
     await nav(page, 'Drucken');
     await page.getByRole('radio', { name: 'Kärtchen' }).click();
     const reis = page.getByRole('spinbutton', { name: /Reis/ });

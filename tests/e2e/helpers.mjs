@@ -50,7 +50,8 @@ export const baseUrl = () => server.url;
 
 /**
  * Neue App-Sitzung (neuer Kontext = neues Gerät).
- * opts: { sw: 'allow'|'block', installHint: bool, standalone: bool, colorScheme, init: { key: value } (localStorage) }
+ * opts: { sw: 'allow'|'block', installHint: bool, standalone: bool, colorScheme, init: { key: value } (localStorage),
+ *   appDefaults: bool (ohne die Test-Merker weekView/calendarGuideOff, E-D40) }
  */
 export async function openApp(vp, opts = {}) {
   const ctx = await browser.newContext({
@@ -74,7 +75,7 @@ export async function openApp(vp, opts = {}) {
     if (!u.startsWith(origin) && !u.startsWith('blob:') && !u.startsWith('data:')) foreign.push(u);
   });
   await ctx.addInitScript(
-    ({ hint, standalone, init, ipad }) => {
+    ({ hint, standalone, init, ipad, appDefaults }) => {
       if (ipad) Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5, configurable: true });
       // Druck zählen statt Dialog öffnen
       window.__printCount = 0;
@@ -87,12 +88,37 @@ export async function openApp(vp, opts = {}) {
       } catch {
         /* about:blank */
       }
+      // Iteration 3 (E-D40): bestehende Flows laufen in der Ansicht «Tage» und ohne Anleitung «In den Familienkalender».
+      // Fehlen die Merker in wochentisch:ui, werden sie beim Schreiben ergänzt (die App selbst bleibt unverändert).
+      if (!appDefaults) {
+        const W = { weekView: 'tage', calendarGuideOff: true };
+        const orig = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'wochentisch:ui') {
+            try {
+              const o = JSON.parse(v);
+              for (const [a, b] of Object.entries(W)) if (!(a in o)) o[a] = b;
+              v = JSON.stringify(o);
+            } catch {
+              /* unverändert */
+            }
+          }
+          return orig.call(this, k, v);
+        };
+        try {
+          const cur = localStorage.getItem('wochentisch:ui');
+          localStorage.setItem('wochentisch:ui', cur === null ? JSON.stringify({}) : cur);
+        } catch {
+          /* about:blank */
+        }
+      }
+
       if (standalone) {
         const mm = window.matchMedia.bind(window);
         window.matchMedia = (q) => (q.includes('display-mode: standalone') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q));
       }
     },
-    { hint: !!opts.installHint, standalone: !!opts.standalone, init: opts.init || {}, ipad: /Macintosh/.test(vp.userAgent || '') },
+    { hint: !!opts.installHint, standalone: !!opts.standalone, init: opts.init || {}, ipad: /Macintosh/.test(vp.userAgent || ''), appDefaults: !!opts.appDefaults },
   );
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));

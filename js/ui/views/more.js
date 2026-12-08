@@ -15,6 +15,7 @@ import { toast } from '../toast.js';
 import { ic } from '../icons.js';
 import { navigate } from '../router.js';
 import { seg } from '../components.js';
+import { openCalendar } from '../calendar.js';
 import { guideBody } from '../guide.js';
 
 export const SOURCE_URL = 'https://github.com/goerks/wochentisch';
@@ -131,7 +132,7 @@ async function confirmImport(r) {
   if (res !== 'import') return;
   backupBeforeImport(platform.storage, app.state);
   app.readOnly = false; // R-14: Import hebt die Sperre auf
-  replaceState(r.state, { undoLabel: r.cleaned ? T.importedCleaned(r.cleaned) : T.imported, isImport: true, undoMs: 10000 });
+  replaceState(r.state, { undoLabel: r.cleaned ? T.importedCleaned(r.cleaned) : T.imported, isImport: true, undoMs: 10000, keepToast: true });
   markImportDone(platform.storage);
   onWeekStartChanged();
   app.ui.print = null;
@@ -280,21 +281,6 @@ function mainPage() {
   return html`<div class="content narrow">
     ${m.msg ? html`<div class="banner ${m.msg.kind}" role="alert">${ic('i-warn')}<p>${m.msg.text}</p></div>` : ''}
     ${m.wsChanged ? html`<div class="banner info" role="status">${ic('i-info')}<div><p>${T.weekStartChanged}</p><div class="btn-row"><a class="btn secondary small" href="#/drucken/raster">${T.printNewRaster}</a></div></div></div>` : ''}
-    <h2 class="sec-l">${T.secCalendar}</h2>
-    <div class="box">
-      ${fieldRow('lunch', T.lunch, 'text', s.lunch, { inputmode: 'numeric', placeholder: 'HH:MM', max: 5 })}
-      ${fieldRow('dinner', T.dinner, 'text', s.dinner, { inputmode: 'numeric', placeholder: 'HH:MM', max: 5 })}
-      ${fieldRow('duration', T.duration, 'number', s.duration, { inputmode: 'numeric', unit: T.minutes })}
-      ${fieldRow('calName', T.calName, 'text', s.calName, { max: 40 })}
-    </div>
-    <p class="foot">${T.icsHint}</p>
-
-    <h2 class="sec-l">${T.secPlanning}</h2>
-    <div class="box">
-      <button type="button" class="opt act" data-action="week-start" data-focus-key="week-start" aria-label="${T.weekStart}" aria-describedby="ws-value">${ic('i-woche')}<span aria-hidden="true">${T.weekStart}</span><span class="n" id="ws-value">${weekStartLabel(ws)}</span>${ic('i-chev-r', 's')}</button>
-      <a class="opt nav" href="#/vorlagen"><span>${T.templatesRow}</span><span class="n">${app.state.templates.length}</span>${ic('i-chev-r', 's')}</a>
-    </div>
-
     <h2 class="sec-l">${T.secData}</h2>
     <div class="box">
       <button type="button" class="opt act" data-action="export">${ic('i-export')}<span>${T.exportData}</span></button>
@@ -304,6 +290,24 @@ function mainPage() {
       <button type="button" class="opt act danger" data-action="reset">${ic('i-leeren')}<span>${T.resetData}</span></button>
     </div>
     <p class="foot">${T.backupHint}<br>${last ? T.lastExport(longDate(last)) : T.neverExported}</p>
+
+    <h2 class="sec-l">${T.secCalendar}</h2>
+    <div class="box">
+      ${fieldRow('lunch', T.lunch, 'text', s.lunch, { inputmode: 'numeric', placeholder: 'HH:MM', max: 5 })}
+      ${fieldRow('dinner', T.dinner, 'text', s.dinner, { inputmode: 'numeric', placeholder: 'HH:MM', max: 5 })}
+      ${fieldRow('duration', T.duration, 'number', s.duration, { inputmode: 'numeric', unit: T.minutes })}
+      ${fieldRow('calName', T.calName, 'text', s.calName, { max: 40 })}
+    </div>
+    <p class="foot">${T.calNameHelp} ${T.icsHint}</p>
+    <div class="box">
+      <button type="button" class="opt act" data-action="cal-guide" data-focus-key="cal-guide">${ic('i-info')}<span>${T.calHowTo}</span>${ic('i-chev-r', 's')}</button>
+    </div>
+
+    <h2 class="sec-l">${T.secPlanning}</h2>
+    <div class="box">
+      <button type="button" class="opt act" data-action="week-start" data-focus-key="week-start" aria-label="${T.weekStart}" aria-describedby="ws-value">${ic('i-woche')}<span aria-hidden="true">${T.weekStart}</span><span class="n" id="ws-value">${weekStartLabel(ws)}</span>${ic('i-chev-r', 's')}</button>
+      <a class="opt nav" href="#/vorlagen"><span>${T.templatesRow}</span><span class="n">${app.state.templates.length}</span>${ic('i-chev-r', 's')}</a>
+    </div>
 
     <h2 class="sec-l">${T.secApp}</h2>
     <div class="box">
@@ -441,6 +445,7 @@ export const actions = {
   'paste-text': () => openPasteText(),
   reset: () => resetData(),
   'week-start': () => openWeekStart(),
+  'cal-guide': () => openCalendar(app.ui.start, { guideOnly: true }),
   install: () => {
     const where = platform.isIpad() ? T.where.top : T.where.bottom;
     openDialog({

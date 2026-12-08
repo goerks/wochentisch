@@ -87,7 +87,7 @@ test('NFR-34 tapguard.isSecondTap: Doppeltipp auf anderes Element verworfen, gle
   assert.equal(isSecondTap(p, { x: 102, y: 101, t: 1090, detail: 1, pointerType: 'touch', sig: 'B' }), true, 'Touch 90 ms, anderes Element');
   assert.equal(isSecondTap(p, { x: 102, y: 101, t: 1150, detail: 2, pointerType: 'touch', sig: 'B' }), true, 'Touch 150 ms');
   assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1090, detail: 1, pointerType: 'touch', sig: 'A' }), false, 'gleiches Element');
-  assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1090, detail: 1, pointerType: 'touch', sig: 'B', repeat: true }), false, 'Ausnahme data-repeat');
+  assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1090, detail: 1, pointerType: 'touch', sig: 'B', repeat: true }), false, 'Ausnahme data-repeat (Stepper)');
   assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1700, detail: 1, pointerType: 'touch', sig: 'B' }), false, 'getrennte Tipps');
   assert.equal(isSecondTap(p, { x: 200, y: 100, t: 1090, detail: 1, pointerType: 'touch', sig: 'B' }), false, 'andere Stelle');
   assert.equal(isSecondTap(p, { x: 100, y: 100, t: 1090, detail: 0, pointerType: '', sig: 'B' }), false, 'Tastatur');

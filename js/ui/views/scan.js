@@ -4,7 +4,7 @@ import { CATEGORIES, cat } from '../../categories.js';
 import { CORNER_IDS } from '../../layout.js';
 import { analyze, applyReview, buildReview, errorMessage, mergeDetections, resolutionComplete, toResolveOf } from '../../scan-logic.js';
 import { dishByCard, dishById, filledCount, getPeriodItems } from '../../store.js';
-import { addPeriods, alignStart, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealLongDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
+import { addPeriods, alignStart, periodShort, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealLongDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
 import { T, CORNER_LABELS } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { app, commit, requestRender } from '../state.js';
@@ -304,8 +304,9 @@ function panel() {
   const open = pending();
   const start = targetStart();
   const filled = filledCount(getPeriodItems(app.state, start));
+  const compact = app.ui.layout === 'compact';
   return html`
-    <div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${T.cornersOk}</p></div>
+    ${compact ? '' : html`<div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${T.cornersOk}</p></div>`}
     ${toName.length ? html`<h2 class="sec-t">${T.toName}</h2>${toName.map(resolveCard)}` : ''}
     <h2 class="sec-t">${T.recognizedWeek}</h2>
     <p class="hint span-l">${periodSpan(start, ws())}</p>
@@ -318,7 +319,74 @@ function panel() {
     <div class="formrow"><span class="lbl">${T.existing}</span>
       ${seg('mode', T.existing, [['replace', T.replace], ['append', T.append]], s.mode, 'mode')}
     </div>
-    <div class="actionbar" data-region="actionbar">${actionbar(open)}</div>`;
+    ${compact ? '' : html`<div class="actionbar" data-region="actionbar">${actionbar(open)}</div>`}`;
+}
+
+/** iPhone (V-14): feste Aktionsleiste mit Ziel-Woche in einer Zeile und «Übernehmen» in voller Breite. */
+function reviewBar() {
+  const s = sc();
+  const start = targetStart();
+  const label = s.target === 'next' ? T.nextWeekShort : s.target === 'other' ? T.otherWeekShort : T.thisWeekShort;
+  return html`<div class="review-bar">
+    <p class="target-line"><span>${T.targetLine(periodShort(start, ws()), label, s.mode === 'append' ? T.append.toLowerCase() : s.mode === 'replace' ? T.replace.toLowerCase() : T.modeOpen)}</span><button type="button" class="link-btn" data-action="target-sheet" data-focus-key="target-sheet" aria-label="${T.changeTarget}">${T.change}</button></p>
+    <div data-region="actionbar" class="bar-actions">${actionbar()}</div>
+  </div>`;
+}
+
+function openTargetSheet() {
+  openDialog({
+    kind: 'sheet',
+    className: 'target-sheet',
+    render: (ctl) => {
+      const s = sc();
+      return html`<div class="sheet-h"><span></span><h2 id="${ctl.titleId}" tabindex="-1">${T.targetWeek}</h2><button type="button" class="btn ghost" data-action="dlg-close">${T.done}</button></div>
+      <div class="form-body">
+        ${seg('target', T.targetWeek, [['this', T.thisWeek], ['next', T.nextShort], ['other', T.otherShort]], s.target, 'tw-target')}
+        ${s.target === 'other' ? weekPicker({ data: s }, 'other') : ''}
+        <p class="hint">${T.targetInfo(periodLabel(targetStart(), ws()), filledCount(getPeriodItems(app.state, targetStart())))}</p>
+        <span class="lbl">${T.existing}</span>
+        ${seg('mode', T.existing, [['replace', T.replace], ['append', T.append]], s.mode, 'tw-mode')}
+      </div>`;
+    },
+    actions: {
+      'tw-target': (el, ev, ctl) => {
+        sc().target = el.dataset.value;
+        ctl.render();
+        requestRender();
+      },
+      'tw-mode': (el, ev, ctl) => {
+        sc().mode = el.dataset.value;
+        ctl.render();
+        requestRender();
+      },
+      'wk-prev': (el, ev, ctl) => {
+        sc().other = addPeriods(sc().other, -1);
+        ctl.render();
+        requestRender();
+      },
+      'wk-next': (el, ev, ctl) => {
+        sc().other = addPeriods(sc().other, 1);
+        ctl.render();
+        requestRender();
+      },
+    },
+  });
+}
+
+/** Dialog «Foto»: Vollbild mit Zoom (Zwei-Finger über den Browser, Doppeltipp schaltet 2×). */
+function openPhoto() {
+  const s = sc();
+  openDialog({
+    kind: 'dialog',
+    className: 'photo-dlg',
+    render: (ctl) => html`<div class="sheet-h"><span></span><h2 id="${ctl.titleId}" tabindex="-1">${T.photo}</h2><button type="button" class="btn ghost" data-action="dlg-close">${T.close}</button></div>
+      <div class="photo-zoom"><canvas id="scan-canvas-big" role="img" aria-label="${T.overlayLabel(s.analysis.placed.length + (s.analysis.outside || []).length, (s.analysis.outside || []).length)}"></canvas></div>`,
+    afterOpen: (ctl) => {
+      const c = ctl.el.querySelector('canvas');
+      if (c && s.display) drawOverlay(c, s.display, s.size, s.analysis, labelFor);
+      c?.addEventListener('dblclick', () => c.classList.toggle('zoomed'));
+    },
+  });
 }
 
 function actionbar(open = pending()) {
@@ -330,6 +398,19 @@ function reviewView() {
   const s = sc();
   const n = s.analysis.placed.length;
   const nOut = (s.analysis.outside || []).length; // T-14: Kärtchen ausserhalb mitzählen
+  if (app.ui.layout === 'compact') {
+    const rv = s.review;
+    const total = Object.values(rv.slots).reduce((k, l) => k + l.length, 0);
+    const toName = toResolveOf(rv.slots);
+    return html`<div class="scan-review compact">
+      <div class="result-card">
+        <canvas id="scan-canvas" class="thumb" role="img" aria-label="${T.overlayLabel(n + nOut, nOut)}"></canvas>
+        <div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${T.cornersOk}</p>
+          <button type="button" class="link-btn" data-action="photo" data-focus-key="photo">${T.viewPhoto}</button></div>
+      </div>
+      <div class="panel">${panel()}</div>
+    </div>${reviewBar()}`;
+  }
   return html`<div class="scan-review">
     <figure class="photo">
       <canvas id="scan-canvas" role="img" aria-label="${T.overlayLabel(n + nOut, nOut)}"></canvas>
@@ -370,7 +451,7 @@ export function afterRender() {
   if (s.state === 'idle') autoGuide('scan');
   if (s.state === 'review') {
     const c = document.getElementById('scan-canvas');
-    if (c && s.display) drawOverlay(c, s.display, s.size, s.analysis, labelFor);
+    if (c && s.display) drawOverlay(c, s.display, s.size, s.analysis, labelFor, { numbersOnly: app.ui.layout === 'compact' });
     if (s.focusTitle) {
       s.focusTitle = false;
       document.getElementById('review-title')?.focus();
@@ -402,6 +483,8 @@ export const actions = {
     app.ui.focusKey = 'photos';
     requestRender();
   },
+  'target-sheet': () => openTargetSheet(),
+  photo: () => openPhoto(),
   target: (el) => {
     sc().target = el.dataset.value;
     app.ui.focusKey = 'target-' + el.dataset.value;
@@ -483,7 +566,7 @@ export const actions = {
     const res = s.res;
     const mode = s.mode;
     const added = applyReview(structuredClone(app.state), review, res, { start, mode }).added;
-    commit((st) => applyReview(st, review, res, { start, mode }), { undoLabel: T.planApplied(added), undoMs: 10000, isImport: true });
+    commit((st) => applyReview(st, review, res, { start, mode }), { undoLabel: T.planApplied(added), undoMs: 10000, isImport: true, keepToast: true });
     reset();
     app.ui.start = start;
     navigate('#/woche');

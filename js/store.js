@@ -4,7 +4,7 @@ import { CARD_ID_MAX } from './layout.js';
 import { CATEGORY_KEYS, isCategory } from './categories.js';
 import { cleanName, DEFAULT_SETTINGS, uid } from './model.js';
 import { validDuration, validTime } from './ics.js';
-import { isValidWeekStart, periodMeals, PERIOD_LENGTH } from './planweek.js';
+import { addDaysIso, isValidWeekStart, periodMeals, PERIOD_LENGTH } from './planweek.js';
 
 export const clone = (o) => structuredClone(o);
 const lower = (s) => s.toLocaleLowerCase('de-CH');
@@ -172,13 +172,87 @@ export function sortedDishes(s, list = s.dishes) {
   return [...list].sort((a, b) => catIndex(a.cat) - catIndex(b.cat) || collator.compare(a.name, b.name));
 }
 
-/** Teilstring, ohne Gross-/Kleinschreibung, Umlaute exakt (US-03 AK2). */
+// ---------- Suche (design.md § 12.3, V-03q) ----------
+// Ohne Gross-/Kleinschreibung und ohne diakritische Zeichen («alpler» → «Älplermagronen»); «ae/oe/ue» = «ä/ö/ü».
+// Reihenfolge: Name beginnt mit dem Suchtext → ein Wort beginnt damit → enthält ihn; innerhalb alphabetisch.
+
+const MARKS = /\p{M}/gu;
+/** Zeichenweise falten (gleiche Länge wie das Original, damit sich die Trefferstelle markieren lässt). */
+export function foldText(t) {
+  return Array.from(String(t))
+    .map((c) => {
+      const f = c.normalize('NFD').replace(MARKS, '').toLocaleLowerCase('de-CH');
+      return f.length === 1 ? f : c.toLocaleLowerCase('de-CH').slice(0, 1) || ' ';
+    })
+    .join('');
+}
+const expandUmlauts = (t) => String(t).toLocaleLowerCase('de-CH').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue');
+
+/** Trefferstelle im Namen: { start, end, rank } (rank 0 Anfang, 1 Wortanfang, 2 enthalten) oder null. */
+export function matchDish(name, query) {
+  const qy = String(query ?? '').trim();
+  if (!qy) return { start: 0, end: 0, rank: 3 };
+  const f = foldText(name);
+  const variants = [...new Set([foldText(qy), foldText(qy.replace(/ae/gi, 'ä').replace(/oe/gi, 'ö').replace(/ue/gi, 'ü'))])];
+  let best = null;
+  for (const v of variants) {
+    let i = f.indexOf(v);
+    while (i >= 0) {
+      const rank = i === 0 ? 0 : /[\s\-/«„"(]/.test(f[i - 1]) ? 1 : 2;
+      if (!best || rank < best.rank) best = { start: i, end: i + v.length, rank };
+      i = f.indexOf(v, i + 1);
+    }
+  }
+  if (best) return best;
+  // «roesti» im Namen «Rösti»: Vergleich mit ausgeschriebenen Umlauten (ohne Markierung)
+  const e = foldText(expandUmlauts(name));
+  const eq = foldText(expandUmlauts(qy));
+  const j = e.indexOf(eq);
+  if (j >= 0) return { start: -1, end: -1, rank: j === 0 ? 0 : /[\s\-/«„"(]/.test(e[j - 1]) ? 1 : 2 };
+  return null;
+}
+
+/** Ohne Suchtext: nach Kategorie und Name; mit Suchtext: nach Rang und Name (eine Trefferliste). */
 export function searchDishes(s, query, catKey = null) {
-  const qy = lower(String(query ?? '').trim());
-  return sortedDishes(
-    s,
-    s.dishes.filter((d) => (!catKey || d.cat === catKey) && (!qy || lower(d.name).includes(qy))),
-  );
+  const qy = String(query ?? '').trim();
+  const pool = s.dishes.filter((d) => !catKey || d.cat === catKey);
+  if (!qy) return sortedDishes(s, pool);
+  return pool
+    .map((d) => ({ d, m: matchDish(d.name, qy) }))
+    .filter((x) => x.m)
+    .sort((a, b) => a.m.rank - b.m.rank || collator.compare(a.d.name, b.d.name))
+    .map((x) => x.d);
+}
+
+/**
+ * Vorschläge für ein Feld (V-12): zuerst Gerichte, die in den letzten 4 Wochen am selben Wochentag zur selben
+ * Mahlzeit standen (neueste zuerst), dann die häufigsten der letzten 8 Wochen; ohne Gerichte im Feld.
+ * → [{ dish, weeksAgo }] (weeksAgo 1–4) bzw. { dish, often: true }
+ */
+export function suggestions(s, date, meal, n = 6) {
+  const out = [];
+  const seen = new Set(effectiveMeal(s, date, meal));
+  for (let k = 1; k <= 4 && out.length < n; k++) {
+    for (const id of effectiveMeal(s, addDaysIso(date, -7 * k), meal)) {
+      const dish = dishById(s, id);
+      if (!dish || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ dish, weeksAgo: k });
+      if (out.length >= n) break;
+    }
+  }
+  if (out.length < n) {
+    const count = new Map();
+    for (let dd = 1; dd <= 56; dd++) {
+      const day = addDaysIso(date, -dd);
+      for (const m of ['M', 'A']) for (const id of effectiveMeal(s, day, m)) count.set(id, (count.get(id) || 0) + 1);
+    }
+    const often = [...count.entries()]
+      .filter(([id]) => !seen.has(id) && dishById(s, id))
+      .sort((a, b) => b[1] - a[1] || collator.compare(dishById(s, a[0]).name, dishById(s, b[0]).name));
+    for (const [id] of often.slice(0, n - out.length)) out.push({ dish: dishById(s, id), often: true });
+  }
+  return out;
 }
 
 // ---------- Mahlzeiten und Planwochen ----------

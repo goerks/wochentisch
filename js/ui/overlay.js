@@ -10,7 +10,8 @@ const COL = { ok: '#1E8A4C', unknown: '#C2410C', outside: '#6E6860', grid: '#0E5
  * canvas: Ziel; display: ImageBitmap (max. 1600 px); size: { width, height } des Originals;
  * analysis: Ergebnis von analyze(); labelFor(id) → { text, unknown }
  */
-export function drawOverlay(canvas, display, size, analysis, labelFor) {
+/** opts.numbersOnly: nur «Nr. n» (kleines Vorschaubild, U-07). Namen werden auf die Kärtchenbreite gekürzt (keine Überlappung). */
+export function drawOverlay(canvas, display, size, analysis, labelFor, opts = {}) {
   if (!display) return;
   canvas.width = display.width;
   canvas.height = display.height;
@@ -75,7 +76,9 @@ export function drawOverlay(canvas, display, size, analysis, labelFor) {
     const l = labelFor(c.id);
     poly(out, l.unknown ? COL.unknown : COL.ok);
     const mid = { x: (out[0].x + out[1].x + out[2].x + out[3].x) / 4, y: (out[0].y + out[1].y + out[2].y + out[3].y) / 4 };
-    const t = l.text.length > 14 ? l.text.slice(0, 13) + '…' : l.text;
+    let t = opts.numbersOnly ? String(c.id) : l.text;
+    const maxW = Math.hypot(out[1].x - out[0].x, out[1].y - out[0].y) * 0.95;
+    while (t.length > 1 && ctx.measureText(t).width > maxW) t = t.slice(0, -2) + '…';
     label(t, { x: mid.x - ctx.measureText(t).width / 2, y: mid.y });
     if (l.unknown) badge(out[1]);
   }

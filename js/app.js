@@ -10,7 +10,7 @@ import { VERSION } from './version.js';
 import { app, onWeekStartChanged, requestRender, renderNow, savePrefs, setRenderer, retrySave } from './ui/state.js';
 import { parseRoute, navigate } from './ui/router.js';
 import { closeAllDialogs, dispatchDialogEvent, openDialogs } from './ui/dialogs.js';
-import { hideToast, toast } from './ui/toast.js';
+import { hideToast, onAreaChange, toast } from './ui/toast.js';
 import { ic } from './ui/icons.js';
 import { enableDrag } from './ui/dnd.js';
 import { checkClick } from './ui/tapguard.js';
@@ -111,6 +111,7 @@ function render() {
   if (!routeChanged) main.scrollTop = scrollTop;
   else main.scrollTop = 0;
   view.afterRender?.({ routeChanged });
+  liftToast();
   // T-01: Das Dokument selbst scrollt nie (nur #main); ein Versatz würde Kopf und Tab-Leiste verschieben.
   if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
   if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
@@ -197,6 +198,14 @@ function onInput(type) {
   };
 }
 
+/** V-07q: Liegt eine feste Aktionsleiste unten (Drucken, Prüfansicht), steht der Toast 12 px darüber. */
+function liftToast() {
+  const bar = document.querySelector('#main .print-bar, #main .review-bar');
+  const hint = document.querySelector('#install-slot .install');
+  const lift = (bar ? bar.getBoundingClientRect().height + 12 : 0) + (hint ? hint.getBoundingClientRect().height + 12 : 0);
+  document.body.style.setProperty('--toast-lift', lift + 'px');
+}
+
 function onRoute() {
   const r = parseRoute();
   if (r.unknown) {
@@ -205,6 +214,7 @@ function onRoute() {
   const prev = app.ui.route;
   if (prev.name === 'scannen' && r.name !== 'scannen') scan.leave();
   if (prev.name !== r.name || prev.parts.join('/') !== r.parts.join('/')) closeAllDialogs();
+  if (prev.name !== r.name) onAreaChange(); // V-07q
   app.ui.route = r;
   app.ui.selected = null;
   renderNow();

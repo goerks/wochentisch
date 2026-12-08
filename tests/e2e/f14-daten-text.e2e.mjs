@@ -287,7 +287,7 @@ for (const vp of [V.V1, V.V3]) test(`F14c Eigenes Gericht: Nummer, Druck, Scan (
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), btn(page, 'Aus Fotos wählen').click()]);
   await chooser.setFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
   await page.waitForSelector('body[data-scan-state="review"]', { timeout: 20000 });
-  assert.ok((await page.locator('.summary').textContent()).includes('1 Kärtchen erkannt, davon 0 neu zu benennen'));
+  assert.ok((await page.locator('.summary').textContent()).includes('1 Kärtchen erkannt') && !(await page.locator('.summary').textContent()).includes('davon 0'));
   await page.getByRole('cell', { name: 'Mittwoch 9. Dez. Mittag', exact: true }).getByText('Kürbisrisotto').waitFor();
   await btn(page, 'Übernehmen').click();
   await page.waitForSelector('body[data-view="woche"]');

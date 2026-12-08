@@ -77,7 +77,7 @@ Aufbau:
 | `js/scan-worker.js` | klassischer Web Worker für die Marker-Erkennung |
 | `css/` | `tokens.css` (Design-Tokens), `app.css`, `print.css` |
 | `tests/unit/` | Unit-Tests (`node --test`) |
-| `tests/e2e/` | E2E-Flows F1–F12, Update-Test F9b, Regressionstests F13 (Testbericht T-xx, Architektur R-xx) und Erkennungs-Fixture-Satz (Playwright-Bibliothek, Chrome) |
+| `tests/e2e/` | E2E-Flows F1–F12, Update-Test F9b, Regressionstests F13/F13b (Testbericht T-xx, Architektur R-xx, Doppeltipp), F14 Text-Export, F15 Usability iPhone/iPad und Erkennungs-Fixture-Satz (Playwright-Bibliothek, Chrome) |
 | `tests/qa/` | QA-Suite des Testers mit eigenen Testfotos (`node tests/run-all.mjs --qa`) |
 | `tests/fixtures/` | synthetische Testfotos (aus der echten Druckseite gerendert, ohne Personen oder Räume) und Importdateien |
 | `tests/tools/` | Erzeugung von Szenen, Fixtures, Icons und Screenshots |

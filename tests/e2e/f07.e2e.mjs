@@ -40,7 +40,7 @@ for (const vp of ALL) {
     assert.equal((a.text.match(/BEGIN:VEVENT/g) || []).length, 3);
     for (const s of ['UID:20261207-M@wochentisch', 'DTSTART;TZID=Europe/Zurich:20261207T120000', 'DTEND;TZID=Europe/Zurich:20261207T124500', 'SUMMARY:Mittag: Spaghetti Bolognese\\, Gemischter Salat', 'UID:20261207-A@wochentisch', 'DTSTART;TZID=Europe/Zurich:20261207T183000', 'UID:20261211-A@wochentisch', 'X-WR-CALNAME:Wochentisch', 'BEGIN:VTIMEZONE', 'TZID:Europe/Zurich']) assert.ok(a.text.includes(s), s);
     assert.deepEqual(parseIcal(a.text).errors, []);
-    await page.getByRole('status').getByText('Kalenderdatei erstellt: wochentisch-KW50-2026.ics').waitFor();
+    await page.getByRole('status').getByText('Kalenderdatei erstellt: wochentisch-KW50-2026.ics. Beim Hinzufügen den Familienkalender wählen.').waitFor();
 
     // 2 Einstellungen
     await nav(page, 'Mehr');

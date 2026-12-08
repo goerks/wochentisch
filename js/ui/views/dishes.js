@@ -5,7 +5,7 @@ import { createDish, deleteDish, dishById, nextFreeCard, releaseBlank, renameDis
 import { isLongName, T, q } from '../../texts.js';
 import { app, commit, requestRender } from '../state.js';
 import { confirmDialog, openDialog } from '../dialogs.js';
-import { catRadios, filterPills, groupedList } from '../picker.js';
+import { catRadios, filterPills, groupedList, hitList, hitName } from '../picker.js';
 import { glyph, ic } from '../icons.js';
 
 
@@ -17,13 +17,13 @@ function listHtml() {
   const u = ui();
   const res = searchDishes(app.state, u.query, u.filter);
   const row = (d) => html`<button type="button" class="row" data-cat="${d.cat}" data-action="edit" data-id="${d.id}" aria-label="${d.name}" aria-describedby="${'dn-' + d.id}" data-focus-key="${'edit-' + d.id}">
-    <span class="sw" aria-hidden="true"></span><span class="nm">${d.name}</span><span class="no" id="${'dn-' + d.id}">${cat(d.cat).label}, ${T.cardNo(d.card)}</span>${ic('i-chev-r', 's end')}
+    <span class="sw" aria-hidden="true"></span><span class="nm">${hitName(d.name, u.query)}</span><span class="no" id="${'dn-' + d.id}">${cat(d.cat).label}, ${T.cardNo(d.card)}</span>${ic('i-chev-r', 's end')}
   </button>`;
   let body;
   if (!app.state.dishes.length) {
     body = html`<div class="empty-state">${ic('i-gerichte')}<h2>${T.noDishesTitle}</h2><button type="button" class="btn primary" data-action="new">${ic('i-plus', 's')}${T.newDish}</button></div>`;
   } else if (!res.length) body = html`<p class="empty-t">${u.filter && !u.query.trim() ? T.noInCategory : T.noResult}</p>`;
-  else body = groupedList(res, row);
+  else body = u.query.trim() ? hitList(res, row) : groupedList(res, row); // design.md § 12.3: gleiche Suche wie in der Auswahl
   const blanks = app.state.blanks;
   const blankSec =
     blanks.length && !u.query.trim() && !u.filter

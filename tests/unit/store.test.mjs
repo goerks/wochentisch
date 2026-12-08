@@ -108,8 +108,14 @@ test('rename, Kategorie, Suche, Sortierung', () => {
   assert.equal(St.dishById(s, p).cat, 'spezial');
   assert.equal(St.dishById(s, p).card, 3);
   assert.deepEqual(St.searchDishes(s, 'spag').map((d) => d.name), ['Spaghetti Bolognese']);
+  // design.md § 12.3: Anfang → Wortanfang → enthalten, ohne diakritische Zeichen («alp» findet «Älplermagronen»)
   assert.deepEqual(St.searchDishes(s, 'SAL').map((d) => d.name), ['Salzkartoffeln', 'Gemischter Salat', 'Gurkensalat']);
-  assert.deepEqual(St.searchDishes(s, 'alp').map((d) => d.name), []); // Umlaute exakt
+  assert.deepEqual(St.searchDishes(s, 'alp').map((d) => d.name), ['Älplermagronen']);
+  assert.deepEqual(St.searchDishes(s, 'aelp').map((d) => d.name), ['Älplermagronen']);
+  assert.deepEqual(St.searchDishes(s, 'gemuse').map((d) => d.name), ['Gemüsecurry', 'Gemüsewähe', 'Ofengemüse']);
+  assert.deepEqual(St.searchDishes(s, 'roesti').map((d) => d.name), []);
+  assert.deepEqual(St.matchDish('Rösti', 'roesti'), { start: 0, end: 5, rank: 0 });
+  assert.deepEqual(St.matchDish('Gemischter Salat', 'sal'), { start: 11, end: 14, rank: 1 });
   assert.deepEqual(St.searchDishes(s, 'älp').map((d) => d.name), ['Älplermagronen']);
   const haupt = St.sortedDishes(s).filter((d) => d.cat === 'haupt').map((d) => d.name);
   assert.equal(haupt[0], 'Älplermagronen'); // «Ä» bei «A»
@@ -304,4 +310,16 @@ test('US-44 mergeDishes: doppelte Namen/Nummern im Text bereinigt, Gerichte ohne
   assert.equal(s.dishes.find((d) => d.name === 'Neu B').card, 60);
   assert.notEqual(s.dishes.find((d) => d.name === 'Neu C').card, 60);
   checkInvariants(s);
+});
+
+test('V-12 suggestions: gleiches Feld der letzten 4 Wochen zuerst, dann häufig; ohne Gerichte im Feld', () => {
+  const s = sampleState();
+  St.addToMeal(s, '2026-12-02', 'A', id(s, 'Pizza')); // letzter Mi Abend
+  St.addToMeal(s, '2026-11-25', 'A', id(s, 'Lasagne')); // vor 2 Wochen
+  for (const d of ['2026-11-30', '2026-12-01', '2026-12-03']) St.addToMeal(s, d, 'M', id(s, 'Reis'));
+  St.addToMeal(s, '2026-12-01', 'A', id(s, 'Brot'));
+  St.addToMeal(s, '2026-12-09', 'A', id(s, 'Brot')); // schon im Feld
+  const r = St.suggestions(s, '2026-12-09', 'A', 6);
+  assert.deepEqual(r.map((x) => [x.dish.name, x.weeksAgo || 'oft']), [['Pizza', 1], ['Lasagne', 2], ['Reis', 'oft']]);
+  assert.deepEqual(St.suggestions(sampleState(), '2026-12-09', 'A'), [], 'ohne Historie keine Vorschläge');
 });

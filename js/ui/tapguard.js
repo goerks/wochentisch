@@ -3,8 +3,9 @@
 // trifft der zweite Tipp eines Doppeltipps ein anderes Bedienelement. Genau dieser zweite Tipp wird ignoriert.
 // Regel: Ein Klick wird verworfen, wenn er höchstens 40 px neben dem vorigen liegt, zum selben Doppeltipp gehört
 // (detail ≥ 2 innerhalb 500 ms, oder Touch/Stift innerhalb 300 ms) und ein ANDERES Bedienelement trifft als der
-// vorige Klick. Wiederholte Tipps auf denselben Knopf und Elemente mit data-repeat (Gericht in der Auswahl, Stepper;
-// NFR-34 Ausnahmen) bleiben erlaubt. Ein dritter Tipp derselben
+// vorige Klick. Wiederholte Tipps auf denselben Knopf bleiben erlaubt (Stepper «mehr»/«weniger», NFR-34; in der
+// Auswahl verwirft picker.js einen zweiten Tipp auf dieselbe Zeile innerhalb von 400 ms, design.md § 12.3).
+// data-repeat (Stepper) nimmt ein Element ganz aus. Ein dritter Tipp derselben
 // Serie wird ebenfalls verworfen. Tastatur (detail 0) und Maus-Einzelklicks sind nicht betroffen.
 
 const WINDOW_MS = 500;

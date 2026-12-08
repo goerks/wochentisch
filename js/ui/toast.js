@@ -18,12 +18,12 @@ export function hideToast() {
 }
 
 /** toast(text, { action, onAction, ms }) */
-export function toast(text, { action = null, onAction = null, ms = 6000, kind = 'ok' } = {}) {
+export function toast(text, { action = null, onAction = null, ms = 6000, kind = 'ok', keepOnRoute = false } = {}) {
   const r = region();
   if (!r) return;
   clearTimeout(timer);
   const id = Symbol('toast');
-  current = { id, onAction, ms, remaining: ms, started: Date.now() };
+  current = { id, onAction, ms, remaining: ms, started: Date.now(), keep: keepOnRoute };
   r.innerHTML = toMarkup(html`<div class="toast${kind === 'warn' ? ' warn' : ''}">${ic(kind === 'warn' ? 'i-warn' : 'i-check', 's')}<span class="t">${text}</span>${
     action ? html`<button type="button" class="btn toast-btn" data-toast-action>${action}</button>` : ''
   }</div>`);
@@ -51,6 +51,13 @@ export function toast(text, { action = null, onAction = null, ms = 6000, kind = 
     hideToast();
     fn?.();
   });
+}
+
+/** V-07q: Beim Wechsel des Hauptbereichs schliessen Toasts; ausser einem, der den Wechsel selbst auslöst (Import). */
+export function onAreaChange() {
+  if (!current) return;
+  if (current.keep) current.keep = false;
+  else hideToast();
 }
 
 /** Ansage nur für Screenreader. */

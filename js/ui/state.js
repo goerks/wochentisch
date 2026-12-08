@@ -83,7 +83,7 @@ export function commit(mutator, opts = {}) {
   persist();
   if (opts.focusKey) app.ui.focusKey = opts.focusKey;
   requestRender();
-  if (opts.undoLabel) toast(opts.undoLabel, { action: T.undo, onAction: undo, ms: opts.undoMs || 6000 });
+  if (opts.undoLabel) toast(opts.undoLabel, { action: T.undo, onAction: undo, ms: opts.undoMs || 6000, keepOnRoute: !!opts.keepToast });
   else if (opts.toastText) toast(opts.toastText, opts.toastOpts || {});
   return result === undefined ? true : result;
 }

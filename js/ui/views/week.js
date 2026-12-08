@@ -39,13 +39,12 @@ import {
   entryCount,
   templateById,
 } from '../../store.js';
-import { buildIcs, ICS_MIME, icsFileName } from '../../ics.js';
 import { T, q } from '../../texts.js';
-import { platform } from '../../platform.js';
 import { today } from '../../clock.js';
 import { app, commit, savePrefs, undo, requestRender } from '../state.js';
 import { confirmDialog, openDialog } from '../dialogs.js';
 import { nameDialog, seg, weekPicker, weekPickerActions } from '../components.js';
+import { openCalendar } from '../calendar.js';
 import { openDishPicker } from '../picker.js';
 import { announce, toast } from '../toast.js';
 import { glyph, ic } from '../icons.js';
@@ -58,6 +57,12 @@ const key = (date, meal) => date + meal;
 
 // ---------- Bausteine ----------
 
+/** V-06q: Schrift nach dem längsten Wort (≤ 10 Zeichen normal, ≤ 13 kleiner, länger kleinste Stufe mit Trennung). */
+export function wordClass(name) {
+  const w = Math.max(0, ...String(name).split(/[\s\-/]+/).map((x) => Array.from(x).length));
+  return w <= 10 ? 'w1' : w <= 13 ? 'w2' : 'w3';
+}
+
 function chipList(date, meal, ids, raster) {
   const len = ids.length;
   return ids.map((id, i) => {
@@ -68,7 +73,7 @@ function chipList(date, meal, ids, raster) {
     if (raster) {
       const sel = app.ui.selected && app.ui.selected.date === date && app.ui.selected.meal === meal && app.ui.selected.index === i;
       return html`<li class="chip${sel ? ' sel' : ''}" data-cat="${d.cat}" data-drag="1" data-date="${date}" data-meal="${meal}" data-index="${i}">
-        <button type="button" class="chip-sel" aria-expanded="${!!sel}" aria-label="${T.move(d.name)}" data-action="select" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'sel-' + k + '-' + i}">${glyph(d.cat, 'xs')}<span class="nm" lang="de-CH">${d.name}</span></button>
+        <button type="button" class="chip-sel" aria-expanded="${!!sel}" aria-label="${T.move(d.name)}" data-action="select" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'sel-' + k + '-' + i}">${glyph(d.cat, 'xs')}<span class="${'nm ' + wordClass(d.name)}" lang="de-CH">${d.name}</span></button>
         <button type="button" class="rm" aria-label="${T.remove(d.name)}" data-action="remove" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'rm-' + k + '-' + i}">${ic('i-x', 's')}</button>
         ${
           sel
@@ -169,6 +174,58 @@ function listBody(start) {
   </div>`;
 }
 
+// ---------- Übersicht iPhone (design.md § 12.2, V-10) ----------
+
+/** Gewählte Ansicht im Layout «kompakt»/«regulär»: 'uebersicht' | 'tage' (gespeichert in wochentisch:ui.weekView). */
+export function weekView() {
+  const v = app.prefs.weekView;
+  if (v === 'uebersicht' || v === 'tage') return v;
+  return app.ui.layout === 'compact' ? 'uebersicht' : 'tage';
+}
+
+function overviewCell(date, meal, index) {
+  const ids = effectiveMeal(app.state, date, meal);
+  const names = ids.map((id) => dishById(app.state, id)?.name).filter(Boolean);
+  const mark = markOf(index);
+  const pillM = mark ? html`<span class="ov-mark">${mark === 'start' ? T.startMark : T.endMark}</span>` : '';
+  const did = 'ovd-' + date + meal;
+  if (!names.length) {
+    return html`<button type="button" class="ov-field empty" data-action="add" data-date="${date}" data-meal="${meal}" aria-label="${T.addTo(mealName(date, meal))}" aria-describedby="${did}" data-focus-key="${'add-' + date + meal}">${pillM}<span class="plus">${ic('i-plus', 's')}${T.add}</span><span class="vh" id="${did}">${dateLabel(date)}${mark ? ', ' + (mark === 'start' ? T.startMark : T.endMark) : ''}</span></button>`;
+  }
+  const shown = ids.length >= 3 ? ids.slice(0, 1) : ids;
+  return html`<button type="button" class="ov-field" data-action="add" data-date="${date}" data-meal="${meal}" aria-label="${T.editField(mealName(date, meal))}" aria-describedby="${did}" data-focus-key="${'add-' + date + meal}">${pillM}${shown.map((id) => {
+    const d = dishById(app.state, id);
+    return d ? html`<span class="mini" data-cat="${d.cat}" aria-hidden="true">${glyph(d.cat, 'xs')}<span class="${wordClass(d.name)}" lang="de-CH">${d.name}</span></span>` : '';
+  })}${ids.length >= 3 ? html`<span class="more" aria-hidden="true">${T.moreN(ids.length - 1)}</span>` : ''}<span class="vh" id="${did}">${dateLabel(date)}: ${names.join(', ')}</span></button>`;
+}
+
+function overviewBody(start) {
+  const t = todayIso();
+  const days = periodDays(start, ws());
+  const empty = isPeriodEmpty(app.state, start);
+  return html`<div class="ov-wrap" data-swipe="week">
+    <div class="ov-table" role="table" aria-label="${T.overviewLabel(periodShort(start, ws()))}">
+      <div class="ov-row ov-head" role="row"><span role="columnheader" class="ov-lab"><span class="vh">${T.dayCol}</span></span><span role="columnheader">${T.lunch}</span><span role="columnheader">${T.dinner}</span></div>
+      ${days.map((day) => {
+        const isToday = day.date === t;
+        const by = Object.fromEntries(day.meals.map((m) => [m.meal, m]));
+        const half = (meal) =>
+          html`<span class="ov-field half" aria-label="${meal === 'M' ? T.lunchPrevWeek(periodShort(addPeriods(start, -1), ws())) : T.dinnerNextWeek(periodShort(addPeriods(start, 1), ws()))}">–</span>`;
+        return html`<div class="ov-row${isToday ? ' today' : ''}" role="row">
+          <span class="ov-lab" role="rowheader" aria-label="${WEEKDAYS[day.weekday] + ' ' + dateLabel(day.date) + (isToday ? ', ' + T.todayWord : '')}"><b aria-hidden="true">${WEEKDAYS_SHORT[day.weekday]}</b><span aria-hidden="true">${Number(day.date.slice(8)) + '.'}</span>${isToday ? html`<span class="tw" aria-hidden="true">${T.todayWord}</span>` : ''}</span>
+          <span role="cell">${by.M ? html`<span class="ov-g" role="group">${overviewCell(day.date, 'M', by.M.index)}</span>` : half('M')}</span>
+          <span role="cell">${by.A ? html`<span class="ov-g" role="group">${overviewCell(day.date, 'A', by.A.index)}</span>` : half('A')}</span>
+        </div>`;
+      })}
+    </div>
+    ${empty ? '' : html`<button type="button" class="btn secondary block ov-cal" data-action="calendar" data-focus-key="calendar">${ic('i-kalender', 's')}${T.actExport}</button>`}
+  </div>`;
+}
+
+function viewSwitch() {
+  return html`<div class="view-switch">${seg('wv', T.viewLabel, [['uebersicht', T.viewOverview], ['tage', T.viewDays]], weekView(), 'week-view')}</div>`;
+}
+
 function rasterBody(start) {
   const t = todayIso();
   const cells = gridCells(start, ws());
@@ -202,13 +259,14 @@ export function render() {
   const raster = app.ui.layout === 'raster';
   const isCurrent = start === currentStart();
   const header = html`<div class="wk-head${raster ? ' wide' : ''}">
-    <h1 class="wk-title" tabindex="-1" aria-live="polite"><span class="kw">${p.kw}</span><span class="sep"> · </span><span class="range">${p.range}</span></h1>
+    <h1 class="wk-title" tabindex="-1" aria-live="polite"><button type="button" class="wk-jump" data-action="jump" data-focus-key="jump" aria-haspopup="dialog" aria-describedby="wk-jump-d"><span class="kw">${p.kw}</span><span class="sep"> · </span><span class="range">${p.range}</span></button></h1><span class="vh" id="wk-jump-d">${T.jumpHint}</span>
     ${raster ? html`<div class="spacer"></div>` : ''}
     ${isCurrent ? '' : html`<button type="button" class="wk-today" data-action="today" data-focus-key="today">${T.today}</button>`}
     <div class="wk-nav">
       <button type="button" class="icon-btn" aria-label="${T.prevWeek}" data-action="prev" data-focus-key="prev">${ic('i-chev-l')}</button>
       <button type="button" class="icon-btn" aria-label="${T.nextWeek}" data-action="next" data-focus-key="next">${ic('i-chev-r')}</button>
     </div>
+    ${raster ? html`<button type="button" class="btn secondary" aria-label="${T.actExport}" data-action="calendar" data-focus-key="calendar-top" ${isPeriodEmpty(app.state, start) ? html`disabled` : ''}>${ic('i-kalender', 's')}<span>${T.inCalendarShort}</span></button>` : ''}
     ${
       raster
         ? html`<button type="button" class="btn secondary" aria-label="${T.weekActions}" aria-haspopup="dialog" data-action="actions" data-focus-key="actions">${ic('i-mehr', 's')}<span>${T.weekActionsShort}</span></button>`
@@ -216,14 +274,36 @@ export function render() {
     }
   </div>`;
   const showWelcome = !app.prefs.welcomeDone && !raster;
-  const main = html`${showWelcome ? welcomeCard() : ''}${raster ? rasterBody(start) : listBody(start)}`;
+  const body = raster ? rasterBody(start) : weekView() === 'uebersicht' ? overviewBody(start) : listBody(start);
+  const main = html`${showWelcome ? welcomeCard() : ''}${raster ? '' : viewSwitch()}${body}`;
   return { header, main };
 }
 
 let scrolledFor = null;
 let welcomeDlg = null;
 
+/** Wischen links/rechts auf der Übersicht wechselt die Woche (≥ 60 px horizontal, < 30 px vertikal). */
+function enableWeekSwipe() {
+  const wrap = document.querySelector('#main [data-swipe="week"]');
+  if (!wrap || wrap.dataset.swipeOn) return;
+  wrap.dataset.swipeOn = '1';
+  let s = null;
+  wrap.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    s = { x: e.clientX, y: e.clientY };
+  });
+  wrap.addEventListener('pointerup', (e) => {
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = Math.abs(e.clientY - s.y);
+    s = null;
+    if (Math.abs(dx) >= 60 && dy < 30) actions[dx < 0 ? 'next' : 'prev']();
+  });
+  wrap.addEventListener('pointercancel', () => (s = null));
+}
+
 export function afterRender({ routeChanged }) {
+  enableWeekSwipe();
   // Heute nach oben scrollen (nur aktuelle Woche, Liste)
   const start = app.ui.start;
   if (app.ui.layout !== 'raster' && start === currentStart() && scrolledFor !== start + app.ui.layout) {
@@ -283,6 +363,14 @@ function move(el, dir) {
 }
 
 export const actions = {
+  'week-view': (el) => {
+    app.prefs.weekView = el.dataset.value;
+    savePrefs();
+    app.ui.focusKey = 'wv-' + el.dataset.value;
+    requestRender();
+  },
+  calendar: () => openCalendar(),
+  jump: () => openJump(),
   prev: () => {
     app.ui.start = addPeriods(app.ui.start, -1);
     app.ui.selected = null;
@@ -309,7 +397,9 @@ export const actions = {
       date,
       meal,
       allowCreate: true,
+      anchor: el.closest('[data-field]') || el,
       onPick: (id) => commit((s) => addToMeal(s, date, meal, id)),
+      onRemove: (index) => commit((s) => removeFromMeal(s, date, meal, index), { undoLabel: T.removed, undoMs: 6000 }),
     });
   },
   remove: (el) => {
@@ -340,6 +430,46 @@ export function onDrop(from, to) {
   else announce(T.movedField(name, mealName(to.date, to.meal)));
 }
 
+// ---------- Datumssprung (Journey U-09) ----------
+
+function openJump() {
+  openDialog({
+    kind: app.ui.layout === 'compact' ? 'sheet' : 'dialog',
+    className: 'jump',
+    focus: 'input[type=date]',
+    data: { date: periodMeals(app.ui.start, ws())[7].date },
+    render: (ctl) => html`
+      <div class="sheet-h"><span></span><h2 id="${ctl.titleId}" tabindex="-1">${T.jumpTitle}</h2><button type="button" class="btn ghost" data-action="dlg-close">${T.cancel}</button></div>
+      <div class="form-body">
+        <label class="lbl" for="${ctl.id + '-d'}">${T.jumpDate}</label>
+        <input class="input" id="${ctl.id + '-d'}" type="date" value="${ctl.data.date}" data-input="jump-date">
+        <p class="hint" aria-live="polite">${periodLabel(currentPeriodStart(new Date(ctl.data.date + 'T12:00:00'), ws()), ws())}</p>
+        <div class="btn-row"><button type="button" class="btn secondary" data-action="jump-today">${T.today}</button><button type="button" class="btn primary" data-action="jump-go">${T.jumpGo}</button></div>
+      </div>`,
+    inputs: {
+      'jump-date': (el, ev, ctl, type) => {
+        if (!el.value) return;
+        ctl.data.date = el.value;
+        if (type === 'change') ctl.render();
+      },
+    },
+    actions: {
+      'jump-today': (el, ev, ctl) => {
+        ctl.close('today');
+        actions.today();
+      },
+      'jump-go': (el, ev, ctl) => {
+        const d = new Date(ctl.data.date + 'T12:00:00');
+        if (Number.isNaN(d.getTime())) return;
+        ctl.close('go');
+        app.ui.start = currentPeriodStart(d, ws());
+        app.ui.focusKey = 'jump';
+        requestRender();
+      },
+    },
+  });
+}
+
 // ---------- Wochenaktionen ----------
 
 function openWeekActions() {
@@ -367,7 +497,7 @@ function openWeekActions() {
       wa: (el, ev, ctl) => {
         const k = el.dataset.key;
         ctl.close(k);
-        if (k === 'export') exportIcs();
+        if (k === 'export') openCalendar();
         else if (k === 'copy') openCopy();
         else if (k === 'save') openSaveTemplate();
         else if (k === 'apply') openApplyTemplate();
@@ -388,16 +518,6 @@ async function clearWeek() {
   commit((s) => clearPeriod(s, start), { undoLabel: T.cleared(kw), focusKey: 'actions' });
 }
 
-export function exportIcs(start = app.ui.start) {
-  const s = app.state;
-  if (isPeriodEmpty(s, start)) return;
-  const meals = periodMeals(start, ws()).map((m) => ({ ...m, names: effectiveMeal(s, m.date, m.meal).map((id) => dishById(s, id)?.name).filter(Boolean) }));
-  const { text } = buildIcs(meals, s.settings, new Date());
-  const name = icsFileName(start, ws());
-  platform.shareFile({ name, type: ICS_MIME, text }).then((r) => {
-    if (r !== 'cancelled') toast(T.icsDone(name));
-  });
-}
 
 
 
