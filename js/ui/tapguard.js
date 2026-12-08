@@ -16,8 +16,11 @@ let prev = null;
 
 /** Merkmal des getroffenen Bedienelements (stabil über Neu-Rendern hinweg). */
 export function controlSignature(target) {
-  const el = target && target.closest ? target.closest(CONTROL) : null;
+  let el = target && target.closest ? target.closest(CONTROL) : null;
   if (!el) return 'none';
+  // J-05: Label und sein Eingabeelement sind dasselbe Bedienelement (der Browser leitet den Tipp aufs Label als zweiten
+  // Klick ans input weiter – das ist dieselbe Geste, kein Doppeltipp)
+  if (el.tagName === 'LABEL' && el.control) el = el.control;
   const d = el.dataset || {};
   if (d.focusKey) return 'fk|' + d.focusKey + '|' + (el.getAttribute('aria-label') || ''); // stabil über Neu-Rendern, auch wenn sich der Text ändert (z. B. Zähler)
   return [el.tagName, el.getAttribute('aria-label') || '', d.action || '', d.value || '', d.id || '', d.date || '', d.meal || '', d.index || '', el.getAttribute('href') || '', (el.textContent || '').trim().slice(0, 60)].join('|');
@@ -37,6 +40,13 @@ export function isSecondTap(p, c) {
 export function checkClick(ev) {
   if (ev.detail === 0) return false; // Tastatur, programmatisch
   const cur = { x: ev.clientX, y: ev.clientY, t: ev.timeStamp, detail: ev.detail, pointerType: ev.pointerType, sig: controlSignature(ev.target), repeat: !!ev.target.closest?.('[data-repeat]') };
+  // J-05: vom Label weitergeleiteter Klick aufs eigene Steuerelement (gleiche Geste) nie verwerfen
+  if (prev && prev.control && prev.control === ev.target && ev.timeStamp - prev.t <= FAST_MS) {
+    prev = { ...prev, control: null };
+    return false;
+  }
+  const lab = ev.target.closest?.('label');
+  cur.control = lab && lab.control ? lab.control : null;
   if (isSecondTap(prev, cur)) {
     prev = { ...prev, t: cur.t, x: cur.x, y: cur.y }; // Serie fortsetzen: auch der dritte Tipp wird verworfen
     return true;

@@ -177,7 +177,7 @@ function guideSchema(setting) {
   return s + `</svg>`;
 }
 
-export function guidePage(setting = DEFAULT_WEEK_START, { shop = null } = {}) {
+export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = null } = {}) {
   const evening = setting.meal === 'A';
   const tag = WEEKDAYS[setting.day];
   const last = WEEKDAYS[(setting.day + 6) % 7];
@@ -215,7 +215,8 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null } = {}) {
   const cw = shop ? 104 : W;
   const cy = evening ? 200 : 177;
   h += `<div class="ab g-box g-cards" style="${at(X, cy, cw, 56)}"><h3>${esc(T.gCardsT)}</h3>`;
-  h += cardHtml({ card: 4, name: T.gSample, cat: 'haupt' }, 5, 12, 'g-card');
+  // U-21: Beispielkärtchen mit der echten Nummer des Gerichts (sample aus den Daten), sonst Muster
+  h += cardHtml(sample && Number.isInteger(sample.card) ? sample : { card: 4, name: T.gSample, cat: 'haupt' }, 5, 12, 'g-card');
   h += `<ul style="left:41mm">${T.gCards.map((c) => `<li>${rich(c)}</li>`).join('')}</ul></div>`;
   if (shop) {
     h += `<div class="ab g-box g-shop" style="${at(X + cw + 4, cy, W - cw - 4, 56)}">${bagSvg('gl g-bag')}<div><h3>${esc(T.gShopT)}</h3><p>${rich(T.gShop(shop))}</p></div></div>`;
@@ -355,7 +356,7 @@ export function overviewColumns(start, setting, lookup) {
  */
 export function printJob(kind, data = {}) {
   if (kind === 'raster') return { kind, orientation: 'landscape', pages: [rasterPage(data.weekStart, { shop: data.shop || null })], count: 1 };
-  if (kind === 'guide') return { kind, orientation: 'portrait', pages: [guidePage(data.weekStart, { shop: data.shop || null })], count: 1 };
+  if (kind === 'guide') return { kind, orientation: 'portrait', pages: [guidePage(data.weekStart, { shop: data.shop || null, sample: data.sample || null })], count: 1 };
   if (kind === 'cards') {
     const items = data.items || [];
     return { kind, orientation: 'portrait', pages: cardPages(items, { only: data.only ?? null }), count: items.length };

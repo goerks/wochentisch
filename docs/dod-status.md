@@ -192,3 +192,4 @@ QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen 
 | B-06, B-08, B-10, B-12, U-05 iPad, U-12 | ✅ (E-D56) | Backlog-Status, Sichtprüfung |
 | Langdruck-Umordnen | Backlog B-20 | – |
 | US-49 … US-51, F17 in anforderungen.md | ✅ (ergänzt: visuelle Hilfen), RE-Prüfung offen | – |
+| J-05 Tipp auf Beschriftung, U-19 … U-21 | ✅ (E-D57); J-05 am Gerät prüfen (M-17) | F18 (Touch-Tipps), F17 «Freigabe Iteration 4», `tests/journey/freigabe-it4.mjs` |

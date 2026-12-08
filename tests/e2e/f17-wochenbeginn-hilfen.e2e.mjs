@@ -199,3 +199,33 @@ test('Feinschliff Iteration 4: B-06 Tipp im Foto zeigt den Namen, B-10 eindeutig
   assert.ok(cls.some(([n, c]) => n === 'Älplermagronen' && c.includes('r4')));
   await ipad.finish();
 });
+
+test('Freigabe Iteration 4: U-19 Installationshinweis zurückgestellt, U-20 Sheet beim Einkauf, U-21 Erklärblatt-Kärtchen mit echter Nummer', async () => {
+  const app = await openApp(V.V1, { appDefaults: true, installHint: true });
+  const { page } = app;
+  await app.goto();
+  const prefs = { ...PREFS('uebersicht') };
+  delete prefs.installHintUntil;
+  await seedState(page, [FR_A, ['template', 'Beispielwoche', '2026-12-04']], prefs);
+  await page.locator('.plan-hint').waitFor();
+  assert.equal(await page.locator('#install-slot .install').isVisible(), false, 'U-19: zurückgestellt');
+  await btn(page, 'Nächste Woche').click();
+  assert.equal(await page.locator('.plan-hint').count(), 0);
+  assert.equal(await page.locator('#install-slot .install').isVisible(), true, 'ohne Planungshinweis wieder da');
+  await nav(page, 'Mehr');
+  await btn(page, 'Einkauf für die nächste Woche').click();
+  const h = page.locator('dialog[open] .shop-l');
+  const r = await h.boundingBox();
+  assert.ok(r.y >= 0 && r.y + r.height <= 844 - 100, 'U-20: Abschnitt Einkauf ohne Scrollen sichtbar: ' + r.y);
+  await dialog(page, 'Wochenbeginn').getByRole('button', { name: 'Fertig' }).click();
+  await nav(page, 'Drucken');
+  await page.getByRole('radio', { name: 'Wochenraster' }).click();
+  await btn(page, 'Erklärblatt drucken (A4 hoch)').click();
+  await page.waitForFunction(() => window.__printCount >= 1);
+  const [shown, real] = await page.evaluate(() => [
+    Number(document.querySelector('#print-root .card').dataset.card),
+    JSON.parse(localStorage.getItem('wochentisch:data')).dishes.find((d) => d.name === 'Spaghetti Bolognese').card,
+  ]);
+  assert.equal(shown, real, 'U-21');
+  await app.finish();
+});

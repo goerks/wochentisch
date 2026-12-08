@@ -202,7 +202,8 @@ function onInput(type) {
 function liftToast() {
   const bar = document.querySelector('#main .print-bar, #main .review-bar');
   const hint = document.querySelector('#install-slot .install');
-  let lift = (bar ? bar.getBoundingClientRect().height + 12 : 0) + (hint ? hint.getBoundingClientRect().height + 12 : 0);
+  const hh = hint ? hint.getBoundingClientRect().height : 0; // U-19: zurückgestellter Hinweis hat Höhe 0
+  let lift = (bar ? bar.getBoundingClientRect().height + 12 : 0) + (hh ? hh + 12 : 0);
   document.body.style.setProperty('--toast-lift', lift + 'px');
   // U-15: Knopf «In Kalender exportieren» unter der Übersicht nicht verdecken
   const cal = document.querySelector('#main .ov-cal');

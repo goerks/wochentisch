@@ -66,7 +66,10 @@ function shopText() {
 
 /** Erklärblatt (visuelle-hilfen.md § 2.2), nur bei Wochenbeginn ≠ Montag Mittag. */
 function guideJob() {
-  return printJob('guide', { weekStart: ws(), shop: shopText() });
+  // U-21: Beispielgericht mit seiner Kärtchen-Nummer (Spaghetti Bolognese, sonst erstes Gericht mit Nummer)
+  const ds = app.state.dishes.filter((d) => Number.isInteger(d.card));
+  const d = ds.find((x) => x.name === T.gSample) || ds[0];
+  return printJob('guide', { weekStart: ws(), shop: shopText(), sample: d ? { card: d.card, name: d.name, cat: d.cat } : null });
 }
 
 /** preview: nur den sichtbaren Bogen erzeugen (R-08); alle Seiten erst in der Aktion «Drucken». */

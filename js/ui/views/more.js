@@ -310,7 +310,7 @@ function mainPage() {
         // Einkauf (visuelle-hilfen.md § 3.2); bei Montag Mittag ohne eigene Wahl bleibt «Mehr» unverändert
         isDefaultWeekStart(ws) && s.shopping === undefined
           ? ''
-          : html`<button type="button" class="opt act" data-action="week-start" data-focus-key="shop-row" aria-label="${T.shopTitle}" aria-describedby="shop-value">${ic('i-einkauf')}<span aria-hidden="true">${T.shopTitle}</span><span class="n" id="shop-value">${shopValue(s)}</span>${ic('i-chev-r', 's')}</button>`
+          : html`<button type="button" class="opt act" data-action="shop" data-focus-key="shop-row" aria-label="${T.shopTitle}" aria-describedby="shop-value">${ic('i-einkauf')}<span aria-hidden="true">${T.shopTitle}</span><span class="n" id="shop-value">${shopValue(s)}</span>${ic('i-chev-r', 's')}</button>`
       }
       <a class="opt nav" href="#/vorlagen"><span>${T.templatesRow}</span><span class="n">${app.state.templates.length}</span>${ic('i-chev-r', 's')}</a>
     </div>
@@ -434,7 +434,7 @@ function shopSection(ctl) {
     <p class="hint">${T.shopHelp}</p>`;
 }
 
-function openWeekStart() {
+function openWeekStart({ toShop = false } = {}) {
   openDialog({
     kind: 'sheet',
     className: 'week-start',
@@ -498,6 +498,15 @@ function openWeekStart() {
       },
     },
     onClose: () => requestRender(),
+    // U-20: aus der Zeile «Einkauf» direkt beim Abschnitt öffnen
+    focus: toShop ? '.shop-l' : undefined,
+    afterOpen: (ctl) => {
+      if (!toShop) return;
+      const h = ctl.el.querySelector('.shop-l');
+      h?.setAttribute('tabindex', '-1');
+      h?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      h?.focus({ preventScroll: true });
+    },
   });
 }
 
@@ -508,6 +517,7 @@ export const actions = {
   'paste-text': () => openPasteText(),
   reset: () => resetData(),
   'week-start': () => openWeekStart(),
+  shop: () => openWeekStart({ toShop: true }),
   'cal-guide': () => openCalendar(app.ui.start, { guideOnly: true }),
   install: () => {
     const where = platform.isIpad() ? T.where.top : T.where.bottom;
