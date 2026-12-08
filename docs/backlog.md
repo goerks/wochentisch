@@ -11,6 +11,8 @@ Entwicklung → Test/Review).
 | B-03 | 7.12.2026 | Mehrfachdruck einzelner Gerichte (Anzahl pro Gericht, aus Woche/Vorlage übernehmen) | in Iteration 1 aufgenommen |
 | B-04 | 7.12.2026 | Standardwochen im Zyklus (z. B. 4 Wochen, wiederholend), feste Menüs über alle Wochen, Druck mit vorbelegten Menüs, Überschreiben auf Papier (abdecken) und elektronisch, «leerer» Plan = nur feste Menüs | in Klärung mit Auftraggeber |
 | B-07 | 7.12.2026 | Eigene Daten als Text exportieren/einfügen (zum Übertragen per Chat), eigene Gerichte druck- und scanbar | in Iteration 2 umgesetzt (Mehr → Daten: «Als Text kopieren», «Text einfügen»; Tests F14, Unit) |
+| B-18 | 8.12.2026 | Ziel-Kalender ist ein bestehender geteilter Apple-Familienkalender (iCal-Import); Gesamt-Durchlauf digital und Papier als Test, Usability-Optimierung für iPhone und iPad | in Arbeit (Iteration 3) |
+| B-19 | 8.12.2026 | Menüs aus den vier eigenen Wochenplänen des Auftraggebers in die Auswahl übernehmen | wartet auf Unterlagen |
 | B-05 | 7.12.2026 | Mehrgeräte-Abgleich ohne eigenen Server: geteilter iCloud-Kalender als «Pseudo-Sync» (nur nativ über EventKit möglich), Alternativen QR-Code/Link, Foto des Papierplans, CloudKit | Bewertung an Auftraggeber, Entscheid offen |
 | B-06 | 7.12.2026 | Testbericht B-02: Gerichtnamen im Overlay der Prüfansicht auf dem iPhone sehr klein (ca. 7 CSS-px, gekürzt); Zoom oder grössere Beschriftung prüfen (E-D20). Die Tabelle darunter gleicht es heute aus. | offen |
 | B-08 | 7.12.2026 | Testbericht B-03: Installationshinweis auf dem iPhone überdeckt die unteren Felder, bis er geschlossen wird; Platzierung mit Design klären. | offen |
