@@ -36,9 +36,9 @@ export function openCalendar(exportFrom = app.ui.start, { guideOnly = false } = 
           ${T.calSteps.map(([main, extra], i) => html`<li><span class="num" aria-hidden="true">${i + 1}</span><div><p>${main}</p>${extra ? html`<p class="small">${extra}</p>` : ''}</div></li>`)}
         </ol>
         <div class="banner warn">${ic('i-warn')}<p><b>${T.calWarnTitle}</b> ${T.calWarnText}</p></div>
-        ${guideOnly ? '' : html`<label class="check"><input type="checkbox" data-input="cal-off" ${ctl.data.off ? html`checked` : ''}><span>${T.calDontShow}</span></label>
-        <button type="button" class="btn primary block" data-action="cal-share" data-focus-key="cal-share">${ic('i-teilen', 's')}${T.calShare}</button>`}
-      </div>`,
+        ${guideOnly ? '' : html`<label class="check"><input type="checkbox" data-input="cal-off" ${ctl.data.off ? html`checked` : ''}><span>${T.calDontShow}</span></label>`}
+      </div>
+      ${guideOnly ? '' : html`<div class="cal-foot"><button type="button" class="btn primary block" data-action="cal-share" data-focus-key="cal-share">${ic('i-teilen', 's')}${T.calShare}</button></div>`}`,
     inputs: {
       'cal-off': (el, ev, ctl, type) => {
         if (type !== 'change') return;

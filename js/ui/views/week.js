@@ -266,7 +266,7 @@ export function render() {
       <button type="button" class="icon-btn" aria-label="${T.prevWeek}" data-action="prev" data-focus-key="prev">${ic('i-chev-l')}</button>
       <button type="button" class="icon-btn" aria-label="${T.nextWeek}" data-action="next" data-focus-key="next">${ic('i-chev-r')}</button>
     </div>
-    ${raster ? html`<button type="button" class="btn secondary" aria-label="${T.actExport}" data-action="calendar" data-focus-key="calendar-top" ${isPeriodEmpty(app.state, start) ? html`disabled` : ''}>${ic('i-kalender', 's')}<span>${T.inCalendarShort}</span></button>` : ''}
+    ${raster || app.ui.layout === 'regular' ? html`<button type="button" class="btn secondary" aria-label="${T.actExport}" data-action="calendar" data-focus-key="calendar-top" ${isPeriodEmpty(app.state, start) ? html`disabled` : ''}>${ic('i-kalender', 's')}<span>${T.inCalendarShort}</span></button>` : ''}
     ${
       raster
         ? html`<button type="button" class="btn secondary" aria-label="${T.weekActions}" aria-haspopup="dialog" data-action="actions" data-focus-key="actions">${ic('i-mehr', 's')}<span>${T.weekActionsShort}</span></button>`

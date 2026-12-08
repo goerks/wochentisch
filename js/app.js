@@ -202,8 +202,19 @@ function onInput(type) {
 function liftToast() {
   const bar = document.querySelector('#main .print-bar, #main .review-bar');
   const hint = document.querySelector('#install-slot .install');
-  const lift = (bar ? bar.getBoundingClientRect().height + 12 : 0) + (hint ? hint.getBoundingClientRect().height + 12 : 0);
+  let lift = (bar ? bar.getBoundingClientRect().height + 12 : 0) + (hint ? hint.getBoundingClientRect().height + 12 : 0);
   document.body.style.setProperty('--toast-lift', lift + 'px');
+  // U-15: Knopf «In Kalender exportieren» unter der Übersicht nicht verdecken
+  const cal = document.querySelector('#main .ov-cal');
+  const region = $('toast');
+  if (cal && region) {
+    const bottom = region.getBoundingClientRect().bottom;
+    const c = cal.getBoundingClientRect();
+    if (c.bottom > bottom - 64 && c.top < bottom) {
+      lift += bottom - c.top + 12;
+      document.body.style.setProperty('--toast-lift', lift + 'px');
+    }
+  }
 }
 
 function onRoute() {
@@ -332,6 +343,7 @@ function boot() {
     requestRender();
   });
   enableDrag($('main'), (from, to) => week.onDrop(from, to));
+  $('main').addEventListener('scroll', liftToast, { passive: true }); // U-15: Lage der Meldung folgt dem Inhalt
   // T-01: Dokument-Versatz (z. B. durch focus() oder scrollIntoView) sofort zurücksetzen,
   // ausser während einer Texteingabe (iOS verschiebt dann den sichtbaren Bereich für die Tastatur).
   window.addEventListener('scroll', () => {

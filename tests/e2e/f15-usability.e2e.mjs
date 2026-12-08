@@ -15,20 +15,21 @@ const HISTORY = [['template', 'Beispielwoche', '2026-11-30'], ['template', 'Beis
 /** 70 weitere Gerichte (Lastdaten wie im Review: 106 Gerichte). */
 const EXTRA = Array.from({ length: 70 }, (_, i) => ['dish', `Testgericht ${String(i + 1).padStart(2, '0')} ${['Rösti', 'Gratin', 'Suppe', 'Salat', 'Curry'][i % 5]}`, ['haupt', 'beilage', 'gemuese', 'kalt', 'spezial'][i % 5]]);
 
+/** Echte Fingergeste über CDP (Input.dispatchTouchEvent), wie tests/journey/explorativ-it3.mjs (J-03). */
 async function swipe(page, locator, dx, dy = 0) {
   const b = await locator.boundingBox();
   const x = b.x + b.width / 2;
   const y = b.y + Math.min(b.height / 2, 200);
-  await page.evaluate(
-    ({ x, y, dx, dy }) => {
-      const el = document.elementFromPoint(x, y);
-      const opt = (cx, cy) => ({ bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: cx, clientY: cy });
-      el.dispatchEvent(new PointerEvent('pointerdown', opt(x, y)));
-      el.dispatchEvent(new PointerEvent('pointermove', opt(x + dx / 2, y + dy / 2)));
-      el.dispatchEvent(new PointerEvent('pointerup', opt(x + dx, y + dy)));
-    },
-    { x, y, dx, dy },
-  );
+  const cdp = await page.context().newCDPSession(page);
+  const steps = 8;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= steps; i++) {
+    await page.waitForTimeout(30);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / steps, y: y + (dy * i) / steps }] });
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(300);
+  await cdp.detach();
 }
 
 test('V-10 Übersicht iPhone: Vorgabe, Felder als ein Knopf, Umschalter gemerkt, Wischen', async () => {
@@ -374,4 +375,48 @@ test('Journey U-06/U-07: «davon 0» entfällt; Vorschaubild zeigt nur Nummern',
   const s = await page.locator('.summary').first().innerText();
   assert.ok(!/davon 0/.test(s), s);
   await app.finish();
+});
+
+test('J-04 «Kalenderdatei teilen» auf 375×667 ohne Scrollen; U-15 Meldung verdeckt «In Kalender exportieren» nicht', async () => {
+  const app = await openApp(SMALL, { appDefaults: true });
+  const { page } = app;
+  await app.goto();
+  await seedState(page, [['template', 'Beispielwoche', '2026-12-07']], PREFS);
+  await btn(page, 'In Kalender exportieren').click();
+  const share = dialog(page, 'In den Familienkalender').getByRole('button', { name: 'Kalenderdatei teilen' });
+  const b = await share.boundingBox();
+  assert.ok(b.y >= 0 && b.y + b.height <= 667, 'im Bildschirm: ' + JSON.stringify(b));
+  await Promise.all([page.waitForEvent('download'), share.click()]);
+  await page.getByRole('status').getByText(/Kalenderdatei erstellt/).waitFor();
+  await page.locator('#main').evaluate((m) => (m.scrollTop = m.scrollHeight));
+  await page.waitForTimeout(100);
+  const t = await page.locator('#toast .toast').boundingBox();
+  const c = await btn(page, 'In Kalender exportieren').boundingBox();
+  assert.ok(t.y + t.height <= c.y + 1 || t.y >= c.y + c.height - 1, `Meldung ${JSON.stringify(t)} / Knopf ${JSON.stringify(c)}`);
+  await app.finish();
+});
+
+test('U-16/U-17 Prüfansicht: Leiste ohne Lücke, Ziel nennt die konkrete Woche; U-18 iPad hoch «In Kalender»', async () => {
+  const app = await openApp(V.V1, { appDefaults: true });
+  const { page } = app;
+  await app.goto();
+  await seedState(page, [['blanks', 0], ['template', 'Beispielwoche', '2026-12-21']], PREFS);
+  // zwei Wochen weiter anzeigen, dann scannen: Ziel ist die angezeigte Woche (KW 52)
+  await btn(page, 'Nächste Woche').click();
+  await btn(page, 'Nächste Woche').click();
+  await nav(page, 'Scannen');
+  await chooseFile(page, 'Aus Fotos wählen', fixture('scan-schraeg.jpg'));
+  await page.waitForSelector('body[data-scan-state="review"]', { timeout: 20000 });
+  const line = await page.locator('.review-bar .target-line').innerText();
+  assert.ok(line.includes('KW 52 · 21.–27. Dez.') && !line.includes('diese Woche'), line);
+  const gap = await page.evaluate(() => document.getElementById('main').getBoundingClientRect().bottom - document.querySelector('.review-bar').getBoundingClientRect().bottom);
+  assert.ok(Math.abs(gap) <= 1, 'Leiste schliesst unten an: ' + gap);
+  await app.finish();
+  const ipad = await openApp(V.V3, { appDefaults: true });
+  await ipad.goto();
+  await seedState(ipad.page, [['template', 'Beispielwoche', '2026-12-07']], PREFS);
+  const cal = btn(ipad.page, 'In Kalender exportieren');
+  assert.ok(await cal.isVisible(), 'iPad hoch: Knopf im Kopf');
+  assert.ok((await cal.textContent()).includes('In Kalender'));
+  await ipad.finish();
 });

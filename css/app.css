@@ -601,3 +601,13 @@ u.hit { text-decoration: underline; text-decoration-color: var(--accent); text-d
 .wk-jump { all: unset; display: block; cursor: pointer; border-radius: var(--radius-sm); min-height: 44px; }
 .wk-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .jump .form-body { padding: 0 16px 16px; display: grid; gap: 10px; }
+/* J-03: waagrechtes Wischen auf der Übersicht gehört der App, senkrechtes Scrollen bleibt beim Browser */
+.ov-wrap { touch-action: pan-y; }
+dialog.dlg.sheet .grabber { touch-action: none; }
+/* J-04: «Kalenderdatei teilen» fest am unteren Rand des Dialogs */
+.cal-guide .dlg-in { display: flex; flex-direction: column; }
+.cal-guide .form-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.cal-foot { flex: none; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+dialog.dlg.sheet.cal-guide { height: auto; max-height: calc(100dvh - env(safe-area-inset-top) - 10px); }
+/* U-16: Prüfansicht ohne Abstand unter der festen Leiste */
+body[data-view="scannen"][data-scan-state="review"] .main { padding-bottom: 0; }

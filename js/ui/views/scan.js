@@ -4,7 +4,7 @@ import { CATEGORIES, cat } from '../../categories.js';
 import { CORNER_IDS } from '../../layout.js';
 import { analyze, applyReview, buildReview, errorMessage, mergeDetections, resolutionComplete, toResolveOf } from '../../scan-logic.js';
 import { dishByCard, dishById, filledCount, getPeriodItems } from '../../store.js';
-import { addPeriods, alignStart, periodShort, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealLongDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
+import { addPeriods, alignStart, currentPeriodStart, periodRangeShort, periodShort, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealLongDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
 import { T, CORNER_LABELS } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { app, commit, requestRender } from '../state.js';
@@ -17,6 +17,7 @@ import { navigate } from '../router.js';
 import { seg, weekPicker, weekPickerActions } from '../components.js';
 import { openDialog } from '../dialogs.js';
 import { autoGuide, openGuide } from '../guide.js';
+import { today } from '../../clock.js';
 
 const MAX_BYTES = 80 * 1024 * 1024;
 const ws = () => app.state.settings.weekStart;
@@ -326,7 +327,9 @@ function panel() {
 function reviewBar() {
   const s = sc();
   const start = targetStart();
-  const label = s.target === 'next' ? T.nextWeekShort : s.target === 'other' ? T.otherWeekShort : T.thisWeekShort;
+  // U-17: «diese/nächste Woche» nur, wenn es die aktuelle bzw. folgende Planwoche ist, sonst der Datumsbereich
+  const cur = currentPeriodStart(today(), ws());
+  const label = start === cur ? T.thisWeekShort : start === addPeriods(cur, 1) ? T.nextWeekShort : periodRangeShort(start, ws());
   return html`<div class="review-bar">
     <p class="target-line"><span>${T.targetLine(periodShort(start, ws()), label, s.mode === 'append' ? T.append.toLowerCase() : s.mode === 'replace' ? T.replace.toLowerCase() : T.modeOpen)}</span><button type="button" class="link-btn" data-action="target-sheet" data-focus-key="target-sheet" aria-label="${T.changeTarget}">${T.change}</button></p>
     <div data-region="actionbar" class="bar-actions">${actionbar()}</div>
