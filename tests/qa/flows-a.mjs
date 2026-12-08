@@ -454,7 +454,7 @@ async function f7(a) {
   });
   await step('Schritt 2', async () => {
     await navTo(p, 'Mehr');
-    for (const [n, v] of [['Mittag', '11:45'], ['Abend', '19:00'], ['Dauer', '60'], ['Kalendername', 'Familie; Essen']]) {
+    for (const [n, v] of [['Mittag', '11:45'], ['Abend', '19:00'], ['Dauer', '60'], ['Name in der Datei', 'Familie; Essen']]) { // (Entwicklung, Iteration 3: Feld «Name in der Datei (optional)», vorher «Kalendername», US-28 AK1 in Anforderungen 1.3; Präfix, weil der Name als RegExp dient)
       const el = p.getByRole(n === 'Dauer' ? 'spinbutton' : 'textbox', { name: new RegExp('^' + n) }).first();
       await el.fill(v);
       await el.press('Tab');

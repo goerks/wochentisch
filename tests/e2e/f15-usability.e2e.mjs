@@ -134,6 +134,7 @@ test('V-12 Auswahl: Fokus, Suche leert sich, Enter, akzentfrei, Treffer, Pillen,
   const first = d.locator('.rows').first().getByRole('button').first();
   assert.equal(await first.getAttribute('aria-label'), 'Birchermüesli');
   assert.ok((await d.innerText()).includes('letzten Mi Abend'));
+  assert.ok(await d.locator('.rows').first().getByRole('button', { name: 'Lasagne', exact: true }).count(), 'Lasagne unter den Vorschlägen (F15 Schritt 3)');
   // akzentfrei, Wortanfang zuerst, Pillen ausgeblendet
   await search.fill('alpler');
   await d.getByRole('heading', { name: /Treffer/ }).waitFor();

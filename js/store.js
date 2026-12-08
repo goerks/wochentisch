@@ -463,8 +463,10 @@ export function validateSettings(input) {
       if (isValidWeekStart(v)) value[k] = { day: v.day, meal: v.meal };
       else errors[k] = 'weekStart';
     } else if (k === 'calName') {
-      const n = cleanName(v, 41);
-      if (n && Array.from(n).length <= 40) value[k] = n;
+      // US-28 AK1/AK2: «Name in der Datei (optional)»; leer ist kein Fehler und ergibt die Vorgabe «Wochentisch»
+      const n = typeof v === 'string' ? cleanName(v, 41) : '';
+      if (!n) value[k] = DEFAULT_SETTINGS.calName;
+      else if (Array.from(n).length <= 40) value[k] = n;
       else errors[k] = 'calName';
     }
   }

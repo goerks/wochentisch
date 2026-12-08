@@ -212,7 +212,7 @@ test('Einstellungen validieren (US-28)', () => {
   assert.equal(s.settings.dinner, '19:00');
   assert.deepEqual(St.validateSettings({ duration: 4 }).errors, { duration: 'duration' });
   assert.deepEqual(St.validateSettings({ duration: 45.5 }).errors, { duration: 'duration' });
-  assert.deepEqual(St.validateSettings({ calName: '' }).errors, { calName: 'calName' });
+  assert.deepEqual(St.validateSettings({ calName: '' }), { ok: true, value: { calName: 'Wochentisch' } }); // US-28 AK2 (Anforderungen 1.3)
   assert.deepEqual(St.validateSettings({ calName: 'x'.repeat(41) }).errors, { calName: 'calName' });
 });
 
@@ -322,4 +322,17 @@ test('V-12 suggestions: gleiches Feld der letzten 4 Wochen zuerst, dann häufig;
   const r = St.suggestions(s, '2026-12-09', 'A', 6);
   assert.deepEqual(r.map((x) => [x.dish.name, x.weeksAgo || 'oft']), [['Pizza', 1], ['Lasagne', 2], ['Reis', 'oft']]);
   assert.deepEqual(St.suggestions(sampleState(), '2026-12-09', 'A'), [], 'ohne Historie keine Vorschläge');
+});
+
+test('US-28 AK1/AK2: «Name in der Datei (optional)» leer → «Wochentisch», über 40 Zeichen → Fehler', async () => {
+  const { buildIcs } = await import('../../js/ics.js');
+  const s = sampleState();
+  assert.deepEqual(St.validateSettings({ calName: '' }), { ok: true, value: { calName: 'Wochentisch' } });
+  assert.deepEqual(St.validateSettings({ calName: '   ' }), { ok: true, value: { calName: 'Wochentisch' } });
+  assert.equal(St.validateSettings({ calName: 'x'.repeat(41) }).ok, false);
+  St.updateSettings(s, { calName: 'Familie' });
+  St.updateSettings(s, { calName: '' });
+  assert.equal(s.settings.calName, 'Wochentisch');
+  const { text } = buildIcs([{ date: '2026-12-07', meal: 'M', names: ['Pizza'] }], { ...s.settings, calName: '' }, new Date('2026-12-09T09:00:00Z'));
+  assert.ok(text.includes('X-WR-CALNAME:Wochentisch'));
 });

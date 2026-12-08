@@ -2,7 +2,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ALL, setup, teardown, openApp, btn, dialog, seedState, nav, weekAction } from './helpers.mjs';
+import { ALL, V, setup, teardown, openApp, btn, dialog, seedState, nav, weekAction, stored } from './helpers.mjs';
 import { parseIcal } from '../unit/ical-parse.mjs';
 
 before(setup);
@@ -47,7 +47,7 @@ for (const vp of ALL) {
     await setField(page, 'Mittag', '11:45');
     await setField(page, 'Abend', '19:00');
     await setField(page, 'Dauer', 60);
-    await setField(page, 'Kalendername', 'Familie; Essen');
+    await setField(page, 'Name in der Datei (optional)', 'Familie; Essen');
     await page.getByRole('status').getByText('Gespeichert').waitFor();
 
     // 3
@@ -77,6 +77,24 @@ for (const vp of ALL) {
     await app.finish();
   });
 }
+
+test('F7c Feld «Name in der Datei (optional)» leer → kein Fehler, Datei mit X-WR-CALNAME:Wochentisch (US-28 AK2)', async () => {
+  const app = await openApp(V.V1);
+  const { page } = app;
+  await app.goto();
+  await seedState(page, [...F7, ['setting', 'calName', 'Familie Essen']]);
+  await nav(page, 'Mehr');
+  const f = page.getByRole('textbox', { name: 'Name in der Datei (optional)', exact: true });
+  await f.fill('');
+  await f.press('Tab');
+  assert.equal(await f.getAttribute('aria-invalid'), null, 'kein Fehler');
+  assert.equal(await page.getByText('Bitte höchstens 40 Zeichen eingeben.').count(), 0);
+  assert.equal((await stored(page)).settings.calName, 'Wochentisch');
+  await nav(page, 'Woche');
+  const ics = await exportIcs(page);
+  assert.ok(ics.text.includes('X-WR-CALNAME:Wochentisch'), ics.text.slice(0, 300));
+  await app.finish();
+});
 
 test('F7b Teilen-Menü erhält eine Datei text/calendar', async () => {
   const app = await openApp(ALL[0]);

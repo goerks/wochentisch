@@ -146,7 +146,7 @@ export const T = {
   calDontShow: 'Nicht mehr anzeigen',
   calShare: 'Kalenderdatei teilen',
   calHowTo: 'So kommt die Woche in den Familienkalender',
-  calNameHelp: 'Kalendername = Name in der Datei (optional). Er wirkt nur in Kalender-Apps, die ein Abo anlegen. Apple Kalender fragt beim Hinzufügen nach dem Kalender – dort wählst du euren Familienkalender.',
+  calNameHelp: 'Der Name in der Datei wirkt nur in Kalender-Apps, die ein Abo anlegen; leer = «Wochentisch». Apple Kalender fragt beim Hinzufügen nach dem Kalender – dort wählst du euren Familienkalender.',
   icsHint: 'Geleerte Mahlzeiten bitte im Kalender von Hand löschen.',
 
   // Auswahl
@@ -375,10 +375,10 @@ export const T = {
   dinner: 'Abend',
   duration: 'Dauer',
   minutes: 'Minuten',
-  calName: 'Kalendername',
+  calName: 'Name in der Datei (optional)',
   errTime: 'Bitte eine Uhrzeit zwischen 00:00 und 23:59 eingeben.',
   errDuration: 'Bitte 5 bis 240 Minuten eingeben.',
-  errCalName: 'Bitte 1 bis 40 Zeichen eingeben.',
+  errCalName: 'Bitte höchstens 40 Zeichen eingeben.',
   exportData: 'Daten exportieren',
   importData: 'Daten importieren',
   copyAsText: 'Als Text kopieren',
