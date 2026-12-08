@@ -5,3 +5,4 @@ test-results/
 *.log
 .env
 .claude/settings.local.json
+tests/journey/out/

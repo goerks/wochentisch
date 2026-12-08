@@ -1,0 +1,194 @@
+# Journey-Bericht: Gesamt-Durchlauf wie ein echter Nutzer
+
+Stand: 8. Dez. 2026 · Tester · Geprüfter Code: `main`, Commit `789689c`. Gestartet wurde er aus einem sauberen Export (`git archive HEAD`), siehe 2.3. Grundlage: `docs/anforderungen.md` 1.2, neuer Kontext des Auftraggebers: Die .ics-Datei wird in einen **bestehenden, geteilten Apple-Familienkalender (iCloud)** importiert. Hauptgeräte sind iPhone und iPad.
+
+## 1 Ergebnis in Kürze
+
+| Lauf | Gerät | Wochenbeginn | Prüfungen | Taps (A / B / C) | Erkennung | Ergebnis |
+|---|---|---|---|---|---|---|
+| `V1-mo` | iPhone 390×844, dSF 3, isMobile, Touch | Montag Mittag | 66/66 | 76 / 18 / 28 | 2,0 s | **grün** |
+| `V1-fr` | iPhone 390×844 | Freitag Abend | 68/68 | 82 / 18 / 29 | 1,9 s | **grün** |
+| `V2-mo` | iPad quer 1180×820, Touch | Montag Mittag | 66/66 | 75 / 19 / 28 | 1,9 s | **grün** |
+| `V2-fr` | iPad quer 1180×820 | Freitag Abend | 68/68 | 81 / 19 / 29 | 1,4 s | **grün** |
+
+- Der digitale Weg (Teil A) und der Papierweg (Teil B) liefern **in allen vier Läufen dieselbe Woche**: 12 Mahlzeiten, 18 Einträge, 13 Gerichte, darunter das eigene Gericht «Omas Gemüse-Gratin» (Nr. 36) sowie «Älplermagronen» und «Brot & Käse».
+- Die beiden iCal-Exporte sind **inhaltlich identisch**. Abweichen dürften nur DTSTAMP, LAST-MODIFIED und SEQUENCE; mit fixierter Uhr sind sogar diese gleich. Die UIDs sind stabil.
+- Die eigene iCal-Prüfung findet **keine Fehler und keine Warnungen**. Auch die Woche mit dem Sommerzeitwechsel (28.3.2027) hat korrekte Zeiten.
+- Fehler: **2** (J-01, J-02), beide aus Nutzersicht, keiner blockiert die Funktion. Dazu kommen **14 Reibungspunkte** (U-01 … U-14) als Input für das Design.
+- Am echten Gerät offen: der Import in den geteilten iCloud-Kalender (Kapitel 6). Die Recherche zeigt, dass der Weg «Datei aus der Web-App → Kalender» auf iOS der unsicherste Schritt ist.
+
+## 2 Ablauf
+
+### 2.1 Test
+
+`tests/journey/journey.mjs` (eigene Datei). Hilfsdateien:
+
+- `tests/journey/foto.py`: erzeugt das Foto aus den PDFs.
+- `tests/journey/ical-check.mjs`: eigene iCal-Prüfung in Node, ohne Fremdpakete.
+
+```sh
+node tests/run-all.mjs --journey                 # alle 4 Läufe, ca. 7 min
+node tests/journey/journey.mjs V1-mo V2-fr       # einzelne Läufe
+# gegen einen sauberen Commit-Stand (empfohlen, siehe 2.3):
+mkdir /tmp/wt && git archive HEAD | tar -x -C /tmp/wt && JOURNEY_APP_ROOT=/tmp/wt node tests/run-all.mjs --journey
+```
+
+Voraussetzungen wie bei den E2E-Tests: Playwright und Chrome. Zusätzlich braucht der Test `python3` mit OpenCV (`cv2.aruco`) und numpy, `pdftoppm` und für MP4-Videos `ffmpeg`. Die Uhr ist auf Mi 9.12.2026 10:00 (Europe/Zurich) fixiert, die Locale ist de-CH. Der Erststart läuft ohne vorbereiteten Speicher, Willkommen und Installationshinweis erscheinen also wie bei einem echten Nutzer.
+
+Die Ausgabe landet in `tests/journey/out/<lauf>/` (in `.gitignore`):
+
+- Screenshots zu jedem Schritt (`NN-schritt.png`)
+- `video-<lauf>.webm` und `.mp4`
+- `raster.pdf`, `kaertchen.pdf`, `foto-gelegt.jpg`, `foto-bericht.json`
+- `wochentisch-digital.ics`, `wochentisch-scan.ics`, `wochentisch-sommerzeit.ics`
+- `ergebnis.json` mit allen Prüfungen, jedem Tap (Grösse, gescrollt, verdeckt) und den Zeiten
+
+### 2.2 Schritte
+
+Der Test tippt wie ein Nutzer (`locator.tap()`), mit mindestens 450 ms zwischen zwei Taps. Vor jedem Tap misst er, ob das Ziel im Bild ist, ob es verdeckt ist und ob es mindestens 44 px gross ist. Ist das Ziel verdeckt, wartet er wie ein Nutzer und zählt die Wartezeit.
+
+| Teil | Schritt | Inhalt |
+|---|---|---|
+| A | A1 | Erststart: KW 50, Willkommen «Los geht’s» |
+| A | A1b | nur `fr`: «Mehr» → «Wochenbeginn» → Freitag, Abend (Vorschau «Fr Abend – Fr Mittag») → Woche zeigt «KW 50 · 4.–11. Dez. 2026» |
+| A | A2 | «Gerichte» → «Neues Gericht» → «Omas Gemüse-Gratin», Hauptgericht (Vorgabe) → bekommt Nr. 36 |
+| A | A3 | «Woche» → «Nächste Woche» (KW 51: `mo` 14.–20. Dez., `fr` 11.–18. Dez.) → 12 Felder in Bildschirmreihenfolge über «Hinzufügen», Suche (5 Buchstaben) und Antippen füllen. Datum jedes Feldes wird unabhängig nachgerechnet |
+| A | A4 | «Mehr» → Kalender: Mittag 12:00, Abend 18:30, Dauer 50, Kalendername «Familie Essen» → «Gespeichert» |
+| A | A5 | «Woche» → «Aktionen» → «In Kalender exportieren» → Download abfangen und speichern (`wochentisch-KW51-2026.ics`) → iCal-Prüfung (Kapitel 4) |
+| B | B1 | «Drucken» (Anleitung erscheint automatisch) → «Wochenraster» → «Drucken» → `page.pdf` (1 Seite, «Wochenbeginn: …») |
+| B | B2 | «Kärtchen» → «Anzahl aus Woche oder Vorlage übernehmen» (schlägt KW 51 vor) → «Ergibt 18 Kärtchen für 13 Gerichte.» → «Drucken» → PDF mit 18 Kärtchen, je 2 Exemplare von Reis, Gemischter Salat, Älplermagronen, Brot & Käse und Omas Gemüse-Gratin |
+| B | B3 | Foto aus den **echten PDFs** (2.4) |
+| B | B4 | «Woche» → «Aktionen» → «Woche leeren» → «Alle 14 Felder der KW 51 … leeren?» → «Leeren» |
+| B | B5 | «Scannen» (Anleitung erscheint automatisch) → «Aus Fotos wählen» → Foto → Prüfansicht («18 Kärtchen erkannt», jede Zelle mit Datum, Ziel «KW 51 · …») → «Übernehmen» → «Plan übernommen: 18 Gerichte» → Woche **identisch zu Teil A** |
+| B | B6 | iCal erneut herunterladen → Prüfung → identisch zu A5, gleiche UIDs |
+| C | C1 | Zusatz: «Nächste Woche» bis zur Woche mit dem 28.3.2027 (14 bzw. 15 Taps) → Sa Abend, So Mittag und So Abend belegen → Export → UTC-Zeiten prüfen |
+
+### 2.3 Hinweis zum Prüfstand
+
+Während der Journey lagen im Arbeitsverzeichnis **nicht eingecheckte Änderungen eines anderen Beteiligten** an Produktcode und Tests (`js/app.js`, `js/texts.js`, `js/ui/views/week.js`, neue `js/ui/calendar.js`, `tests/e2e/helpers.mjs` u. a.). Ein Lauf gegen diesen Zwischenstand brach mit `pageerror: T.overviewLabel is not a function` ab: leere Seite beim Start, iPhone mit Freitag Abend.
+
+Das ist kein Fehler des Commits `789689c`. Darum lief die Journey gegen einen sauberen Export von `HEAD` (Option `JOURNEY_APP_ROOT`). Sobald diese Änderungen eingecheckt sind, sollte die Journey erneut laufen.
+
+### 2.4 Das Foto
+
+Das Foto erzeugt `tests/journey/foto.py` aus den beiden PDFs, die die App über die Oberfläche erzeugt hat:
+
+1. Beide PDFs mit `pdftoppm` in 300 dpi rendern.
+2. Die Eckmarker im Raster-Bild mit OpenCV-ArUco nachmessen. Alle vier lagen innerhalb von ±0,1 mm an ihrer Sollposition (Toleranz 0,6 mm).
+3. Jedes Exemplar aus dem Bogen-Bild auf der Schnittlinie ausschneiden. Die Position kommt aus dem Druck-DOM. Danach wird geprüft, dass im Ausschnitt genau die eigene Nummer erkannt wird. Alle 18 Exemplare werden gelegt, keines bleibt übrig.
+4. Jedes Kärtchen in sein Feld legen: verschoben (±0,6 mm quer, ±1,2 mm längs), um ±3° verdreht, mit Schatten.
+5. Das Blatt auf einen Holztisch legen und mit einer Lochkamera aufnehmen: 400 mm Abstand, um 22° (iPhone) bzw. 24° (iPad) geneigt und um 5° bzw. −7° gedreht.
+6. Warmes Seitenlicht, Vignette, Unschärfe σ 1,3 px, Rauschen, JPEG 4032×3024 (12 MP) mit Qualität 82.
+
+Die Erkennung der App fand alle 4 Ecken und alle 18 Kärtchen, ohne Falschlesung und ohne Kärtchen ausserhalb der Felder.
+
+## 3 Gefundene Fehler
+
+| ID | Schwere | Geräte | Befund | Repro |
+|---|---|---|---|---|
+| **J-01** | mittel | iPhone, iPad (alle 4 Läufe) | Nach «Anzahl übernehmen» verdeckt die Meldung «Anzahl aus KW 51 übernommen: 18 Kärtchen · Rückgängig» die Schaltfläche **«Drucken»** (iPad: Mitte bis rechts, iPhone: ganz). «Drucken» ist erst nach dem Ausblenden tippbar: gemessen 5,2–5,7 s Wartezeit. Wer trotzdem tippt, trifft die Meldung. Liegt der Finger dort, wo «Rückgängig» steht, werden die eben übernommenen Anzahlen verworfen. Screenshot: `fuer-auftraggeber/screenshot-3-ipad-kaertchen-meldung-verdeckt-drucken.png`. | «Drucken» → «Kärtchen» → «Anzahl aus Woche oder Vorlage übernehmen» → «Übernehmen» → sofort auf «Drucken» tippen. |
+| **J-02** | niedrig | iPhone, iPad (im Safari-Tab, nicht als Home-Bildschirm-App) | Der Installationshinweis («Als App installieren: … Teilen …») liegt über dem Inhalt und verdeckt Bedienelemente. Auf dem iPhone verdeckt er beim Planen ein unteres «Hinzufügen» (`mo`: Dienstag Abend, `fr`: Sonntag Mittag), auf dem iPad nach dem Ausblenden einer Meldung «Drucken» in «Kärtchen». Ursache: `.toast-region:not(:empty) ~ #install-slot { display: none }` blendet den Hinweis ein, sobald die Meldung verschwindet. Dann steht er genau dort, wo vorher die Meldung «Drucken» verdeckt hat. Der Nutzer muss ihn zuerst schliessen. | Erststart im Browser (Hinweis nicht geschlossen) → nächste Woche planen und nach unten scrollen; iPad: wie J-01, dann 6 s warten. |
+
+Keine Konsolenfehler und keine Requests an fremde Origins, in allen vier Läufen.
+
+## 4 iCal-Prüfung
+
+Eigene Prüfung `tests/journey/ical-check.mjs`. Die Zeiten werden doppelt gerechnet: einmal aus der VTIMEZONE der Datei mit eigener RRULE-Auswertung, einmal über die Zeitzonen-Datenbank (Intl). Beide Ergebnisse müssen übereinstimmen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| UTF-8 gültig, ohne BOM, Unicode-NFC (Ä als ein Zeichen) | ✔ |
+| CRLF überall, Datei endet mit CRLF, keine Steuerzeichen | ✔ |
+| Zeilen ≤ 75 Oktette (längste 54), Faltung zerschneidet kein UTF-8-Zeichen | ✔ |
+| `BEGIN/END:VCALENDAR`, `VERSION:2.0`, `PRODID:-//Wochentisch//Wochenplan//DE`, `CALSCALE:GREGORIAN`, `METHOD:PUBLISH` | ✔ |
+| `X-WR-CALNAME` = Einstellung («Familie Essen»), `X-WR-TIMEZONE:Europe/Zurich` | ✔ |
+| VTIMEZONE Europe/Zurich vollständig: DAYLIGHT +0100→+0200 letzter So im März 02:00, STANDARD +0200→+0100 letzter So im Oktober 03:00, TZNAME | ✔ |
+| DTSTART/DTEND je mit `TZID=Europe/Zurich`, TZID definiert, Ende nach Start, Dauer = Einstellung (50 min) | ✔ |
+| Zeiten = Einstellung (12:00/18:30), Wanduhrzeit in Zürich nachgerechnet | ✔ |
+| Sommerzeitwechsel: Sa 27.3.2027 18:30 → 17:30 UTC, So 28.3. 12:00 → 10:00 UTC, So 28.3. 18:30 → 16:30 UTC | ✔ |
+| UID eindeutig (`<JJJJMMTT>-<M\|A>@wochentisch`), DTSTAMP in UTC, keine doppelten Eigenschaften | ✔ |
+| UIDs zwischen Export A (digital) und B (Scan) gleich, Inhalt ohne DTSTAMP/LAST-MODIFIED/SEQUENCE identisch | ✔ |
+| Escapes: `\,` zwischen Gerichten. `&` und Umlaute bleiben unverändert (richtig, kein Escape nötig) | ✔ |
+| Anzahl VEVENT = belegte Mahlzeiten (12), keine weiteren Mahlzeiten derselben Tage (auch nicht bei Freitag Abend) | ✔ |
+| SUMMARY «Mittag: Älplermagronen, Gemischter Salat» in Feldreihenfolge, alle ≤ 60 Zeichen | ✔ |
+| Dateiname `wochentisch-KW51-2026.ics`, MIME des Blobs `text/calendar;charset=utf-8` | ✔ |
+| `TRANSP:TRANSPARENT` (als «frei» markiert) | ✔ |
+
+Hinweise zum Familienkalender, die nicht Teil der Prüfung sind:
+
+- **UID ohne echte Domain** (`@wochentisch`): RFC 5545 verlangt global eindeutige UIDs. Für den Familienkalender ist die feste UID gewollt, denn derselbe Termin soll ersetzt werden. Die Kehrseite: Wer dieselbe Woche zuerst in einen privaten Kalender und danach in den Familienkalender importiert, hat zwei Termine mit gleicher UID in einem iCloud-Konto. Ob iCloud das zurückweist oder verschiebt, muss am Gerät geprüft werden (M-07).
+- `SEQUENCE` zählt die Minuten seit 2026 und steigt deshalb bei jedem späteren Export. Das ist gut für eine Aktualisierung, sofern Apple sie beim Datei-Import überhaupt beachtet (siehe 5).
+- **Gelöschte Mahlzeiten** verschwinden beim erneuten Import nicht aus dem Kalender. Die Datei enthält keine Absage (`STATUS:CANCELLED`). Die App weist in «Mehr» darauf hin; im geteilten Kalender sieht die ganze Familie den alten Termin (U-12).
+
+## 5 Apple Kalender: Recherche
+
+Ziel der Recherche war, was Apple Kalender beim Import einer .ics-Datei in einen bestehenden, geteilten Kalender verlangt oder anders macht. Ergebnis mit Quellen:
+
+| Thema | Befund | Quelle |
+|---|---|---|
+| Kalenderauswahl (Mac) | Ablage → Importieren oder Datei in den Kalender ziehen. Danach «den Kalender wählen, zu dem die Ereignisse hinzugefügt werden» (oder einen neuen anlegen). Ein geteilter Kalender sollte dort auswählbar sein, wenn man Schreibrecht hat. Das ist nicht ausdrücklich dokumentiert und darum M-02. Beim Import geht die eigene Farbe eines Ereignisses verloren. | [Apple: Kalender importieren/exportieren (Mac)](https://support.apple.com/guide/calendar/icl1023) |
+| Kalenderauswahl (iPhone/iPad) | Über Mail oder das Teilen-Menü «Zum Kalender hinzufügen», dann den Kalender wählen. Ohne Wahl landet der Termin im Standardkalender (Einstellungen → Kalender → Standardkalender). | [giga.de: iCal-Import am iPhone](https://www.giga.de/tech/iphone-kalender-voll-ausschoepfen-die-ical-import-funktion-die-kaum-jemand-kennt--01KT10AM9VFQGYR4G75EZ8S6JP), [addcal: .ics auf dem iPhone](https://addcal.co/blog/how-to-add-an-ics-file-to-iphone-apple-calendar) |
+| Download in Safari / Dateien | Ein Tipp auf eine heruntergeladene .ics öffnet laut addcal die Kalender-Vorschau. Mehrere Nutzer berichten aber, dass beim Öffnen aus «Dateien» oder aus dem Download **kein «Alle hinzufügen»** erscheint, nur «In Dateien sichern». Funktioniert hat dann der Umweg über einen Mail-Anhang. Wird die Datei als `application/octet-stream` ausgeliefert, gibt Safari sie nicht an Kalender weiter. Die App liefert `text/calendar`. | [Apple Community DE 255913288](https://communities.apple.com/de/thread/255913288), [Apple Community DE 256219685](https://communities.apple.com/de/thread/256219685), [Apple Community 255997328](https://discussions-jp-prz.apple.com/thread/255997328), [addcal](https://addcal.co/blog/how-to-add-an-ics-file-to-iphone-apple-calendar) |
+| Erneuter Import derselben UID | Widersprüchlich. addcal schreibt, Apple dedupliziere über die UID, ein erneuter Import aktualisiere also. In Apples Entwicklerforum berichten Entwickler dagegen: Datei mit gleicher UID und höherer SEQUENCE → Termin wird nur angezeigt, nicht aktualisiert (Kalender bzw. Safari «Add All» ohne Wirkung). Es gibt keine Apple-Antwort. Die Anforderung F7 verlangt «ersetzt statt verdoppelt». Das ist **am Gerät unbestätigt** (M-04, M-05). | [addcal](https://addcal.co/blog/how-to-add-an-ics-file-to-iphone-apple-calendar), [Apple Developer Forums 734647](https://developer.apple.com/forums/thread/734647), [Apple Developer Forums 772082](https://developer.apple.com/forums/thread/772082) |
+| iCloud.com | Kein Import über iCloud.com gefunden: «I cannot think of a way to do this using just iCloud.» Empfohlen werden der Mac oder ein Abo. | [Apple Community 253508970](https://discussions-cn-prz.apple.com/thread/253508970), [Apple Community 256174688](https://discussions-jp-prz.apple.com/thread/256174688) |
+| X-WR-CALNAME | Apples Hilfe erwähnt es beim Import nicht. Beim Import in einen **bestehenden** Kalender bestimmt die Auswahl im Dialog das Ziel, nicht der Name in der Datei. Der Name dient höchstens als Vorschlag für einen neuen Kalender bzw. als Titel beim Abonnieren. Im Szenario Familienkalender hat die Einstellung «Kalendername» deshalb keine erkennbare Wirkung (U-11). | Apple-Hilfe oben, eigene Ableitung (M-03) |
+| METHOD:PUBLISH | Richtig für eine veröffentlichte Terminliste ohne Einladungslogik. Mit `REQUEST` würde Kalender die Datei als Einladung behandeln. Keine Apple-Quelle gefunden, es gilt RFC 5546 (iTIP). | Ableitung, M-06 |
+| Download/Teilen aus der Home-Bildschirm-App | Web Share ab iOS 12.1, Web Share 2.0 (Dateien) ab iOS 15. Ein Sonderverhalten für Home-Bildschirm-Apps ist dort nicht vermerkt. Die App nutzt `navigator.share` mit einer Datei `text/calendar`, wenn verfügbar (F7b). Ob «Kalender» im Teilen-Menü erscheint, ist nicht dokumentiert (giga.de: bei Dateien aus Messengern «möglicherweise nicht»). | [firt.dev: iOS PWA Compatibility](https://firt.dev/notes/pwa-ios/), [giga.de](https://www.giga.de/tech/iphone-kalender-voll-ausschoepfen-die-ical-import-funktion-die-kaum-jemand-kennt--01KT10AM9VFQGYR4G75EZ8S6JP) |
+
+Nicht abrufbar war der Apple-Community-Thread zu «rejected by iCloud because it already exists in Calendar» (`discussions.apple.com/thread/5755567`, Zugriff verweigert bzw. Umleitung).
+
+**Folgerung:** Die Datei selbst ist für Apple korrekt. Unsicher ist der **Weg der Datei in den Kalender** (Teilen-Menü bzw. Download auf iOS) und das **Verhalten beim zweiten Import**. Beides lässt sich nur am echten Gerät klären. Falls «Alle hinzufügen» auf dem iPhone fehlt, sind die Rückfallwege: als Mail-Anhang an sich selbst senden, oder am Mac per Ablage → Importieren in den Familienkalender. Langfristig wäre ein Kalender-Abo (webcal) der robuste Weg für Aktualisierungen. Das widerspricht aber «ohne Server» und betrifft die Anforderungen.
+
+## 6 Manuelle Prüfungen am echten Gerät (Familienkalender)
+
+Zum Ausprobieren dienen die Dateien in `tests/journey/out/fuer-auftraggeber/`. **Achtung:** Sie enthalten echte Termine vom 14.–20. Dez. 2026. Zuerst in einen **neuen Testkalender** importieren und erst danach in den Familienkalender. Die Termine erscheinen sonst bei der ganzen Familie.
+
+| Nr. | Gerät | Prüfung | Erwartet |
+|---|---|---|---|
+| M-01 | iPhone (Safari-Tab) und als Home-Bildschirm-App | Woche → «In Kalender exportieren»: Öffnet sich das Teilen-Menü? Ist «Kalender» darin? Falls Download: Datei in «Dateien»/Downloads antippen. | Vorschau mit 12 Terminen und «Alle hinzufügen» bzw. «Zum Kalender hinzufügen». Fehlt das: Weg notieren, Mail-Umweg testen. |
+| M-02 | iPhone, iPad, Mac | Beim Hinzufügen den **geteilten Familienkalender** wählen (Mitglied mit Schreibrecht und Besitzer getrennt prüfen). | Familienkalender ist wählbar, Termine erscheinen auf den Geräten der anderen Familienmitglieder. |
+| M-03 | Mac | Ablage → Importieren `wochentisch-digital.ics`. | Auswahl des Zielkalenders. «Familie Essen» (X-WR-CALNAME) erzeugt keinen neuen Kalender, wenn ein bestehender gewählt wird. |
+| M-04 | iPhone, Mac | Dieselbe Datei ein zweites Mal importieren. | Keine doppelten Termine (F7: «ersetzt statt verdoppelt»). Falls doch doppelt: Fehler an Entwicklung und RE. |
+| M-05 | iPhone, Mac | Nach M-04: in der App ein Gericht ändern (z. B. Montag Mittag), erneut exportieren und importieren. | Termin zeigt den neuen Text (Aktualisierung über UID/SEQUENCE). Laut Recherche fraglich. |
+| M-06 | iPhone | Datei aus der Mail öffnen. | Erscheint als Terminliste, nicht als Einladung (METHOD:PUBLISH). Keine Antwort-Knöpfe. |
+| M-07 | iPhone/Mac | Dieselbe Woche zuerst in einen privaten Kalender, danach in den Familienkalender importieren. | Verhalten notieren: zweimal vorhanden, verschoben oder Meldung «existiert bereits» (gleiche UID). |
+| M-08 | alle | Termine ansehen: Zeiten 12:00–12:50 und 18:30–19:20, Umlaute («Älplermagronen», «Omas Gemüse-Gratin»), «Brot & Käse», Kommas zwischen Gerichten, als «frei» angezeigt. | Wie in der Datei, keine Zeitverschiebung, auch auf einem Gerät mit anderer Zeitzone. |
+| M-09 | iPhone | Gerät in eine andere Zeitzone stellen (z. B. New York) und Termine ansehen. | Termine erscheinen umgerechnet (6:00 New York = 12:00 Zürich). |
+| M-10 | iPhone | Woche mit Sommerzeitwechsel exportieren (siehe `out/<lauf>/wochentisch-sommerzeit.ics`). | So 28.3.2027 12:00 und 18:30 Ortszeit. |
+| M-11 | iPhone, iPad | Mahlzeit in der App entfernen und erneut exportieren und importieren. | Alter Termin bleibt im Familienkalender (bekannt, U-12). Prüfen, ob der Hinweis in «Mehr» verstanden wird. |
+| M-12 | iPhone | `foto-gelegt.jpg` am Bildschirm anzeigen und mit einem zweiten Gerät über «Scannen» → «Foto aufnehmen» abfotografieren. Ausserdem das echte, gedruckte Raster mit ausgeschnittenen Kärtchen ausprobieren. | Erkennung wie im Test (18 Kärtchen). |
+
+## 7 Reibungspunkte (Input für den Designer)
+
+Gemessen wurden Taps, Scrollen, Verdeckung, Grösse und Wartezeit an jedem Tap. Alle Ziele sind mindestens 44 px gross.
+
+| ID | Wo | Beobachtung | Messwert |
+|---|---|---|---|
+| U-01 | Planen (A3) | Eine Woche mit 12 Mahlzeiten und 18 Einträgen braucht **60–61 Taps plus 18 Suchen**, im Schnitt 3,4 Taps pro Eintrag: «Hinzufügen», Suchfeld, Gericht, «Fertig». Im Auswahldialog geht es nicht zum nächsten Feld weiter, der Dialog wird pro Feld neu geöffnet. Teil A gesamt: 75–82 Taps. | `ergebnis.json` → `timings.planTaps` |
+| U-02 | Drucken → Kärtchen | Die Meldung nach «Anzahl übernehmen» verdeckt «Drucken» 5–6 s lang (J-01). | 5,2–5,7 s |
+| U-03 | ganze App im Safari-Tab | Der Installationshinweis überlagert Inhalt und erscheint wieder, sobald eine Meldung verschwindet (J-02). | iPhone: ein «Hinzufügen» verdeckt; iPad: «Drucken» |
+| U-04 | Scannen → Prüfansicht | Die Meldung «KW 51 geleert · Rückgängig» aus der Woche steht noch über der Prüfansicht und verdeckt die erkannte Woche. Ein Tipp auf «Rückgängig» würde die geleerte Woche zurückholen, während man einen Scan prüft. Das ist verwirrend. | Screenshot `screenshot-2-iphone-pruefansicht.png` |
+| U-05 | Prüfansicht | Bis «Übernehmen» muss der Nutzer scrollen: iPhone **1,8 Bildschirmhöhen** (1493 px bei 844 px), iPad 1,1. Bei einem fehlerfreien Scan gibt es keine Abkürzung. | `reviewScroll` |
+| U-06 | Prüfansicht | «18 Kärtchen erkannt, davon 0 neu zu benennen»: Der Zusatz «davon 0 …» ist überflüssig. | Text |
+| U-07 | Prüfansicht (iPhone) | Im Foto-Overlay überlappen sich die eingeblendeten Gerichtnamen («Omas Gemüse-G…», «Spaghetti Bol…»). Auf dem iPhone ist das kaum lesbar. Die Tabelle darunter ist klar. | Screenshot |
+| U-08 | Drucken / Scannen | Beide Anleitungen öffnen sich beim ersten Besuch automatisch. «Anleitung Drucken»: 8 Schritte plus 4 freiwillige Tipps, etwa eine volle Bildschirmhöhe (834 px iPhone, 760 px iPad). Sie ist ausführlich und stört nicht, verzögert aber den ersten Druck. | 1 Tap |
+| U-09 | Woche | Weit voraus gibt es keinen Datumssprung: Bis zur Woche des 28. März 2027 brauchte es **14–15×** «Nächste Woche». | C1 |
+| U-10 | Auswahl → Wochenaktionen | Doppeltipp-Schutz: In einem frühen Lauf mit 220 ms Abstand zwischen den Taps wurde «Aktionen» direkt nach «Fertig» verworfen. Beide liegen oben rechts, innerhalb von 40 px. Das ist so gewollt (NFR-34), bei normalem Tempo (≥ 450 ms) aber unauffällig. | Beobachtung |
+| U-11 | Mehr → Kalender | Die Einstellung «Kalendername» suggeriert, dass sie den Zielkalender bestimmt. Beim Import in den bestehenden Familienkalender wählt man den Kalender in Apple Kalender (siehe 5). Ein kurzer Hinweis wie «Beim Import wählst du den Kalender, z. B. euren Familienkalender» würde helfen. | Text |
+| U-12 | Mehr → Kalender | «Geleerte Mahlzeiten bitte im Kalender von Hand löschen.» Im geteilten Kalender trifft das die ganze Familie. Der Hinweis erscheint nur in «Mehr», nicht beim Export oder beim Leeren. | Text |
+| U-13 | Export | Nach dem Export meldet die App nur «Kalenderdatei erstellt: wochentisch-KW51-2026.ics». Auf iOS bleibt offen, wo die Datei liegt und wie sie in den Familienkalender kommt (siehe Recherche). | Text |
+| U-14 | Positiv | Der Wochenbezug ist durchgehend richtig: «Anzahl übernehmen» und das Scan-Ziel schlagen jeweils die zuletzt angezeigte KW 51 vor, auch bei Freitag Abend. Die Erkennung dauerte 1,4–2,0 s. Das Ergebnis war identisch, ohne Nacharbeit. | – |
+
+## 8 Dateien für den Auftraggeber
+
+`tests/journey/out/fuer-auftraggeber/` (nicht eingecheckt, wird nach jedem Lauf von Hand neu befüllt):
+
+| Datei | Inhalt |
+|---|---|
+| `wochentisch-digital.ics` | Export nach Teil A (iPhone, Montag Mittag, KW 51 · 14.–20. Dez. 2026, 12 Termine) |
+| `wochentisch-scan.ics` | Export nach Scan (Teil B), inhaltlich identisch |
+| `zusatz-wochentisch-freitag-abend.ics` | dieselbe Woche mit Wochenbeginn Freitag Abend (11.–18. Dez.) |
+| `raster.pdf`, `kaertchen.pdf` | Druck-PDFs aus der App (A4 quer bzw. hoch, 18 Kärtchen) |
+| `foto-gelegt.jpg` | daraus erzeugtes Foto (12 MP, 22° geneigt) |
+| `video-iphone-montag.mp4`, `video-ipad-freitag-abend.mp4` | Playwright-Aufnahmen der ganzen Journey |
+| `screenshot-1` … `screenshot-4` | Woche geplant (iPhone), Prüfansicht (iPhone), Kärtchen mit verdeckter Schaltfläche «Drucken» (iPad), Woche nach Scan (iPad, Freitag Abend) |
