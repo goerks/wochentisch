@@ -156,3 +156,24 @@ QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen 
 | T-20 | ✅ | ungültige Feld-/Mahlzeitschlüssel und unbekannte Verweise werden gezählt | Unit (schema-1 + 3 Fehler → 3) |
 
 `tests/qa/nachtest-it2.mjs`: alle Prüfungen grün ausser 7, die den Anforderungen 1.2 widersprechen (E-D39). Offen: F13 Schritt 11 verlangt nach Neuladen den Bereich «Woche»; die App behält die aufgerufene Route (`#/gerichte`), ohne Dialog und ohne Datenänderung.
+
+## Iteration 3: Usability iPhone/iPad (design.md § 12)
+
+| Vorschlag | Status | Test |
+|---|---|---|
+| V-01q Fokus in der Suche, V-02q Suche leert sich, Enter bei genau einem Treffer | ✅ | F15 «V-12» |
+| V-03q Suche ohne Akzente/Umlaute, Wortanfänge zuerst, Treffer markiert (Auswahl, Gerichte) | ✅ | Unit `searchDishes`/`matchDish`, F15 |
+| V-04q Pillen beim Tippen ausgeblendet; 375×667 mit Tastatur ≥ 4 Trefferzeilen | ✅ | F15 «375×667» |
+| V-05q Grabber und Wischen nach unten (alle iPhone-Sheets) | ✅ | F15 «V-05q» |
+| V-06q keine Trennung kurzer Wörter im iPad-Raster (Schrift nach längstem Wort) | ✅ | F15 «V-06q» |
+| V-07q Toasts an den Bereich gebunden, über fester Leiste | ✅ | F15 «V-05q/V-07q», F8 (Import-Toast bleibt) |
+| V-08q Kalender-Texte, Mehr: Daten vor Kalender | ✅ | F15 «V-11», F7 |
+| V-09q Doppeltipp in der Auswahl | ✅ (E-D41) | F15 «V-12», F13b |
+| V-10 Übersicht iPhone mit Umschalter «Ansicht», gemerkt, Wischen | ✅ | F15 «V-10» |
+| V-11 Dialog «In den Familienkalender» | ✅ (Gerät: ⏳ Review Kap. 4) | F15 «V-11» |
+| V-12 «Im Feld»-Chips, Vorschläge aus der Historie | ✅ (ohne Langdruck-Umordnen, E-D45) | Unit `suggestions`, F15 «V-12» |
+| V-13 iPad Popover, Knopf «In Kalender» | ✅ | F15 «V-10 iPad», Screenshots |
+| V-14 Prüfansicht iPhone | ✅ (E-D43) | F15 «V-14» |
+| Messung «10 Mahlzeiten planen» iPhone | ✅ 34 Taps (Ziel ≤ 40) | F15 «Messung» |
+| Performance 106 Gerichte | ✅ Auswahl ≈ 25 ms, Tippen ≈ 15 ms, Gerichte ≈ 20 ms | F15 «Performance» |
+| Journey J-01, J-02, U-04 … U-13 | ✅ (E-D48) | F15 «J-02/J-01», «U-09», «U-06/U-07»; Journey-Prüfkopie grün (E-D47) |
