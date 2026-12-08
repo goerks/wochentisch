@@ -1,6 +1,8 @@
 # Anforderungen: Wochentisch (Phase 1)
 
-Status: Entwurf 1.2 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+Status: Entwurf 1.3 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+
+Änderungen 1.3 (Iteration 3, Bedienung iPhone/iPad; von der Projektleitung als gewollt bestätigt; markiert «(geändert: Iteration 3)»; Grundlage `docs/usability-review.md`, `docs/design.md` § 12, `docs/journey-bericht.md`, Entscheide E-D40 … E-D48): Ziel in 1.1; US-01 AK5, US-02 AK4–AK6, US-03 (Fokus, Suche ohne Akzente/Umlaute, Suche leert sich, «Im Feld», Doppeltipp), US-05 AK4, US-23 AK4/AK6, US-25 AK4, US-27 AK1/AK2/AK6, US-28 AK1, US-44 AK2 (Zuordnung ausdrücklich «Umlaute exakt»); neue Stories US-45 (Ansicht «Übersicht»/«Tage»), US-46 (Woche nach Datum wählen), US-47 (Vorschläge aus der Historie), US-48 (Weg in den Familienkalender); NFR-34 (Ausnahme Auswahl), neue NFR-35 (≤ 40 Taps) und NFR-36 (Auswahl mit 100+ Gerichten); Tabelle 4.8; 5.1, F7, F13 (Schritte 7 und 11), neuer Flow F15; Kapitel 7 (O-05, O-18 … O-20, R-14) und 8.
 
 Ergänzung durch Design (8.12.2026, Backlog B-18): Tabelle 4.8 um die Elemente aus dem Usability-Review iPhone/iPad erweitert (markiert «(ergänzt durch Design: Usability iPhone/iPad …)»); keine bestehenden Namen geändert. Offen für das RE: US-27 AK6 (Ersetzen bei gleicher UID) auf iOS nicht gesichert, siehe `docs/usability-review.md` Kapitel 4.
 Änderungen 1.2 (Iteration 2, Nachtrag RE nach Testbericht Kapitel 8, B-12): Text-Export/-Import B-07 (markiert «(ergänzt: Text-Export)»): Abschnitt 4.7.1 mit US-42 … US-44 (Entscheid Projektleitung «Nur Gerichte» = Abgleich statt Ersetzen, T-15), US-30 AK5/AK6, NFR-34 Doppeltipp-Schutz (T-16), Flows F13 und F14, Tabelle 4.8, A-01, O-02, O-16/O-17, Kapitel 8.
@@ -20,6 +22,8 @@ Wochentisch macht die Essensplanung einer Familie für Mittag- und Abendessen si
 gestaltbar. Geplant wird wahlweise direkt auf iPhone/iPad oder physisch mit Kärtchen auf einem
 ausgedruckten Wochenraster, das per Foto in die App übernommen wird. Die fertige Woche landet als
 Kalendertermine im Familienkalender. Alles läuft auf dem Gerät, ohne Konto, ohne Server, ohne Kosten.
+
+Ziel für die Bedienung (geändert: Iteration 3): Auf dem iPhone sieht man die ganze Woche auf einen Blick, und eine Woche mit 10 Mahlzeiten ist mit höchstens 40 Taps geplant (NFR-35), auch mit 100 und mehr Gerichten (NFR-36). Der Weg der fertigen Woche in den bestehenden, geteilten Apple-Familienkalender wird in der App erklärt (US-48).
 
 ### 1.2 Zielgruppe
 
@@ -86,21 +90,25 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 - AK2: Kopfzeile zeigt die Wochenbezeichnung, z. B. «KW 50 · 7.–13. Dez. 2026» (Bildungsregel US-37 AK1). (geändert: Wochenbeginn)
 - AK3: Jedes Feld ist eindeutig einem Kalenderdatum zugeordnet, sichtbar mit Wochentag und Datum («Montag 7. Dez.»); alle Felder mit dem heutigen Datum sind hervorgehoben (nicht nur über Farbe). (geändert: Wochenbeginn)
 - AK4: Jedes Feld zeigt seine Gerichte in gespeicherter Reihenfolge mit Kategoriefarbe; leere Felder zeigen eine Hinzufügen-Schaltfläche.
-- AK5: iPad quer (1180×820): alle 14 Felder ohne Scrollen sichtbar (Raster 7 Spalten × 2 Zeilen; Darstellung bei Wochenbeginn mitten am Tag: Design-Anforderung DA-01 in 4.1.1). iPhone (390×844) und iPad hoch: vertikal scrollbare Liste, kein horizontales Scrollen der Seite. (geändert: Wochenbeginn)
+- AK5: iPad quer (1180×820): alle 14 Felder ohne Scrollen sichtbar (Raster 7 Spalten × 2 Zeilen; Darstellung bei Wochenbeginn mitten am Tag: Design-Anforderung DA-01 in 4.1.1). iPhone (390×844) und iPad hoch: Ansicht nach US-45 – «Übersicht» (Tabelle der ganzen Woche, Vorgabe iPhone) oder «Tage» (vertikal scrollbare Liste, Vorgabe iPad hoch); kein horizontales Scrollen der Seite. (geändert: Wochenbeginn; geändert: Iteration 3)
 - AK6: Die Felder erscheinen in Positionsreihenfolge 0–13 (zeitlich), beginnend mit der Mahlzeit des Wochenbeginns. (ergänzt: Wochenbeginn)
 
 **US-02 Woche navigieren** – Als Elternteil möchte ich zu vorherigen/nächsten Wochen wechseln, damit ich vorausplanen kann.
 - AK1: Schaltflächen «Vorherige Woche» und «Nächste Woche» verschieben das Fenster um genau 14 Mahlzeiten (= 7 Tage); der Wochenbeginn bleibt erhalten. (geändert: Wochenbeginn)
 - AK2: «Heute» springt zur aktuellen Planwoche (US-37 AK3) zurück; nur sichtbar/aktiv, wenn eine andere Woche angezeigt wird. (geändert: Wochenbeginn)
 - AK3: Jahreswechsel korrekt: Woche ab 28.12.2026 wird als «KW 53 · 28. Dez.–3. Jan. 2027» angezeigt (Wochenbeginn Montag Mittag; für andere Wochenbeginne siehe US-37 AK2).
-- AK4: Die zuletzt angezeigte Woche bleibt bei Neuladen nicht erhalten; Start immer in der aktuellen Woche.
+- AK4: Die zuletzt angezeigte Woche bleibt bei Neuladen nicht erhalten; Start immer in der aktuellen Woche. Der aufgerufene Bereich (Route, z. B. `#/gerichte`) bleibt dagegen erhalten; offene Dialoge sind nach dem Neuladen geschlossen, nicht gespeicherte Eingaben verworfen (E-D46, F13 Schritt 11). (geändert: Iteration 3)
+- AK5: In der Ansicht «Übersicht» (US-45) wechselt horizontales Wischen auf der Tabelle die Woche (nach links = «Nächste Woche», nach rechts = «Vorherige Woche»; mind. 60 px waagrecht, weniger als 30 px senkrecht). Das ist eine zusätzliche Bedienung; die Schaltflächen bleiben. (geändert: Iteration 3)
+- AK6: Eine beliebige Woche ist über die Wochenbezeichnung direkt wählbar (US-46), ohne wiederholtes «Nächste Woche» (Journey U-09). (geändert: Iteration 3)
 
 **US-03 Gericht zu Feld hinzufügen** – Als Elternteil möchte ich einem Feld ein bestehendes Gericht zuordnen.
-- AK1: Antippen von «Hinzufügen» in einem Feld öffnet einen Auswahldialog mit Titel «Montag Mittag» (Tag + Mahlzeit des Feldes); das Datum des Feldes ist im Dialog sichtbar («7. Dez.»). (geändert: Wochenbeginn)
-- AK2: Der Dialog hat ein Suchfeld (Teilstring, ohne Gross-/Kleinschreibung, Umlaute exakt) und eine nach Kategorie gruppierte Liste.
-- AK3: Antippen eines Gerichts fügt es am Ende des Feldes an und speichert sofort; der Dialog bleibt für weitere Auswahlen offen, bis «Fertig» gewählt wird.
-- AK4: Dasselbe Gericht darf mehrfach im selben Feld und in mehreren Feldern stehen.
+- AK1: Antippen von «Hinzufügen» in einem Feld (in der Übersicht: Antippen des Feldes, US-45) öffnet einen Auswahldialog mit Titel «Montag Mittag» (Tag + Mahlzeit des Feldes); das Datum des Feldes ist im Dialog sichtbar («7. Dez.»). Das Suchfeld «Gericht suchen» hat beim Öffnen den Fokus (die Tastatur ist sofort bereit; VoiceOver nennt zuerst den Dialognamen). Auf dem iPhone ist die Auswahl ein Sheet mit Grabber, das auch Wischen nach unten schliesst; auf dem iPad öffnet sie im Raster und in «Tage» als Popover neben dem Feld. (geändert: Wochenbeginn; geändert: Iteration 3)
+- AK2: Suche (geändert: Iteration 3; ersetzt «Umlaute exakt»): Teilstring, ohne Gross-/Kleinschreibung, ohne Akzente und andere diakritische Zeichen, «ae»/«oe»/«ue» gelten als «ä»/«ö»/«ü». Beispiele: «alpler» findet «Älplermagronen», «rosti» findet «Rösti», «gemuese» und «gemuse» finden «Ofengemüse», «RUEBLI» findet «Rüebli». Reihenfolge der Treffer: (1) Name beginnt mit dem Suchtext, (2) ein Wort des Namens beginnt damit, (3) Name enthält ihn; innerhalb jeder Stufe alphabetisch (deutsche Sortierung). Mit Suchtext zeigt der Dialog eine einzige Liste «Treffer» mit Anzahl (nicht nach Kategorie gruppiert, Kategorie über die Farbe), die Trefferstelle ist markiert, die Kategorie-Filter sind ausgeblendet. Ohne Suchtext: «Vorschläge» (US-47), danach «Alle Gerichte», nach Kategorie gruppiert, mit Filter. Die gleiche Suche gilt in «Gerichte» (US-12) und beim Kärtchen-Druck (US-41). Nicht betroffen: Duplikatprüfung (US-04 AK4) und Zuordnung beim Abgleich (US-44 AK2) bleiben «Umlaute exakt».
+- AK3: Antippen eines Gerichts fügt es am Ende des Feldes an und speichert sofort; danach ist das Suchfeld leer und behält den Fokus (geändert: Iteration 3). Die Taste «Suchen»/Enter fügt das Gericht hinzu, wenn es genau einen Treffer gibt, sonst nichts. Jede Hinzufügung wird angesagt («Pizza hinzugefügt.», `aria-live`). Der Dialog bleibt für weitere Auswahlen offen, bis «Fertig» gewählt wird (oder Wischen nach unten bzw. Klick ausserhalb des Popovers, AK1).
+- AK4: Dasselbe Gericht darf mehrfach im selben Feld und in mehreren Feldern stehen (durch getrennte Tipps). Ein Doppeltipp auf dieselbe Zeile (zweiter Tipp innerhalb von 400 ms) fügt das Gericht nur einmal hinzu (geändert: Iteration 3, E-D41, NFR-34).
 - AK5: Es gibt keine Obergrenze pro Feld; ab dem 5. Gericht zeigt das Feld den Hinweis «Passt gedruckt nicht mehr ins Raster» (max. 4 Kärtchen).
+- AK6 (geändert: Iteration 3): Ist das Feld belegt, zeigt der Dialog oben den Abschnitt «Im Feld» als Liste der Gerichte in Feldreihenfolge (Chips mit Kategoriefarbe), je mit «<Gericht> entfernen» (Wirkung wie US-05: nur dieser Eintrag, Meldung mit «Rückgängig»). Nach dem Entfernen erhält der nächste Chip den Fokus, sonst das Suchfeld. Die Reihenfolge ändert man in «Tage» bzw. im Raster (US-06).
+- AK7 (geändert: Iteration 3): iPhone 375×667 mit eingeblendeter Bildschirmtastatur (291 px): Mit Suchtext sind mindestens 4 Trefferzeilen sichtbar. Scrollen der Liste schliesst die Tastatur.
 
 **US-04 Neues Gericht direkt anlegen** – Als Elternteil möchte ich beim Hinzufügen ein noch nicht vorhandenes Gericht anlegen.
 - AK1: Liefert die Suche keinen exakten Treffer, erscheint «„<Suchtext>“ neu anlegen».
@@ -112,6 +120,7 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 - AK1: Jeder Eintrag hat eine Entfernen-Aktion (zugänglicher Name «<Gericht> entfernen»); Entfernen wirkt nur auf diesen einen Eintrag.
 - AK2: Kein Bestätigungsdialog; stattdessen Meldung «Entfernt» mit «Rückgängig» (mind. 5 s sichtbar).
 - AK3: Das Gericht selbst bleibt in der Gerichteliste.
+- AK4 (geändert: Iteration 3): In der Ansicht «Übersicht» (US-45) hat das Feld keine eigenen Entfernen-Aktionen; entfernt wird im Abschnitt «Im Feld» der Auswahl (US-03 AK6) mit gleicher Wirkung. In «Tage» und im Raster bleibt die Entfernen-Aktion am Eintrag.
 
 **US-06 Reihenfolge im Feld ändern** – Als Elternteil möchte ich die Reihenfolge der Gerichte in einem Feld ändern (z. B. Hauptgericht zuoberst).
 - AK1: Ziehen (Drag & Drop, Touch) innerhalb eines Feldes ändert die Reihenfolge.
@@ -129,6 +138,28 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 - AK2: Ist die Ziel-Woche nicht leer, muss «Ersetzen» oder «Ergänzen» gewählt werden; bei leerer Ziel-Woche entfällt die Frage.
 - AK3: Nach dem Kopieren bietet die App «Zur Woche wechseln» an.
 - AK4: Kopiert wird positionsweise: Position p der Quell-Planwoche → Position p der Ziel-Planwoche (Datum + 7 Tage × Wochenabstand, gleiche Mahlzeit). Ziele werden als Planwochen mit Bezeichnung nach US-37 angeboten; «Ersetzen» leert nur die 14 Mahlzeiten der Ziel-Planwoche. (ergänzt: Wochenbeginn)
+
+**US-45 Ansicht der Woche: «Übersicht» und «Tage»** (geändert: Iteration 3) – Als Elternteil möchte ich auf dem iPhone die ganze Woche auf einen Blick sehen, damit ich (und die Kinder) Lücken und den Plan erkennen, ohne zu scrollen.
+- AK1: Auf iPhone und iPad hoch steht unter dem Wochenkopf die Auswahl «Ansicht» mit «Übersicht» und «Tage». Vorgabe: iPhone (Breite < 700 px) «Übersicht», iPad hoch (700–1023 px) «Tage». Im Raster (iPad quer, US-01 AK5) gibt es keine Auswahl.
+- AK2: Die gewählte Ansicht wird auf dem Gerät gemerkt (`wochentisch:ui.weekView`) und gilt nach Neuladen weiter; sie gehört nicht zu den Nutzdaten (nicht im Datenexport).
+- AK3: «Übersicht» ist eine Tabelle: eine Zeile pro Kalendertag mit Kurzname und Datum («Mo» «7.», zugänglich «Montag 7. Dez.»), Spalten «Mittag» und «Abend». Heute ist hervorgehoben, nicht nur über Farbe (Wort «heute»). Auf 390×844 ist die Woche mit bis zu 2 Gerichten je Feld ohne Scrollen sichtbar; auf 375×667 ohne horizontales Scrollen.
+- AK4: Jedes Feld der Übersicht ist ein einziger Knopf, der die Auswahl dieses Feldes öffnet (US-03): belegt «Montag Mittag bearbeiten» mit Beschreibung Datum + Gerichte («7. Dez.: Spaghetti Bolognese, Gemischter Salat»), leer «Hinzufügen: Montag Mittag». Ein Feld zeigt höchstens 2 Gerichte (Name nie abgeschnitten); ab 3 Gerichten das erste und «+n weitere» (z. B. «+2 weitere»).
+- AK5: Bei Wochenbeginn ≠ Montag Mittag gelten Reihenfolge und Kennzeichnung nach US-37 AK5 und DA-01 (Halbtag ohne Knopf mit Hinweis auf die Vor- bzw. Folgewoche, Start und Ende markiert).
+- AK6: Unter der Tabelle steht bei nicht leerer Woche «In Kalender exportieren» (US-48). Wischen wechselt die Woche (US-02 AK5). Ziehen und «nach oben/unten» gibt es nur in «Tage» und im Raster (US-06); entfernt wird in der Auswahl (US-05 AK4).
+- AK7: «Tage» entspricht der bisherigen Liste (US-01 AK5); die Flows F1–F14 laufen auf V1/V3 in «Tage» (5.1).
+
+**US-46 Woche nach Datum wählen** (geändert: Iteration 3, Journey U-09) – Als Elternteil möchte ich direkt zu einer Woche weit voraus oder zurück springen, damit ich nicht zehnmal «Nächste Woche» tippen muss.
+- AK1: Die Wochenbezeichnung im Kopf (US-01 AK2) ist ein Knopf (Name = Wochenbezeichnung, Beschreibung «Antippen, um eine Woche nach Datum zu wählen»); Antippen öffnet den Dialog «Woche wählen».
+- AK2: Der Dialog hat das Datumsfeld «Datum» (Vorgabe: ein Datum der angezeigten Woche, Fokus beim Öffnen), darunter die Bezeichnung der Planwoche zum gewählten Datum (aktualisiert bei jeder Änderung, `aria-live`; z. B. 28.3.2027 → «KW 12 · 22.–28. März 2027»), die Schaltflächen «Zur Woche», «Heute» und «Abbrechen».
+- AK3: «Zur Woche» zeigt die Planwoche, die die Mahlzeit Mittag des gewählten Datums enthält (Wochenbeginn nach US-37; bei Wochenbeginn Fr Abend liefert Fr 11.12.2026 «KW 50 · 4.–11. Dez. 2026»). «Heute» zeigt die aktuelle Planwoche (US-02 AK2). «Abbrechen»/Escape ändert nichts. Danach liegt der Fokus wieder auf der Wochenbezeichnung.
+- AK4: Ein leeres oder ungültiges Datum ändert nichts und erzeugt keinen Fehler.
+
+**US-47 Vorschläge aus der Historie** (geändert: Iteration 3) – Als Elternteil möchte ich die Gerichte, die wir oft oder zuletzt an diesem Tag hatten, ohne Suchen antippen können, weil wir meist aus denselben 15–20 Gerichten planen.
+- AK1: Bei leerem Suchfeld zeigt die Auswahl (US-03) oben den Abschnitt «Vorschläge» mit höchstens 6 Gerichten, gleiche Zeilen wie die Liste.
+- AK2: Reihenfolge: zuerst Gerichte, die in den letzten 4 Planwochen im selben Feld (Wochentag + Mahlzeit) standen, neueste zuerst, mit Hinweis «letzten Mi Abend» bzw. «vor 2 Wochen»; aufgefüllt mit den häufigsten Gerichten der letzten 8 Wochen, Hinweis «oft». Gerichte, die schon im Feld stehen, und gelöschte Gerichte erscheinen nicht; jedes Gericht höchstens einmal.
+- AK3: Ohne passende Historie fehlt der Abschnitt. Mit Suchtext ist er ausgeblendet.
+- AK4: Quelle sind ausschliesslich die gespeicherten Mahlzeiten; es entsteht kein neues Datenfeld, der Datenexport bleibt unverändert.
+- AK5: Antippen eines Vorschlags wirkt wie Antippen in der Liste (US-03 AK3/AK4); danach verschwindet es aus den Vorschlägen.
 
 ### 4.1.1 Wochenbeginn (ergänzt: Wochenbeginn)
 
@@ -297,8 +328,9 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK1: Das Foto wird mit Overlay angezeigt: erkannte Eckmarker, projizierte Feldgrenzen, jedes erkannte Kärtchen umrandet und mit Gerichtname beschriftet; unbekannte Nummern deutlich markiert (Farbe **und** Symbol).
 - AK2: Darunter die erkannte Woche als 14-Felder-Liste, Reihenfolge pro Feld nach Höhe im Feld (oben zuerst); jedes Feld mit Wochentag, Datum und Mahlzeit der Ziel-Planwoche beschriftet (US-39 AK3). (geändert: Wochenbeginn)
 - AK3: Einzelne erkannte Einträge können vor dem Übernehmen entfernt werden.
-- AK4: Zusammenfassung «n Kärtchen erkannt, davon k neu zu benennen».
+- AK4: Zusammenfassung «n Kärtchen erkannt, davon k neu zu benennen»; bei k = 0 nur «n Kärtchen erkannt» (geändert: Iteration 3, Journey U-06).
 - AK5: Mehrere Exemplare derselben Nummer (in verschiedenen Feldern oder im selben Feld) werden alle erkannt, einzeln umrandet und je als Eintrag ihres Feldes übernommen; n zählt jedes Exemplar. (ergänzt: Mehrfachdruck)
+- AK6 (geändert: Iteration 3): iPhone: Statt des grossen Fotos steht oben eine Ergebnis-Karte mit Vorschaubild (höchstens ca. 96 × 72 px, Foto mit Overlay; die Kärtchen sind darin nur mit ihrer Nummer beschriftet, damit sich nichts überlappt, Journey U-07), der Zusammenfassung (AK4), den gefundenen Ecken und der Zahl der Kärtchen ausserhalb, sowie «Foto ansehen». «Foto ansehen» öffnet den Dialog «Foto» im Vollbild mit dem Foto samt Overlay (AK1), vergrösserbar per Doppeltipp und Zwei-Finger-Zoom, und «Schliessen». Die Beschreibung des Overlays bleibt zugänglich («Foto mit 4 erkannten Ecken und 12 Kärtchen, davon 1 ausserhalb der Felder»). Danach folgen die offenen Kärtchen (US-24) und die erkannte Woche (AK2). iPad unverändert.
 
 **US-24 Unbekannte und leere Kärtchen auflösen** – Als Elternteil möchte ich Nummern ohne Gericht direkt zuordnen.
 - AK1: Nummer eines reservierten leeren Kärtchens: Frage «Kärtchen Nr. X: Was steht darauf?» mit Namensfeld und Kategorie; neues Gericht erhält genau diese Nummer.
@@ -310,6 +342,7 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK1: Ziel-Woche wählbar; Vorgabe ist die angezeigte Woche, Auswahl mindestens «diese Woche» / «nächste Woche» / beliebige Woche. Ziel-Wochen sind Planwochen; Anzeige und Sonderfall abweichend gedrucktes Raster nach US-39 AK2/AK4. (geändert: Wochenbeginn)
 - AK2: Wahl «Ersetzen» (Vorgabe) oder «Ergänzen»; «Ersetzen» leert nur die 14 Mahlzeiten der Ziel-Woche (US-39 AK6). (geändert: Wochenbeginn)
 - AK3: Nach «Übernehmen» wechselt die App zur Ziel-Woche und zeigt «Plan übernommen: n Gerichte» mit «Rückgängig».
+- AK4 (geändert: Iteration 3): iPhone: Eine feste Aktionsleiste über der Tab-Leiste zeigt in einer Zeile Ziel und Art («Ziel: KW 50 · diese Woche · ersetzen») mit «Ändern» und darunter «Übernehmen» in voller Breite; «Übernehmen» ist ohne Scrollen erreichbar (Journey U-05). «Ändern» öffnet den Dialog «Ziel-Woche» mit der Auswahl der Ziel-Woche (AK1) und «Ersetzen»/«Ergänzen» (AK2) und «Fertig»; die Zeile in der Leiste zeigt die Wahl sofort. Sind noch Nummern offen (US-24 AK3), ist «Übernehmen» deaktiviert und die Begründung steht darunter. Die Auswahlen bleiben zusätzlich in der Seite erreichbar (E-D43). Meldungen erscheinen über der Leiste, nie darauf.
 
 **US-26 Import rückgängig** – Als Elternteil möchte ich einen fehlerhaften Import zurücknehmen.
 - AK1: «Rückgängig» ist mind. 10 s sichtbar und zusätzlich bis zur nächsten Änderung über das Menü der Woche erreichbar.
@@ -318,18 +351,28 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 ### 4.6 iCal
 
 **US-27 iCal exportieren** – Als Elternteil möchte ich die angezeigte Woche in meinen Kalender übernehmen.
-- AK1: «In Kalender exportieren» erzeugt eine .ics-Datei `wochentisch-KW50-2026.ics` (Schema `wochentisch-KW<n>-<Jahr>.ics`, KW und ISO-Jahr nach US-37 AK1/AK2). (geändert: Wochenbeginn)
-- AK2: Ist `navigator.share` mit Dateien verfügbar, öffnet sich das Teilen-Menü; sonst Download.
+- AK1: «In Kalender exportieren» erzeugt eine .ics-Datei `wochentisch-KW50-2026.ics` (Schema `wochentisch-KW<n>-<Jahr>.ics`, KW und ISO-Jahr nach US-37 AK1/AK2). (geändert: Wochenbeginn) Die Aktion steht in «Wochenaktionen», unter der Übersicht (iPhone, US-45 AK6) und im Kopf des Rasters (iPad quer, sichtbare Beschriftung «In Kalender»); sie öffnet zuerst den Dialog «In den Familienkalender» (US-48), erst «Kalenderdatei teilen» erzeugt die Datei. Ist dort «Nicht mehr anzeigen» gesetzt, wird direkt geteilt. (geändert: Iteration 3)
+- AK2: Ist `navigator.share` mit Dateien verfügbar, öffnet sich das Teilen-Menü; sonst Download. Danach Meldung «Kalenderdatei erstellt: <Dateiname>. Beim Hinzufügen den Familienkalender wählen.» (geändert: Iteration 3, Journey U-13)
 - AK3: Ein Termin (VEVENT) pro belegtem Feld der angezeigten Planwoche – genau die 14 Mahlzeiten des Fensters, keine weiteren Mahlzeiten derselben Kalendertage (US-38 AK4); leere Felder erzeugen keinen Termin; ist die Woche leer, ist der Export deaktiviert. (geändert: Wochenbeginn)
 - AK4: SUMMARY = «Mittag: » bzw. «Abend: » + Gerichtnamen in Feldreihenfolge, durch «, » getrennt.
 - AK5: DTSTART/DTEND mit `TZID=Europe/Zurich`, VTIMEZONE enthalten; Termine als «frei» (TRANSP:TRANSPARENT).
-- AK6: UID stabil pro Tag + Mahlzeit: `<JJJJMMTT>-<M|A>@wochentisch`; erneuter Export derselben Woche erzeugt identische UIDs, damit der Kalender ersetzt statt verdoppelt.
+- AK6: UID stabil pro Tag + Mahlzeit: `<JJJJMMTT>-<M|A>@wochentisch`; erneuter Export derselben Woche erzeugt identische UIDs, damit der Kalender ersetzt statt verdoppelt. Ob Apple Kalender beim erneuten Datei-Import gleiche UIDs tatsächlich ersetzt, ist **nicht gesichert** (Recherche: eventuell keine Aktualisierung oder Duplikate) und am Gerät zu prüfen (O-18, R-14); bis dahin weist die App darauf hin (US-48 AK3). Prüfbar ist nur die Datei (identische UIDs). (geändert: Iteration 3)
 - AK7: RFC 5545: CRLF-Zeilenenden, Zeilen ≤ 75 Oktette gefaltet, Sonderzeichen `, ; \` maskiert.
 
-**US-28 iCal-Einstellungen** – Als Elternteil möchte ich Zeiten, Dauer und Kalendername festlegen.
-- AK1: Mittag (Vorgabe 12:00), Abend (Vorgabe 18:30), Dauer 5–240 min (Vorgabe 45), Kalendername 1–40 Zeichen (Vorgabe «Wochentisch», X-WR-CALNAME).
-- AK2: Ungültige Eingaben werden nicht gespeichert und am Feld erklärt.
+**US-28 iCal-Einstellungen** – Als Elternteil möchte ich Zeiten, Dauer und den Namen in der Kalenderdatei festlegen.
+- AK1: Mittag (Vorgabe 12:00), Abend (Vorgabe 18:30), Dauer 5–240 min (Vorgabe 45), Feld «Name in der Datei (optional)» (bisher «Kalendername»; höchstens 40 Zeichen, Vorgabe «Wochentisch», X-WR-CALNAME). (geändert: Iteration 3)
+- AK2: Ungültige Eingaben werden nicht gespeichert und am Feld erklärt. Ein leeres Feld «Name in der Datei (optional)» ist kein Fehler; die Datei verwendet dann «Wochentisch». (geändert: Iteration 3)
 - AK3: Einstellungen gelten für alle künftigen Exporte und sind Teil des Datenexports.
+- AK4 (geändert: Iteration 3, Journey U-11): Ein Hilfetext beim Feld erklärt, dass der Name nur in Kalender-Apps wirkt, die ein Abo anlegen, und dass Apple Kalender beim Hinzufügen nach dem Kalender fragt (dort den Familienkalender wählen). Im Bereich «Mehr» steht der Abschnitt «Daten» vor «Kalender».
+
+**US-48 Weg in den Familienkalender** (geändert: Iteration 3) – Als Elternteil möchte ich beim Export erfahren, wie die Woche in unseren bestehenden, geteilten Apple-Familienkalender kommt, damit die Termine nicht im falschen Kalender oder doppelt landen.
+- AK1: «In Kalender exportieren» öffnet den Dialog «In den Familienkalender» (iPhone Sheet, iPad Dialog). Unter dem Titel: Wochenbezeichnung und Anzahl Termine («KW 50 · 7.–13. Dez. 2026 · 14 Termine»).
+- AK2: Drei nummerierte Schritte: (1) «Kalenderdatei teilen» antippen und «Kalender» wählen; Ausweichweg, falls «Kalender» fehlt: «In Dateien sichern» und die Datei in «Dateien» antippen, oder die Datei an sich selbst mailen und in Mail öffnen (per Mail/Teilen der zuverlässige Weg); (2) in der Vorschau «Alle hinzufügen» antippen – Apple lässt dann beim Import den Zielkalender wählen; (3) den Familienkalender wählen, nicht «Wochentisch» (so sehen alle in der Familienfreigabe die Termine).
+- AK3: Hinweis «Woche schon einmal übernommen?»: Ein erneuter Import derselben Woche aktualisiert die Termine auf dem iPhone eventuell nicht; darum zuerst die alten Termine dieser Woche im Kalender löschen, sonst kann es sie doppelt oder veraltet geben. Der Hinweis bleibt, bis die Geräteprüfung (O-18) das Gegenteil zeigt.
+- AK4: Die iOS-Bezeichnungen («Kalender», «In Dateien sichern», «Dateien», «Alle hinzufügen») stehen in `js/texts.js` an einer Stelle (`T.ios`) und sind noch am Gerät zu prüfen (O-18).
+- AK5: «Kalenderdatei teilen» erzeugt und teilt die Datei direkt im Antippen (US-27 AK1–AK2) und schliesst den Dialog; «Fertig» schliesst ohne Export. Checkbox «Nicht mehr anzeigen»: danach teilt «In Kalender exportieren» direkt (Merker auf dem Gerät, nicht im Datenexport).
+- AK6: In «Mehr», Abschnitt Kalender, öffnet «So kommt die Woche in den Familienkalender» denselben Dialog nur mit «Fertig» (ohne «Kalenderdatei teilen») und setzt «Nicht mehr anzeigen» zurück.
+- AK7: Bei leerer Woche ist «In Kalender exportieren» deaktiviert bzw. (unter der Übersicht) nicht vorhanden (US-27 AK3).
 
 ### 4.7 Daten, App, Datenschutz
 
@@ -401,7 +444,7 @@ Begriffe dieses Abschnitts:
 
 **US-44 Text «Nur Gerichte» einfügen: Gerichteliste abgleichen** (ergänzt: Text-Export) – Als Elternteil möchte ich eine weitergegebene oder ausserhalb der App bearbeitete Gerichteliste einfügen, damit meine Gerichte ergänzt und aktualisiert werden, ohne dass meine Planung verloren geht.
 - AK1: Ein gültiger Text mit `scope: "dishes"` (Prüfung wie US-43 AK1/AK2) ersetzt nie alle Daten. Statt «Daten importieren?» erscheint die Bestätigung «Gerichte abgleichen?».
-- AK2: Zuordnung: Ein Gericht im Text gehört zu dem Gericht des Zielgeräts mit gleichem Namen (getrimmt, ohne Gross-/Kleinschreibung, Umlaute exakt wie US-03 AK2); ohne gleichnamiges Gericht ist es **neu**. Die Kärtchen-Nummer dient nicht der Zuordnung, sondern wird übernommen (AK3). Interne IDs im Text werden für die Zuordnung nicht verwendet; Gerichte ohne `id` (z. B. im Chat ergänzt) sind zulässig. Begründung: Zwei Geräte vergeben für eigene Gerichte unabhängig dieselben freien Nummern (z. B. Nr. 36); eine Zuordnung über die Nummer würde ein fremdes Gericht umbenennen und damit die Planung verändern.
+- AK2: Zuordnung: Ein Gericht im Text gehört zu dem Gericht des Zielgeräts mit gleichem Namen (getrimmt, ohne Gross-/Kleinschreibung, Umlaute und Akzente exakt; die tolerante Suche nach US-03 AK2 gilt hier nicht, geändert: Iteration 3); ohne gleichnamiges Gericht ist es **neu**. Die Kärtchen-Nummer dient nicht der Zuordnung, sondern wird übernommen (AK3). Interne IDs im Text werden für die Zuordnung nicht verwendet; Gerichte ohne `id` (z. B. im Chat ergänzt) sind zulässig. Begründung: Zwei Geräte vergeben für eigene Gerichte unabhängig dieselben freien Nummern (z. B. Nr. 36); eine Zuordnung über die Nummer würde ein fremdes Gericht umbenennen und damit die Planung verändern.
 - AK3: Ergebnis (der Text gewinnt):
   - **neu**: wird mit Name, Kategorie und Kärtchen-Nummer aus dem Text angelegt (neue ID); «ohne Nr.» im Text: kleinste freie Nummer wie US-13 AK2.
   - zugeordnet, Name (exakte Schreibweise), Kategorie und Nummer gleich: **unverändert**.
@@ -442,7 +485,8 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 | Wochenbeginn Mahlzeit | radiogroup | «Wochenbeginn Mahlzeit»; Optionen `radio` «Mittag», «Abend» (ergänzt: Wochenbeginn) |
 | Vorschau Wochenbeginn | status | Text «Deine Woche: Fr Abend – Fr Mittag» (Inhalt, kein fester Name) (ergänzt: Wochenbeginn) |
 | Feld, Hinzufügen (bei jedem Wochenbeginn) | group/region, button | Namen unverändert «Freitag Abend» bzw. «Hinzufügen: Freitag Abend» (eindeutig, da jede Kombination Wochentag × Mahlzeit genau einmal pro Planwoche vorkommt); das Datum ist sichtbar und als Beschreibung (`aria-describedby`) zugänglich, aber nicht Teil des Namens (ergänzt: Wochenbeginn) |
-| Wochenbezeichnung | heading | Text «KW 50 · 4.–11. Dez. 2026» (US-37 AK1) (ergänzt: Wochenbeginn) |
+| Wochenbezeichnung | heading, button | Text «KW 50 · 4.–11. Dez. 2026» (US-37 AK1) (ergänzt: Wochenbeginn); die Überschrift enthält einen button mit diesem Text als Namen (Beschreibung «Antippen, um eine Woche nach Datum zu wählen»), er öffnet den Dialog «Woche wählen» (US-46) (geändert: Iteration 3) |
+| Woche wählen | dialog, Datumsfeld, button | dialog «Woche wählen»; Datumsfeld (`input type=date`, per Beschriftung «Datum» auffindbar, `getByLabel`); Bezeichnung der gewählten Planwoche als Text (`aria-live`); button «Zur Woche», «Heute», «Abbrechen» (geändert: Iteration 3; Namen aus `js/texts.js`) |
 | Anleitung | button | «Anleitung» (in «Drucken» und «Scannen»), «Anleitung schliessen»; dialog/region «Anleitung Drucken», «Anleitung Scannen» (ergänzt: Druckanleitung). Zusätzlich «Alles klar» (schliesst ebenfalls) und in Fehlermeldungen der Erkennung «Tipps fürs Foto» (öffnet «Anleitung Scannen», US-40 AK2) (ergänzt durch Design) |
 | Leere Kärtchen (Kärtchen-Druck) | checkbox, spinbutton, button | checkbox «Leere Kärtchen»; spinbutton «Anzahl leere Kärtchen»; button «Weniger leere Kärtchen», «Mehr leere Kärtchen» (ergänzt durch Design) |
 | Anzahl pro Gericht (Kärtchen-Druck) | spinbutton, button | spinbutton «Anzahl <Gericht>»; button «<Gericht> weniger», «<Gericht> mehr» (ersetzt «Weniger Kopien»/«Mehr Kopien») (ergänzt: Mehrfachdruck) |
@@ -453,12 +497,13 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 | Bestätigung vollständiger Text | dialog, button | dialog «Daten importieren?» (wie Datei-Import) mit «Zuerst sichern», «Importieren», «Abbrechen» (ergänzt: Text-Export) |
 | Bestätigung «Nur Gerichte» | dialog, list, button | dialog «Gerichte abgleichen?»; list «Konflikte» (nur wenn vorhanden); button «Abgleichen», «Abbrechen»; ohne Änderungen nur «Fertig» (ergänzt: Text-Export; neu festgelegt, in Iteration 2 noch nicht umgesetzt) |
 | Rückgängig nach Import | button | «Rückgängig» in der Meldung; «Import rückgängig» im Dialog «Wochenaktionen» (ergänzt: Text-Export) |
-| Ansicht der Woche (iPhone, iPad hoch) | radiogroup, radio | radiogroup «Ansicht» mit radio «Übersicht», «Tage»; Vorgabe iPhone «Übersicht», gespeichert in `wochentisch:ui.weekView`; Flows F1–F14 laufen in «Tage» (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
-| Feld in der Übersicht | button | belegt: «Montag Mittag bearbeiten» (Gerichte und Datum als Beschreibung); leer: «Hinzufügen: Montag Mittag» (unverändert) (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
+| Ansicht der Woche (iPhone, iPad hoch) | radiogroup, radio | radiogroup «Ansicht» mit radio «Übersicht», «Tage»; Vorgabe iPhone «Übersicht», iPad hoch «Tage», gespeichert in `wochentisch:ui.weekView`; Flows F1–F14 laufen in «Tage» (5.1, E-D40), F15 mit den Vorgaben der App (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12; geändert: Iteration 3, US-45) |
+| Feld in der Übersicht | table, row, button | Tabelle der Woche (`table`, Zeilen mit Zeilenkopf «Montag 7. Dez.», Zeile von heute enthält «heute»); belegt: «Montag Mittag bearbeiten» (Beschreibung «7. Dez.: <Gerichte>»); leer: «Hinzufügen: Montag Mittag» (unverändert); ab 3 Gerichten Text «+n weitere» (US-45) (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
 | Kalender-Export ausserhalb der Wochenaktionen | button | «In Kalender exportieren» unter der Übersicht (iPhone) bzw. im Rasterkopf mit sichtbarer Beschriftung «In Kalender» (iPad); gleicher Name wie in «Wochenaktionen», sichtbar nur, wenn dieser Dialog geschlossen ist (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
-| Weg in den Familienkalender | dialog, button, checkbox | dialog «In den Familienkalender» mit button «Kalenderdatei teilen», «Fertig», checkbox «Nicht mehr anzeigen»; in «Mehr» button «So kommt die Woche in den Familienkalender» (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
-| Gericht-Auswahl | searchbox, button | searchbox «Gericht suchen» hat beim Öffnen den Fokus; im Abschnitt «Im Feld» button «<Gericht> entfernen» (innerhalb des Dialogs); Abschnitte «Vorschläge» und «Treffer» sind Überschriften, die Zeilen heissen wie bisher nach dem Gericht (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
-| Prüfansicht iPhone | button, dialog | button «Foto ansehen» öffnet dialog «Foto» (button «Schliessen»); button «Ändern» öffnet dialog «Ziel-Woche»; «Übernehmen», «Neues Foto» unverändert (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12) |
+| Weg in den Familienkalender | dialog, button, checkbox | dialog «In den Familienkalender» (öffnet vor dem Teilen, US-48) mit button «Kalenderdatei teilen», «Fertig», checkbox «Nicht mehr anzeigen»; Hinweis mit Titel «Woche schon einmal übernommen?»; in «Mehr» button «So kommt die Woche in den Familienkalender» (Dialog dann ohne «Kalenderdatei teilen») (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12; geändert: Iteration 3) |
+| Name in der Kalenderdatei (Mehr, Abschnitt Kalender) | textbox | «Name in der Datei (optional)» (ersetzt «Kalendername», US-28 AK1) (geändert: Iteration 3) |
+| Gericht-Auswahl | searchbox, list, heading, button, group | searchbox «Gericht suchen» hat beim Öffnen den Fokus; list «Im Feld» (nur bei belegtem Feld, `listitem` je Eintrag in Feldreihenfolge) mit button «<Gericht> entfernen» (innerhalb des Dialogs); Überschriften «Vorschläge», «Treffer» (mit Anzahl), «Alle Gerichte» (mit Anzahl); group «Kategorie filtern» nur ohne Suchtext; die Zeilen heissen wie bisher nach dem Gericht; button «Fertig» (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12; geändert: Iteration 3, US-03, US-47) |
+| Prüfansicht iPhone | img, button, dialog, radiogroup | img mit Namen «Foto mit 4 erkannten Ecken und 12 Kärtchen, davon 1 ausserhalb der Felder» (Inhalt je Foto); button «Foto ansehen» öffnet dialog «Foto» (img, button «Schliessen»); in der Aktionsleiste button «Ändern» öffnet dialog «Ziel-Woche» mit radiogroup «Ziel-Woche» (radio «Diese Woche», «Nächste», «Andere …»), radiogroup «Bestehendes» (radio «Ersetzen», «Ergänzen») und button «Fertig»; «Übernehmen», «Neues Foto» unverändert (ergänzt durch Design: Usability iPhone/iPad, `docs/design.md` § 12; geändert: Iteration 3, US-23 AK6, US-25 AK4) |
 
 ---
 
@@ -475,6 +520,7 @@ Damit Flows automatisiert prüfbar sind, muss jedes Element per Rolle + zugängl
 - Bedienung gemäss `docs/design.md` (ergänzt durch Design): Die Wochenaktionen (z. B. «Woche leeren», «Vorlage anwenden», «In Kalender exportieren») liegen im Dialog «Wochenaktionen»; ein Flow-Schritt «Woche leeren» bedeutet also «Wochenaktionen» → «Woche leeren». Im Wochenraster iPad quer (V2) erscheinen «<Gericht> nach oben/unten» erst nach Antippen von «<Gericht> verschieben». «Vorschau» in F4 ist der immer sichtbare Bereich (`region` «Vorschau») der Druckseite, kein eigener Knopf.
 - Wochenbeginn (ergänzt: Wochenbeginn): In F1–F11 gilt die Vorgabe **Montag Mittag**; alle dort genannten Wochen sind damit unverändert. Abweichender Wochenbeginn wird in F12 geprüft. Ein Flow-Schritt «Wochenbeginn Freitag Abend» bedeutet: «Mehr» → «Wochenbeginn» → Wochentag «Freitag», Mahlzeit «Abend».
 - Anleitung (ergänzt: Druckanleitung): Beim ersten Öffnen von «Drucken» bzw. «Scannen» erscheint die Anleitung automatisch (US-40); sofern der Flow nichts anderes sagt, wird sie mit «Anleitung schliessen» geschlossen, bevor die Flow-Schritte weitergehen.
+- Iteration 3 (geändert: Iteration 3, E-D40): F1–F14 prüfen die bisherigen Abläufe. Dafür setzt der Test vor dem Start die Gerätemerker `wochentisch:ui.weekView = 'tage'` (Ansicht «Tage» auf V1/V3, US-45) und `calendarGuideOff = true` («Nicht mehr anzeigen» im Dialog «In den Familienkalender», US-48 AK5: «In Kalender exportieren» teilt direkt), sofern der Flow nichts anderes sagt. Die Neuerungen mit den Vorgaben der App (iPhone «Übersicht», Dialog vor dem Teilen) prüft F15. Ein Flow-Schritt «„Spag“ suchen» bedeutet Tippen ins Suchfeld, das bereits den Fokus hat (US-03 AK1); nach Antippen eines Gerichts ist das Suchfeld leer (US-03 AK3).
 - Foto-Testdaten liegen unter `tests/fixtures/` und werden synthetisch erzeugt (Druck-HTML gerendert, Kärtchen platziert, perspektivisch verzerrt, mit Rauschen/Unschärfe). Keine echten Fotos mit Personen oder Wohnräumen.
 
 ### F1 Erster Start und Woche digital planen
@@ -631,8 +677,8 @@ Erwartetes Ergebnis:
 
 Vorbedingung: S0; KW 50 Mo M [Spaghetti Bolognese, Gemischter Salat], Mo A [Brot & Käse], Fr A [Pizza]. Im Test ist `navigator.share` nicht vorhanden (Download-Weg); Variante F7b stubbt `navigator.share`/`canShare` und prüft, dass eine Datei `text/calendar` übergeben wird.
 
-1. «In Kalender exportieren» → Download abwarten, Inhalt lesen.
-2. «Mehr» (geändert durch Design): Mittag 11:45, Abend 19:00, Dauer 60, Kalendername «Familie; Essen».
+1. «In Kalender exportieren» → Download abwarten, Inhalt lesen (Merker «Nicht mehr anzeigen» gesetzt, 5.1; der Weg über den Dialog «In den Familienkalender» → «Kalenderdatei teilen» ergibt dieselbe Datei, F15 Schritt 6).
+2. «Mehr» (geändert durch Design): Mittag 11:45, Abend 19:00, Dauer 60, «Name in der Datei (optional)» «Familie; Essen» (geändert: Iteration 3, vorher «Kalendername»).
 3. Erneut exportieren.
 4. Abend 25:00 eingeben.
 5. KW 51 (leer) anzeigen.
@@ -644,7 +690,8 @@ Erwartetes Ergebnis:
 - Schritt 3: gleiche UIDs wie Schritt 1; Start `T114500`/Ende `T124500` (Mittag), `T190000`/`T200000` (Abend); `X-WR-CALNAME:Familie\; Essen`.
 - Schritt 4: Fehlermeldung am Feld, gespeicherter Wert bleibt 19:00.
 - Schritt 5: Export-Schaltfläche deaktiviert.
-- Zusätzlich (Unit-Test): Datei ist mit einem RFC-5545-Parser fehlerfrei lesbar; manuell (einmalig): Import in iOS-Kalender zeigt 3 Termine, erneuter Import ersetzt statt verdoppelt.
+- Zusätzlich (Unit-Test): Datei ist mit einem RFC-5545-Parser fehlerfrei lesbar; manuell (einmalig, am Gerät): Import in iOS-Kalender zeigt 3 Termine, der Zielkalender (Familienkalender) ist beim Import wählbar. Verhalten beim erneuten Import (ersetzt, verdoppelt oder ohne Wirkung) wird festgestellt und dokumentiert, nicht vorausgesetzt (US-27 AK6, O-18, Journey M-01 … M-07). (geändert: Iteration 3)
+- Variante F7c (V1, geändert: Iteration 3): Feld «Name in der Datei (optional)» leeren → kein Fehler; Export enthält `X-WR-CALNAME:Wochentisch`.
 
 ### F8 Daten sichern und auf anderem Gerät importieren
 
@@ -782,7 +829,7 @@ Teil A Doppeltipp (NFR-34; V1, V2, V3; Ausgangszustand S13):
 4. «Mehr» → Touch-Doppeltipp auf «Alle Daten löschen»; dann «Abbrechen».
 5. «Gerichte» → Abschnitt «Leere Kärtchen» → Touch-Doppeltipp auf «Nr. 36 freigeben».
 6. «Woche» → «Wochenaktionen» → Touch-Doppeltipp auf «Woche leeren» → in der Bestätigung Touch-Doppeltipp auf «Leeren»; dann «Rückgängig».
-7. Gegenprobe (Mehrfachauslösung zulässig): «Hinzufügen: Dienstag Mittag» → Touch-Doppeltipp auf «Pizza» → «Fertig». «Drucken» → «Kärtchen» → Touch-Doppeltipp auf «Reis mehr».
+7. Auswahl und Stepper (geändert: Iteration 3): «Hinzufügen: Dienstag Mittag» → Touch-Doppeltipp auf «Pizza» → «Fertig»; danach «Dienstag Mittag» erneut öffnen und zwei getrennte Tipps auf «Pizza» (Gegenprobe) → «Fertig». «Drucken» → «Kärtchen» → Touch-Doppeltipp auf «Reis mehr».
 8. Text-Import (US-43, US-44): mit dem vollständigen Text aus F14 Schritt 1 «Text einfügen» → «Prüfen» → Touch-Doppeltipp auf «Importieren»; dann einmal «Rückgängig». Ebenso mit dem Text «TN» aus F14 Schritt 9 und Touch-Doppeltipp auf «Abgleichen».
 
 Teil B Neuladen und zweiter Tab (V1, V3):
@@ -805,11 +852,11 @@ Erwartetes Ergebnis:
 - Schritt 4: Offen ist der erste Schritt «Alle Daten löschen?» mit «Zuerst exportieren» und «Weiter», nicht «Wirklich alles löschen?»; Daten unverändert.
 - Schritt 5: genau Nr. 36 freigegeben (Nr. 37–41 weiter reserviert); kein Dialog «Gericht bearbeiten» offen; die Meldung mit «Rückgängig» ist sichtbar und nicht verdeckt.
 - Schritt 6: Der erste Doppeltipp öffnet genau eine Bestätigung «Alle 14 Felder der KW 50 leeren?»; der zweite Doppeltipp leert die Woche genau einmal und öffnet nichts darunter. «Rückgängig» stellt S13 her.
-- Schritt 7: Dienstag Mittag = [Pizza, Pizza] (zulässig nach US-03 AK3/AK4, Testbericht B-14); «Anzahl Reis» um 2 erhöht.
+- Schritt 7: Nach dem Touch-Doppeltipp auf «Pizza» ist Dienstag Mittag = [Pizza] (Doppeltipp auf dieselbe Zeile fügt einmal hinzu, US-03 AK4, E-D41); die zwei getrennten Tipps der Gegenprobe fügen je einmal hinzu, danach Dienstag Mittag = [Pizza, Pizza, Pizza] (zulässig nach US-03 AK4, Testbericht B-14). «Anzahl Reis» um 2 erhöht (Stepper: jeder Tipp zählt). (geändert: Iteration 3)
 - Schritt 8: genau ein Import bzw. Abgleich; ein einziges «Rückgängig» stellt den Datenstand vor dem Import byte-gleich her (kein zweiter Import im Verlauf).
 - Schritt 9: `window.scrollY` = 0, Kopfzeile sichtbar, Tab-Leiste am unteren Rand; zuletzt «KW 50 · 8.–14. Dez. 2026».
 - Schritt 10: Titel «Alle 14 Felder der KW 50 (4.–11. Dez.) leeren?» bzw. bei Montag Mittag «Alle 14 Felder der KW 50 leeren?».
-- Schritt 11: Nach dem Neuladen bleibt die App auf der aufgerufenen Route (Bereich «Gerichte», `#/gerichte`) ohne offenen Dialog und ohne Fehlermeldung; kein Gericht «Halb eingegeben»; localStorage byte-gleich wie vor Schritt 11 (ausser Merkern, die nicht zu den Nutzdaten gehören). (geändert: PL)
+- Schritt 11: Nach dem Neuladen bleibt die App auf der aufgerufenen Route (Bereich «Gerichte», `#/gerichte`) ohne offenen Dialog und ohne Fehlermeldung; kein Gericht «Halb eingegeben»; localStorage byte-gleich wie vor Schritt 11 (ausser Merkern, die nicht zu den Nutzdaten gehören). Ein Neuladen in «Woche» zeigt weiterhin die aktuelle Planwoche, nicht die zuletzt angezeigte (US-02 AK4). (geändert: Iteration 3, E-D46)
 - Schritt 12: «Import rückgängig» ist nach dem Neuladen vorhanden und stellt den Stand vor dem Import her.
 - Schritt 13: Tab 1 zeigt die Planwoche nach dem neuen Wochenbeginn (Wochenübersicht mit Titel nach US-37 AK1); das «Rückgängig» aus Tab 1 ist verworfen; keine Konsolenfehler.
 - Schritt 14: Die Druckleiste liegt direkt über der Tab-Leiste (Abstand ≤ 1 px), am Listenende darunter die Vorschau; bei 200 % kein horizontales Scrollen, Tab-Beschriftungen nicht abgeschnitten und nicht überlappend.
@@ -860,6 +907,43 @@ Varianten:
 - F14e Sonderzeichen (V2): Gerichtnamen «Kürbis 🎃 Risotto» und `</textarea><img src=x onerror=alert(1)>` → Rundreise wie Schritte 1, 5, 6 ergibt identische Namen; kein Skript ausgeführt, kein `<img>` erzeugt (NFR-33).
 - F14f Datei «Nur Gerichte» (V2): TN als Datei über «Daten importieren» → gleiche Bestätigung und gleiches Ergebnis wie Schritt 9/10 (US-30 AK6).
 
+### F15 Bedienung iPhone/iPad (geändert: Iteration 3)
+
+Zweck: prüft die Neuerungen der Iteration 3 mit den Vorgaben der App (ohne die Merker aus 5.1). Umsetzung: `tests/e2e/f15-usability.e2e.mjs`.
+
+Vorbedingung: Uhr wie 5.1; S0 mit geschlossenem Willkommens- und Installationshinweis (ausser Schritt 12), sofern nicht anders angegeben; Viewport V1, sofern nicht anders angegeben. Testdaten:
+- **G106**: die 36 Beispielgerichte plus 70 weitere erfundene Gerichte «Testgericht 01 Rösti» … «Testgericht 70 Curry» (Kategorien reihum) = 106 Gerichte.
+- **H** (Historie): Vorlage «Beispielwoche» auf KW 48 (23.–29. Nov.) und KW 49 (30. Nov.–6. Dez.) angewendet; damit steht «Birchermüesli» in beiden Vorwochen in «Mittwoch Abend».
+
+1. Ansicht (US-45): S0, KW 50 mit Vorlage «Beispielwoche», zusätzlich Mi 9.12. A [Pizza, Reis]. Ansicht prüfen; «Montag Mittag bearbeiten» antippen → «Fertig»; auf der Tabelle nach links wischen, dann nach rechts, dann steil (120 px waagrecht, 80 px senkrecht); «Tage» wählen, neu laden.
+2. V3 und V2 (US-45 AK1, US-27 AK1): S0, App öffnen.
+3. Auswahl (US-03, US-47; S0 + H, zusätzlich Mi 2.12. A [Lasagne]): «Hinzufügen: Mittwoch Abend» → Fokus prüfen; «Vorschläge» lesen; «alpler» tippen → «Älplermagronen» antippen; «gurken» tippen → Enter; «Gurkensalat entfernen» (im Abschnitt «Im Feld»); «Pizza» tippen → Doppeltipp auf «Pizza» → «Fertig».
+4. Sheet (US-03 AK1): «Montag Mittag bearbeiten» → Grabber langsam 40 px nach unten ziehen, loslassen; dann schnell 160 px nach unten wischen.
+5. Messung (NFR-35; G106, KW 50 leer, Ansicht «Übersicht»): 10 Mahlzeiten mit 14 Gerichten planen – Mo M [Spaghetti Bolognese, Gemischter Salat], Mo A [Brot & Käse], Di M [Gemüsecurry, Reis], Di A [Tomatensuppe], Mi M [Ofenpoulet, Salzkartoffeln], Mi A [Pizza], Do M [Älplermagronen], Do A [Omelette], Fr M [Fischfilet, Reis], Fr A [Resteessen]; je Feld: Feld antippen, je Gericht die ersten 5 Buchstaben tippen und den Treffer antippen, «Fertig». Gezählt werden Taps (Klicks) in der App, nicht Tastatureingaben.
+6. Familienkalender (US-48; KW 50 mit «Beispielwoche»): «In Kalender exportieren» (unter der Übersicht) → Dialog lesen → «Kalenderdatei teilen». Erneut «In Kalender exportieren» → «Nicht mehr anzeigen» → «Fertig»; «Wochenaktionen» → «In Kalender exportieren». «Mehr» → Reihenfolge der Abschnitte, Hilfetext beim Feld «Name in der Datei (optional)» → «So kommt die Woche in den Familienkalender» → «Fertig»; «Woche» → «In Kalender exportieren».
+7. Woche wählen (US-46): Wochenbezeichnung antippen → «Datum» 28.3.2027 → Bezeichnung lesen → «Zur Woche»; erneut antippen → «Heute».
+8. Prüfansicht (US-23 AK6, US-25 AK4): Leere Kärtchen Nr. 36–41 reserviert; «Scannen» → «Aus Fotos wählen» → `scan-schraeg.jpg` → «Foto ansehen» → «Schliessen»; in der Aktionsleiste «Ändern» → «Nächste» → «Fertig».
+9. Prüfansicht ohne offene Nummern (US-23 AK4): S0 mit zusätzlichem Gericht, `scan-fr-abend.jpg` bis zur Prüfansicht.
+10. Performance (NFR-36; G106 + H): «Hinzufügen: Mittwoch Abend» öffnen, «rö» tippen, «Fertig», Bereich «Gerichte» öffnen; Zeiten messen.
+11. Kleines iPhone 375×667 (US-03 AK7, US-45 AK3; G106, KW 50 mit «Beispielwoche»): Woche ansehen; «Sonntag Abend bearbeiten» → «sa» tippen.
+12. Hinweise und Meldungen (V1, V2; Installationshinweis nicht geschlossen; KW 50 mit «Beispielwoche»): Woche ansehen; «Drucken» → «Kärtchen» → «Anzahl aus Woche oder Vorlage übernehmen» → «Übernehmen». Danach in «Woche» (Ansicht «Tage») einen Eintrag entfernen und zu «Drucken» wechseln.
+13. iPad-Raster (V2; KW 50 mit «Beispielwoche», zusätzlich Gericht «Hackbraten» in Di 8.12. M).
+
+Erwartetes Ergebnis:
+- Schritt 1: radio «Übersicht» gewählt; Beschreibung von «Montag Mittag bearbeiten» = «7. Dez.: Spaghetti Bolognese, Gemischter Salat»; «Mittwoch Abend bearbeiten» enthält «+2 weitere»; Zeile mit «heute» vorhanden; ein Tap öffnet dialog «Montag Mittag»; Tabelle niedriger als 1100 px; «In Kalender exportieren» unter der Tabelle. Wischen links → KW 51, rechts → KW 50, steil → kein Wechsel. Nach «Tage» und Neuladen: radio «Tage» gewählt, `wochentisch:ui.weekView` = `tage`.
+- Schritt 2: V3 radio «Tage» gewählt; V2 keine radiogroup «Ansicht», button «In Kalender exportieren» mit sichtbarem Text «In Kalender», bei leerer Woche deaktiviert.
+- Schritt 3: Fokus im searchbox «Gericht suchen»; Überschrift «Vorschläge», erster Vorschlag «Birchermüesli» (in beiden Vorwochen im Feld), Hinweis «letzten Mi Abend» vorhanden; «Lasagne» unter den Vorschlägen. Mit «alpler»: Überschrift «Treffer», keine Filter, Trefferstelle «Älpler» markiert; nach dem Antippen Suchfeld leer und fokussiert. Enter bei «gurken» fügt «Gurkensalat» hinzu; list «Im Feld» = [Älplermagronen, Gurkensalat], nach dem Entfernen [Älplermagronen]. Nach Doppeltipp auf «Pizza» und «Fertig»: Mittwoch Abend hat genau 2 Einträge [Älplermagronen, Pizza].
+- Schritt 4: unter der Schwelle bleibt das Sheet offen; nach dem Wischen ist es geschlossen (wie «Fertig»).
+- Schritt 5: höchstens 40 Taps (Iteration 3 gemessen: 34); gespeichert genau 14 Einträge in 10 Mahlzeiten.
+- Schritt 6: Dialog «In den Familienkalender» enthält «KW 50 · 7.–13. Dez. 2026 · 14 Termine», den Schritt «Kalenderdatei teilen» antippen, «In Dateien sichern», «Alle hinzufügen», «den Kalender wählen», «Familienkalender», «Woche schon einmal übernommen?», «Lösche darum zuerst die alten Termine dieser Woche». «Kalenderdatei teilen» lädt `wochentisch-KW50-2026.ics` (Inhalt wie F7), schliesst den Dialog, Meldung «Kalenderdatei erstellt: wochentisch-KW50-2026.ics. Beim Hinzufügen den Familienkalender wählen.». Nach «Nicht mehr anzeigen» exportiert «Wochenaktionen» → «In Kalender exportieren» direkt (Download). In «Mehr» steht «Daten» vor «Kalender»; Hilfetext enthält «Apple Kalender fragt beim Hinzufügen nach dem Kalender»; der Dialog aus «Mehr» hat kein «Kalenderdatei teilen»; danach öffnet «In Kalender exportieren» wieder zuerst den Dialog.
+- Schritt 7: Dialog «Woche wählen» zeigt «KW 12 · 22.–28. März 2027»; nach «Zur Woche» Überschrift mit «KW 12»; nach «Heute» «KW 50».
+- Schritt 8: img «Foto mit 4 erkannten Ecken und 12 Kärtchen, davon 1 ausserhalb der Felder»; Vorschaubild höchstens 100 × 76 px; dialog «Foto» mit Bild, schliesst mit «Schliessen». «Übernehmen» ohne Scrollen vollständig im Bildschirm (unterer Rand ≤ 844 px); Leiste zeigt «Ziel: KW 50 · diese Woche», nach «Nächste» → «Fertig» «Ziel: KW 51 · nächste Woche».
+- Schritt 9: Zusammenfassung ohne «davon 0».
+- Schritt 10: 106 Gerichte gespeichert; Auswahl öffnen < 300 ms, Treffer für «rö» (≥ 14 Zeilen) < 100 ms, Bereich «Gerichte» < 300 ms (Chrome im Test).
+- Schritt 11: kein horizontales Scrollen (`scrollWidth ≤ 375`); mit Tastatur (291 px) mindestens 4 Trefferzeilen sichtbar.
+- Schritt 12: Der Inhalt endet über dem Installationshinweis (nichts verdeckt, Journey J-02); die Meldung nach «Übernehmen» steht über «Drucken», «Drucken» ist sofort tippbar (Journey J-01); beim Wechsel zu «Drucken» ist die Meldung «Rückgängig» aus «Woche» geschlossen.
+- Schritt 13: Gerichtnamen mit längstem Wort ≤ 13 Zeichen werden im Raster nicht getrennt (`hyphens: manual`).
+
 ---
 
 ## 6 Nicht-funktionale Anforderungen
@@ -899,7 +983,9 @@ Varianten:
 | NFR-31 | Lizenz | Repository unter MIT (`LICENSE` im Wurzelverzeichnis); Lizenz und Herkunft von js-aruco2 erhalten (`vendor/js-aruco2/LICENSE.txt`, `SOURCE.txt`); Hinweis in App (US-35) und README. | Review |
 | NFR-32 | Sprache | Alle Texte Deutsch (Schweiz), kein Eszett (U+00DF), Datumsformat «9. Dez. 2026», Zeit 24 h; Texte zentral gesammelt (spätere Übersetzung). | Suche nach U+00DF im Repo |
 | NFR-33 | Sicherheit | Gerichtnamen werden überall escaped (HTML, Druck, iCal); Eingabe `<img src=x onerror=alert(1)>` als Gerichtname wird als Text angezeigt. | Playwright |
-| NFR-34 | Robustheit | Doppeltipp-Schutz (ergänzt: Text-Export): Jede bestätigende oder auslösende Aktion löst bei einem Doppeltipp genau einmal aus. Gemeint sind Schaltflächen, die Daten ändern (z. B. «Entfernen», «Speichern», «Leeren», «Importieren», «Abgleichen», «Übernehmen», «freigeben», «Endgültig löschen»), einen Dialog öffnen oder schliessen oder dessen Inhalt austauschen (Folgefrage, nächster Schritt). Der zweite Tipp löst auch kein anderes Element aus, das nach dem ersten Tipp an dieselbe Stelle gelangt ist (Folgedialog, neuer Dialoginhalt, nachgerückter Listeneintrag). Doppeltipp = zweiter Tipp ≤ 300 ms (Touch) bzw. ≤ 500 ms (Doppelklick) nach dem ersten, ≤ 40 px entfernt. Nicht blockiert werden getrennte Tipps (≥ 500 ms), Tastatur und VoiceOver. Ausgenommen sind Aktionen, bei denen jeder Tipp zählt: Auswahl eines Gerichts im Dialog «Hinzufügen» (US-03 AK3/AK4, Testbericht B-14) und Stepper «mehr»/«weniger». | F13 Teil A (Touch-Doppeltipp 90 ms und 150 ms, Doppelklick), Unit-Test `tapguard` |
+| NFR-34 | Robustheit | Doppeltipp-Schutz (ergänzt: Text-Export): Jede bestätigende oder auslösende Aktion löst bei einem Doppeltipp genau einmal aus. Gemeint sind Schaltflächen, die Daten ändern (z. B. «Entfernen», «Speichern», «Leeren», «Importieren», «Abgleichen», «Übernehmen», «freigeben», «Endgültig löschen»), einen Dialog öffnen oder schliessen oder dessen Inhalt austauschen (Folgefrage, nächster Schritt). Der zweite Tipp löst auch kein anderes Element aus, das nach dem ersten Tipp an dieselbe Stelle gelangt ist (Folgedialog, neuer Dialoginhalt, nachgerückter Listeneintrag). Doppeltipp = zweiter Tipp ≤ 300 ms (Touch) bzw. ≤ 500 ms (Doppelklick) nach dem ersten, ≤ 40 px entfernt. Nicht blockiert werden getrennte Tipps (≥ 500 ms), Tastatur und VoiceOver. Ausgenommen sind Aktionen, bei denen jeder getrennte Tipp zählt: Auswahl eines Gerichts im Dialog «Hinzufügen» (US-03 AK3/AK4, Testbericht B-14) und Stepper «mehr»/«weniger». In der Auswahl gilt dabei: Ein zweiter Tipp auf dieselbe Zeile innerhalb von 400 ms wird ignoriert (das Gericht kommt einmal hinzu); ein zweiter Tipp, der nach dem Neurendern eine andere Zeile trifft, löst ebenfalls nichts aus (geändert: Iteration 3, E-D41). | F13 Teil A (Touch-Doppeltipp 90 ms und 150 ms, Doppelklick), F15 Schritt 3, Unit-Test `tapguard` |
+| NFR-35 | Effizienz | (geändert: Iteration 3) iPhone 390×844, Vorgaben der App (Ansicht «Übersicht»), 106 Gerichte: 10 Mahlzeiten mit zusammen 14 Gerichten planen braucht höchstens 40 Taps in der App (Feld, Treffer, «Fertig»; Tastatureingaben zählen nicht), ohne Scrollen der Woche. Referenz vorher: 62 Taps (Usability-Review). | F15 Schritt 5 |
+| NFR-36 | Performance | (geändert: Iteration 3) Mit 100 und mehr Gerichten (Test: 106) bleibt die Auswahl flüssig: Öffnen bis sichtbar < 300 ms, Treffer nach jeder Eingabe < 100 ms, Bereich «Gerichte» < 300 ms (Chrome im Test; auf aktuellem iPhone ohne spürbare Verzögerung); die Liste scrollt ruckelfrei (wie NFR-06). | F15 Schritt 10, Sichtprüfung am Gerät |
 
 ---
 
@@ -914,6 +1000,7 @@ Varianten:
 - A-05: Safari liefert bei Dateiauswahl Fotos als JPEG (HEIC wird konvertiert); falls nicht, muss HEIC über `createImageBitmap` dekodierbar sein.
 - A-06: Lokale Zeit des Geräts ist Europe/Zurich; iCal verwendet immer Europe/Zurich.
 - A-07: Phase 1 hat nur ein Familienprofil (keine Profile pro Kind).
+- A-08 (geändert: Iteration 3): Die Familie importiert die .ics-Datei in einen bestehenden, geteilten Apple-Familienkalender (iCloud) und wählt den Zielkalender beim Import selbst; die App kann den Zielkalender nicht festlegen (`X-WR-CALNAME` wirkt nur bei Abos).
 
 ### 7.2 Offene Punkte (Entscheid Auftraggeber/Architektur)
 
@@ -921,7 +1008,7 @@ Varianten:
 - O-02: Daten-Import nur «Ersetzen» (Phase 1) oder zusätzlich «Zusammenführen» (Gerichte nach Nummer/Name abgleichen)? Teilweise entschieden (Projektleitung, 7.12.2026): «Nur Gerichte» wird abgeglichen (US-44), vollständige Daten werden ersetzt (US-43). Offen bleibt das Zusammenführen von Planung und Vorlagen (Phase 2, B-05). (geändert: Text-Export)
 - O-03: Wiederverwendung von Kärtchen-Nummern gelöschter Gerichte: sofort (heutiges `nextFreeCard`) oder erst, wenn alle anderen Nummern vergeben sind? Empfehlung: gelöschte Nummern zuletzt vergeben, damit alte Kärtchen nicht falsch zugeordnet werden.
 - O-04: Nummernvergabe bei Kategorie: fortlaufend (heute) oder Nummernbereiche pro Kategorie?
-- O-05: Soll die zuletzt angezeigte Woche beim Neustart erhalten bleiben (US-02 AK4 sagt nein)?
+- O-05: Soll die zuletzt angezeigte Woche beim Neustart erhalten bleiben (US-02 AK4 sagt nein)? Teilweise entschieden (Iteration 3, E-D46): Der aufgerufene Bereich (Route) bleibt nach Neuladen erhalten, die Woche nicht. (geändert: Iteration 3)
 - O-06: Erinnerung an regelmässigen Export (z. B. nach 30 Tagen ohne Export)?
 - O-07: Max. Gerichte pro Feld beim Import auf 4 begrenzen oder Warnung? (Physisch passen 4.)
 - O-08: Zählung in `usageCount()` umfasst heute nur Wochen; US-15 verlangt Wochen und Vorlagen getrennt.
@@ -934,6 +1021,9 @@ Varianten:
 - O-15 (Auftraggeber, ergänzt: Mehrfachdruck): Obergrenze 20 Exemplare pro Gericht ausreichend (US-41 AK1)?
 - O-16 (Auftraggeber, ergänzt: Text-Export): Zuordnung bei «Nur Gerichte» nur über den Namen (US-44 AK2). Folge: Ein im Chat umbenanntes Gericht wird als neues Gericht angelegt, das bisherige bleibt. Alternative wäre eine Zuordnung über die interne ID (nur sicher, wenn beide Geräte aus derselben Sicherung stammen). Bestätigen?
 - O-17 (Design, ergänzt: Text-Export): Chat-Programme setzen kopierten Text teils in einen Codeblock (drei Backticks) oder ersetzen Anführungszeichen durch typografische. Soll «Prüfen» einen umschliessenden Codeblock tolerieren? Heute (US-43 AK2) gilt jeder Text vor oder nach dem JSON als fremd.
+- O-18 (Gerät, geändert: Iteration 3): Kalender-Import am echten iPhone/iPad prüfen (Journey-Bericht Kapitel 6, M-01 … M-07; Usability-Review Kapitel 4): Erscheint «Kalender» im Teilen-Menü (Safari-Tab und Web-App)? Exakte deutsche Bezeichnungen («Alle hinzufügen» usw., `T.ios`)? Ist der geteilte Familienkalender beim Import wählbar? Ersetzt ein erneuter Import gleiche UIDs, verdoppelt er oder bleibt er ohne Wirkung? Ergebnis entscheidet über Texte und Hinweis in US-48 AK2–AK4 und über US-27 AK6.
+- O-19 (Design, geändert: Iteration 3): Umordnen im Abschnitt «Im Feld» der Auswahl per langem Drücken (design.md § 12.3) ist nicht umgesetzt (E-D45); heute nur in «Tage» und im Raster (US-06). Nachholen oder streichen?
+- O-20 (Design, geändert: Iteration 3): Die «Erkannte Woche» der Prüfansicht bleibt auf dem iPhone die bisherige Tabelle statt der Übersicht nach US-45 (E-D43). Genügt das?
 
 ### 7.3 Risiken
 
@@ -952,6 +1042,7 @@ Varianten:
 | R-11 | Mehrere Exemplare derselben Nummer im Foto (ergänzt: Mehrfachdruck). | Erkennung verwirft Duplikate oder ordnet falsch zu | US-23 AK5, Fixture `scan-fr-abend.jpg` (F12) mit doppelter Nr. 22. |
 | R-12 | Ein Text wird auf dem falschen Gerät oder mit falschem Umfang eingefügt; ein vollständiger Text ersetzt die Planung (ergänzt: Text-Export). | Datenverlust | Getrennte Bestätigungen «Daten importieren?» / «Gerichte abgleichen?» (US-43, US-44), interne Sicherung und «Rückgängig» auch nach Neuladen, «Zuerst sichern». |
 | R-13 | Daten werden als Klartext in einen Chat kopiert und liegen damit bei einem fremden Dienst (ergänzt: Text-Export). | Datenschutz (Essensplan der Familie) | Bewusste Handlung der Nutzerin; der Text enthält keine Geräte- oder Personendaten (US-42 AK2); «Nur Gerichte» als sparsame Variante. |
+| R-14 | Apple Kalender aktualisiert beim erneuten Import derselben Woche die Termine nicht oder legt sie doppelt an; Termine landen im Standardkalender statt im Familienkalender (geändert: Iteration 3). | Veraltete oder doppelte Termine bei der ganzen Familie | Dialog «In den Familienkalender» mit Schritten und Hinweis «Woche schon einmal übernommen?» (US-48), stabile UIDs (US-27 AK6), Geräteprüfung O-18; langfristig Kalender-Abo (ausserhalb Phase 1, 1.3). |
 
 ---
 
@@ -959,18 +1050,18 @@ Varianten:
 
 | Story | Titel | Flows |
 |---|---|---|
-| US-01 | Woche anzeigen | F1, F9, F12 |
-| US-02 | Woche navigieren | F1, F2, F12 |
-| US-03 | Gericht hinzufügen | F1, F2, F9, F12 |
+| US-01 | Woche anzeigen | F1, F9, F12, F15 (Schritte 1, 2) |
+| US-02 | Woche navigieren | F1, F2, F12, F13 (Schritt 11), F15 (Schritte 1, 7) |
+| US-03 | Gericht hinzufügen | F1, F2, F9, F12, F13 (Schritt 7), F15 (Schritte 3–5, 10, 11) |
 | US-04 | Neues Gericht direkt anlegen | F1 |
-| US-05 | Gericht aus Feld entfernen | F1 |
+| US-05 | Gericht aus Feld entfernen | F1, F15 (Schritt 3) |
 | US-06 | Reihenfolge ändern | F1 |
 | US-07 | Woche leeren | F10 (Planwoche: Unit-Test, analog F12 Schritt 9 «Ersetzen») |
 | US-08 | Woche kopieren | F10, F12 |
 | US-09 | Vorlage speichern | F2, F12 |
 | US-10 | Vorlage anwenden | F2, F4, F10, F12 |
 | US-11 | Vorlagen verwalten | F2, F3, F12 |
-| US-12 | Gerichteliste | F3, F4 |
+| US-12 | Gerichteliste | F3, F4, F15 (Schritt 10) |
 | US-13 | Gericht anlegen | F3, F11 |
 | US-14 | Gericht bearbeiten | F3 |
 | US-15 | Gericht löschen | F3 |
@@ -981,12 +1072,12 @@ Varianten:
 | US-20 | Foto aufnehmen/wählen | F5, F6 |
 | US-21 | Erkennung mit Fortschritt | F5, F9 |
 | US-22 | Fehlermeldungen Erkennung | F5 (ausserhalb), F6 |
-| US-23 | Prüfansicht mit Overlay | F5, F12 |
+| US-23 | Prüfansicht mit Overlay | F5, F12, F15 (Schritte 8, 9) |
 | US-24 | Unbekannte/leere Kärtchen | F5 |
-| US-25 | Übernehmen in Ziel-Woche | F5, F12 |
+| US-25 | Übernehmen in Ziel-Woche | F5, F12, F15 (Schritt 8) |
 | US-26 | Import rückgängig | F5, F12 |
-| US-27 | iCal exportieren | F7, F9, F12 |
-| US-28 | iCal-Einstellungen | F7, F8 |
+| US-27 | iCal exportieren | F7, F9, F12, F15 (Schritte 2, 6) |
+| US-28 | iCal-Einstellungen | F7, F7c, F8, F15 (Schritt 6) |
 | US-29 | Daten exportieren | F8, F12d |
 | US-30 | Daten importieren | F8, F12d |
 | US-31 | Daten zurücksetzen | F11, F12d |
@@ -1003,7 +1094,13 @@ Varianten:
 | US-42 | Daten als Text kopieren (ergänzt: Text-Export) | F14 (Schritte 1, 2, 12), F14b, F14e |
 | US-43 | Text einfügen und prüfen, vollständiger Text (ergänzt: Text-Export) | F14 (Schritte 3–8), F14d, F14e, F13 (Schritte 8, 12) |
 | US-44 | Text «Nur Gerichte» abgleichen (ergänzt: Text-Export) | F14 (Schritte 9–12), F14c, F14f, F13 (Schritt 8) |
+| US-45 | Ansicht «Übersicht»/«Tage» (geändert: Iteration 3) | F15 (Schritte 1, 2, 5, 11); «Tage» in F1–F14 (5.1) |
+| US-46 | Woche nach Datum wählen (geändert: Iteration 3) | F15 (Schritt 7) |
+| US-47 | Vorschläge aus der Historie (geändert: Iteration 3) | F15 (Schritt 3), Unit-Test `suggestions` |
+| US-48 | Weg in den Familienkalender (geändert: Iteration 3) | F15 (Schritt 6); Gerät: O-18 |
 
 Ergänzend (ergänzt: Text-Export): US-30 AK5/AK6 → F14f, F14 Schritt 4 (`{"dishes":[]}`); US-03, US-05, US-07, US-10, US-12, US-13, US-31 (Doppeltipp) → F13 Teil A; US-04 (Hinweis langer Name) → F13 Schritt 15; US-36/US-37 → F13 Schritte 9, 10, 13; US-13, US-17, US-23 für eigene Gerichte → F14c. Backlog B-07 → US-42 … US-44, F14.
 
-NFR-Abdeckung durch Flows: NFR-03/16/17 in allen Flows (V1–V3, `getByRole`), NFR-05/07–09 in F5, NFR-11/13 in F9 und allen Flows (Request-Log), NFR-20–23 in F4, NFR-24 in F6/F8/F14 (Schritt 4, F14d), NFR-33 als Zusatzschritt in F3 und in F14e, NFR-34 in F13 Teil A, NFR-03/15/18 zusätzlich in F13 Teil C.
+NFR-Abdeckung durch Flows: NFR-03/16/17 in allen Flows (V1–V3, `getByRole`), NFR-05/07–09 in F5, NFR-11/13 in F9 und allen Flows (Request-Log), NFR-20–23 in F4, NFR-24 in F6/F8/F14 (Schritt 4, F14d), NFR-33 als Zusatzschritt in F3 und in F14e, NFR-34 in F13 Teil A und F15 Schritt 3, NFR-03/15/18 zusätzlich in F13 Teil C, NFR-35 in F15 Schritt 5, NFR-36 in F15 Schritt 10 (geändert: Iteration 3).
+
+Ergänzend (geändert: Iteration 3): Usability-Review V-01q … V-14 und Journey J-01, J-02, U-05 … U-07, U-09, U-11, U-13 → US-03, US-23, US-25, US-27, US-28, US-45 … US-48, F15; die Suche nach US-03 AK2 zusätzlich als Unit-Test (`searchDishes`/`matchDish`).
