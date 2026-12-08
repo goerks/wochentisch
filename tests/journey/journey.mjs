@@ -4,6 +4,10 @@
 //   Teil B Papier:  Raster- und Kärtchen-PDF über die UI → Foto aus den echten PDFs (tests/journey/foto.py)
 //                   → Woche leeren → Scannen → Prüfansicht → Übernehmen → identisch zu Teil A → iCal erneut
 //   Zusatz: Woche mit Sommerzeitwechsel (28.3.2027) exportieren und Zeiten prüfen.
+// Iteration 3 (E-D40 … E-D48): Die Journey bedient die App mit ihren Vorgaben, wie ein neuer Nutzer:
+//   iPhone plant in der «Übersicht», die Auswahl hat beim Öffnen den Fokus in der Suche (kein Tap ins Suchfeld),
+//   der Kalender-Export führt über den Dialog «In den Familienkalender» → «Kalenderdatei teilen»
+//   (beim zweiten Export «Nicht mehr anzeigen» → direkt), weit voraus springt man über den Titel («Woche wählen»).
 // Aufruf: node tests/journey/journey.mjs [V1-mo V1-fr V2-mo V2-fr]   (oder: node tests/run-all.mjs --journey)
 // Ausgabe: tests/journey/out/<lauf>/ (Screenshots, Video, PDFs, Foto, .ics, ergebnis.json), nicht eingecheckt.
 // Braucht: Playwright + Chrome (wie tests/e2e), python3 mit OpenCV (cv2.aruco) und numpy, pdftoppm.
@@ -184,6 +188,23 @@ class Run {
     else await loc.click();
     await this.pause(450); // Menschen tippen nicht schneller als ca. 2× pro Sekunde (Doppeltipp-Schutz 300 ms)
   }
+  /** Tippen in ein Feld, das schon den Fokus hat (Auswahl: Suche fokussiert beim Öffnen und nach jeder Auswahl) */
+  async typeFocused(loc, text, label) {
+    const focused = await loc.evaluate((el) => document.activeElement === el);
+    const empty = (await loc.inputValue()) === '';
+    if (!focused) {
+      this.friction('Fokus', `«${label}» hat keinen Fokus – zusätzlicher Tap nötig.`);
+      await this.tap(loc, label);
+    }
+    if (!empty) {
+      this.friction('Suche', `«${label}» ist nach der Auswahl nicht leer – Text muss gelöscht werden.`);
+      await loc.fill('');
+    }
+    await loc.pressSequentially(text, { delay: 25 });
+    this.taps.push({ part: this.part, step: this.stepName, label: `Eingabe «${text}»`, typing: true });
+    this.focusOk = (this.focusOk || 0) + (focused ? 1 : 0);
+    this.focusAll = (this.focusAll || 0) + 1;
+  }
   async type(loc, text, label) {
     await this.tap(loc, label);
     await loc.fill('');
@@ -208,6 +229,14 @@ class Run {
   async weekContent() {
     return this.page.evaluate(() => {
       const out = {};
+      // iPhone «Übersicht»: Feld = Knopf «<Feld> bearbeiten», Gerichte vollständig in der Beschreibung «14. Dez.: A, B, C»
+      for (const b of document.querySelectorAll('.ov-field')) {
+        const lab = b.getAttribute('aria-label');
+        if (!/ bearbeiten$/.test(lab)) continue;
+        const d = (b.getAttribute('aria-describedby') || '').split(' ').map((id) => document.getElementById(id)?.textContent || '').join(' ').trim();
+        const names = d.replace(/^[^:]*:\s*/, '').split(', ').map((x) => x.trim()).filter(Boolean);
+        out[lab.replace(/ bearbeiten$/, '')] = { date: b.getAttribute('data-date'), meal: b.getAttribute('data-meal'), names };
+      }
       for (const f of document.querySelectorAll('[data-field]')) {
         const names = [...f.querySelectorAll('li.chip .nm')].map((e) => (e.firstChild ? e.firstChild.textContent : e.textContent).trim());
         if (names.length) out[f.getAttribute('aria-label')] = { date: f.getAttribute('data-date'), meal: f.getAttribute('data-meal'), names };
@@ -215,8 +244,27 @@ class Run {
       return out;
     });
   }
+  /** Felder der angezeigten Woche in Bildschirmreihenfolge: «Tage»/Raster ([data-field]) oder iPhone-«Übersicht» (.ov-field) */
   async fieldOrder() {
-    return this.page.evaluate(() => [...document.querySelectorAll('[data-field]')].map((f) => ({ label: f.getAttribute('aria-label'), date: f.getAttribute('data-date'), meal: f.getAttribute('data-meal') })));
+    return this.page.evaluate(() =>
+      [...document.querySelectorAll('[data-field], .ov-field:not(.half)')].map((f) => ({
+        label: f.getAttribute('aria-label').replace(/^Hinzufügen: /, '').replace(/ bearbeiten$/, ''),
+        date: f.getAttribute('data-date'),
+        meal: f.getAttribute('data-meal'),
+        view: f.matches('.ov-field') ? 'uebersicht' : 'tage',
+      })),
+    );
+  }
+  /** Inhalt der angezeigten Woche aus dem gespeicherten Stand (Namen in Feldreihenfolge) */
+  async storedWeek() {
+    const order = await this.fieldOrder();
+    const s = await this.stored();
+    const out = {};
+    for (const f of order) {
+      const ids = s?.meals?.[f.date]?.[f.meal] || [];
+      if (ids.length) out[f.label] = { date: f.date, meal: f.meal, names: ids.map((id) => s.dishes.find((d) => d.id === id)?.name) };
+    }
+    return out;
   }
   async stored() {
     return this.page.evaluate(() => JSON.parse(localStorage.getItem('wochentisch:data') || 'null'));
@@ -233,17 +281,40 @@ class Run {
     const go = p.getByRole('button', { name: 'Los geht’s' }); // iPhone: Karte im Inhalt, iPad: Dialog
     if (await go.count()) await this.tap(go, 'Los geht’s');
   }
-  async exportIcs(tag) {
-    const d = await this.weekActions();
-    await this.shot(`wochenaktionen-${tag}`);
+  /** Export wie ein Nutzer: sichtbarer Knopf «In Kalender exportieren» (iPhone unter der Übersicht, iPad im Kopf),
+   *  sonst über «Aktionen»; danach Dialog «In den Familienkalender» → «Kalenderdatei teilen» (opts.dontShowAgain setzt
+   *  vorher «Nicht mehr anzeigen»), oder direkt der Download, wenn der Dialog abgeschaltet ist. */
+  async exportIcs(tag, opts = {}) {
+    const page = this.page;
     const t0 = Date.now();
-    const [dl] = await Promise.all([this.page.waitForEvent('download', { timeout: 10000 }), this.tap(d.getByRole('button', { name: 'In Kalender exportieren', exact: true }), 'In Kalender exportieren')]);
+    const dlP = page.waitForEvent('download', { timeout: 20000 });
+    dlP.catch(() => {});
+    // iPhone: Knopf unter der Übersicht, iPad: «In Kalender» im Kopf (zugänglicher Name «In Kalender exportieren»)
+    const direct = page.locator('#main, header, .app > *').getByRole('button', { name: 'In Kalender exportieren', exact: true }).filter({ visible: true }).first();
+    if (await direct.count()) await this.tap(direct, 'In Kalender exportieren');
+    else {
+      const d = await this.weekActions();
+      await this.shot(`wochenaktionen-${tag}`);
+      await this.tap(d.getByRole('button', { name: 'In Kalender exportieren', exact: true }), 'In Kalender exportieren (Aktionen)');
+    }
+    const cal = this.D('In den Familienkalender');
+    await Promise.race([cal.waitFor({ timeout: 4000 }).catch(() => {}), dlP.catch(() => {})]);
+    if (await cal.count()) {
+      const t = (await cal.textContent()).replace(/\s+/g, ' ');
+      this.calDialog = this.calDialog || [];
+      this.calDialog.push({ tag, text: t });
+      await this.shot(`familienkalender-${tag}`);
+      if (opts.dontShowAgain) await this.tap(cal.getByRole('checkbox', { name: 'Nicht mehr anzeigen' }), 'Nicht mehr anzeigen');
+      await this.tap(cal.getByRole('button', { name: 'Kalenderdatei teilen', exact: true }), 'Kalenderdatei teilen');
+    }
+    const dl = await dlP;
     const file = path.join(this.dir, `${tag}.ics`);
     await dl.saveAs(file);
     this.timings['download-' + tag] = Date.now() - t0;
     const blobs = await this.page.evaluate(() => window.__blobs.slice());
     const mime = blobs.filter((b) => /calendar/.test(b.type)).at(-1)?.type ?? blobs.at(-1)?.type;
-    const st = await this.page.getByRole('status').filter({ hasText: 'Kalenderdatei' }).first().textContent().catch(() => '');
+    await this.pause(300);
+    const st = await this.page.getByRole('status').filter({ hasText: 'Kalenderdatei' }).first().textContent({ timeout: 3000 }).catch(() => '');
     return { name: dl.suggestedFilename(), file, bytes: fs.readFileSync(file), mime, status: (st || '').trim() };
   }
 }
@@ -377,7 +448,7 @@ async function journey(browser, server, devKey, variant) {
       await d.waitFor();
       for (const n of dishes) {
         const q = n.slice(0, 5).trim();
-        await R.type(d.getByRole('searchbox', { name: 'Gericht suchen' }), q, 'Suche');
+        await R.typeFocused(d.getByRole('searchbox', { name: 'Gericht suchen' }), q, 'Suche');
         await R.tap(d.getByRole('button', { name: n, exact: true }).first(), n);
       }
       if (f.label === 'Donnerstag Mittag') await R.shot('auswahl-dialog');
@@ -388,7 +459,12 @@ async function journey(browser, server, devKey, variant) {
     R.timings.planTyping = R.taps.slice(tapsBefore).filter((t) => t.typing).length;
     const wc = await R.weekContent();
     const want = Object.fromEntries(Object.entries(MENU).map(([k, v]) => [k, { date: expectedDate(R.vKey, k), meal: mealKey(k), names: v }]));
-    R.eq(sortObj(wc), sortObj(want), 'Woche enthält genau den Plan');
+    R.eq(sortObj(wc), sortObj(want), 'Woche zeigt genau den Plan');
+    R.eq(sortObj(await R.storedWeek()), sortObj(want), 'Woche gespeichert wie geplant');
+    res.view = order[0].view;
+    if (devKey === 'V1') R.eq(order[0].view, 'uebersicht', 'iPhone plant in der Übersicht (Vorgabe, E-D40)');
+    R.check(R.timings.planTaps <= 1 + Object.keys(MENU).length * 2 + ENTRIES.length, `Planen mit höchstens ${1 + Object.keys(MENU).length * 2 + ENTRIES.length} Taps`, R.timings.planTaps);
+    R.eq(R.focusOk, R.focusAll, 'Suche hat beim Tippen immer schon den Fokus');
     await page.evaluate(() => window.scrollTo(0, 0));
     await R.shot('woche-geplant');
     res.planA = wc;
@@ -396,9 +472,11 @@ async function journey(browser, server, devKey, variant) {
 
   await R.step('A4 iCal-Einstellungen', async () => {
     await R.nav('Mehr');
-    for (const [lab, val] of [['Mittag', CAL.lunch], ['Abend', CAL.dinner], ['Dauer', String(CAL.duration)], ['Kalendername', CAL.calName]]) {
-      const f = page.getByRole('textbox', { name: lab, exact: true }).or(page.getByRole('spinbutton', { name: lab, exact: true }));
-      await R.type(f, val, lab);
+    // «Kalendername» heisst in Arbeit der Entwicklung «Name in der Datei (optional)» (U-11) – beide Namen zulassen
+    for (const [lab, val] of [['Mittag', CAL.lunch], ['Abend', CAL.dinner], ['Dauer', String(CAL.duration)], [/^(Kalendername|Name in der Datei)/, CAL.calName]]) {
+      const nm = typeof lab === 'string' ? { name: lab, exact: true } : { name: lab };
+      const f = page.getByRole('textbox', nm).or(page.getByRole('spinbutton', nm));
+      await R.type(f, val, String(lab));
       await f.press('Tab');
     }
     await page.getByRole('status').getByText('Gespeichert').first().waitFor();
@@ -418,6 +496,9 @@ async function journey(browser, server, devKey, variant) {
     R.eq(await R.heading(), R.v.heading, 'Woche vor dem Export');
     icsA = await R.exportIcs('wochentisch-digital');
     R.eq(icsA.name, R.v.file, 'Dateiname');
+    const cd = (R.calDialog || [])[0]?.text || '';
+    R.check(cd.includes(`${R.v.heading} · ${Object.keys(MENU).length} Termine`), 'Dialog «In den Familienkalender» nennt Woche und 12 Termine', cd.slice(0, 160));
+    R.check(/Familienkalender/.test(cd) && /Alle hinzufügen/.test(cd), 'Dialog erklärt «Alle hinzufügen» und Familienkalender', cd.slice(0, 300));
     await R.shot('ical-exportiert');
     res.icsA = validate(R, icsA, 'A');
   });
@@ -549,7 +630,7 @@ async function journey(browser, server, devKey, variant) {
     if (R.timings.scanMs > 3000) R.friction('Wartezeit', `Erkennung dauerte ${R.timings.scanMs} ms (Desktop-Chrome).`);
     await R.pause(800);
     await R.shot('pruefansicht');
-    const summary = ((await page.locator('.summary').textContent()) || '').replace(/\s+/g, ' ');
+    const summary = (((await page.locator('#main').innerText()) || '').match(/\d+ Kärtchen erkannt[^\n]*/) || [''])[0];
     R.check(summary.includes(`${ENTRIES.length} Kärtchen erkannt`), `Zusammenfassung «${ENTRIES.length} Kärtchen erkannt»`, summary);
     R.check(!/[1-9]\d* neu zu benennen|ausserhalb/.test(summary), 'keine unbekannten/ausserhalb', summary);
     if (/davon 0 neu zu benennen/.test(summary)) R.friction('Text', 'Prüfansicht: «18 Kärtchen erkannt, davon 0 neu zu benennen» – der Zusatz «davon 0 …» ist überflüssig.');
@@ -576,10 +657,13 @@ async function journey(browser, server, devKey, variant) {
       if (await nxt.count()) await R.tap(nxt, 'Ziel: Nächste');
     } else R.check(true, 'Ziel-Vorgabe ist die angezeigte Woche (US-25 AK1)');
     // Wie weit muss der Nutzer scrollen bis «Übernehmen»?
-    const apply = R.B('Übernehmen');
+    const apply = R.B('Übernehmen').filter({ visible: true }).first();
     const pos = await apply.evaluate((el) => ({ top: el.getBoundingClientRect().top + window.scrollY, vh: innerHeight, docH: document.documentElement.scrollHeight }));
     res.reviewScroll = pos;
-    if (pos.top > pos.vh) R.friction('Scrollen', `«Übernehmen» liegt in der Prüfansicht ${Math.round(pos.top)} px tief (Bildschirm ${pos.vh} px): ${(pos.top / pos.vh).toFixed(1)} Bildschirmhöhen scrollen.`);
+    const inBar = await apply.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+    res.reviewApplyVisible = inBar;
+    R.check(inBar || devKey === 'V2', '«Übernehmen» ohne Scrollen sichtbar (iPhone: feste Leiste, E-D43)', pos);
+    if (pos.top > pos.vh && !inBar) R.friction('Scrollen', `«Übernehmen» liegt in der Prüfansicht ${Math.round(pos.top)} px tief (Bildschirm ${pos.vh} px): ${(pos.top / pos.vh).toFixed(1)} Bildschirmhöhen scrollen.`);
     await apply.scrollIntoViewIfNeeded();
     await R.shot('pruefansicht-uebernehmen');
     await R.tap(apply, 'Übernehmen');
@@ -589,12 +673,13 @@ async function journey(browser, server, devKey, variant) {
     R.eq(await R.heading(), R.v.heading, 'App zeigt die Ziel-Woche');
     const wc = await R.weekContent();
     R.eq(sortObj(wc), sortObj(res.planA), 'Scan-Ergebnis identisch zu Teil A');
+    R.eq(sortObj(await R.storedWeek()), sortObj(res.planA), 'Scan-Ergebnis gespeichert identisch zu Teil A');
     await page.evaluate(() => window.scrollTo(0, 0));
     await R.shot('woche-nach-scan');
   });
 
   await R.step('B6 iCal erneut herunterladen', async () => {
-    const icsB = await R.exportIcs('wochentisch-scan');
+    const icsB = await R.exportIcs('wochentisch-scan', { dontShowAgain: true });
     R.eq(icsB.name, R.v.file, 'Dateiname');
     res.icsB = validate(R, icsB, 'B');
     if (icsA) {
@@ -609,19 +694,25 @@ async function journey(browser, server, devKey, variant) {
   // ======================= Zusatz: Sommerzeit =======================
   R.part = 'C';
   await R.step('C1 Woche mit Sommerzeitwechsel exportieren', async () => {
-    let n = 0;
-    while (!(await page.locator('[data-field][data-date="2027-03-28"]').count()) && n < 30) {
-      await R.tap(R.B('Nächste Woche'), 'Nächste Woche');
-      n++;
-    }
-    res.dstWeeksForward = n;
-    R.friction('Navigation', `Bis zur Woche mit dem 28. März 2027 sind ${n}× «Nächste Woche» nötig; es gibt keinen Datumssprung.`);
+    // Iteration 3: Titel der Woche antippen → «Woche wählen» → Datum → «Zur Woche» (U-09)
+    const tapsBefore = R.taps.length;
+    await R.tap(page.locator('h1 button').first(), 'Titel der Woche');
+    const j = R.D('Woche wählen');
+    await j.waitFor();
+    await R.shot('woche-waehlen');
+    const di = j.locator('input[type=date]');
+    await R.tap(di, 'Datum');
+    await di.fill('2027-03-28');
+    await R.tap(j.getByRole('button', { name: 'Zur Woche', exact: true }), 'Zur Woche');
+    await j.waitFor({ state: 'detached' });
+    R.check((await page.locator('[data-date="2027-03-28"]').count()) > 0, 'Datumssprung zeigt die Woche mit dem 28.3.2027', await R.heading());
+    res.dstJumpTaps = R.taps.length - tapsBefore;
     for (const [label, names] of Object.entries(DST_MENU)) {
       await R.tap(R.B('Hinzufügen: ' + label), 'Hinzufügen: ' + label);
       const d = R.D(label);
       await d.waitFor();
       for (const nm of names) {
-        await R.type(d.getByRole('searchbox', { name: 'Gericht suchen' }), nm.slice(0, 5), 'Suche');
+        await R.typeFocused(d.getByRole('searchbox', { name: 'Gericht suchen' }), nm.slice(0, 5), 'Suche');
         await R.tap(d.getByRole('button', { name: nm, exact: true }).first(), nm);
       }
       await R.tap(d.getByRole('button', { name: 'Fertig' }), 'Fertig');
@@ -629,6 +720,7 @@ async function journey(browser, server, devKey, variant) {
     }
     const wc = await R.weekContent();
     const ics = await R.exportIcs('wochentisch-sommerzeit');
+    R.check(!(R.calDialog || []).some((c) => c.tag === 'wochentisch-sommerzeit'), '«Nicht mehr anzeigen» wirkt: Export direkt ohne Dialog');
     const expect = Object.values(wc).map((x) => ({ date: x.date, meal: x.meal, names: x.names }));
     const r = checkIcs(ics.bytes, { fileName: ics.name, mime: ics.mime, expect, settings: CAL });
     R.eq(r.errors, [], 'iCal Sommerzeit-Woche fehlerfrei');
@@ -658,6 +750,7 @@ async function journey(browser, server, devKey, variant) {
   res.tapLog = R.taps;
   res.frictions = R.frictions;
   res.diag = R.diag;
+  res.calDialog = R.calDialog;
   res.timings = R.timings;
   fs.writeFileSync(path.join(R.dir, 'ergebnis.json'), JSON.stringify(res, null, 1));
   console.log(`[${R.id}] ${res.failed.length ? 'FEHLER' : 'OK'}: ${R.checks.length - res.failed.length}/${R.checks.length} Prüfungen, ${res.taps.total} Taps, ${res.durationS} s`);

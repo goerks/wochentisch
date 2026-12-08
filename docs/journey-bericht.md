@@ -192,3 +192,107 @@ Gemessen wurden Taps, Scrollen, Verdeckung, Grösse und Wartezeit an jedem Tap. 
 | `foto-gelegt.jpg` | daraus erzeugtes Foto (12 MP, 22° geneigt) |
 | `video-iphone-montag.mp4`, `video-ipad-freitag-abend.mp4` | Playwright-Aufnahmen der ganzen Journey |
 | `screenshot-1` … `screenshot-4` | Woche geplant (iPhone), Prüfansicht (iPhone), Kärtchen mit verdeckter Schaltfläche «Drucken» (iPad), Woche nach Scan (iPad, Freitag Abend) |
+
+## 9 Durchlauf Iteration 3
+
+Stand: 8. Dez. 2026 · Code: `main`, Commit `c2c41fc`. Darin enthalten: Iteration 3 `8003189`, Doku `028f005`, Anforderungen 1.3 `68a7e29` und `c97d272` («Name in der Datei»). Grundlage: E-D40 … E-D48, `docs/design.md` § 12, `docs/usability-review.md`. Die PL hat die Verhaltensänderungen als gewollt bestätigt.
+
+### 9.1 Anpassung der Journey
+
+Die Journey bedient die App jetzt mit ihren **Vorgaben**, so wie ein neuer Nutzer. Es werden keine UI-Merker gesetzt wie in den Helfern der Flows (E-D40).
+
+- **iPhone plant in der «Übersicht».** Felder sind Knöpfe «Hinzufügen: …» bzw. «… bearbeiten». Gelesen wird die Übersicht über die Beschreibung der Felder und zusätzlich der gespeicherte Stand. Die Halbtage bei Freitag Abend sind keine Felder.
+- **Auswahl:** Die Suche hat beim Öffnen und nach jeder Auswahl den Fokus. Es gibt keinen Tap mehr ins Suchfeld; geprüft wird das bei allen 18 bzw. 21 Suchen.
+- **Kalender:** Der Export startet über den sichtbaren Knopf «In Kalender exportieren» (iPhone unter der Übersicht, iPad «In Kalender» im Kopf). Danach öffnet sich der Dialog «In den Familienkalender»; geprüft werden Woche, «12 Termine», «Alle hinzufügen» und «Familienkalender», dann folgt «Kalenderdatei teilen» und der Download. Beim zweiten Export setzt die Journey «Nicht mehr anzeigen». Der dritte Export (Sommerzeit-Woche) muss deshalb direkt herunterladen.
+- **Weit voraus:** Titel antippen → «Woche wählen» → Datum → «Zur Woche» (statt 14–15× «Nächste Woche»).
+- **Prüfansicht iPhone:** «Übernehmen» muss ohne Scrollen sichtbar sein (feste Leiste).
+- Neu: `tests/journey/explorativ-it3.mjs` prüft die Neuerungen explorativ auf 4 Geräten (9.4).
+- `tests/qa/nachtest-it2.mjs`: Die 2 Prüfungen (V1, V3) verlangen jetzt «4 Kärtchen erkannt» **ohne** «davon …/neu zu benennen» (E-D48). Den Fall > 0 prüft weiterhin `flows-b.mjs` Schritt 3 («11 Kärtchen erkannt, davon 2 neu zu benennen»).
+
+### 9.2 Ergebnis Journey
+
+| Lauf | Prüfungen | Taps gesamt (A/B/C) | Planen (18 Einträge) | Erkennung |
+|---|---|---|---|---|
+| iPhone Montag | 76/76 | 89 (57/19/13), vorher 122 (76/18/28) | **42** (vorher 61) | 1,4 s |
+| iPhone Freitag Abend | 78/78 | 95 (63/19/13), vorher 129 | **42** (vorher 61) | 1,4 s |
+| iPad quer Montag | 75/75 | 89 (57/19/13), vorher 122 | **42** (vorher 60) | 1,9 s |
+| iPad quer Freitag Abend | 77/77 | 95 (63/19/13), vorher 129 | **42** (vorher 60) | 1,9 s |
+
+- Fürs Planen braucht es **2,3 statt 3,4 Taps pro Eintrag**: 1× «Nächste Woche», je Feld «Hinzufügen» + «Fertig», je Gericht 1 Tap, dazu 18 Sucheingaben ohne Tap. Teil A wird damit um 25 % kürzer.
+- Der Datumssprung zur Sommerzeit-Woche braucht 3 Taps statt 14–15.
+- Teil B (Papier) bleibt identisch zu Teil A, die iCal-Dateien bleiben inhaltlich identisch. Die iCal-Prüfung ist ohne Fehler, auch über den Sommerzeitwechsel.
+- Keine Konsolenfehler, keine fremden Requests.
+
+### 9.3 Nachtest J-01, J-02 und Reibungspunkte
+
+| ID | Status | Befund |
+|---|---|---|
+| J-01 | **behoben** | Die Meldung steht über der Druckleiste, «Drucken» ist sofort tippbar. Geprüft in allen 4 Journey-Läufen (keine verdeckten Taps in B2) und explorativ auf 390/375/iPad quer/iPad hoch. |
+| J-02 | **behoben** | Der Installationshinweis steht im Seitenfluss. Nach dem Scrollen verdeckt er auf keinem der 4 Geräte ein Bedienelement; Meldungen überlappen ihn nicht. |
+| U-01 | verbessert | 42 statt 61 Taps (9.2). |
+| U-04 | behoben | Ein Wechsel des Bereichs schliesst die offene Meldung. In der Prüfansicht steht keine «… geleert»-Meldung mehr. |
+| U-05 | iPhone behoben, iPad offen | iPhone: feste Leiste mit «Ziel» und «Übernehmen». iPad: «Übernehmen» liegt weiterhin 1,1 (quer) bzw. 1,6 (hoch) Bildschirmhöhen tief; das ist laut § 12.6 bewusst unverändert. |
+| U-06 | behoben | Die Prüfansicht zeigt «18 Kärtchen erkannt» ohne «davon 0 …». |
+| U-07 | behoben | Das Vorschaubild zeigt nur das Foto, «Foto ansehen» öffnet den Vollbild-Dialog. Doppeltipp zoomt dort im Chrome-Test auf etwa 2×. |
+| U-08 | offen (akzeptiert) | «Anleitung Drucken» öffnet sich unverändert automatisch, etwa eine Bildschirmhöhe Text. |
+| U-09 | behoben | «Woche wählen» über den Titel, 3 Taps. |
+| U-10 | geändert | E-D41: Ein Doppeltipp auf dieselbe Zeile fügt einmal hinzu, getrennte Tipps mehrfach. Explorativ auf 4 Geräten bestätigt, die Auswahl bzw. das Popover bleibt offen. |
+| U-11 | behoben | Das Feld heisst «Name in der Datei (optional)», mit Hilfetext zum Familienkalender. |
+| U-12 | teilweise | Der Dialog «In den Familienkalender» weist darauf hin, vor einem erneuten Import die alten Termine zu löschen. Gelöschte Mahlzeiten bleiben weiterhin im Kalender, da die Datei keine Absage enthält. |
+| U-13 | behoben | Die Meldung nach dem Teilen nennt den Familienkalender, der Dialog erklärt den Weg auf iOS. |
+
+### 9.4 Explorative Prüfung der Neuerungen
+
+Mit `node tests/journey/explorativ-it3.mjs` auf iPhone 390×844, iPhone SE 375×667, iPad quer 1180×820 und iPad hoch 820×1180. Gewischt wird mit **echten Touch-Gesten** (CDP `Input.dispatchTouchEvent`), nicht mit synthetischen PointerEvents. Ergebnis: iPhone 50/51, SE 50/52, iPad quer 40/40, iPad hoch 41/41. Die Abweichungen stehen in 9.5.
+
+In Ordnung waren:
+
+- **Suche** ohne Umlaute und Gross-/Kleinschreibung: «alpler», «aelpler», «ÄLPL» → Älplermagronen; «rueb», «rüebli» → Rüebli; «muesli» → Birchermüesli; «kase» → Brot & Käse. Rang «sal»: Salzkartoffeln vor Gemischter Salat. Die Filter-Pillen sind beim Tippen ausgeblendet. «Enter» bei genau einem Treffer fügt hinzu; danach ist die Suche leer und hat den Fokus.
+- **Vorschläge:** In der Folgewoche zeigt «Montag Mittag» die Einträge Omelette und Pizza mit «letzten Mo Mittag».
+- **Auswahl:** «Pizza entfernen» im Feld wirkt. SE 375×667 mit angenommener iOS-Tastatur von 260 px: genau 4 Trefferzeilen ganz sichtbar (Grenzwert erreicht).
+- **Grabber:** Wischen um 30 px (langsam) schliesst nicht, um 150 px schliesst es. Das iPad zeigt ein Popover (≤ 340 px).
+- **Woche wählen:** 1.1.2027 → «KW 53 · 28. Dez.–3. Jan. 2027», «Heute» führt zurück.
+- **Kalender-Dialog:** Alle Texte da, Download mit Dateinamen, die Meldung nennt den Familienkalender.
+- **Meldungen** liegen über der Tab-Leiste und nicht über dem Installationshinweis; ein Wechsel des Bereichs schliesst sie.
+- **Prüfansicht iPhone:** «Übernehmen» in der festen Leiste, Ziel-Zeile, «Ändern» → «Ziel-Woche» mit Ersetzen/Ergänzen, «Foto ansehen» mit Doppeltipp-Zoom.
+- Kein horizontales Scrollen.
+
+### 9.5 Neue Fehler und Reibungspunkte
+
+| ID | Schwere | Geräte | Befund | Repro / Vorschlag |
+|---|---|---|---|---|
+| **J-03** | mittel | iPhone 390, 375 | **Wischen auf der Übersicht wechselt die Woche nicht.** Bei einer echten Touch-Geste übernimmt der Browser das Schwenken und sendet `pointercancel`; `pointerup` kommt nie an (`.ov-wrap` hat `touch-action: auto`). Ereignisse im Test: `pointerdown, pointercancel`. Der E2E-Test F15 schickt synthetische PointerEvents und bemerkt das nicht. Auf iOS Safari ist dasselbe Verhalten zu erwarten (Pointer-Events-Spezifikation); das muss am Gerät bestätigt werden. Die Pfeile funktionieren weiterhin. | Übersicht → waagrecht über die Tabelle wischen. Vorschlag: `.ov-wrap { touch-action: pan-y; }` und F15 mit echten Touch-Gesten (CDP) prüfen. |
+| **J-04** | niedrig | iPhone SE 375×667 | Im Sheet «In den Familienkalender» liegt «Kalenderdatei teilen» unterhalb des Bildschirms (Unterkante 715 px bei 667 px). Man muss im Sheet scrollen, um die Hauptaktion zu finden. | Woche mit Gericht → «In Kalender exportieren». Vorschlag: Knopf fest am unteren Rand des Sheets. |
+| U-15 | niedrig | iPhone | Die Meldung «Kalenderdatei erstellt …» liegt über dem Knopf «In Kalender exportieren» unter der Übersicht, bis sie verschwindet. Die Woche hat keine Aktionsleiste, die Meldung wird darum nicht angehoben. In der Journey gab es einmal 0,3 s Wartezeit. | Export → sofort in eine andere Woche springen → erneut exportieren. |
+| U-16 | niedrig | iPhone mit Installationshinweis | Prüfansicht: Zwischen der festen Leiste und dem Installationshinweis bleibt ein Streifen, in dem die Tabelle durchscheint. Leiste, Hinweis und Tab-Leiste belegen zusammen etwa 40 % der Höhe. | `fuer-auftraggeber/screenshot-3-iphone-pruefansicht.png` |
+| U-17 | niedrig | iPhone | In der Leiste der Prüfansicht steht «Ziel: KW 51 · **diese Woche** · ersetzen», obwohl KW 51 die *nächste* Woche ist (heute KW 50). Gemeint ist «die angezeigte Woche». | Nächste Woche anzeigen → Scannen. Vorschlag: «Ziel: KW 51 · 14.–20. Dez. · ersetzen». |
+| U-18 | niedrig | iPad hoch («Tage») | Es gibt keinen eigenen Knopf «In Kalender exportieren» (nur im iPad-Raster und in der iPhone-Übersicht); der Export geht nur über «Aktionen». | – |
+
+Zusätzlich am echten Gerät zu prüfen (zur Liste in Kapitel 6):
+
+- **M-13:** Wischen auf der Übersicht in Safari und als Home-Bildschirm-App (J-03).
+- **M-14:** Doppeltipp-Zoom im Dialog «Foto». iOS löst `dblclick` bei Touch nicht in jedem Fall aus.
+- **M-15:** Grabber-Wischen mit dem Finger.
+- **M-16:** Erscheint im Teilen-Menü der Eintrag «Kalender», wie der Dialog es beschreibt (siehe M-01)?
+
+### 9.6 Läufe
+
+| Lauf | Ergebnis |
+|---|---|
+| `node tests/run-all.mjs` | grün: Unit 115/115, Unit New York 25/25, E2E 105/105 |
+| `node tests/run-all.mjs --qa` | grün: flows-a/b/c und explorativ, 3695 Prüfungen, 0 Fehler (hell und dunkel) |
+| `node tests/qa/nachtest-it2.mjs` | grün: 915/915 |
+| `node tests/run-all.mjs --journey` | grün: 4/4 Läufe, 306/306 Prüfungen |
+| `node tests/journey/explorativ-it3.mjs` | 3 Abweichungen: J-03 (×2), J-04. Läuft nicht in `run-all` und ist darum nicht Teil der Freigabe-Läufe. |
+
+Die Dateien für den Auftraggeber in `tests/journey/out/fuer-auftraggeber/` sind neu erzeugt, mit der neuen Bedienung:
+
+- Videos: `video-iphone-montag.mp4`, `video-ipad-freitag-abend.mp4`
+- Screenshots: `screenshot-1-iphone-uebersicht-geplant.png`, `screenshot-2-iphone-in-den-familienkalender.png`, `screenshot-3-iphone-pruefansicht.png`, `screenshot-4-ipad-auswahl-popover.png`
+- Wie bisher: `.ics`-Dateien (inhaltlich identisch), PDFs und Foto
+
+### 9.7 Freigabe-Empfehlung
+
+**Ja: Der Push auf `main` wird empfohlen.** Alle vier Testläufe sind grün, J-01 und J-02 sind behoben, das Planen braucht 31 % weniger Taps, und Papier- und Digitalweg liefern weiterhin dieselbe Woche und dieselbe Kalenderdatei.
+
+J-03 blockiert nicht, weil Wischen eine Zusatzbedienung ist und die Pfeile funktionieren. Es sollte aber in der nächsten Iteration behoben werden, zusammen mit einem F15-Test mit echten Touch-Gesten. J-04 und U-15 … U-18 gehören ins Backlog. Für den Familienkalender bleibt die Geräteprüfung (Kapitel 6, M-01 … M-16) Teil der Abnahme.

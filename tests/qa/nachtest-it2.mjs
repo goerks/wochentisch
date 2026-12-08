@@ -1198,7 +1198,9 @@ if (want('eigen'))
       const r = await scanFile(p, jpg);
       eq(r.state, 'review', 'Prüfansicht');
       const tx = await p.locator('#main').innerText();
-      check(/4 Kärtchen erkannt, davon 0 neu zu benennen/.test(tx), 'Zusammenfassung 4 erkannt, 0 neu', tx.match(/\d+ Kärtchen erkannt[^\n]*/)?.[0]);
+      // E-D48 (Iteration 3): bei 0 offenen Nummern entfällt «davon 0 neu zu benennen»; der Zusatz erscheint nur bei > 0 (flows-b Schritt 3: «davon 2 …»)
+      const sumLine = tx.match(/\d+ Kärtchen erkannt[^\n]*/)?.[0] || '';
+      check(/^4 Kärtchen erkannt\b/.test(sumLine) && !/davon|neu zu benennen/.test(sumLine), 'Zusammenfassung «4 Kärtchen erkannt» ohne «davon 0 neu zu benennen»', sumLine);
       eq(await p.evaluate(() => window.__xss), undefined, 'kein Skript in Prüfansicht/Overlay');
       const mi = (await p.getByRole('cell', { name: 'Mittwoch 9. Dez. Mittag', exact: true }).innerText()).replace(/­/g, '');
       check(mi.includes(mine[0]) && mi.includes(mine[1]) && mi.indexOf(mine[0]) < mi.indexOf(mine[1]), 'Mittwoch Mittag: Emoji-Gericht vor Älplermagronen', mi);
