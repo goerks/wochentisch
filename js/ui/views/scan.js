@@ -1,7 +1,7 @@
 // Scannen (design.md 5.5): Anleitung → Fortschritt → Fehler | Prüfansicht → Übernehmen.
 import { html, toMarkup } from '../../html.js';
 import { CATEGORIES, cat } from '../../categories.js';
-import { CORNER_IDS } from '../../layout.js';
+import { CORNER_IDS, RASTER } from '../../layout.js';
 import { analyze, applyReview, buildReview, errorMessage, mergeDetections, resolutionComplete, toResolveOf } from '../../scan-logic.js';
 import { dishByCard, dishById, filledCount, getPeriodItems } from '../../store.js';
 import { addPeriods, alignStart, currentPeriodStart, periodRangeShort, periodShort, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealLongDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
@@ -163,7 +163,7 @@ function workingView() {
 }
 
 function cornerSketch(missing) {
-  const pos = { 240: 'tl', 241: 'tr', 242: 'bl', 243: 'br' };
+  const pos = { 244: 'tl', 245: 'tr', 246: 'bl', 247: 'br' };
   return html`<div class="corners" role="img" aria-label="${T.cornerSketch(4 - missing.length, 4)}">
     ${CORNER_IDS.map((id) => {
       const miss = missing.includes(id);
@@ -181,6 +181,7 @@ function errorView() {
       <div><h2 class="b-title" tabindex="-1" id="scan-err">${m.title}</h2><p>${m.text}</p>${m.extra ? html`<p>${m.extra}</p>` : ''}</div>
     </div>
     ${e.code === 'missing-corners' ? cornerSketch(e.missing) : ''}
+    ${e.code === 'old-grid' ? html`<p><a class="btn primary" href="#/drucken/raster" data-focus-key="old-grid-print">${ic('i-drucken', 's')}${T.toPrintRaster}</a></p>` : ''}
     <div class="btn-row">
       <button type="button" class="btn primary" data-action="again" data-focus-key="again">${ic('i-kamera', 's')}${T.newPhoto}</button>
       <button type="button" class="btn secondary" data-action="cancel" data-focus-key="cancel">${T.cancel}</button>
@@ -282,7 +283,7 @@ function weekTable() {
       const l = labelFor(e.card);
       const d = e.kind === 'known' ? dishById(app.state, e.dishId) : null;
       return html`<span class="mini${l.unknown ? ' q' : ''}" ${d ? html`data-cat="${d.cat}"` : ''}>${l.unknown ? html`<span class="qbadge sm" aria-hidden="true">?</span>` : ''}<span>${l.text}</span><button type="button" class="mini-x" aria-label="${T.removeEntry(l.text)}" data-action="drop" data-slot="${key}" data-index="${i}">${ic('i-x', 'xs')}</button></span>`;
-    })}${entries.length > 4 ? html`<span class="over">${T.overFull(entries.length)}</span>` : ''}`;
+    })}${entries.length > RASTER.perField ? html`<span class="over">${T.overFull(entries.length)}</span>` : ''}`;
   };
   const cellBox = (col, meal) => {
     const t = cellToMeal(col, meal, start, ws());

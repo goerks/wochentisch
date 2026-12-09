@@ -8,64 +8,64 @@
   "cards": [
    {
     "id": 0,
-    "x": 42.57,
-    "y": 40.5,
+    "x": 20.71,
+    "y": 35,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 42.57,
-    "y": 57,
+    "x": 20.71,
+    "y": 58,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 74.71,
-    "y": 113.5,
+    "x": 59.14,
+    "y": 110.5,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 74.71,
-    "y": 130,
+    "x": 59.14,
+    "y": 133.5,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 106.86,
-    "y": 40.5,
+    "x": 97.57,
+    "y": 35,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 106.86,
-    "y": 57,
+    "x": 97.57,
+    "y": 58,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 106.86,
-    "y": 73.5,
+    "x": 97.57,
+    "y": 81,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 171.14,
-    "y": 113.5,
+    "x": 174.43,
+    "y": 110.5,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 235.43,
-    "y": 113.5,
+    "x": 251.29,
+    "y": 110.5,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -91,7 +91,8 @@
    "6A": [
     32
    ]
-  }
+  },
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B): Kärtchen-Positionen von der alten Geometrie (Feld 30,6 × 71 mm, 4 Plätze) auf die neue umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Grenze). Erwartung unverändert."
  },
  {
   "name": "qa-rot90",
@@ -102,64 +103,64 @@
   "cards": [
    {
     "id": 0,
-    "x": 42.57,
-    "y": 40.5,
+    "x": 20.71,
+    "y": 35,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 42.57,
-    "y": 57,
+    "x": 20.71,
+    "y": 58,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 74.71,
-    "y": 113.5,
+    "x": 59.14,
+    "y": 110.5,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 74.71,
-    "y": 130,
+    "x": 59.14,
+    "y": 133.5,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 106.86,
-    "y": 40.5,
+    "x": 97.57,
+    "y": 35,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 106.86,
-    "y": 57,
+    "x": 97.57,
+    "y": 58,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 106.86,
-    "y": 73.5,
+    "x": 97.57,
+    "y": 81,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 171.14,
-    "y": 113.5,
+    "x": 174.43,
+    "y": 110.5,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 235.43,
-    "y": 113.5,
+    "x": 251.29,
+    "y": 110.5,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -189,7 +190,8 @@
   "size": [
    4000,
    3000
-  ]
+  ],
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B): Kärtchen-Positionen von der alten Geometrie (Feld 30,6 × 71 mm, 4 Plätze) auf die neue umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Grenze). Erwartung unverändert."
  },
  {
   "name": "qa-rot180",
@@ -200,64 +202,64 @@
   "cards": [
    {
     "id": 0,
-    "x": 42.57,
-    "y": 40.5,
+    "x": 20.71,
+    "y": 35,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 42.57,
-    "y": 57,
+    "x": 20.71,
+    "y": 58,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 74.71,
-    "y": 113.5,
+    "x": 59.14,
+    "y": 110.5,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 74.71,
-    "y": 130,
+    "x": 59.14,
+    "y": 133.5,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 106.86,
-    "y": 40.5,
+    "x": 97.57,
+    "y": 35,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 106.86,
-    "y": 57,
+    "x": 97.57,
+    "y": 58,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 106.86,
-    "y": 73.5,
+    "x": 97.57,
+    "y": 81,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 171.14,
-    "y": 113.5,
+    "x": 174.43,
+    "y": 110.5,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 235.43,
-    "y": 113.5,
+    "x": 251.29,
+    "y": 110.5,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -283,7 +285,8 @@
    "6A": [
     32
    ]
-  }
+  },
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B): Kärtchen-Positionen von der alten Geometrie (Feld 30,6 × 71 mm, 4 Plätze) auf die neue umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Grenze). Erwartung unverändert."
  },
  {
   "name": "qa-unscharf",
@@ -294,64 +297,64 @@
   "cards": [
    {
     "id": 0,
-    "x": 42.57,
-    "y": 40.5,
+    "x": 20.71,
+    "y": 35,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 42.57,
-    "y": 57,
+    "x": 20.71,
+    "y": 58,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 74.71,
-    "y": 113.5,
+    "x": 59.14,
+    "y": 110.5,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 74.71,
-    "y": 130,
+    "x": 59.14,
+    "y": 133.5,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 106.86,
-    "y": 40.5,
+    "x": 97.57,
+    "y": 35,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 106.86,
-    "y": 57,
+    "x": 97.57,
+    "y": 58,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 106.86,
-    "y": 73.5,
+    "x": 97.57,
+    "y": 81,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 171.14,
-    "y": 113.5,
+    "x": 174.43,
+    "y": 110.5,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 235.43,
-    "y": 113.5,
+    "x": 251.29,
+    "y": 110.5,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -379,7 +382,8 @@
    ]
   },
   "blur": 3.2,
-  "noise": 9
+  "noise": 9,
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B): Kärtchen-Positionen von der alten Geometrie (Feld 30,6 × 71 mm, 4 Plätze) auf die neue umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Grenze). Erwartung unverändert."
  },
  {
   "name": "qa-ecke-teilweise",
@@ -390,64 +394,64 @@
   "cards": [
    {
     "id": 0,
-    "x": 42.57,
-    "y": 40.5,
+    "x": 20.71,
+    "y": 35,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 42.57,
-    "y": 57,
+    "x": 20.71,
+    "y": 58,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 74.71,
-    "y": 113.5,
+    "x": 59.14,
+    "y": 110.5,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 74.71,
-    "y": 130,
+    "x": 59.14,
+    "y": 133.5,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 106.86,
-    "y": 40.5,
+    "x": 97.57,
+    "y": 35,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 106.86,
-    "y": 57,
+    "x": 97.57,
+    "y": 58,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 106.86,
-    "y": 73.5,
+    "x": 97.57,
+    "y": 81,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 171.14,
-    "y": 113.5,
+    "x": 174.43,
+    "y": 110.5,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 235.43,
-    "y": 113.5,
+    "x": 251.29,
+    "y": 110.5,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -476,12 +480,13 @@
   },
   "occlude": [
    {
-    "x": 277,
-    "y": 12,
+    "x": 281,
+    "y": 8,
     "w": 9,
     "h": 16
    }
-  ]
+  ],
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B): Kärtchen-Positionen von der alten Geometrie (Feld 30,6 × 71 mm, 4 Plätze) auf die neue umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Grenze). Erwartung unverändert."
  },
  {
   "name": "qa-licht",
@@ -492,64 +497,64 @@
   "cards": [
    {
     "id": 0,
-    "x": 42.57,
-    "y": 40.5,
+    "x": 20.71,
+    "y": 35,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 42.57,
-    "y": 57,
+    "x": 20.71,
+    "y": 58,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 74.71,
-    "y": 113.5,
+    "x": 59.14,
+    "y": 110.5,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 74.71,
-    "y": 130,
+    "x": 59.14,
+    "y": 133.5,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 106.86,
-    "y": 40.5,
+    "x": 97.57,
+    "y": 35,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 106.86,
-    "y": 57,
+    "x": 97.57,
+    "y": 58,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 106.86,
-    "y": 73.5,
+    "x": 97.57,
+    "y": 81,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 171.14,
-    "y": 113.5,
+    "x": 174.43,
+    "y": 110.5,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 235.43,
-    "y": 113.5,
+    "x": 251.29,
+    "y": 110.5,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -575,7 +580,8 @@
    "6A": [
     32
    ]
-  }
+  },
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B): Kärtchen-Positionen von der alten Geometrie (Feld 30,6 × 71 mm, 4 Plätze) auf die neue umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Grenze). Erwartung unverändert."
  },
  {
   "name": "qa-feldgrenze",
@@ -586,79 +592,79 @@
   "cards": [
    {
     "id": 0,
-    "x": 42.57,
-    "y": 40.5,
+    "x": 20.71,
+    "y": 35,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 42.57,
-    "y": 57,
+    "x": 20.71,
+    "y": 58,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 74.71,
-    "y": 113.5,
+    "x": 59.14,
+    "y": 110.5,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 74.71,
-    "y": 130,
+    "x": 59.14,
+    "y": 133.5,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 106.86,
-    "y": 40.5,
+    "x": 97.57,
+    "y": 35,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 106.86,
-    "y": 57,
+    "x": 97.57,
+    "y": 58,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 106.86,
-    "y": 73.5,
+    "x": 97.57,
+    "y": 81,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 171.14,
-    "y": 113.5,
+    "x": 174.43,
+    "y": 110.5,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 235.43,
-    "y": 113.5,
+    "x": 251.29,
+    "y": 110.5,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
    },
    {
     "id": 12,
-    "x": 58.64,
-    "y": 73.5,
+    "x": 39.93,
+    "y": 81,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 28,
-    "x": 61.64,
-    "y": 146.5,
+    "x": 42.93,
+    "y": 156.5,
     "name": "Brot & Käse",
     "cat": "kalt"
    }
@@ -684,6 +690,7 @@
    "6A": [
     32
    ]
-  }
+  },
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B): Kärtchen-Positionen von der alten Geometrie (Feld 30,6 × 71 mm, 4 Plätze) auf die neue umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Grenze). Erwartung unverändert."
  }
 ]

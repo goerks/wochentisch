@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { pw, CHROME } from '../e2e/helpers.mjs';
 import { startServer } from '../e2e/server.mjs';
+import { CORNER_IDS, RASTER } from '../../js/layout.js'; // (Entwicklung, Iteration 5) Druckgeometrie B aus layout.js
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out', 'freigabe-it4');
@@ -118,7 +119,7 @@ if (!onlyScan)
         await g.waitFor({ timeout: 2500 }).catch(() => {});
         if (await g.count()) await g.getByRole('button', { name: 'Alles klar' }).tap();
         await page.getByRole('radio', { name: 'Wochenraster' }).tap();
-        check((await page.getByRole('button', { name: 'Erklärblatt drucken (A4 hoch)' }).count()) === 0, 'Mo Mittag: kein Knopf Erklärblatt');
+        check((await page.getByRole('button', { name: 'Erklärblatt drucken (A4 quer)' }).count()) === 0, 'Mo Mittag: kein Knopf Erklärblatt');
         await nav(page, 'Woche');
       });
       await part(page, 'Wochengrenze', async () => {
@@ -273,9 +274,10 @@ console.log('== Druck/Scan');
     check(/rgb\(235, 235, 235\) slot 0M/.test(raster.geo.tint || ''), 'Ende-Feld 0M getönt #EBEBEB', raster.geo.tint);
     check(/Einkauf für die nächste Woche: Freitag Nachmittag/.test(raster.geo.text), 'Raster nennt Einkauf', raster.geo.text.slice(0, 300));
     check(/So lesen:/.test(raster.geo.text), 'Raster «So lesen:»');
-    const guide = await printPdf('Erklärblatt drucken (A4 hoch)', 'erklaerblatt.pdf');
+    const guide = await printPdf('Erklärblatt drucken (A4 quer)', 'erklaerblatt.pdf');
     check(guide.pages === 1, 'Erklärblatt 1 Seite', guide.pages);
-    check(Math.abs(parseFloat(guide.box.split(/\s+/)[2]) - 595) < 1, 'Erklärblatt A4 hoch', guide.box);
+    // (Entwicklung, Iteration 5) Nachtrag Auftraggeber: Erklärblatt A4 quer (Knopfname «(A4 quer)»)
+    check(Math.abs(parseFloat(guide.box.split(/\s+/)[2]) - 842) < 1, 'Erklärblatt A4 quer', guide.box);
     check(/So liest du unseren Wochenplan/.test(guide.geo.text), 'Erklärblatt-Titel');
     await page.getByRole('radio', { name: 'Kärtchen' }).tap();
     sheet = await printPdf('Drucken', 'kaertchen-alle.pdf');
@@ -305,7 +307,11 @@ console.log('== Druck/Scan');
         out: path.join(OUT, sc.name + '.jpg'),
         cells: Object.fromEntries(raster.geo.cells.map((c) => [c.slot, c])),
         sheet: sheet.geo.cards,
-        corners: [[20, 20], [277, 20], [20, 190], [277, 190]],
+        // (Entwicklung, Iteration 5) Druckvariante B: Eck-Nummern 244–247, Ecken und Kärtchenplätze aus js/layout.js
+        corners: RASTER.corners.map((c) => [c.x, c.y]),
+        corner_ids: CORNER_IDS,
+        slot_top: RASTER.slotTop,
+        slot_pitch: RASTER.slotPitch,
         place,
         ...sc,
       };

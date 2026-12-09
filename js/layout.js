@@ -8,88 +8,94 @@ export const MEALS = [
 ];
 
 // Marker-Wörterbuch ARUCO_MIP_36h12: 250 Codes (0–249).
-// 0–239 Kärtchen, 240–243 Ecken des Rasters, 244–249 werden verworfen (G-02).
+// 0–239 Kärtchen. Ecken des Rasters seit Iteration 5 (Druckvariante B): 244–247; 240–243 = Raster bis Iteration 4
+// (veraltet, die App meldet «bitte neu drucken»); 248–249 werden verworfen (G-02).
 export const CARD_ID_MAX = 239;
-export const VALID_ID_MAX = 243;
-export const CORNER_IDS = [240, 241, 242, 243]; // oben links, oben rechts, unten links, unten rechts
+export const VALID_ID_MAX = 247;
+export const CORNER_IDS = [244, 245, 246, 247]; // oben links, oben rechts, unten links, unten rechts
+export const OLD_CORNER_IDS = [240, 241, 242, 243];
 
 // Aufbau eines Markers als Anteil der Kantenlänge: 1/10 weisser Rand, 1/10 schwarzer Rahmen, 6×6 Bits.
 export const MARKER = { quiet: 0.1, border: 0.1, bits: 6 };
 
-// Raster: A4 quer
+// Raster: A4 quer, Druckvariante B (docs/design/druck-alternativen.md): Felder bis an die Eckmarker,
+// alles ≥ 8 mm vom Papierrand (Sicherheitsrand für Druckerränder; Kopf-/Fusszeilen siehe E-D58).
 export const RASTER = {
   w: 297,
   h: 210,
   marker: 16, // Kantenlänge eines Eckmarkers inkl. weissem Rand
-  // Mittelpunkte der Eckmarker (Reihenfolge wie CORNER_IDS)
+  // Mittelpunkte der Eckmarker (Reihenfolge wie CORNER_IDS); Box 8–24 mm vom Rand
   corners: [
-    { x: 20, y: 20 },
-    { x: 277, y: 20 },
-    { x: 20, y: 190 },
-    { x: 277, y: 190 },
+    { x: 16, y: 16 },
+    { x: 281, y: 16 },
+    { x: 16, y: 194 },
+    { x: 281, y: 194 },
   ],
-  labelX: 31, // linke Kante der Beschriftungsspalte (Mittag/Abend, vertikal)
-  gridX: 41, // linke Kante Montag (L-01: vorher 51)
-  gridRight: 266, // rechte Kante Sonntag
-  headTop: 31, // Tagesnamen
+  labelX: 8, // linke Kante der Beschriftungsspalte (Mittag/Abend, vertikal), bis gridX − 1,5
+  gridX: 19, // linke Kante der ersten Spalte
+  gridRight: 288, // rechte Kante der letzten Spalte
+  headTop: 27, // Tagesnamen
   headH: 6,
-  rowTop: [38, 111], // Mittag, Abend
-  rowH: 71,
+  rowTop: [34, 109.5], // Mittag, Abend
+  rowH: 73.5,
   gap: 1.5, // Abstand zwischen zwei Feldern
-  rowSplit: 110, // Trennlinie Mittag/Abend für die Zuordnung (Mitte der Lücke)
+  rowSplit: 108.5, // Trennlinie Mittag/Abend für die Zuordnung (Mitte der Lücke)
   tol: 4, // Toleranz der Zuordnung in mm
-  title: { x: 31, y: 11, w: 120, h: 12 },
-  weekField: { x: 156, y: 15, w: 110, h: 8 },
-  legend: { x: 31, y: 186, w: 235, h: 8 },
-  guides: [18.5, 35, 51.5], // Legehilfen ab Feldoberkante
+  perField: 3, // Kärtchen pro Feld (Iteration 5: 3 statt 4)
+  title: { x: 28, y: 8, w: 120, h: 11 },
+  weekField: { x: 156, y: 11, w: 113, h: 8 },
+  legend: { x: 28, y: 185.5, w: 241, h: 6 },
+  guides: [23.5, 46.5], // Legehilfen ab Feldoberkante (zwischen den drei Kärtchenplätzen)
   guideInset: 2,
-  // Visuelle Hilfen (visuelle-hilfen.md § 1.6), nur bei Wochenbeginn ≠ Montag Mittag; Feldgeometrie unverändert
-  cut: { y: 109.4, h: 1.2, arrow: { x: 38.9, y: 108.6 }, label: { x: 31, y: 95, w: 7.6, h: 30 } },
-  shop: { x: 151, y: 24, w: 115, h: 4.2 },
-  readHint: { x: 31, y: 195.2, w: 235, h: 4.6 },
+  slotTop: 1, // erster Kärtchenplatz ab Feldoberkante
+  slotPitch: 23, // Kärtchenhöhe + 1 mm Abstand
+  // Visuelle Hilfen (visuelle-hilfen.md § 1.6), nur bei Wochenbeginn ≠ Montag Mittag; Lage im Rand bzw. in der Zeilenlücke
+  cut: { y: 107.9, h: 1.2, arrow: { x: 17, y: 107.1 }, label: { x: 8, y: 93, w: 9.5, h: 31 } },
+  shop: { x: 154, y: 20, w: 115, h: 4.2 },
+  readHint: { x: 28, y: 192, w: 241, h: 4.6 },
 };
 RASTER.colW = (RASTER.gridRight - RASTER.gridX) / 7;
 
-// Kärtchen (Innengeometrie relativ zur linken oberen Ecke)
+// Kärtchen 35 × 22 mm (Druckvariante B): Code 13 mm links, vertikal mittig unter dem Farbstreifen
 export const CARD = {
-  w: 29,
-  h: 14,
-  band: 1.6,
-  marker: 10,
-  markerX: 0.7,
-  markerY: 2.3,
-  name: { x: 11.4, y: 2.2, w: 17, h: 8.6 },
-  no: { x: 11.4, y: 10.9, w: 16.8, h: 2.6 },
-  line: { x: 11.6, y: 9.4, w: 16.4 },
-  glyph: 2.2,
+  w: 35,
+  h: 22,
+  band: 1.8,
+  marker: 13,
+  markerX: 0.9,
+  markerY: 5.4,
+  name: { x: 14.7, y: 2.4, w: 19.6, h: 15.6 },
+  no: { x: 14.7, y: 18.4, w: 19.4, h: 3 },
+  line: { x: 14.9, y: 14.5, w: 19 },
+  glyph: 3,
 };
 
 // Schwarzes Quadrat eines Markers (Erkennung liefert dessen Ecken)
 export const MARKER_BLACK = {
-  card: CARD.marker * (1 - 2 * MARKER.quiet), // 8 mm
+  card: CARD.marker * (1 - 2 * MARKER.quiet), // 10,4 mm
   corner: RASTER.marker * (1 - 2 * MARKER.quiet), // 12.8 mm
 };
-export const CARD_MARKER_CENTER = { x: CARD.markerX + CARD.marker / 2, y: CARD.markerY + CARD.marker / 2 }; // 5.7 | 7.3
+export const CARD_MARKER_CENTER = { x: CARD.markerX + CARD.marker / 2, y: CARD.markerY + CARD.marker / 2 }; // 7,4 | 11,9
 export const CARD_CENTER_FROM_MARKER = {
-  dx: CARD.w / 2 - CARD_MARKER_CENTER.x, // 8.8
-  dy: CARD.h / 2 - CARD_MARKER_CENTER.y, // -0.3
+  dx: CARD.w / 2 - CARD_MARKER_CENTER.x, // 10,1
+  dy: CARD.h / 2 - CARD_MARKER_CENTER.y, // -0,9
 };
 
-// Kärtchen-Bogen: A4 hoch
-export const SHEET = { w: 210, h: 297, margin: 10, head: 12, cols: 6 };
-SHEET.rows = Math.floor((SHEET.h - 2 * SHEET.margin - SHEET.head) / CARD.h); // 18 → Kärtchen bis y 274, darunter Kontrolllinie
-SHEET.x0 = (SHEET.w - SHEET.cols * CARD.w) / 2; // 18
-SHEET.y0 = SHEET.margin + SHEET.head; // 22
-SHEET.perPage = SHEET.rows * SHEET.cols; // 108
-SHEET.headBox = { x: SHEET.x0, y: SHEET.margin, w: SHEET.cols * CARD.w, h: 8 };
+// Kärtchen-Bogen: A4 quer (Nachtrag Iteration 5: alle Druckarten quer), 8 × 8 = 64 Kärtchen, alles ≥ 8 mm vom Rand
+export const SHEET = { w: 297, h: 210, margin: 8, head: 6, cols: 8, rows: 8 };
+SHEET.x0 = (SHEET.w - SHEET.cols * CARD.w) / 2; // 8,5
+SHEET.y0 = SHEET.margin + SHEET.head; // 14 → Kärtchen bis y 190, darunter Kontrolllinie (y 193)
+SHEET.perPage = SHEET.rows * SHEET.cols; // 64
+SHEET.headBox = { x: SHEET.x0, y: SHEET.margin, w: SHEET.cols * CARD.w, h: 5 };
 
 // Wochenübersicht: A4 quer
 export const OVERVIEW = { top: 12, side: 14, rowH: 70, labelW: 16 };
 
 // 100-mm-Kontrolllinie (NFR-20): linke obere Ecke der Linie
 export const CONTROL = {
-  land: { x: 41, y: 201 },
-  port: { x: 18, y: 281 },
+  land: { x: 28, y: 198 },
+  port: { x: 17.5, y: 283 },
+  sheet: { x: 8.5, y: 193 }, // Kärtchen-Bogen A4 quer
   overview: { x: 14, y: 199 },
   len: 100,
   h: 2,
@@ -119,6 +125,6 @@ export function cardSlotPosition(day, meal, pos) {
   const R = RASTER;
   return {
     x: R.gridX + day * R.colW + (R.colW - CARD.w) / 2,
-    y: R.rowTop[meal === 'M' ? 0 : 1] + 2.5 + pos * 16.5, // unter den Legehilfen (RASTER.guides)
+    y: R.rowTop[meal === 'M' ? 0 : 1] + R.slotTop + pos * R.slotPitch, // Plätze 0–2 zwischen den Legehilfen
   };
 }

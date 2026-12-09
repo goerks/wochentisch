@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { pw, CHROME } from '../e2e/helpers.mjs';
 import { startServer } from '../e2e/server.mjs';
 import { checkIcs, normalizeForCompare } from './ical-check.mjs';
+import { CORNER_IDS, RASTER } from '../../js/layout.js'; // (Entwicklung, Iteration 5) Druckgeometrie B aus layout.js statt fester Zahlen
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'out');
@@ -575,7 +576,11 @@ async function journey(browser, server, devKey, variant) {
       out: photo,
       cells: Object.fromEntries(rasterGeo.cells.map((c) => [c.slot, c])),
       sheet: sheetGeo.cards,
-      corners: [[20, 20], [277, 20], [20, 190], [277, 190]],
+      // (Entwicklung, Iteration 5) Druckvariante B: Eck-Nummern 244–247 und Mittelpunkte/Kärtchenplätze aus js/layout.js
+      corners: RASTER.corners.map((c) => [c.x, c.y]),
+      corner_ids: CORNER_IDS,
+      slot_top: RASTER.slotTop,
+      slot_pitch: RASTER.slotPitch,
       place,
       seed: { 'V1-mo': 11, 'V1-fr': 12, 'V2-mo': 13, 'V2-fr': 14 }[R.id],
       tilt: devKey === 'V1' ? 22 : 24,

@@ -16,7 +16,7 @@ export function glyph(key, cls = 'gl') {
   return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${c.symbol}</svg>`;
 }
 
-/** 100-mm-Kontrolllinie (NFR-20, P-03). pos: { x, y } oder 'land' | 'port' | 'overview'. */
+/** 100-mm-Kontrolllinie (NFR-20, P-03). pos: { x, y } oder 'land' | 'port' | 'sheet' | 'overview'. */
 export function controlLine(pos, text = T.pControl) {
   const p = typeof pos === 'string' ? CONTROL[pos] : pos;
   return (
@@ -114,12 +114,12 @@ function miniGrid(evening) {
   return s + `</svg>`;
 }
 
-// ---------- Erklärblatt «So liest du unseren Wochenplan» (visuelle-hilfen.md § 2.2), A4 hoch ----------
+// ---------- Erklärblatt «So liest du unseren Wochenplan» (visuelle-hilfen.md § 2.2), A4 quer (Iteration 5) ----------
 
 const rich = (parts) => parts.map((t, i) => (i % 2 ? `<b>${esc(t)}</b>` : esc(t))).join('');
 
 /** Schema 7 × 2 mit Zeitfolge 1–14 als SVG (Masse in mm, Breite 178 mm). */
-function guideSchema(setting) {
+function guideSchema(setting, widthMm = 178) {
   const evening = setting.meal === 'A';
   const cols = columnWeekdays(setting);
   const labW = 20;
@@ -129,7 +129,7 @@ function guideSchema(setting) {
   const gap = 1.6;
   const num = (c, r) => (evening ? (c === 0 ? (r === 0 ? 14 : 1) : 2 * c + r) : 2 * c + r + 1);
   const center = (c, r) => ({ x: labW + c * colW + colW / 2, y: top + r * (rowH + gap) + rowH / 2 });
-  let s = `<svg class="g-schema" viewBox="0 0 178 66" style="width:178mm;height:66mm" aria-hidden="true">`;
+  let s = `<svg class="g-schema" viewBox="0 0 178 66" style="width:${r2(widthMm)}mm;height:${r2((widthMm * 66) / 178)}mm" aria-hidden="true">`;
   s += `<defs><marker id="g-ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L6 3L0 6z" fill="#555"/></marker></defs>`;
   cols.forEach((wd, c) => {
     s += `<text x="${labW + c * colW + colW / 2}" y="4.6" text-anchor="middle" font-size="3.6" font-weight="700">${esc(WEEKDAYS[wd])}</text>`;
@@ -182,24 +182,34 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = 
   const tag = WEEKDAYS[setting.day];
   const last = WEEKDAYS[(setting.day + 6) % 7];
   const short = WEEKDAYS_SHORT[setting.day];
-  const X = 16;
-  const W = 178;
-  let h = `<section class="pg port guide">`;
-  h += `<div class="ab g-title" style="${at(X, 14, W, 11)}">${esc(T.gTitle)}</div>`;
-  h += `<p class="ab g-intro" style="${at(X, 26, W, 12)}">${rich(T.gIntro(weekStartLabel(setting), evening ? T.gEndNext(tag) : `${last} Abend`))}</p>`;
-  h += `<div class="ab" style="${at(X, 41, W, 66)}">${guideSchema(setting)}</div>`;
-  if (evening) h += `<p class="ab g-cap" style="${at(X, 107, W, 5)}">${esc(T.gBack(WEEKDAYS[(setting.day + 6) % 7], tag))}</p>`;
-  const bw = (W - 8) / 3;
+  // A4 quer: links Schema und die drei Schritte, rechts Kärtchen und Einkauf, unten «Welcher Freitag …»; alles ≥ 8 mm vom Rand
+  const X = 14;
+  const W = 269;
+  const LW = 166; // linke Spalte
+  const RX = X + LW + 5;
+  const RW = W - LW - 5;
+  let h = `<section class="pg land guide">`;
+  h += `<div class="ab g-title" style="${at(X, 11, W, 10)}">${esc(T.gTitle)}</div>`;
+  h += `<p class="ab g-intro" style="${at(X, 22, W, 7)}">${rich(T.gIntro(weekStartLabel(setting), evening ? T.gEndNext(tag) : `${last} Abend`))}</p>`;
+  h += `<div class="ab" style="${at(X, 32, LW, 62)}">${guideSchema(setting, LW)}</div>`;
+  if (evening) h += `<p class="ab g-cap" style="${at(X, 94, LW, 5)}">${esc(T.gBack(WEEKDAYS[(setting.day + 6) % 7], tag))}</p>`;
+  const bw = (LW - 8) / 3;
   const boxes = [
     [1, T.gStartT, evening ? T.gStartEvening(tag) : T.gStartLunch(tag)],
     [2, T.gNextT, T.gNext],
     [14, T.gEndT, evening ? T.gEndEvening(tag) : T.gEndLunch(last)],
   ];
   boxes.forEach(([n, t, body], i) => {
-    h += `<div class="ab g-box" style="${at(X + i * (bw + 4), 115, bw, 33)}"><h3><i class="g-n${n === 2 ? '' : ' f'}">${n}</i>${esc(t)}</h3><p>${rich(body)}</p></div>`;
+    h += `<div class="ab g-box" style="${at(X + i * (bw + 4), 101, bw, 37)}"><h3><i class="g-n${n === 2 ? '' : ' f'}">${n}</i>${esc(t)}</h3><p>${rich(body)}</p></div>`;
   });
-  // Welcher Freitag ist welcher? bzw. Wann kommt das neue Blatt?
-  h += `<div class="ab g-box" style="${at(X, 151, W, evening ? 45 : 22)}">`;
+  // rechts: Kärtchen, Einkauf
+  const ch = shop ? 64 : 106;
+  h += `<div class="ab g-box g-cards" style="${at(RX, 32, RW, ch)}"><h3>${esc(T.gCardsT)}</h3>`;
+  h += cardHtml(sample && Number.isInteger(sample.card) ? sample : { card: 4, name: T.gSample, cat: 'haupt' }, 4, 11, 'g-card'); // U-21
+  h += `<ul style="left:42mm;top:11mm;font-size:10pt">${T.gCards.map((c) => `<li>${rich(c)}</li>`).join('')}</ul></div>`;
+  if (shop) h += `<div class="ab g-box g-shop" style="${at(RX, 100, RW, 38)}">${bagSvg('gl g-bag')}<div><h3>${esc(T.gShopT)}</h3><p>${rich(T.gShop(shop))}</p></div></div>`;
+  // unten: Welcher Freitag ist welcher? bzw. Wann kommt das neue Blatt?
+  h += `<div class="ab g-box" style="${at(X, 143, W, evening ? 39 : 22)}">`;
   if (evening) {
     h += `<h3>${esc(T.gWhichT(tag))}</h3><div class="g-strip">`;
     const cells = [[short, T.gOnlyEvening, 'start']];
@@ -211,18 +221,8 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = 
     h += `<h3>${esc(T.gNewT)}</h3><p>${esc(T.gNew(last, tag))}</p>`;
   }
   h += `</div>`;
-  // Kärtchen
-  const cw = shop ? 104 : W;
-  const cy = evening ? 200 : 177;
-  h += `<div class="ab g-box g-cards" style="${at(X, cy, cw, 56)}"><h3>${esc(T.gCardsT)}</h3>`;
-  // U-21: Beispielkärtchen mit der echten Nummer des Gerichts (sample aus den Daten), sonst Muster
-  h += cardHtml(sample && Number.isInteger(sample.card) ? sample : { card: 4, name: T.gSample, cat: 'haupt' }, 5, 12, 'g-card');
-  h += `<ul style="left:41mm">${T.gCards.map((c) => `<li>${rich(c)}</li>`).join('')}</ul></div>`;
-  if (shop) {
-    h += `<div class="ab g-box g-shop" style="${at(X + cw + 4, cy, W - cw - 4, 56)}">${bagSvg('gl g-bag')}<div><h3>${esc(T.gShopT)}</h3><p>${rich(T.gShop(shop))}</p></div></div>`;
-  }
-  h += `<div class="ab g-foot" style="${at(X, 263, W, 5)}"><span>${esc(T.gFootL(weekStartLabel(setting)))}</span><span>${esc(T.gFootR)}</span></div>`;
-  h += controlLine('port');
+  h += `<div class="ab g-foot" style="${at(X, 186, W, 5)}"><span>${esc(T.gFootL(weekStartLabel(setting)))}</span><span>${esc(T.gFootR)}</span></div>`;
+  h += controlLine('land');
   return h + `</section>`;
 }
 
@@ -230,11 +230,12 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = 
 export function nameFit(name) {
   const str = String(name);
   const n = Array.from(str).length;
-  // B-01: zuerst die Schrift verkleinern, erst dann trennen – das längste Wort muss in eine Zeile passen
-  // (Namensfeld 16,6 mm: etwa 10 Zeichen bei 8 pt, 12 bei 7 pt).
+  // Iteration 5 (Kärtchen 35 × 22 mm, Namensfeld 19,6 × 15,6 mm): so gross wie möglich, Ziel ≥ 10 pt.
+  // n1 11 pt (≈ 9 Zeichen je Zeile), n2 10 pt (≈ 10), n3 9 pt (≈ 11), n4 8 pt (≈ 12, bis 4 Zeilen, danach gekürzt).
+  // Wörter über 9 Zeichen werden bei 10 pt getrennt (hyphens: auto, de-CH) statt kleiner gesetzt.
   const word = Math.max(0, ...str.split(/[\s\-\/]+/).map((w) => Array.from(w).length));
-  const byLen = n <= 14 ? 1 : n <= 24 ? 2 : 3;
-  const byWord = word <= 10 ? 1 : word <= 12 ? 2 : 3;
+  const byLen = n <= 18 ? 1 : n <= 27 ? 2 : n <= 33 ? 3 : 4;
+  const byWord = word <= 9 ? 1 : 2; // längere Wörter: 10 pt mit Trennung (lesbarer als kleiner)
   return 'n' + Math.max(byLen, byWord);
 }
 
@@ -273,15 +274,15 @@ export function cardPages(items, { only = null } = {}) {
     }
     const chunk = items.slice(p * per, (p + 1) * per);
     const H = SHEET.headBox;
-    let h = `<section class="pg port sheet">`;
-    h += `<div class="ab s-head" style="${at(H.x, H.y, H.w, H.h)}"><b>${esc(T.pSheetHead)}</b><span>${esc(T.pWbCut)} · ${esc(T.pPage(p + 1))}</span></div>`;
+    let h = `<section class="pg land sheet">`;
+    h += `<div class="ab s-head" style="${at(H.x, H.y, H.w, H.h)}"><b>${esc(T.pSheetHead)}</b><span>${esc(T.pCut)} · ${esc(T.pPage(p + 1))}</span></div>`;
     chunk.forEach((it, i) => {
       const col = i % SHEET.cols;
       const row = Math.floor(i / SHEET.cols);
       const cls = [col === 0 ? 'c0' : '', row === 0 ? 'r0' : ''].filter(Boolean).join(' ');
       h += cardHtml(it, SHEET.x0 + col * CARD.w, SHEET.y0 + row * CARD.h, cls);
     });
-    h += controlLine('port');
+    h += controlLine('sheet');
     pages.push(h + `</section>`);
   }
   return pages;
@@ -356,10 +357,10 @@ export function overviewColumns(start, setting, lookup) {
  */
 export function printJob(kind, data = {}) {
   if (kind === 'raster') return { kind, orientation: 'landscape', pages: [rasterPage(data.weekStart, { shop: data.shop || null })], count: 1 };
-  if (kind === 'guide') return { kind, orientation: 'portrait', pages: [guidePage(data.weekStart, { shop: data.shop || null, sample: data.sample || null })], count: 1 };
+  if (kind === 'guide') return { kind, orientation: 'landscape', pages: [guidePage(data.weekStart, { shop: data.shop || null, sample: data.sample || null })], count: 1 };
   if (kind === 'cards') {
     const items = data.items || [];
-    return { kind, orientation: 'portrait', pages: cardPages(items, { only: data.only ?? null }), count: items.length };
+    return { kind, orientation: 'landscape', pages: cardPages(items, { only: data.only ?? null }), count: items.length };
   }
   if (kind === 'overview') return { kind, orientation: 'landscape', pages: [weekOverviewPage(data.title, data.columns)], count: 1 };
   throw new RangeError('Unbekannte Druckart ' + kind);

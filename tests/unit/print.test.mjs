@@ -26,24 +26,24 @@ function bitsFromSvg(svg) {
   return bits.join('');
 }
 
-test('markerSvg: Bits = Wörterbuch, Bereich 0–243 (M-03)', () => {
+test('markerSvg: Bits = Wörterbuch, Bereich 0–247 (M-03, Iteration 5)', () => {
   const codes = AR.DICTIONARIES.ARUCO_MIP_36h12.codeList;
-  for (const id of [0, 1, 17, 36, 200, 239, 240, 243]) {
+  for (const id of [0, 1, 17, 36, 200, 239, 240, 243, 244, 247]) {
     assert.equal(bitsFromSvg(markerSvg(id, '10mm')), codes[id].toString(2).padStart(36, '0'), 'Marker ' + id);
   }
-  assert.throws(() => markerSvg(244, '10mm'), RangeError);
+  assert.throws(() => markerSvg(248, '10mm'), RangeError);
   assert.throws(() => markerSvg(-1, '10mm'), RangeError);
 });
 
-test('rasterPage: 4 Eckmarker 240–243, 7 Tage, 14 Felder, Legende, Kontrolllinie', () => {
+test('rasterPage: 4 Eckmarker 244–247, 7 Tage, 14 Felder, Legende, Kontrolllinie', () => {
   const h = rasterPage();
   assert.equal((h.match(/class="mk"/g) || []).length, 4);
-  assert.deepEqual([...h.matchAll(/data-marker="(\d+)"/g)].map((m) => Number(m[1])), [240, 241, 242, 243]);
+  assert.deepEqual([...h.matchAll(/data-marker="(\d+)"/g)].map((m) => Number(m[1])), [244, 245, 246, 247]);
   for (const d of ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag', 'Mittag', 'Abend']) assert.ok(h.includes(d), d);
   assert.equal((h.match(/class="ab r-cell"/g) || []).length, 14);
   assert.ok(h.includes('Kärtchen ins Feld legen · Foto in der App importieren'));
   assert.ok(h.includes('100 mm'));
-  assert.ok(h.includes('left:41mm'), 'gridX 41');
+  assert.ok(h.includes('left:19.75mm'), 'erstes Feld bei gridX 19 + 0,75');
   assert.ok(h.includes('Wochenbeginn: Montag Mittag'));
   assert.ok(!h.includes('Start der Woche'));
 });
@@ -73,9 +73,9 @@ test('rasterPage: Montag Mittag unverändert (keine neuen Elemente), Mittwoch Mi
   assert.ok(mi.includes('Ende unten rechts (Dienstag Abend)'));
 });
 
-test('printJob guide: Erklärblatt A4 hoch, eine Seite, Weg 1–14, Einkauf nur mit Erinnerung', () => {
+test('printJob guide: Erklärblatt A4 quer (Iteration 5), eine Seite, Weg 1–14, Einkauf nur mit Erinnerung', () => {
   const j = printJob('guide', { weekStart: { day: 4, meal: 'A' }, shop: 'Freitag Nachmittag' });
-  assert.equal(j.orientation, 'portrait');
+  assert.equal(j.orientation, 'landscape');
   assert.equal(j.pages.length, 1);
   const h = j.pages[0];
   assert.ok(h.includes('So liest du unseren Wochenplan'));
@@ -88,27 +88,33 @@ test('printJob guide: Erklärblatt A4 hoch, eine Seite, Weg 1–14, Einkauf nur 
   assert.ok(mi.includes('Wann kommt das neue Blatt?') && !mi.includes('Einkaufen'));
 });
 
-test('nameFit-Grenzen und overviewFontPt', () => {
+test('nameFit-Grenzen (Iteration 5: 11/10/9/8 pt) und overviewFontPt', () => {
   const w = (n) => Array.from({ length: n }, (_, i) => (i % 5 === 4 ? ' ' : 'x')).join(''); // Wörter mit 4 Zeichen
-  assert.equal(nameFit(w(14)), 'n1');
-  assert.equal(nameFit(w(15)), 'n2');
-  assert.equal(nameFit(w(24)), 'n2');
-  assert.equal(nameFit(w(25)), 'n3');
+  assert.equal(nameFit(w(18)), 'n1');
+  assert.equal(nameFit(w(19)), 'n2');
+  assert.equal(nameFit(w(27)), 'n2');
+  assert.equal(nameFit(w(28)), 'n3');
+  assert.equal(nameFit(w(33)), 'n3');
+  assert.equal(nameFit(w(34)), 'n4');
+  assert.equal(nameFit(w(80)), 'n4');
   assert.equal(nameFit('😀😀😀😀 😀😀😀😀 😀😀😀😀'), 'n1');
-  // B-01: längstes Wort bestimmt die Schrift mit
+  // längstes Wort: bis 9 Zeichen 11 pt, länger 10 pt mit Trennung (Ziel ≥ 10 pt)
   assert.equal(nameFit('Rösti'), 'n1');
   assert.equal(nameFit('Pfannkuchen'), 'n2');
-  assert.equal(nameFit('Älplermagronen'), 'n3');
+  assert.equal(nameFit('Älplermagronen'), 'n2');
   assert.equal(nameFit('Gemischter Salat'), 'n2');
-  assert.equal(nameFit('Spaghetti-Bolognese'), 'n2');
+  assert.equal(nameFit('Spaghetti Bolognese'), 'n2');
+  assert.equal(nameFit('Pizza'), 'n1');
   assert.deepEqual([1, 4, 5, 6, 7, 8, 20].map(overviewFontPt), [10, 10, 9, 8, 7, 7, 7]);
 });
 
-test('cardPages: 108 pro Seite, «Seite 2», leer → [] (P-07), XSS escaped', () => {
-  const items = Array.from({ length: 114 }, (_, i) => (i < 108 ? { card: i % 36, name: 'G' + i, cat: 'haupt' } : { card: 36 + i - 108, blank: true }));
+test('cardPages: 64 pro Seite (Iteration 5, A4 quer), «Seite 2», leer → [] (P-07), XSS escaped', () => {
+  const items = Array.from({ length: 70 }, (_, i) => (i < 64 ? { card: i % 36, name: 'G' + i, cat: 'haupt' } : { card: 36 + i - 64, blank: true }));
   const pages = cardPages(items);
   assert.equal(pages.length, 2);
-  assert.equal((pages[0].match(/class="ab card/g) || []).length, 108);
+  assert.equal((pages[0].match(/class="ab card/g) || []).length, 64);
+  assert.ok(pages[0].startsWith('<section class="pg land sheet">'));
+  assert.ok(pages[0].includes('Entlang der Linien ausschneiden'));
   assert.equal((pages[1].match(/class="ab card/g) || []).length, 6);
   assert.ok(pages[0].includes('Seite 1') && pages[1].includes('Seite 2'));
   assert.ok(pages[1].includes('c-line'));
@@ -129,7 +135,7 @@ test('weekOverviewPage: Titel, Namen, keine Marker, XSS escaped', () => {
 
 test('printJob: Ausrichtung je Auftrag (P-01)', () => {
   assert.equal(printJob('raster').orientation, 'landscape');
-  assert.equal(printJob('cards', { items: [{ card: 1, name: 'A', cat: 'haupt' }] }).orientation, 'portrait');
+  assert.equal(printJob('cards', { items: [{ card: 1, name: 'A', cat: 'haupt' }] }).orientation, 'landscape'); // Iteration 5: alle Druckarten quer
   assert.equal(printJob('overview', { title: 't', columns: [] }).orientation, 'landscape');
   assert.throws(() => printJob('x'));
   assert.ok(controlLine('port').includes('width:100mm'));
@@ -151,18 +157,19 @@ test('R-01 overviewColumns: Spalten nur aus gridCells (Fr Abend ab 4.12.2026)', 
 });
 
 test('R-08 cardPages({ only }): nur die sichtbare Seite wird erzeugt', async () => {
+  // Iteration 5: 64 Kärtchen pro Bogen → 4800 Kärtchen = 75 Bögen
   const { cardPageCount } = await import('../../js/print.js');
   const items = Array.from({ length: 240 * 20 }, (_, i) => ({ card: i % 240, name: 'Gericht ' + (i % 240), cat: 'haupt' }));
-  assert.equal(cardPageCount(items.length), 45);
+  assert.equal(cardPageCount(items.length), 75);
   const t0 = performance.now();
   const one = printJob('cards', { items, only: 3 });
   const ms = performance.now() - t0;
-  assert.equal(one.pages.length, 45);
+  assert.equal(one.pages.length, 75);
   assert.equal(one.pages.filter(Boolean).length, 1);
   assert.ok(one.pages[3].includes('Seite 4'));
   assert.equal(one.count, 4800);
   assert.ok(ms < 40, 'Vorschau ' + ms + ' ms');
-  assert.equal(printJob('cards', { items }).pages.filter(Boolean).length, 45);
+  assert.equal(printJob('cards', { items }).pages.filter(Boolean).length, 75);
 });
 
 test('R-09 Symbole: unbekannte Kategorie → «haupt», Werte escaped', async () => {

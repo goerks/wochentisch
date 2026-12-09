@@ -72,7 +72,7 @@ test('F17 iPad quer: Raster mit Schnitt «Wochenwechsel», Ende-Feld schraffiert
   await app.finish();
 });
 
-test('F17 Druck: Raster Fr Abend (Tönung, Schnitt, Einkauf, «So lesen») und Erklärblatt A4 hoch als PDF', async () => {
+test('F17 Druck: Raster Fr Abend (Tönung, Schnitt, Einkauf, «So lesen») und Erklärblatt A4 quer als PDF', async () => {
   const app = await openApp(V.V2);
   const { page } = app;
   await app.goto();
@@ -105,7 +105,7 @@ test('F17 Druck: Raster Fr Abend (Tönung, Schnitt, Einkauf, «So lesen») und E
   assert.ok(Math.abs(info.w - 297) < 0.5);
   await page.emulateMedia({ media: 'screen' });
   // Erklärblatt
-  await btn(page, 'Erklärblatt drucken (A4 hoch)').click();
+  await btn(page, 'Erklärblatt drucken (A4 quer)').click();
   await page.waitForFunction(() => window.__printCount === 2);
   const g = await page.evaluate(() => document.getElementById('print-root').textContent);
   for (const t of ['So liest du unseren Wochenplan', 'Welcher Freitag ist welcher?', 'Freitag Nachmittag kaufen wir', 'Aufhängen neben dem Wochenraster']) assert.ok(g.includes(t), t);
@@ -114,7 +114,7 @@ test('F17 Druck: Raster Fr Abend (Tönung, Schnitt, Einkauf, «So lesen») und E
   fs.writeFileSync(path.join(OUT, 'f17-erklaerblatt.pdf'), pdf);
   info = pdfPages(pdf);
   assert.equal(info.pages, 1);
-  assert.ok(Math.abs(info.w - 210) < 0.5 && Math.abs(info.h - 297) < 0.5, 'A4 hoch');
+  assert.ok(Math.abs(info.w - 297) < 0.5 && Math.abs(info.h - 210) < 0.5, 'A4 quer (Iteration 5)');
   await page.emulateMedia({ media: 'screen' });
   await app.finish();
 });
@@ -163,7 +163,7 @@ for (const vp of [V.V1, V.V2, V.V3]) {
     assert.equal(await page.locator('#shop-value').count(), 0, 'keine Zeile Einkauf');
     await nav(page, 'Drucken');
     await page.getByRole('radio', { name: 'Wochenraster' }).click();
-    assert.equal(await btn(page, 'Erklärblatt drucken (A4 hoch)').count(), 0);
+    assert.equal(await btn(page, 'Erklärblatt drucken (A4 quer)').count(), 0);
     await btn(page, 'Drucken').click();
     const h = await page.evaluate(() => document.getElementById('print-root').innerHTML);
     for (const c of ['wrap-end', 'r-cut', 'r-read', 'r-shop', 'r-mark']) assert.ok(!h.includes(c), c);
@@ -220,7 +220,7 @@ test('Freigabe Iteration 4: U-19 Installationshinweis zurückgestellt, U-20 Shee
   await dialog(page, 'Wochenbeginn').getByRole('button', { name: 'Fertig' }).click();
   await nav(page, 'Drucken');
   await page.getByRole('radio', { name: 'Wochenraster' }).click();
-  await btn(page, 'Erklärblatt drucken (A4 hoch)').click();
+  await btn(page, 'Erklärblatt drucken (A4 quer)').click();
   await page.waitForFunction(() => window.__printCount >= 1);
   const [shown, real] = await page.evaluate(() => [
     Number(document.querySelector('#print-root .card').dataset.card),

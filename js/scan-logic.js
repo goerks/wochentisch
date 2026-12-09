@@ -1,6 +1,6 @@
 // Auswertung der Marker-Erkennung (Architektur 3.10): Zusammenführen, Raster finden, Kärtchen zuordnen,
 // Prüfansicht aufbauen und übernehmen. Rein, ohne DOM.
-import { CARD, CARD_ID_MAX, CORNER_IDS, MARKER_BLACK, RASTER, VALID_ID_MAX, cellAt, slotKey } from './layout.js';
+import { CARD, CARD_ID_MAX, CORNER_IDS, MARKER_BLACK, OLD_CORNER_IDS, RASTER, VALID_ID_MAX, cellAt, slotKey } from './layout.js';
 import { cardCenter, homography, invert, isConvexClockwise, markerFrame, polygonArea, quadCenter, quadSide } from './geometry.js';
 import { T, cornerList } from './texts.js';
 import { assignCard, createDish, dishByCard, dishById, findDishByName, nameBlank, setPeriodItems } from './store.js';
@@ -51,6 +51,8 @@ export function locateGrid(markers, size = null) {
     byId.set(id, list[0]);
   }
   const missing = CORNER_IDS.filter((id) => !byId.has(id));
+  // Iteration 5: Raster mit den Eck-Nummern bis Iteration 4 (240–243) → «veraltet, bitte neu drucken»
+  if (missing.length === 4 && markers.some((m) => OLD_CORNER_IDS.includes(m.id))) return { ok: false, code: 'old-grid', missing, cardsSeen };
   if (missing.length === 4) return { ok: false, code: 'no-grid', missing, cardsSeen };
   if (missing.length) return { ok: false, code: 'missing-corners', missing, cardsSeen };
   if (ambiguous) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
@@ -203,6 +205,8 @@ export function errorMessage(err) {
       return { title: T.unreadableImage, text: T.unreadableImageHint };
     case 'no-grid':
       return { title: T.noGrid, text: T.noGridHint, extra: err.cardsSeen > 0 ? T.cardsNoGrid : '' };
+    case 'old-grid':
+      return { title: T.oldGrid, text: T.oldGridHint };
     case 'missing-corners':
       return { title: T.missingCorners(cornerList(err.missing), err.missing.length), text: T.missingCornersHint };
     case 'degenerate':

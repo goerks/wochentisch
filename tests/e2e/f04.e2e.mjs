@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ALL, V, setup, teardown, openApp, btn, dialog, seedState, nav, touchTargets, screenshot, OUT, noHorizontalScroll } from './helpers.mjs';
+import { RASTER } from '../../js/layout.js';
 
 before(setup);
 after(teardown);
@@ -91,7 +92,7 @@ for (const vp of ALL) {
     near(r.pdf.w, 297, 0.5, 'Breite');
     near(r.pdf.h, 210, 0.5, 'Höhe');
     assert.equal(r.geo.markers.length, 4);
-    const centers = [[20, 20], [277, 20], [20, 190], [277, 190]];
+    const centers = RASTER.corners.map((c) => [c.x, c.y]); // Iteration 5: Druckvariante B (16|16 … 281|194)
     r.geo.markers.forEach((m, i) => {
       near(m.w / MM, 16, 0.2, 'Marker-Breite');
       near(m.h / MM, 16, 0.2, 'Marker-Höhe');
@@ -131,13 +132,14 @@ for (const vp of ALL) {
     r = await printAndPdf(page, `f04-${vp.key}-kaertchen`);
     await page.getByRole('status').getByText('Reserviert: Nr. 36–41').first().waitFor();
     assert.equal(r.pdf.pages, 1);
-    near(r.pdf.w, 210, 0.5, 'Breite hoch');
-    near(r.pdf.h, 297, 0.5, 'Höhe hoch');
+    // Iteration 5 (Nachtrag): Kärtchen-Bogen A4 quer
+    near(r.pdf.w, 297, 0.5, 'Breite quer');
+    near(r.pdf.h, 210, 0.5, 'Höhe quer');
     for (const c of r.geo.cards) {
-      near(c.w / MM, 29, 0.2, 'Kärtchen-Breite');
-      near(c.h / MM, 14, 0.2, 'Kärtchen-Höhe');
+      near(c.w / MM, 35, 0.2, 'Kärtchen-Breite');
+      near(c.h / MM, 22, 0.2, 'Kärtchen-Höhe');
     }
-    for (const m of r.geo.cardMarkers) near(m.w / MM, 10, 0.2, 'Kärtchen-Marker');
+    for (const m of r.geo.cardMarkers) near(m.w / MM, 13, 0.2, 'Kärtchen-Marker');
     for (let i = 0; i <= 41; i++) assert.ok(r.geo.text.includes(`Nr. ${i}`), 'Nr. ' + i);
     assert.equal((r.geo.text.match(/Nr\. \d+/g) || []).length, 42);
     assert.equal(r.geo.overflow, 0, 'Namen ohne Überlauf');

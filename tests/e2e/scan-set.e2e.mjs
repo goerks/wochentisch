@@ -55,7 +55,7 @@ test('Fixture-Satz NFR-07/08/09 (24 Bilder) und Graustufen (NFR-22)', async () =
 
 // visuelle-hilfen.md § 1.6: getöntes Ende-Feld (#EBEBEB) bei Wochenbeginn Abend, auch Graustufen-Foto und
 // Schwarzweiss-Laserdruck (Punktraster). Vergleich vor der Tönung (gleiche Szenen, Raster ohne Tönung): 192/192.
-test('Tönung Ende-Feld: 16 Bilder, je 4 Kärtchen im getönten Feld – Erkennung wie ohne Tönung', async () => {
+test('Tönung Ende-Feld: 16 Bilder, je 3 Kärtchen im getönten Feld – Erkennung wie ohne Tönung', async () => {
   const app = await openApp(V.V2);
   const { page } = app;
   await app.goto();
@@ -93,5 +93,57 @@ test('Tönung Ende-Feld: 16 Bilder, je 4 Kärtchen im getönten Feld – Erkennu
   console.log(`Tönung: ${found}/${expected} Kärtchen, Ende-Feld ${endFound}/${endExp}`);
   assert.deepEqual(wrong, []);
   assert.equal(found, expected, 'Erkennungsrate darf gegenüber ohne Tönung (100 %) nicht sinken');
+  await app.finish();
+});
+
+/** Erkennung eines Fixture-Bilds → { ok, code, slots } */
+async function scanFixture(page, n) {
+  return page.evaluate(async (n) => {
+    const { scanFile } = await import('/js/ui/scan-client.js');
+    const L = await import('/js/scan-logic.js');
+    const blob = await (await fetch('/tests/fixtures/' + n + '.jpg')).blob();
+    const res = await scanFile(blob);
+    res.display?.close?.();
+    const a = L.analyze(L.mergeDetections(res.levels), res);
+    return { ok: a.ok, code: a.code, slots: a.slots || {} };
+  }, n);
+}
+
+function score(truth, slots) {
+  let expected = 0;
+  let found = 0;
+  const wrong = [];
+  for (const [slot, ids] of Object.entries(truth)) {
+    expected += ids.length;
+    found += ids.filter((id) => (slots[slot] || []).includes(id)).length;
+  }
+  for (const [slot, ids] of Object.entries(slots)) for (const id of ids) if (!(truth[slot] || []).includes(id)) wrong.push(`Nr. ${id} in ${slot}`);
+  return { expected, found, wrong };
+}
+
+// Iteration 5 (Druckvariante B, Code 13 mm): simulierter Fotoabstand (iPhone 12 MP, ≈ 26 mm KB), 42 Codes (jedes Feld voll).
+test('Fotoabstand: alle 42 Codes bis 60 cm; alte kleine Kärtchen auf dem neuen Raster (Dokumentation)', async () => {
+  const app = await openApp(V.V2);
+  const { page } = app;
+  await app.goto();
+  const log = [];
+  for (const cm of [30, 40, 50, 60, 70, 80]) {
+    const n = 'abstand/d-' + cm;
+    const truth = JSON.parse(fs.readFileSync(path.join(FIXTURES, n + '.truth.json'), 'utf8')).expect;
+    const r = await scanFixture(page, n);
+    const sc = r.ok ? score(truth, r.slots) : { expected: 42, found: 0, wrong: [] };
+    log.push(`${cm} cm: ${r.ok ? sc.found + '/' + sc.expected : r.code}`);
+    assert.deepEqual(sc.wrong, [], cm + ' cm: falsche Felder');
+    if (cm <= 60) {
+      assert.ok(r.ok, cm + ' cm: Raster erkannt');
+      assert.equal(sc.found, sc.expected, cm + ' cm: alle Codes');
+    }
+  }
+  const truth = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'abstand/alte-kaertchen.truth.json'), 'utf8')).expect;
+  const r = await scanFixture(page, 'abstand/alte-kaertchen');
+  const sc = score(truth, r.slots);
+  log.push(`alte Kärtchen (Code 10 mm) auf neuem Raster: ${sc.found}/${sc.expected}, falsch ${sc.wrong.length}`);
+  console.log('Fotoabstand: ' + log.join(' · '));
+  assert.deepEqual(sc.wrong, [], 'alte Kärtchen: keine Falschzuordnung');
   await app.finish();
 });

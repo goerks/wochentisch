@@ -67,7 +67,8 @@ if (want('namen'))
       await d.getByRole('searchbox').fill('onerror');
       await d.getByRole('button', { name: XSS.trim(), exact: true }).first().click();
       await d.getByRole('button', { name: 'Fertig' }).click();
-      for (const n of ['Pizza', 'Reis', 'Brot', 'Gurkensalat']) await L.addViaPicker(p, 'Montag Abend', [n]);
+      // (Entwicklung, Iteration 5) Druckvariante B: 3 statt 4 Kärtchen pro Feld → Hinweis ab dem 4. Gericht
+      for (const n of ['Pizza', 'Reis', 'Brot']) await L.addViaPicker(p, 'Montag Abend', [n]);
       await p.waitForTimeout(150);
       eq(await p.evaluate(() => window.__xss), undefined, 'NFR-33: kein Skript aus Namen ausgeführt (Woche)');
       eq(dialogs, 0, 'kein alert/Dialog ausgelöst');
@@ -76,9 +77,9 @@ if (want('namen'))
       const ov = await p.evaluate(() => [...document.querySelectorAll('[role=group]')].filter((g) => g.scrollWidth > g.clientWidth + 1).map((g) => g.getAttribute('aria-label')));
       eq(ov, [], 'kein horizontaler Überlauf in Feldern mit 80-Zeichen-Namen');
       const hint = await L.G(p, 'Montag Abend').innerText();
-      eq(/Passt gedruckt nicht mehr ins Raster/.test(hint), false, '4 Gerichte: noch kein Hinweis');
-      await L.addViaPicker(p, 'Montag Abend', ['Pizza']);
-      check(/Passt gedruckt nicht mehr ins Raster/.test(await L.G(p, 'Montag Abend').innerText()), 'US-03 AK5: ab 5. Gericht Hinweis');
+      eq(/Passt gedruckt nicht mehr ins Raster/.test(hint), false, '3 Gerichte: noch kein Hinweis');
+      await L.addViaPicker(p, 'Montag Abend', ['Gurkensalat']);
+      check(/Passt gedruckt nicht mehr ins Raster/.test(await L.G(p, 'Montag Abend').innerText()), 'US-03 AK5: ab 4. Gericht Hinweis');
       if (vp !== 'V2') await L.noHScroll(p);
       await a.shot('x-lange-namen-woche');
     });
@@ -101,7 +102,8 @@ if (want('namen'))
         return { lines, fontPt: parseFloat(getComputedStyle(n).fontSize) * 0.75, clipped: n.scrollHeight > n.clientHeight + 1 };
       }, LONG);
       note('80-Zeichen-Kärtchen: ' + JSON.stringify(clamp));
-      check(clamp && clamp.fontPt <= 6.01, 'Kärtchen mit 80 Zeichen in kleinster Schrift (T-08: Hinweis beim Anlegen statt Vollständigkeit)', clamp);
+      // (Entwicklung, Iteration 5) Druckvariante B: Kärtchen 35 × 22 mm, kleinste Stufe jetzt 8 pt (vorher 6 pt)
+      check(clamp && clamp.fontPt <= 8.01, 'Kärtchen mit 80 Zeichen in kleinster Schrift (T-08: Hinweis beim Anlegen statt Vollständigkeit)', clamp);
       await p.locator('.c-name', { hasText: 'Grossmutters' }).first().scrollIntoViewIfNeeded();
       await a.shot('x-lange-namen-kaertchen');
       await p.getByRole('radio', { name: 'Wochenübersicht' }).click();

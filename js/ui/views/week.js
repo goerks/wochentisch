@@ -1,5 +1,6 @@
 // Woche (design.md 5.1): Tagesliste (iPhone, iPad hoch) bzw. 7×2-Raster (iPad quer).
 import { html } from '../../html.js';
+import { RASTER } from '../../layout.js';
 import { cat } from '../../categories.js';
 import { isoDate } from '../../dates.js';
 import {
@@ -136,7 +137,7 @@ function field(date, meal, { raster = false, today = false, style = '', index = 
     ${raster && mark ? pill(mark, date, today) : ''}
     ${wrapEnd ? html`<span class="end-next" aria-hidden="true">${T.endNext(WEEKDAYS[ws().day])}</span>` : ''}
     <ul class="chips">${chipList(date, meal, ids, raster)}</ul>
-    ${ids.length > 4 ? html`<p class="over-hint">${ic('i-warn', 's')}<span>${T.tooMany}</span></p>` : ''}
+    ${ids.length > RASTER.perField ? html`<p class="over-hint">${ic('i-warn', 's')}<span>${T.tooMany}</span></p>` : ''}
     <button type="button" class="add-btn" data-action="add" data-date="${date}" data-meal="${meal}" aria-label="${T.addTo(name)}" data-focus-key="${'add-' + key(date, meal)}">${ic('i-plus', 's')}<span>${T.add}</span></button>
   </section>`;
 }

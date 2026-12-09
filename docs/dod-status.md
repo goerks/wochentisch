@@ -193,3 +193,13 @@ QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen 
 | Langdruck-Umordnen | Backlog B-20 | – |
 | US-49 … US-51, F17 in anforderungen.md | ✅ (ergänzt: visuelle Hilfen), RE-Prüfung offen | – |
 | J-05 Tipp auf Beschriftung, U-19 … U-21 | ✅ (E-D57); J-05 am Gerät prüfen (M-17) | F18 (Touch-Tipps), F17 «Freigabe Iteration 4», `tests/journey/freigabe-it4.mjs` |
+
+## Iteration 5: Druckvariante B
+
+| Punkt | Status | Nachweis |
+|---|---|---|
+| Geometrie B zentral, Eck-Nummern 244–247, altes Raster gemeldet | ✅ (E-D58) | Unit `layout`, `scan-logic` «altes Raster», F19 |
+| Eine Seite auch mit Kopf-/Fusszeilen | ✅ Chrome; iOS am Gerät (M-20) | F19 (3 PDF-Varianten je Druckart) |
+| Kärtchen 35 × 22 mm, Code 13 mm, Name ≥ 10 pt | ✅ (E-D59) | F19, F4 |
+| Erkennung neu: 362/362, Tönung 192/192, Abstand bis 80 cm 42/42 | ✅ (E-D60) | `scan-set.e2e.mjs` |
+| Alte Kärtchen auf neuem Raster | dokumentiert: 17/21, 0 falsch → nicht verwenden | `scan-set.e2e.mjs` «Fotoabstand» |

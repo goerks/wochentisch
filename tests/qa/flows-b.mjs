@@ -123,7 +123,8 @@ async function f4(a) {
     await a.shot('f04-kaertchen');
     const r = await printPdf(a, 'kaertchen');
     eq(r.pages, 1, 'Schritt 3: 1 Seite');
-    check(Math.abs(r.w - 210) < 0.5 && Math.abs(r.h - 297) < 0.5, 'Schritt 3: A4 hoch', [r.w, r.h]);
+    // (Entwicklung, Iteration 5) Nachtrag Auftraggeber: Kärtchen-Bogen A4 quer
+    check(Math.abs(r.w - 297) < 0.5 && Math.abs(r.h - 210) < 0.5, 'Schritt 3: A4 quer', [r.w, r.h]);
     const nrs = r.text.match(/Nr\. \d+/g) || [];
     eq(nrs.length, 42, 'Schritt 3: 42 Nummern im Druck');
     const missing = [];
@@ -184,7 +185,7 @@ async function f4(a) {
       eq(await r.inputValue(), '0', 'US-41 AK1: Mindestwert 0 (-3 → 0)');
       await l.fill('200');
       await l.press('Tab');
-      eq(await l.inputValue(), '108', 'US-18 AK1: leere Kärtchen max 108');
+      eq(await l.inputValue(), '64', 'US-18 AK1: leere Kärtchen max 64'); // (Entwicklung, Iteration 5) Druckvariante B, Bogen A4 quer: 64 pro Bogen
     });
     await step('3c', async () => {
       await p.getByRole('checkbox', { name: 'Leere Kärtchen' }).uncheck();

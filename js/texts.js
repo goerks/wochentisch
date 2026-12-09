@@ -5,7 +5,7 @@ export function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-export const CORNER_LABELS = { 240: 'oben links', 241: 'oben rechts', 242: 'unten links', 243: 'unten rechts' };
+export const CORNER_LABELS = { 244: 'oben links', 245: 'oben rechts', 246: 'unten links', 247: 'unten rechts' };
 
 /** «oben links und oben rechts», «oben links, oben rechts und unten links» */
 export function cornerList(ids) {
@@ -273,6 +273,9 @@ export const T = {
   missingCornersHint: 'Ganzes Blatt ins Bild nehmen und die Ecken nicht abdecken.',
   noGrid: 'Kein Wochenraster gefunden.',
   noGridHint: 'Bitte das ganze Raster von oben fotografieren, gut beleuchtet.',
+  oldGrid: 'Dieses Raster ist veraltet – bitte neu drucken',
+  oldGridHint: 'Das Wochenraster stammt aus einer früheren Version mit kleineren Kärtchen. Drucke das Raster und die Kärtchen neu (Drucken → Wochenraster, Kärtchen).',
+  toPrintRaster: 'Neues Raster drucken',
   cardsNoGrid: 'Es wurden Kärtchen erkannt, aber kein Raster.',
   noCards: 'Keine Kärtchen im Raster erkannt.',
   noCardsHint: 'Liegen die Kärtchen mit dem Code nach oben in den Feldern?',
@@ -376,7 +379,7 @@ export const T = {
   printTrouble: 'Probleme beim Ausdruck?',
   photoTapHint: 'Tippe auf ein Kärtchen, um den Namen zu sehen.',
   photoTapName: (no, name) => `Nr. ${no}: ${name}`,
-  printGuideSheet: 'Erklärblatt drucken (A4 hoch)',
+  printGuideSheet: 'Erklärblatt drucken (A4 quer)',
   printGuideSheetHint: 'Zeigt der Familie, wie das Raster zu lesen ist. Einmal drucken und neben das Raster hängen.',
   printFailTitle: 'Drucken hat nicht geklappt?',
   printFailLead: 'Es ist kein Druckdialog erschienen. So geht es trotzdem:',
@@ -431,7 +434,7 @@ export const T = {
   gNewT: 'Wann kommt das neue Blatt?',
   gNew: (last, tag) => `Nach dem Abendessen am ${last}. Ab ${tag} Mittag gilt das neue Blatt.`,
   gCardsT: 'Wo kommen die Kärtchen hin?',
-  gCards: [['Jedes Kärtchen ', 'ganz in ein Feld', ', nicht über die Linie.'], ['Bis zu ', '4 Kärtchen', ' untereinander, auf die gepunkteten Linien.'], ['Das schwarze Muster nicht zudecken. Die vier Ecken des Blatts frei lassen.']],
+  gCards: [['Jedes Kärtchen ', 'ganz in ein Feld', ', nicht über die Linie.'], ['Bis zu ', '3 Kärtchen', ' untereinander, zwischen die gepunkteten Linien.'], ['Das schwarze Muster nicht zudecken. Die vier Ecken des Blatts frei lassen.']],
   gShopT: 'Einkaufen',
   gShop: (zeit) => ['', zeit, ' kaufen wir für die nächste Woche ein. Vorher die Kärtchen fürs neue Blatt legen.'],
   gFootL: (l) => `Wochentisch · Wochenbeginn: ${l}`,
@@ -604,12 +607,12 @@ export const T = {
     steps: [
       ['Papier fürs Raster', 'Normales Papier mit 80–100 g/m² reicht. Dickeres mit 120–160 g/m² liegt flacher und hält länger.'],
       ['Papier für die Kärtchen', 'Nimm dünnen Karton mit 160–250 g/m², matt und nicht glänzend. Schau nach, wie dick dein Drucker schafft.'],
-      ['Grösse 100 %', 'Wähle im Druckdialog «Tatsächliche Grösse» bzw. 100 %, nie «An Seite anpassen». Schalte Spar- und Entwurfsmodus aus.'],
+      ['Grösse 100 %, eine Seite', 'Wähle im Druckdialog «Tatsächliche Grösse» bzw. 100 %, nie «An Seite anpassen». Schalte Spar- und Entwurfsmodus aus. Mac: «Kopf- und Fusszeilen» abschalten (Safari: «Details einblenden»). Auf iPhone/iPad lässt sich die Fusszeile nicht abschalten – sie fällt in den freien Rand, alles bleibt auf einer Seite.'],
       ['Nachmessen', 'Miss die Linie «100 mm» auf dem Blatt mit einem Lineal. Ist sie nicht genau 10 cm lang, druck nochmals mit 100 %.'],
       ['Farbe oder Schwarzweiss', 'Farbe zeigt die Kategorien. Schwarzweiss funktioniert für die Erkennung genauso gut.'],
       ['Ausschneiden', 'Schneide die Kärtchen genau auf der gestrichelten Linie aus. Lass den weissen Rand um den Code stehen.'],
       ['Codes schonen', 'Code nicht knicken, nicht bemalen, nicht überkleben. Leere Kärtchen beschriftest du nur auf der Linie neben dem Code.'],
-      ['Neues Raster bei neuem Wochenbeginn', 'Hast du den Wochenbeginn geändert, druck ein neues Wochenraster. Das alte passt nur zum bisherigen Wochenbeginn.'],
+      ['Neues Raster bei neuem Wochenbeginn', 'Hast du den Wochenbeginn geändert, druck ein neues Wochenraster. Raster und Kärtchen von vor Dezember 2026 (kleinere Kärtchen) nicht mehr verwenden – beides neu drucken. Pro Feld haben 3 Kärtchen Platz.'],
     ],
     boxTitle: 'Schützen und aufhängen (freiwillig)',
     box: [
@@ -623,7 +626,7 @@ export const T = {
     title: 'Anleitung Scannen',
     intro: 'So klappt die Erkennung schon beim ersten Foto.',
     steps: [
-      ['Kärtchen legen', 'Leg jedes Kärtchen ganz in ein Feld, Code nach oben. Höchstens 4 untereinander mit etwas Abstand – die Reihenfolge von oben nach unten wird übernommen.'],
+      ['Kärtchen legen', 'Leg jedes Kärtchen ganz in ein Feld, Code nach oben. Höchstens 3 untereinander mit etwas Abstand – die Reihenfolge von oben nach unten wird übernommen.'],
       ['Nicht überlappen', 'Kärtchen dürfen sich nicht überlappen und nicht über die Feldlinien ragen. Jeder Code muss ganz zu sehen sein.'],
       ['Raster flach', 'Leg das Raster flach auf den Tisch oder häng es glatt an den Kühlschrank. Die vier Ecken-Codes bleiben frei.'],
       ['Gutes Licht', 'Hell und gleichmässig, am besten Tageslicht. Blitz aus, keine Schatten und keine Spiegelungen auf dem Blatt.'],

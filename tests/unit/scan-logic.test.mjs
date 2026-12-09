@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeDetections, locateGrid, mapCards, analyze, slotsFromPlaced, buildReview, applyReview, errorMessage, toResolveOf, cardKind } from '../../js/scan-logic.js';
-import { cardSlotPosition, RASTER } from '../../js/layout.js';
+import { cardSlotPosition, OLD_CORNER_IDS, RASTER } from '../../js/layout.js';
 import { sampleState } from '../../js/model.js';
 import * as St from '../../js/store.js';
 import { camera, cornerMarkers, cardMarker } from './_scene.mjs';
@@ -22,16 +22,16 @@ function f5Markers() {
     card(10, 1, 'A', 0), card(21, 1, 'A', 1),
     card(7, 2, 'M', 0), card(17, 2, 'M', 1), card(23, 2, 'M', 2),
     card(36, 3, 'M', 0), card(3, 4, 'A', 0), card(200, 5, 'M', 0), card(32, 6, 'A', 0, 180),
-    cardMarker(H, 25, 268, 60),
+    cardMarker(H, 25, 160, 1) /* ausserhalb: im Kopf zwischen den Eckmarkern (Iteration 5) */,
   ];
 }
 
-test('mergeDetections: Doppelte über Stufen, Kopien bleiben, IDs > 243 verworfen (G-02)', () => {
+test('mergeDetections: Doppelte über Stufen, Kopien bleiben, IDs > 247 verworfen (G-02, Iteration 5: Ecken 244–247)', () => {
   const a = card(5, 0, 'M', 0);
   const b = card(5, 3, 'A', 1); // Kopie an anderer Stelle
   const shift = { ...a, corners: a.corners.map((p) => ({ x: p.x + 1, y: p.y })), hammingDistance: 1 };
   const out = mergeDetections([
-    { level: 1600, markers: [a, b, { ...a, id: 246 }] },
+    { level: 1600, markers: [a, b, { ...a, id: 248 }] },
     { level: 2400, markers: [shift, { ...a, id: 249 }] },
   ]);
   assert.equal(out.length, 2);
@@ -43,10 +43,10 @@ test('mergeDetections: Doppelte über Stufen, Kopien bleiben, IDs > 243 verworfe
 
 test('locateGrid: fehlende Ecken einzeln, zwei, alle (+ cardsSeen)', () => {
   const cards = [card(1, 0, 'M', 0), card(2, 1, 'M', 0)];
-  let r = locateGrid([...cornerMarkers(H, [240, 241, 242]), ...cards]);
-  assert.deepEqual([r.ok, r.code, r.missing], [false, 'missing-corners', [243]]);
-  r = locateGrid([...cornerMarkers(H, [242, 243]), ...cards]);
-  assert.deepEqual(r.missing, [240, 241]);
+  let r = locateGrid([...cornerMarkers(H, [244, 245, 246]), ...cards]);
+  assert.deepEqual([r.ok, r.code, r.missing], [false, 'missing-corners', [247]]);
+  r = locateGrid([...cornerMarkers(H, [246, 247]), ...cards]);
+  assert.deepEqual(r.missing, [244, 245]);
   r = locateGrid(cards);
   assert.deepEqual([r.code, r.cardsSeen], ['no-grid', 2]);
   assert.equal(locateGrid([]).cardsSeen, 0);
@@ -55,7 +55,7 @@ test('locateGrid: fehlende Ecken einzeln, zwei, alle (+ cardsSeen)', () => {
 
 test('locateGrid: vertauschte Ecken / gespiegelt / zu klein → degenerate (G-03)', () => {
   const c = cornerMarkers(H);
-  const swapped = [{ ...c[0], id: 241 }, { ...c[1], id: 240 }, c[2], c[3]];
+  const swapped = [{ ...c[0], id: 245 }, { ...c[1], id: 244 }, c[2], c[3]];
   assert.equal(locateGrid(swapped).code, 'degenerate');
   const mirror = c.map((m) => ({ ...m, corners: m.corners.map((p) => ({ x: -p.x, y: p.y })) }));
   assert.equal(locateGrid(mirror).code, 'degenerate');
@@ -72,7 +72,7 @@ test('locateGrid: vertauschte Ecken / gespiegelt / zu klein → degenerate (G-03
 
 test('Überhang (X-5): Kärtchen zu 76 % im Dienstag → Dienstag', () => {
   const g = locateGrid(cornerMarkers(H));
-  const x = RASTER.gridX + RASTER.colW - 29 * 0.24; // 24 % im Montag
+  const x = RASTER.gridX + RASTER.colW - 35 * 0.24; // 24 % im Montag (Kärtchen 35 mm)
   const m = mapCards([cardMarker(H, 9, x, 45)], g.H);
   assert.equal(m.placed[0].slot, '1M');
   // 180° gedreht: gleicher Ort, gleiches Feld
@@ -93,7 +93,7 @@ test('Reihenfolge nach Höhe, Δy < 5 mm nach x', () => {
 test('outside und rejected (Markerkante ± 25 %)', () => {
   const g = locateGrid(cornerMarkers(H));
   const p = pos(2, 'M', 0);
-  const m = mapCards([cardMarker(H, 25, 268, 60), cardMarker(H, 8, p.x, p.y, 0, 1.4), cardMarker(H, 9, p.x, p.y + 15, 0, 1.2)], g.H);
+  const m = mapCards([cardMarker(H, 25, 160, 1) /* ausserhalb: im Kopf zwischen den Eckmarkern (Iteration 5) */, cardMarker(H, 8, p.x, p.y, 0, 1.4), cardMarker(H, 9, p.x, p.y + 15, 0, 1.2)], g.H);
   assert.equal(m.outside.length, 1);
   assert.deepEqual(m.rejected, [{ id: 8, reason: 'size' }]);
   assert.equal(m.placed.length, 1);
@@ -170,9 +170,9 @@ test('retired-Nummer gilt als unbekannt', () => {
 });
 
 test('errorMessage nach US-22', () => {
-  assert.equal(errorMessage({ code: 'missing-corners', missing: [243] }).title, 'Ecke unten rechts nicht gefunden.');
-  assert.match(errorMessage({ code: 'missing-corners', missing: [243] }).text, /Ecken nicht abdecken/);
-  assert.equal(errorMessage({ code: 'missing-corners', missing: [240, 241] }).title, 'Ecken oben links und oben rechts nicht gefunden.');
+  assert.equal(errorMessage({ code: 'missing-corners', missing: [247] }).title, 'Ecke unten rechts nicht gefunden.');
+  assert.match(errorMessage({ code: 'missing-corners', missing: [247] }).text, /Ecken nicht abdecken/);
+  assert.equal(errorMessage({ code: 'missing-corners', missing: [244, 245] }).title, 'Ecken oben links und oben rechts nicht gefunden.');
   const ng = errorMessage({ code: 'no-grid', cardsSeen: 3 });
   assert.equal(ng.title + ' ' + ng.text, 'Kein Wochenraster gefunden. Bitte das ganze Raster von oben fotografieren, gut beleuchtet.');
   assert.equal(ng.extra, 'Es wurden Kärtchen erkannt, aber kein Raster.');
@@ -225,4 +225,12 @@ test('R-07 decodeWidth: erst ab langer Seite > 4800 px verkleinern', () => {
   assert.equal(decodeWidth({ width: 8064, height: 6048 }), 2400);
   assert.equal(decodeWidth({ width: 6048, height: 8064 }), 1800);
   assert.equal(decodeWidth(null), null);
+});
+
+test('Iteration 5: altes Raster (Ecken 240–243) → «veraltet, bitte neu drucken»', () => {
+  const old = cornerMarkers(H).map((m, i) => ({ ...m, id: OLD_CORNER_IDS[i] }));
+  const r = locateGrid([...old, card(1, 0, 'M', 0)]);
+  assert.deepEqual([r.ok, r.code], [false, 'old-grid']);
+  assert.equal(errorMessage(r).title, 'Dieses Raster ist veraltet – bitte neu drucken');
+  assert.equal(analyze(mergeDetections([{ level: 1600, markers: old }])).code, 'old-grid');
 });

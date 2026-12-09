@@ -120,7 +120,7 @@ for (const c of sc.cards || []) {
   const t = document.createElement('div');
   t.innerHTML = cardHtml({ card: c.id, name: c.name || 'Gericht ' + c.id, cat: c.cat || 'haupt', blank: !!c.blank }, c.x, c.y);
   const el = t.firstElementChild;
-  if (c.rot) { el.style.transformOrigin = 'center'; el.style.transform = 'rotate(' + c.rot + 'deg)'; }
+  if (c.rot || c.scale) { el.style.transformOrigin = 'center'; el.style.transform = (c.rot ? 'rotate(' + c.rot + 'deg)' : '') + (c.scale ? ' scale(' + c.scale + ')' : ''); }
   host.appendChild(el);
 }
 if (sc.laser) { // Schwarzweiss-Laserdruck: Seite in Graustufen, Flächentönung als Punktraster (≈ 8 % Deckung)

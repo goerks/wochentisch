@@ -22,7 +22,7 @@ const F5 = [
   at(3, 4, 'A', 0),
   at(200, 5, 'M', 0, { name: 'Gemüsestrudel', cat: 'haupt' }),
   at(32, 6, 'A', 0, { rot: 180 }),
-  { id: 25, x: 268, y: 60, ...dish(25) },
+  { id: 25, x: 160, y: 1, ...dish(25) }, // ausserhalb der Felder (Iteration 5: im Kopf zwischen den Eckmarkern)
 ];
 const F5_EXPECT = { '0M': [0, 22], '1A': [10, 21], '2M': [7, 17, 23], '3M': [36], '4A': [3], '5M': [200], '6A': [32] };
 
@@ -102,7 +102,7 @@ fs.writeFileSync(new URL('./scenes.json', import.meta.url), JSON.stringify(scene
 console.log(scenes.length, 'Szenen,', scenes.filter((s) => s.name.startsWith('set/')).reduce((n, s) => n + s.cards.length, 0), 'Kärtchen im Satz');
 
 // ---------- Prüfsatz Tönung (visuelle-hilfen.md § 1.6): Wochenbeginn Abend, Kärtchen im getönten Ende-Feld ----------
-// 16 Bilder: 4 Kärtchen im Ende-Feld (Spalte 0 Mittag), 2 im Start-Feld, 6 weitere; Graustufen-Foto und
+// 16 Bilder: 3 Kärtchen im Ende-Feld (Spalte 0 Mittag, Iteration 5: 3 pro Feld), 2 im Start-Feld, 7 weitere; Graustufen-Foto und
 // Schwarzweiss-Laserdruck (laser: Seite in Graustufen, Tönung als Punktraster) im Wechsel.
 seed = 20261210;
 const tint = [];
@@ -132,7 +132,7 @@ for (let n = 1; n <= 16; n++) {
     (expect[`${cell.day}${cell.meal}`] ||= []).push({ id, y });
     used.add(`${d}${m}${kk}`);
   };
-  for (let kk = 0; kk < 4; kk++) place(0, 'M', kk); // getöntes Ende-Feld, voll belegt
+  for (let kk = 0; kk < 3; kk++) place(0, 'M', kk); // getöntes Ende-Feld, voll belegt
   place(0, 'A', 0);
   place(0, 'A', 2);
   while (cards.length < 12) {
@@ -163,3 +163,49 @@ for (let n = 1; n <= 16; n++) {
 }
 fs.writeFileSync(new URL('./scenes-toenung.json', import.meta.url), JSON.stringify(tint, null, 1) + '\n');
 console.log(tint.length, 'Szenen Tönung,', tint.reduce((n, s) => n + s.cards.length, 0), 'Kärtchen');
+
+// ---------- Iteration 5: Fotoabstand und alte Kärtchen (scenes-abstand.json, Ausgabe tests/fixtures/abstand/) ----------
+// iPhone-Hauptkamera ≈ 26 mm KB, 4:3, 12 MP: lange Bildseite deckt ≈ 1,33 · Abstand ab → Blattbreite in % des Bildes.
+// Jedes Feld voll (3 Kärtchen, 42 Codes), leicht schräg, wenig Unschärfe; Ziel: alle Codes bis mindestens 60 cm.
+const dist = [];
+const full = [];
+const fullExpect = {};
+let fid = 0;
+for (let d = 0; d < 7; d++) {
+  for (const m of ['M', 'A']) {
+    for (let kk = 0; kk < 3; kk++) {
+      const id = fid++;
+      full.push(at(id, d, m, kk));
+      (fullExpect[`${d}${m}`] ||= []).push(id);
+    }
+  }
+}
+for (const cm of [30, 40, 50, 60, 70, 80]) {
+  dist.push({
+    name: `abstand/d-${cm}`,
+    tilt: 8,
+    rotate: 2,
+    width: r2((297 / (1.33 * cm * 10)) * 100),
+    blur: 0.8,
+    noise: 5,
+    seed: 500 + cm,
+    size: [4032, 3024],
+    quality: 0.5,
+    cards: full,
+    expect: fullExpect,
+  });
+}
+// Alte (kleine) Kärtchen auf dem neuen Raster: Code 10 mm statt 13 mm (Kärtchen auf 10/13 verkleinert, Mittelpunkt im Platz)
+dist.push({
+  name: 'abstand/alte-kaertchen',
+  tilt: 12,
+  rotate: -3,
+  width: 74,
+  seed: 590,
+  size: [4032, 3024],
+  quality: 0.5,
+  cards: full.filter((c, i) => i % 2 === 0).map((c) => ({ ...c, scale: 10 / 13 })),
+  expect: Object.fromEntries(Object.entries(fullExpect).map(([k, ids]) => [k, ids.filter((id) => id % 2 === 0)])),
+});
+fs.writeFileSync(new URL('./scenes-abstand.json', import.meta.url), JSON.stringify(dist, null, 1) + '\n');
+console.log(dist.length, 'Szenen Abstand/alte Kärtchen');

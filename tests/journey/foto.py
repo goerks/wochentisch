@@ -93,7 +93,8 @@ def main():
     report['raster_px'] = list(raster.shape[:2])
     report['raster_ecken'] = {k: [round(float(v[0]), 2), round(float(v[1]), 2)] for k, v in found.items()}
     dev = []
-    for i, (ex, ey) in zip([240, 241, 242, 243], spec['corners']):
+    # (Entwicklung, Iteration 5) Eck-Nummern aus der Spezifikation (Druckvariante B: 244–247), sonst wie bisher
+    for i, (ex, ey) in zip(spec.get('corner_ids', [240, 241, 242, 243]), spec['corners']):
         if i not in found:
             dev.append(f'Eckmarker {i} fehlt im Raster-PDF')
         else:
@@ -134,7 +135,8 @@ def main():
         card = lst[k]
         cw, ch = card.shape[1] / PX, card.shape[0] / PX
         x = cell['x'] + (cell['w'] - cw) / 2 + rng.uniform(-0.6, 0.6)
-        y = cell['y'] + 2.5 + p['pos'] * 16.5 + rng.uniform(-1.2, 1.2)
+        # (Entwicklung, Iteration 5) Kärtchenplätze aus der Spezifikation (B: 1 + Platz × 23 mm), sonst wie bisher
+        y = cell['y'] + spec.get('slot_top', 2.5) + p['pos'] * spec.get('slot_pitch', 16.5) + rng.uniform(-1.2, 1.2)
         a = rng.uniform(-3.0, 3.0)
         paste_card(board, card, x, y, a, rng)
         placed.append({**p, 'x': round(x, 2), 'y': round(y, 2), 'winkel': round(a, 2)})

@@ -2,28 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CARD, CARD_CENTER_FROM_MARKER, CARD_MARKER_CENTER, CONTROL, MARKER_BLACK, OVERVIEW, RASTER, SHEET, cellAt, cardSlotPosition } from '../../js/layout.js';
 
-test('Masse US-16/17 und L-01', () => {
-  assert.deepEqual(RASTER.corners, [{ x: 20, y: 20 }, { x: 277, y: 20 }, { x: 20, y: 190 }, { x: 277, y: 190 }]);
+test('Masse US-16/17 und L-01 (Iteration 5: Druckvariante B)', () => {
+  assert.deepEqual(RASTER.corners, [{ x: 16, y: 16 }, { x: 281, y: 16 }, { x: 16, y: 194 }, { x: 281, y: 194 }]);
   assert.equal(RASTER.marker, 16);
-  assert.equal(RASTER.rowH, 71);
-  assert.equal(RASTER.gridX, 41);
-  assert.ok(Math.abs(RASTER.colW - 32.142857) < 1e-5);
+  assert.equal(RASTER.rowH, 73.5);
+  assert.equal(RASTER.gridX, 19);
+  assert.ok(Math.abs(RASTER.colW - 269 / 7) < 1e-9);
+  assert.ok(Math.abs(RASTER.colW - RASTER.gap - 36.93) < 0.01, 'Feld ≈ 36,9 mm breit');
   assert.ok(RASTER.colW - RASTER.gap - CARD.w >= 1.5, 'Luft im Feld');
-  assert.equal(CARD.w, 29);
-  assert.equal(CARD.h, 14);
-  assert.equal(CARD.marker, 10);
-  assert.equal(SHEET.rows * SHEET.cols, 108);
-  assert.equal(SHEET.x0, 18);
-  assert.equal(SHEET.y0 + SHEET.rows * CARD.h, 274);
-  assert.deepEqual(CARD_MARKER_CENTER, { x: 5.7, y: 7.3 });
-  assert.ok(Math.abs(CARD_CENTER_FROM_MARKER.dx - 8.8) < 1e-9 && Math.abs(CARD_CENTER_FROM_MARKER.dy + 0.3) < 1e-9);
-  assert.ok(Math.abs(MARKER_BLACK.card - 8) < 1e-9 && Math.abs(MARKER_BLACK.corner - 12.8) < 1e-9);
+  assert.equal(CARD.w, 35);
+  assert.equal(CARD.h, 22);
+  assert.equal(CARD.marker, 13);
+  assert.equal(SHEET.rows * SHEET.cols, 64); // Nachtrag Iteration 5: Bogen A4 quer 8 × 8
+  assert.equal(SHEET.w, 297);
+  assert.equal(SHEET.x0, 8.5);
+  assert.equal(SHEET.y0 + SHEET.rows * CARD.h, 190);
+  assert.ok(Math.abs(CARD_MARKER_CENTER.x - 7.4) < 1e-9 && Math.abs(CARD_MARKER_CENTER.y - 11.9) < 1e-9);
+  assert.ok(Math.abs(CARD_CENTER_FROM_MARKER.dx - 10.1) < 1e-9 && Math.abs(CARD_CENTER_FROM_MARKER.dy + 0.9) < 1e-9);
+  assert.ok(Math.abs(MARKER_BLACK.card - 10.4) < 1e-9 && Math.abs(MARKER_BLACK.corner - 12.8) < 1e-9);
+  // 3 Kärtchen pro Feld mit Luft, unten ≥ 4 mm frei für die Start-/Ende-Marke
+  const last = cardSlotPosition(0, 'M', RASTER.perField - 1);
+  assert.ok(RASTER.rowTop[0] + RASTER.rowH - (last.y + CARD.h) >= 4);
+  // Code mit ≥ 0,8 mm Abstand zur Schnittkante
+  assert.ok(CARD.markerX >= 0.8 && CARD.markerY + CARD.marker <= CARD.h - 0.8);
 });
 
 const box = (x, y, w, h) => ({ x, y, w, h });
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-test('kein Element näher als 5 mm am Rand, keine Überlappung mit Eckmarkern (inkl. 3 mm Ruhezone)', () => {
+test('kein Element näher als 8 mm am Rand (Iteration 5), keine Überlappung mit Eckmarkern (inkl. 3 mm Ruhezone)', () => {
   const R = RASTER;
   const markers = R.corners.map((c) => box(c.x - 8 - 3, c.y - 8 - 3, 22, 22));
   const elems = {
@@ -32,19 +39,25 @@ test('kein Element näher als 5 mm am Rand, keine Überlappung mit Eckmarkern (i
     legend: box(R.legend.x, R.legend.y, R.legend.w, R.legend.h),
     grid: box(R.gridX, R.headTop, R.gridRight - R.gridX, R.rowTop[1] + R.rowH - R.headTop - 0.01),
     labels: box(R.labelX, R.rowTop[0], R.gridX - R.labelX - 2, R.rowTop[1] + R.rowH - R.rowTop[0]),
+    shop: box(R.shop.x, R.shop.y, R.shop.w, R.shop.h),
+    read: box(R.readHint.x, R.readHint.y, R.readHint.w, R.readHint.h),
     control: box(CONTROL.land.x, CONTROL.land.y, CONTROL.len + 60, CONTROL.h),
   };
   for (const [n, e] of Object.entries(elems)) {
-    assert.ok(e.x >= 5 && e.y >= 5 && e.x + e.w <= 292 && e.y + e.h <= 205, n + ' zu nah am Rand');
+    assert.ok(e.x >= 8 && e.y >= 8 && e.x + e.w <= 289 && e.y + e.h <= 202, n + ' im Sicherheitsrand 8 mm (E-D58)');
     for (const m of markers) assert.ok(!overlap(e, m), n + ' überlappt Eckmarker-Zone');
   }
   for (const c of R.corners) assert.ok(c.x - 8 >= 5 && c.y - 8 >= 5 && c.x + 8 <= 292 && c.y + 8 <= 205);
-  assert.ok(CONTROL.port.y + CONTROL.h <= 292 && CONTROL.port.x >= 5);
+  assert.ok(CONTROL.port.y + CONTROL.h <= 289 && CONTROL.port.x >= 8);
+  assert.ok(SHEET.y0 + SHEET.rows * CARD.h <= CONTROL.sheet.y - 1, 'Kärtchen über der Kontrolllinie');
+  assert.ok(SHEET.x0 >= 8 && SHEET.y0 - SHEET.head >= 8 && CONTROL.sheet.y + CONTROL.h <= 202, 'Bogen im Sicherheitsrand');
   assert.ok(OVERVIEW.top + 2 * OVERVIEW.rowH + 30 < CONTROL.overview.y);
 });
 
 test('cellAt: Spalten, Zeilen, Toleranz, Zeilensplit (L-02)', () => {
   const R = RASTER;
+  const y0 = R.rowTop[0];
+  const yEnd = R.rowTop[1] + R.rowH;
   assert.deepEqual(cellAt(R.gridX + 1, 50), { day: 0, meal: 'M' });
   assert.deepEqual(cellAt(R.gridX + R.colW - 0.01, 50), { day: 0, meal: 'M' });
   assert.deepEqual(cellAt(R.gridX + R.colW + 0.01, 50), { day: 1, meal: 'M' });
@@ -53,19 +66,19 @@ test('cellAt: Spalten, Zeilen, Toleranz, Zeilensplit (L-02)', () => {
   assert.equal(cellAt(R.gridX - 4.1, 50), null);
   assert.deepEqual(cellAt(R.gridRight + 3.9, 50), { day: 6, meal: 'M' });
   assert.equal(cellAt(R.gridRight + 4.1, 50), null);
-  assert.deepEqual(cellAt(120, 109.99), { day: 2, meal: 'M' });
-  assert.deepEqual(cellAt(120, 110), { day: 2, meal: 'A' });
-  assert.deepEqual(cellAt(120, 34.1), { day: 2, meal: 'M' });
-  assert.equal(cellAt(120, 33.9), null);
-  assert.deepEqual(cellAt(120, 185.9), { day: 2, meal: 'A' });
-  assert.equal(cellAt(120, 186.1), null);
+  assert.deepEqual(cellAt(120, R.rowSplit - 0.01), { day: 2, meal: 'M' });
+  assert.deepEqual(cellAt(120, R.rowSplit), { day: 2, meal: 'A' });
+  assert.deepEqual(cellAt(120, y0 - 3.9), { day: 2, meal: 'M' });
+  assert.equal(cellAt(120, y0 - 4.1), null);
+  assert.deepEqual(cellAt(120, yEnd + 3.9), { day: 2, meal: 'A' });
+  assert.equal(cellAt(120, yEnd + 4.1), null);
   assert.equal(cellAt(NaN, 50), null);
 });
 
-test('cardSlotPosition liegt mittig im Feld', () => {
+test('cardSlotPosition liegt mittig im Feld, 3 Plätze', () => {
   const p = cardSlotPosition(0, 'M', 0);
-  assert.ok(Math.abs(p.x - 42.571) < 0.01);
-  assert.equal(p.y, 40.5);
-  const q = cardSlotPosition(6, 'A', 3);
-  assert.deepEqual(cellAt(q.x + 14.5, q.y + 7), { day: 6, meal: 'A' });
+  assert.ok(Math.abs(p.x + CARD.w / 2 - (RASTER.gridX + RASTER.colW / 2)) < 1e-9);
+  assert.equal(p.y, RASTER.rowTop[0] + 1);
+  const q = cardSlotPosition(6, 'A', 2);
+  assert.deepEqual(cellAt(q.x + CARD.w / 2, q.y + CARD.h / 2, 0), { day: 6, meal: 'A' });
 });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { solve, homography, invert, project, quadCenter, quadSide, isConvexClockwise, markerFrame, cardCenter } from '../../js/geometry.js';
 import { camera, cardMarker } from './_scene.mjs';
+import { CARD, MARKER_BLACK } from '../../js/layout.js';
 
 const close = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg}: ${a} ≠ ${b}`);
 const sq = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
@@ -67,11 +68,11 @@ test('cardCenter für 0/90/180/270° und 30° Neigung (G-01)', () => {
     const Hinv = invert(H);
     for (const deg of [0, 90, 180, 270, 17]) {
       const m = cardMarker(H, 5, 100, 50, deg);
-      const f = markerFrame(Hinv, m.corners, 8);
+      const f = markerFrame(Hinv, m.corners, MARKER_BLACK.card);
       const c = cardCenter(f);
-      close(c.x, 114.5, 0.05, `x ${deg}°`);
-      close(c.y, 57, 0.05, `y ${deg}°`);
-      close(f.side, 8, 0.05, 'Kante');
+      close(c.x, 100 + CARD.w / 2, 0.05, `x ${deg}°`);
+      close(c.y, 50 + CARD.h / 2, 0.05, `y ${deg}°`);
+      close(f.side, MARKER_BLACK.card, 0.05, 'Kante');
     }
   }
 });

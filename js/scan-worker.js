@@ -8,8 +8,8 @@ importScripts('../vendor/js-aruco2/cv.js', '../vendor/js-aruco2/aruco.js');
 // maxHammingDistance 5: js-aruco2 vergleicht mit «<», also werden höchstens 4 Bitfehler korrigiert (E-08).
 // Lieber ein Kärtchen übersehen als ein falsches lesen.
 var detector = new AR.Detector({ dictionaryName: 'ARUCO_MIP_36h12', maxHammingDistance: 5 });
-var VALID_ID_MAX = 243;
-var CORNERS = [240, 241, 242, 243];
+var VALID_ID_MAX = 247; // wie layout.js (Iteration 5: Ecken 244–247, alte Ecken 240–243 werden gemeldet)
+var CORNERS = [244, 245, 246, 247];
 
 function canvasFor(bitmap, scale) {
   var w = Math.max(1, Math.round(bitmap.width * scale));

@@ -1,6 +1,8 @@
 # Anforderungen: Wochentisch (Phase 1)
 
-Status: Entwurf 1.4 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+Status: Entwurf 1.5 · Rolle: Requirements Engineering · Grundlage: `docs/PROJEKT-BRIEF.md`
+
+Änderungen 1.5 (Iteration 5, Druckvariante B, Entscheid PL; markiert «(geändert: Iteration 5)»): Begriffe Kärtchen/Raster, US-01 AK5, US-16 AK1/AK2, US-17 AK3/AK4, US-18 AK1, Druckanleitung (3 pro Feld, alte Ausdrucke), Kärtchenzahl pro Bogen, F4 Schritte 1 und 3; Nachtrag Auftraggeber: alle Druckarten A4 quer (Kärtchen-Bogen 8 × 8 = 64, Erklärblatt quer), US-50 AK2, F17 Schritte 4 und 6. Prüfung durch das RE steht aus.
 
 Änderungen 1.4 (Iteration 4, ergänzt durch Entwicklung im Auftrag der Projektleitung; markiert «(ergänzt: visuelle Hilfen)»; Grundlage `docs/design/visuelle-hilfen.md`, vom Auftraggeber freigegeben): neue Stories US-49 (Wochengrenze sichtbar), US-50 (Leseanleitung und Erklärblatt), US-51 (Einkauf für die nächste Woche); neuer Flow F17; Kapitel 8. Prüfung durch das RE steht aus.
 
@@ -72,9 +74,9 @@ grosse Touch-Ziele und klare Symbole helfen.
 | Feld | Eine Mahlzeit innerhalb der angezeigten Planwoche; 14 Felder pro Woche. Innerhalb einer Planwoche kommt jede Kombination Wochentag × Mahlzeit genau einmal vor, darum bleibt die Bezeichnung «Freitag Abend» eindeutig. (geändert: Wochenbeginn) |
 | Gericht | Name (1–80 Zeichen), Kategorie, Kärtchen-Nummer 0–239 oder «ohne Nr.». |
 | Kategorie | Hauptgericht, Beilage, Gemüse & Salat, Kalt & einfach, Spezial (je eine Farbe). |
-| Kärtchen | Gedrucktes Gericht 29 × 14 mm mit ArUco-Marker (Wörterbuch ARUCO_MIP_36h12) der Kärtchen-Nummer. |
+| Kärtchen | Gedrucktes Gericht 35 × 22 mm mit ArUco-Marker 13 mm (Wörterbuch ARUCO_MIP_36h12) der Kärtchen-Nummer (geändert: Iteration 5). |
 | Leeres Kärtchen | Kärtchen mit reservierter Nummer ohne Gericht, zum Selbstbeschriften. |
-| Raster | Wochenraster A4 quer mit Eckmarkern 240 (oben links), 241 (oben rechts), 242 (unten links), 243 (unten rechts). |
+| Raster | Wochenraster A4 quer mit Eckmarkern 244 (oben links), 245 (oben rechts), 246 (unten links), 247 (unten rechts); Raster bis Iteration 4 mit 240–243 gelten als veraltet (geändert: Iteration 5). |
 | Vorlage | Gespeicherte Belegung der 14 Felder mit Name, unabhängig vom Datum; gespeichert nach Position 0–13 (nicht nach Wochentag). (geändert: Wochenbeginn) |
 | Exemplare | Anzahl gedruckter Kärtchen desselben Gerichts; alle Exemplare tragen dieselbe Kärtchen-Nummer. (ergänzt: Mehrfachdruck) |
 | Ersetzen / Ergänzen | Ersetzen: Ziel-Woche wird zuerst geleert. Ergänzen: Gerichte werden an bestehende Felder angehängt. |
@@ -108,7 +110,7 @@ Format: Als … möchte ich …, damit … · AK = Akzeptanzkriterien (alle müs
 - AK2: Suche (geändert: Iteration 3; ersetzt «Umlaute exakt»): Teilstring, ohne Gross-/Kleinschreibung, ohne Akzente und andere diakritische Zeichen, «ae»/«oe»/«ue» gelten als «ä»/«ö»/«ü». Beispiele: «alpler» findet «Älplermagronen», «rosti» findet «Rösti», «gemuese» und «gemuse» finden «Ofengemüse», «RUEBLI» findet «Rüebli». Reihenfolge der Treffer: (1) Name beginnt mit dem Suchtext, (2) ein Wort des Namens beginnt damit, (3) Name enthält ihn; innerhalb jeder Stufe alphabetisch (deutsche Sortierung). Mit Suchtext zeigt der Dialog eine einzige Liste «Treffer» mit Anzahl (nicht nach Kategorie gruppiert, Kategorie über die Farbe), die Trefferstelle ist markiert, die Kategorie-Filter sind ausgeblendet. Ohne Suchtext: «Vorschläge» (US-47), danach «Alle Gerichte», nach Kategorie gruppiert, mit Filter. Die gleiche Suche gilt in «Gerichte» (US-12) und beim Kärtchen-Druck (US-41). Nicht betroffen: Duplikatprüfung (US-04 AK4) und Zuordnung beim Abgleich (US-44 AK2) bleiben «Umlaute exakt».
 - AK3: Antippen eines Gerichts fügt es am Ende des Feldes an und speichert sofort; danach ist das Suchfeld leer und behält den Fokus (geändert: Iteration 3). Die Taste «Suchen»/Enter fügt das Gericht hinzu, wenn es genau einen Treffer gibt, sonst nichts. Jede Hinzufügung wird angesagt («Pizza hinzugefügt.», `aria-live`). Der Dialog bleibt für weitere Auswahlen offen, bis «Fertig» gewählt wird (oder Wischen nach unten bzw. Klick ausserhalb des Popovers, AK1).
 - AK4: Dasselbe Gericht darf mehrfach im selben Feld und in mehreren Feldern stehen (durch getrennte Tipps). Ein Doppeltipp auf dieselbe Zeile (zweiter Tipp innerhalb von 400 ms) fügt das Gericht nur einmal hinzu (geändert: Iteration 3, E-D41, NFR-34).
-- AK5: Es gibt keine Obergrenze pro Feld; ab dem 5. Gericht zeigt das Feld den Hinweis «Passt gedruckt nicht mehr ins Raster» (max. 4 Kärtchen).
+- AK5: Es gibt keine Obergrenze pro Feld; ab dem 4. Gericht zeigt das Feld den Hinweis «Passt gedruckt nicht mehr ins Raster» (max. 3 Kärtchen pro Feld, Druckvariante B). (geändert: Iteration 5)
 - AK6 (geändert: Iteration 3): Ist das Feld belegt, zeigt der Dialog oben den Abschnitt «Im Feld» als Liste der Gerichte in Feldreihenfolge (Chips mit Kategoriefarbe), je mit «<Gericht> entfernen» (Wirkung wie US-05: nur dieser Eintrag, Meldung mit «Rückgängig»). Nach dem Entfernen erhält der nächste Chip den Fokus, sonst das Suchfeld. Die Reihenfolge ändert man in «Tage» bzw. im Raster (US-06).
 - AK7 (geändert: Iteration 3): iPhone 375×667 mit eingeblendeter Bildschirmtastatur (291 px): Mit Suchtext sind mindestens 4 Trefferzeilen sichtbar. Scrollen der Liste schliesst die Tastatur.
 
@@ -192,7 +194,7 @@ Hintergrund (Auftraggeber): Bei manchen Familien beginnt die Planungs- und Einka
 - AK6: Gericht-Verwendungszählung (US-15) zählt weiterhin Mahlzeiten (Felder) und Vorlagen, unabhängig vom Wochenbeginn.
 
 **US-39 Foto-Import mit Wochenbeginn** – Als Elternteil möchte ich, dass ein fotografiertes Raster auf die richtigen Daten übernommen wird, auch wenn meine Woche nicht am Montag beginnt.
-- AK1: Das leere Wochenraster (US-16) wird für den eingestellten Wochenbeginn gedruckt: 14 Felder mit Wochentag + Mahlzeit in Positionsreihenfolge, ohne Datum (wiederverwendbar), und dem Text «Wochenbeginn: <Wochentag> <Mahlzeit>» (z. B. «Wochenbeginn: Freitag Abend»). Zusätzlich trägt das Raster den Wochenbeginn maschinenlesbar (Kodierung: Architektur, O-11), ohne die Eckmarker 240–243 und die Druckgeometrie der Felder für Kärtchen einzuschränken.
+- AK1: Das leere Wochenraster (US-16) wird für den eingestellten Wochenbeginn gedruckt: 14 Felder mit Wochentag + Mahlzeit in Positionsreihenfolge, ohne Datum (wiederverwendbar), und dem Text «Wochenbeginn: <Wochentag> <Mahlzeit>» (z. B. «Wochenbeginn: Freitag Abend»). Zusätzlich trägt das Raster den Wochenbeginn maschinenlesbar (Kodierung: Architektur, O-11), ohne die Eckmarker (seit Iteration 5: 244–247) und die Druckgeometrie der Felder für Kärtchen einzuschränken.
 - AK2: Zuordnung beim Import: Feld des Rasters → Position 0–13 → Datum + Mahlzeit der gewählten Ziel-Planwoche. Die Ziel-Planwoche wird wie bisher gewählt (US-25 AK1; Vorgabe angezeigte Woche) und in der Prüfansicht mit Spanne angezeigt: «KW 50 · Fr 4. Dez. Abend – Fr 11. Dez. Mittag».
 - AK3: Die Prüfansicht (US-23 AK2) beschriftet jedes Feld der erkannten Woche mit Wochentag, Datum und Mahlzeit der Ziel-Planwoche («Freitag 4. Dez. Abend»); ein Wechsel der Ziel-Planwoche aktualisiert die Beschriftung sofort.
 - AK4: Wurde das Raster für einen anderen Wochenbeginn gedruckt als eingestellt (maschinenlesbar erkannt), übernimmt die App die Zuordnung des gedruckten Rasters und fragt nach der Planwoche: Hinweis «Dieses Raster wurde für den Wochenbeginn Montag Mittag gedruckt (eingestellt: Freitag Abend).»; die Ziel-Auswahl bietet dann Wochen nach dem gedruckten Wochenbeginn an (z. B. «Mo 7. Dez. Mittag – So 13. Dez. Abend»), Vorgabe ist diejenige, die die meisten Mahlzeiten mit der angezeigten Planwoche teilt (bei Gleichstand die spätere). «Ersetzen» leert genau diese 14 Mahlzeiten. Nach «Übernehmen» zeigt die App die Planwoche (nach eingestelltem Wochenbeginn), die die erste übernommene Mahlzeit enthält.
@@ -214,7 +216,7 @@ Hintergrund (Auftraggeber): Bei manchen Familien beginnt die Planungs- und Einka
 
 **US-50 Leseanleitung und Erklärblatt** (ergänzt: visuelle Hilfen) – Als Elternteil möchte ich, dass das Blatt erklärt, wie es zu lesen ist, damit auch Kinder und Gäste es verstehen (§ 2).
 - AK1: Bei jedem Wochenbeginn ausser Montag Mittag steht im Fuss des Rasters eine Zeile «So lesen: …» mit Piktogramm (Text für Beginn Abend bzw. Mittag nach § 2.1), einzeilig zwischen den unteren Eckmarkern.
-- AK2: Unter «Drucken» → «Wochenraster» gibt es bei Wochenbeginn ≠ Montag Mittag den Knopf «Erklärblatt drucken (A4 hoch)»: ein eigener Druckauftrag, eine Seite A4 hoch, ohne Eckmarker, mit Kontrolllinie, Weg 1–14, «Welcher Freitag ist welcher?» (bzw. «Wann kommt das neue Blatt?»), Kärtchen-Regeln und – bei Erinnerung – «Einkaufen».
+- AK2: Unter «Drucken» → «Wochenraster» gibt es bei Wochenbeginn ≠ Montag Mittag den Knopf «Erklärblatt drucken (A4 quer)»: ein eigener Druckauftrag, eine Seite A4 quer (geändert: Iteration 5), ohne Eckmarker, mit Kontrolllinie, Weg 1–14, «Welcher Freitag ist welcher?» (bzw. «Wann kommt das neue Blatt?»), Kärtchen-Regeln und – bei Erinnerung – «Einkaufen».
 
 **US-51 Einkauf für die nächste Woche** (ergänzt: visuelle Hilfen) – Als Elternteil möchte ich rechtzeitig daran erinnert werden, die nächste Woche zu planen und einzukaufen (§ 3).
 - AK1: Mehr → Wochenbeginn → radiogroup «Einkauf für die nächste Woche»: «Automatisch: <Tag> Nachmittag», «Anderer Tag …» (Wochentag und Vormittag/Nachmittag/Abend), «Keine Erinnerung». Automatisch: Beginn Abend → Beginntag Nachmittag, Beginn Mittag → Vortag Nachmittag, Sonntag → Samstag. Fehlt die Einstellung, gilt «Automatisch», bei Montag Mittag «Keine Erinnerung». Die Einstellung ist Teil von Export/Import (`settings.shopping`).
@@ -270,21 +272,21 @@ Hintergrund (Auftraggeber): Bei manchen Familien beginnt die Planungs- und Einka
 Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Druckvorschau in der App.
 
 **US-16 Wochenraster drucken** – Als Elternteil möchte ich das leere Wochenraster drucken.
-- AK1: A4 quer, ein Blatt, vier Eckmarker 240–243 (je 16 mm inkl. weissem Rand, Mittelpunkte gemäss `js/layout.js`).
-- AK2: 14 Felder, Feldhöhe 71 mm, Platz für 4 Kärtchen untereinander; bei Wochenbeginn Montag Mittag 7 Spalten (Montag–Sonntag) × 2 Zeilen (Mittag, Abend). Bei anderem Wochenbeginn: Beschriftung und Anordnung nach US-39 AK1 und DA-01. (geändert: Wochenbeginn)
+- AK1: A4 quer, ein Blatt, vier Eckmarker 244–247 (je 16 mm inkl. weissem Rand, Mittelpunkte (16|16), (281|16), (16|194), (281|194) gemäss `js/layout.js`); aller Inhalt ≥ 8 mm vom Papierrand, auch mit Kopf-/Fusszeilen des Browsers genau eine Seite. (geändert: Iteration 5)
+- AK2: 14 Felder 36,9 × 73,5 mm (Raster bis an die Eckmarker), Platz für 3 Kärtchen untereinander (geändert: Iteration 5); bei Wochenbeginn Montag Mittag 7 Spalten (Montag–Sonntag) × 2 Zeilen (Mittag, Abend). Bei anderem Wochenbeginn: Beschriftung und Anordnung nach US-39 AK1 und DA-01. (geändert: Wochenbeginn)
 - AK3: Legende der Kategoriefarben und Hinweis «Kärtchen ins Feld legen · Foto in der App importieren».
 - AK4: Text «Wochenbeginn: <Wochentag> <Mahlzeit>» und maschinenlesbarer Wochenbeginn (US-39 AK1). (ergänzt: Wochenbeginn)
 
 **US-17 Kärtchen drucken** – Als Elternteil möchte ich Kärtchen-Bögen für ausgewählte oder alle Gerichte drucken.
 - AK1: Auswahl über die Anzahl Exemplare pro Gericht (US-41); ein Gericht mit Anzahl 0 wird nicht gedruckt. Die bisherigen Auswahlen sind als Komfortfunktionen abgedeckt: «Alle Gerichte» = «Alle auf 1», «Gerichte der angezeigten Woche» = «Anzahl aus Woche oder Vorlage übernehmen». (geändert: Mehrfachdruck)
 - AK2: entfällt, ersetzt durch US-41 (Anzahl pro Gericht statt einer Kopienzahl für die ganze Auswahl). (geändert: Mehrfachdruck)
-- AK3: A4 hoch, 6 Spalten × 18 Zeilen = 108 Kärtchen pro Bogen, weitere Bögen automatisch, Seitenzahl im Kopf.
-- AK4: Jedes Kärtchen 29 × 14 mm: Farbstreifen der Kategorie (1,6 mm), Marker 10 mm, Name (bei Überlänge verkleinert oder umbrochen, nie abgeschnitten über 2 Zeilen hinaus), «Nr. X», gestrichelte Schnittlinien.
+- AK3: A4 quer (wie alle Druckarten), 8 Spalten × 8 Zeilen = 64 Kärtchen pro Bogen, weitere Bögen automatisch, Seitenzahl im Kopf; ≥ 8 mm Rand, genau eine Seite pro Bogen. (geändert: Iteration 5)
+- AK4: Jedes Kärtchen 35 × 22 mm: Farbstreifen der Kategorie (1,8 mm), Code 13 mm, Name 11/10 pt (lange Namen 9/8 pt, Umbruch mit Trennung, ab 4 Zeilen gekürzt mit «…»), Kategorie-Symbol, «Nr. X» 7 pt, gestrichelte Schnittlinien. (geändert: Iteration 5)
 - AK5: Gerichte «ohne Nr.» sind nicht wählbar (mit Hinweis).
 - AK6: Anzeige vor dem Druck: «n Kärtchen auf m Bögen» (live, US-41 AK5).
 
 **US-18 Leere Kärtchen drucken** – Als Kind/Elternteil möchte ich leere Kärtchen zum Selbstbeschriften.
-- AK1: Anzahl 1–108 wählbar (Vorgabe 6).
+- AK1: Anzahl 1–64 wählbar (Vorgabe 6). (geändert: Iteration 5)
 - AK2: Die App reserviert die kleinsten freien Nummern und zeigt sie an («Reserviert: Nr. 36–41»).
 - AK3: Leeres Kärtchen: grauer Streifen, weisser Grund, Marker, Schreiblinie, «Nr. X».
 - AK4: Reservierte Nummern werden keinem neuen Gericht automatisch vergeben, bis sie beim Scan benannt oder in der Gerichteliste freigegeben werden.
@@ -306,7 +308,7 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
   5. **Leere Kärtchen:** Namen auf die Schreiblinie schreiben, nicht auf den Code; die App fragt beim ersten Scan nach dem Namen (US-24).
   6. **Neues Raster nötig** nach Änderung des Wochenbeginns (US-36 AK4). (ergänzt: Wochenbeginn)
 - AK5: «Anleitung Scannen» deckt mindestens ab:
-  1. **Kärtchen legen:** jedes Kärtchen ganz in ein Feld, nicht über Feldlinien; Code vollständig sichtbar, nicht überlappen, nicht abdecken; untereinander mit etwas Abstand – die Reihenfolge von oben nach unten wird übernommen; max. 4 Kärtchen pro Feld passen; Eckmarker frei lassen.
+  1. **Kärtchen legen:** jedes Kärtchen ganz in ein Feld, nicht über Feldlinien; Code vollständig sichtbar, nicht überlappen, nicht abdecken; untereinander mit etwas Abstand – die Reihenfolge von oben nach unten wird übernommen; max. 3 Kärtchen pro Feld passen (geändert: Iteration 5); Eckmarker frei lassen; Raster und Kärtchen von vor Iteration 5 nicht mehr verwenden.
   2. **Raster vorbereiten:** flach hinlegen, nicht gewellt oder geknickt, alle vier Eckmarker unverdeckt.
   3. **Licht:** hell und gleichmässig, Blitz aus (Reflexe), keine harten Schatten – nicht selbst zwischen Lampe und Blatt stehen; keine Spiegelungen auf Folien.
   4. **Foto aufnehmen:** möglichst von oben (leicht schräg geht), ca. 30–40 cm Abstand (geändert: Entscheid D-08), ganzes Blatt mit allen vier Ecken im Bild und möglichst bildfüllend, ruhig halten, scharf stellen (A-04, NFR-07).
@@ -319,7 +321,7 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK2: Vorgabe beim Öffnen: jedes druckbare Gericht 1. Die Anzahlen gelten für den aktuellen Druck und müssen nicht gespeichert werden.
 - AK3: Komfortfunktionen: «Alle auf 1», «Alle auf 0» und «Anzahl aus Woche oder Vorlage übernehmen». Letztere fragt nach einer Woche (Planwochen-Wähler, Vorgabe angezeigte Woche) oder einer Vorlage und setzt für jedes Gericht die Anzahl seiner Vorkommen darin (alle Einträge in allen 14 Feldern, auch mehrfach im selben Feld), für alle übrigen Gerichte 0. Beispiel Vorlage «Beispielwoche»: Reis, Gemischter Salat und Gurkensalat je 2, 20 weitere Gerichte je 1 → 26 Kärtchen.
 - AK4: Einzelanzahlen lassen sich danach weiter anpassen (z. B. Reis von 2 auf 3).
-- AK5: Kärtchenzahl und Bogenzahl werden bei jeder Änderung sofort angezeigt («27 Kärtchen auf 1 Bogen»; leere Kärtchen nach US-18 zählen mit; 108 Kärtchen pro Bogen); bei 0 Kärtchen «0 Kärtchen» und «Drucken» deaktiviert. Die Vorschau aktualisiert sich ebenfalls.
+- AK5: Kärtchenzahl und Bogenzahl werden bei jeder Änderung sofort angezeigt («27 Kärtchen auf 1 Bogen»; leere Kärtchen nach US-18 zählen mit; 64 Kärtchen pro Bogen (geändert: Iteration 5)); bei 0 Kärtchen «0 Kärtchen» und «Drucken» deaktiviert. Die Vorschau aktualisiert sich ebenfalls.
 - AK6: Alle Exemplare eines Gerichts tragen dieselbe Kärtchen-Nummer (bereits gedruckte Kärtchen behalten ihre Nummer, Nachdruck ergibt identische Kärtchen); Exemplare desselben Gerichts liegen auf dem Bogen nebeneinander.
 - AK7: Beim Scan werden alle Exemplare derselben Nummer erkannt und je ihrem Feld zugeordnet (US-23 AK5).
 
@@ -619,9 +621,9 @@ Vorbedingung: S0, KW 50 mit Vorlage «Beispielwoche» belegt. Prüfung mit `page
 
 Erwartetes Ergebnis:
 - Schritt 0: Anleitung beim ersten Öffnen automatisch sichtbar (`dialog`/`region` «Anleitung Drucken»), nummerierte Schritte (≤ 8), Text enthält mindestens «100 %» oder «Tatsächliche Grösse», «g/m²», «matt», «gestrichelt»; nach Neuladen nicht automatisch sichtbar; über «Anleitung» wieder erreichbar; Fokus nach Schliessen auf «Anleitung». Inhaltliche Prüfung gegen US-40 AK4 (Sichtprüfung, im Testbericht). (ergänzt: Druckanleitung)
-- Schritt 1: 1 Seite A4 quer (297×210 mm); 4 Marker-SVG je 16×16 mm (±0,2 mm im Layout) mit Mittelpunkten (20|20), (277|20), (20|190), (277|190) mm; 7 Tagesspalten, 2 Zeilen; Text «Wochenbeginn: Montag Mittag» (ergänzt: Wochenbeginn); `window.print` 1× aufgerufen.
+- Schritt 1: 1 Seite A4 quer (297×210 mm); 4 Marker-SVG je 16×16 mm (±0,2 mm im Layout) mit Mittelpunkten (16|16), (281|16), (16|194), (281|194) mm (geändert: Iteration 5); 7 Tagesspalten, 2 Zeilen; Text «Wochenbeginn: Montag Mittag» (ergänzt: Wochenbeginn); `window.print` 1× aufgerufen.
 - Schritt 2 (geändert: Mehrfachdruck): nach «Alle auf 0» Anzeige «0 Kärtchen», «Drucken» deaktiviert. Nach Übernehmen: «Anzahl Reis» = 2, «Anzahl Gemischter Salat» = 2, «Anzahl Gurkensalat» = 2, «Anzahl Pizza» = 1, «Anzahl Lasagne» = 0; Anzeige «26 Kärtchen auf 1 Bogen» (Beispielwoche: 26 Einträge, 23 verschiedene Gerichte). Nach «Reis mehr»: «Anzahl Reis» = 3, Anzeige sofort «27 Kärtchen auf 1 Bogen»; Vorschau zeigt 3 Kärtchen «Reis» nebeneinander, alle mit «Nr. 16».
-- Schritt 3: 36 + 6 = 42 Kärtchen auf 1 Bogen A4 hoch; Kärtchen 29×14 mm, Marker 10×10 mm; Texte «Nr. 0» … «Nr. 35» je genau einmal; Anzeige «Reserviert: Nr. 36–41»; leere Kärtchen ohne Namen, mit Schreiblinie.
+- Schritt 3: 36 + 6 = 42 Kärtchen auf 1 Bogen A4 quer (geändert: Iteration 5); Kärtchen 35×22 mm, Marker 13×13 mm (geändert: Iteration 5); Texte «Nr. 0» … «Nr. 35» je genau einmal; Anzeige «Reserviert: Nr. 36–41»; leere Kärtchen ohne Namen, mit Schreiblinie.
 - Schritt 3b (V2 genügt, eigener Kontext S0 mit KW 50 = Beispielwoche): «Alle auf 1», «Reis» auf 20, «Leere Kärtchen» 60 → 35 + 20 + 60 = 115 Kärtchen → «115 Kärtchen auf 2 Bögen», Kopf «Seite 1» / «Seite 2»; alle 20 Reis-Kärtchen mit «Nr. 16». (geändert: Mehrfachdruck)
 - Schritt 3c (V2 genügt): «Anzahl aus Woche oder Vorlage übernehmen» → Vorlage «Beispielwoche» ergibt dieselben Anzahlen wie Schritt 2 vor «Reis mehr» (26 Kärtchen). (ergänzt: Mehrfachdruck)
 - Schritt 4: 1 Seite A4 quer, Titel «KW 50 · 7.–13. Dez. 2026», alle Namen der Woche enthalten, keine Marker.
@@ -670,7 +672,7 @@ Erwartetes Ergebnis:
 
 Vorbedingung: S0, KW 50 mit Mo M [Pizza]. Testdaten:
 - `scan-ecke-fehlt.jpg`: wie F5, Ecke unten rechts (Marker 243) mit einem Teller abgedeckt.
-- `scan-zwei-ecken.jpg`: obere Hälfte abgeschnitten (240, 241 fehlen).
+- `scan-zwei-ecken.jpg`: obere Hälfte abgeschnitten (244, 245 fehlen).
 - `scan-ohne-raster.jpg`: nur Kärtchen auf Holztisch, kein Raster.
 - `scan-leer.jpg`: Raster mit 4 Ecken, ohne Kärtchen.
 - `kein-bild.txt`: Textdatei.
@@ -970,10 +972,10 @@ Uhr 9.12.2026 10:00 (Mittwoch), Wochenbeginn Freitag Abend, KW 50 mit «Beispiel
 1. iPhone «Übersicht»: region «KW 51 noch nicht geplant» mit «Beginnt Fr 11. Dez. Abend · Einkauf Fr Nachmittag (in 2 Tagen)»; img «Mittag gehört zur Vorwoche (KW 49)» zeigt «KW 49 / Vorwoche»; button «Abend gehört zur nächsten Woche (KW 51) – KW 51 öffnen» ≥ 44 px hoch; Schnitt in erster und letzter Zeile.
 2. «Tage»: Schnittzeilen «Wochenwechsel · ab hier KW 50» und «… KW 51»; «Abend gehört zu KW 51». «KW 51 planen» im Hinweis → Überschrift «KW 51 · 11.–18. Dez. 2026», kein Hinweis.
 3. iPad quer: Schnitt «Wochenwechsel», Feld «Freitag Mittag» mit Beschreibung «11. Dez., Ende, nächster Freitag», Hinweis einzeilig «Nächste Woche (KW 51) ist noch nicht geplant · beginnt Fr 11. Dez. Abend · Einkauf Fr Nachmittag, in 2 Tagen», kein Scrollen. Mit 7 geplanten Mahlzeiten in KW 51 kein Hinweis.
-4. Drucken → Wochenraster → «Drucken»: Feld 0M getönt (rgb 235,235,235), Balken, «Einkauf für die nächste Woche: Freitag Nachmittag», «So lesen:» einzeilig; PDF 1 Seite A4 quer. «Erklärblatt drucken (A4 hoch)»: «So liest du unseren Wochenplan», PDF 1 Seite A4 hoch.
+4. Drucken → Wochenraster → «Drucken»: Feld 0M getönt (rgb 235,235,235), Balken, «Einkauf für die nächste Woche: Freitag Nachmittag», «So lesen:» einzeilig; PDF 1 Seite A4 quer. «Erklärblatt drucken (A4 quer)»: «So liest du unseren Wochenplan», PDF 1 Seite A4 quer (geändert: Iteration 5).
 5. Mehr → «Einkauf für die nächste Woche» → «Anderer Tag …» → Donnerstag, «Abend» → «Fertig»: Zeile «Einkauf: Do Abend»; Woche: «Einkauf Do Abend (morgen)». «Keine Erinnerung»: kein Hinweis, gespeichert `shopping: "off"`.
-6. Regression V1–V3 mit Montag Mittag: keine neuen Elemente in Woche (beide Ansichten), Mehr und Druck; kein Knopf «Erklärblatt drucken (A4 hoch)».
-Ergänzend: Erkennung mit getöntem Ende-Feld `tests/e2e/scan-set.e2e.mjs` («Tönung Ende-Feld», 16 Bilder, je 4 Kärtchen im getönten Feld, Graustufen und Laserdruck).
+6. Regression V1–V3 mit Montag Mittag: keine neuen Elemente in Woche (beide Ansichten), Mehr und Druck; kein Knopf «Erklärblatt drucken (A4 quer)».
+Ergänzend: Erkennung mit getöntem Ende-Feld `tests/e2e/scan-set.e2e.mjs` («Tönung Ende-Feld», 16 Bilder, je 3 Kärtchen im getönten Feld, Graustufen und Laserdruck).
 
 ## 6 Nicht-funktionale Anforderungen
 

@@ -44,13 +44,16 @@
 .pg .card::after { content: ""; position: absolute; inset: 0; border-right: 0.2mm dashed #8c8c8c; border-bottom: 0.2mm dashed #8c8c8c; pointer-events: none; }
 .pg .card.c0::after { border-left: 0.2mm dashed #8c8c8c; }
 .pg .card.r0::after { border-top: 0.2mm dashed #8c8c8c; }
-.pg .c-name { display: flex; align-items: center; padding-right: 0.4mm; font-weight: 600; line-height: 1.12; overflow: hidden; }
-.pg .c-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
-.pg .c-name.n1 { font-size: 8pt; }
-.pg .c-name.n2 { font-size: 7pt; }
-.pg .c-name.n3 { font-size: 6pt; }
-.pg .c-no { display: flex; align-items: center; justify-content: space-between; font-size: 5.5pt; font-variant-numeric: tabular-nums; }
-.pg .c-gl { width: 2.2mm; height: 2.2mm; stroke-width: 2.4; }
+.pg .c-name { display: flex; align-items: center; padding-right: 0.4mm; font-weight: 700; line-height: 1.1; overflow: hidden; }
+.pg .c-name span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+/* Iteration 5: Kärtchen 35 × 22 mm, Name 11/10/9/8 pt (nameFit), «Nr.» 7 pt, Symbol 3 mm */
+.pg .c-name.n1 { font-size: 11pt; }
+.pg .c-name.n2 { font-size: 10pt; }
+.pg .c-name.n3 { font-size: 9pt; }
+.pg .c-name.n4 { font-size: 8pt; }
+.pg .c-name.n4 span { -webkit-line-clamp: 4; }
+.pg .c-no { display: flex; align-items: center; justify-content: space-between; font-size: 7pt; font-variant-numeric: tabular-nums; }
+.pg .c-gl { width: 3mm; height: 3mm; stroke-width: 2.2; }
 .pg .c-line { border-top: 0.15mm solid #000; }
 .pg .s-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 9pt; }
 .pg .s-head span { font-weight: 400; }
@@ -76,7 +79,11 @@
   html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; height: auto !important; overflow: visible !important; }
   body > :not(#print-root) { display: none !important; }
   #print-root { display: block !important; }
-  #print-root .pg { break-after: page; page-break-after: always; box-shadow: none !important; }
+  #print-root .pg { break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; }
+  /* E-D58: eine Seite garantiert – @page margin 0 je Auftrag (print-run.js); erzwingt ein Browser trotzdem Ränder
+     (Kopf-/Fusszeilen), wird die Seite auf die druckbare Fläche begrenzt statt auf eine zweite Seite umgebrochen.
+     Masse bleiben 100 %; aller Inhalt liegt ≥ 8 mm vom Papierrand. */
+  #print-root .pg { max-height: 100vh; }
   #print-root .pg:last-child { break-after: auto; page-break-after: auto; }
 }
 .pg .r-start { font-size: 9pt; display: flex; align-items: center; }
