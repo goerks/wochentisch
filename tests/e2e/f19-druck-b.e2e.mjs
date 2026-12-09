@@ -96,7 +96,7 @@ for (const [label, ops] of [['mo-mittag', []], ['fr-abend', [['setting', 'weekSt
   });
 }
 
-test('F19 Kärtchen 35 × 22 mm, Code 13 mm, Name ≥ 10 pt bei üblichen Namen, eine Seite; Erklärblatt eine Seite', async () => {
+test('F19 Kärtchen 35 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zeichen gekürzt, eine Seite; Erklärblatt eine Seite', async () => {
   const app = await openApp(V.V2);
   const { page } = app;
   await app.goto();
@@ -113,7 +113,16 @@ test('F19 Kärtchen 35 × 22 mm, Code 13 mm, Name ≥ 10 pt bei üblichen Namen,
       const r = c.getBoundingClientRect();
       const mk = c.querySelector('.c-mk svg').getBoundingClientRect();
       const n = c.querySelector('.c-name');
-      out.push({ w: r.width, h: r.height, mk: mk.width, pt: n ? parseFloat(getComputedStyle(n).fontSize) * 0.75 : null, name: n?.textContent, over: n ? n.firstElementChild.scrollWidth > n.clientWidth + 1 : false });
+      const lines = n ? [...n.querySelectorAll('.l')] : [];
+      out.push({
+        w: r.width, h: r.height, mk: mk.width,
+        pt: n ? parseFloat(getComputedStyle(n).fontSize) * 0.75 : null,
+        text: lines.map((l) => l.textContent),
+        hyphen: n ? n.classList.contains('hy') : false,
+        cut: n ? n.classList.contains('cut') : false,
+        over: lines.some((l) => l.scrollWidth > l.clientWidth + 1), // Zeile ragt nicht hinaus (nowrap)
+        css: n ? getComputedStyle(n).hyphens : '',
+      });
     }
     return out;
   });
@@ -123,11 +132,23 @@ test('F19 Kärtchen 35 × 22 mm, Code 13 mm, Name ≥ 10 pt bei üblichen Namen,
     near(c.w / MM, CARD.w, 0.2, 'Kärtchen-Breite');
     near(c.h / MM, CARD.h, 0.2, 'Kärtchen-Höhe');
     near(c.mk / MM, 13, 0.2, 'Code 13 mm');
-    assert.equal(c.over, false, c.name + ' ragt nicht seitlich hinaus');
+    assert.equal(c.over, false, c.text.join('|') + ' ragt nicht seitlich hinaus');
   }
-  const pts = g.filter((c) => c.pt).map((c) => c.pt);
-  assert.ok(pts.filter((p) => p >= 9.99).length >= 36, 'alle 36 Beispielnamen ≥ 10 pt: ' + pts.join(','));
-  assert.ok(Math.min(...pts) >= 7.99, 'nie unter 8 pt (80-Zeichen-Name)');
+  // Iteration 5 (Lesbarkeit): alle Beispielnamen ungetrennt in ≥ 9 pt, keine automatische Trennung
+  const named = g.filter((c) => c.pt);
+  const sample = named.filter((c) => !c.cut);
+  assert.equal(sample.length, 36);
+  for (const c of sample) {
+    assert.ok(c.pt >= 8.99 && !c.hyphen && c.text.length <= 3, c.text.join('|') + ' ' + c.pt);
+    assert.ok(!c.text.some((l) => /-$/.test(l) && !/^(Linsen-|Joghurt)/.test(l)), 'keine Trennung: ' + c.text.join('|'));
+  }
+  for (const n of ['Älplermagronen', 'Gschwellti mit Käse', 'Chili sin Carne', 'Gemüsecurry', 'Tomatensuppe', 'Resteessen', 'Ofenpoulet', 'Gemischter Salat']) {
+    assert.ok(sample.some((c) => c.text.join(' ') === n), n + ' ganz');
+  }
+  assert.ok(sample.filter((c) => c.pt >= 10).length >= 30, 'meist ≥ 10 pt');
+  const longest = named.find((c) => c.cut);
+  assert.ok(longest && longest.pt >= 7.99 && longest.text.length === 4 && longest.text[3].endsWith('…'), '80 Zeichen sauber gekürzt');
+  assert.ok(named.every((c) => c.css === 'manual'), 'hyphens: manual');
   await insideSafeArea(page);
   await onePage(page, 'kaertchen');
   await page.getByRole('radio', { name: 'Wochenraster' }).click();

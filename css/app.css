@@ -570,10 +570,9 @@ u.hit { text-decoration: underline; text-decoration-color: var(--accent); text-d
 .cal-steps .small { font-size: var(--text-sm); color: var(--text-2); margin-top: 4px; }
 /* V-06q: keine Trennung kurzer Wörter im iPad-Raster */
 .grid .chip .nm, .tpl-grid .nm, .wkgrid .mini span { hyphens: manual; overflow-wrap: normal; }
-.grid .chip .nm.r2 { font-size: 0.8125rem; }
-.grid .chip .nm.r3 { font-size: 0.75rem; }
-.grid .chip .nm.r4 { font-size: 0.6875rem; }
-.grid .chip .nm.r5 { font-size: 0.6875rem; hyphens: auto; overflow-wrap: anywhere; }
+/* Iteration 5: keine automatische Trennung; Schrift passt week.js an (fitRasterNames), erst dann .hy */
+.grid .chip .nm { display: block; min-width: 0; overflow: hidden; overflow-wrap: normal; hyphens: manual; }
+.grid .chip .nm.hy { hyphens: auto; overflow-wrap: anywhere; }
 .grid .cell .chip-sel { padding-right: 26px; } /* B-12 */
 /* Prüfansicht iPhone (§ 12.6) */
 .scan-review.compact { padding-bottom: 140px; }
@@ -675,3 +674,5 @@ dialog.print-view .dlg-in { display: flex; flex-direction: column; height: 100%;
 .half-col { display: grid; gap: 6px; align-content: start; }
 /* U-19: iPhone – Installationshinweis zurückstellen, solange der Planungshinweis sichtbar ist (Platz für die Übersicht) */
 body[data-layout="compact"]:has(#main .plan-hint) #install-slot { display: none; }
+.grid .chip-sel.wide { grid-template-columns: 1fr; }
+.grid .chip-sel.wide > svg { display: none; }

@@ -88,23 +88,20 @@ test('printJob guide: Erklärblatt A4 quer (Iteration 5), eine Seite, Weg 1–14
   assert.ok(mi.includes('Wann kommt das neue Blatt?') && !mi.includes('Einkaufen'));
 });
 
-test('nameFit-Grenzen (Iteration 5: 11/10/9/8 pt) und overviewFontPt', () => {
-  const w = (n) => Array.from({ length: n }, (_, i) => (i % 5 === 4 ? ' ' : 'x')).join(''); // Wörter mit 4 Zeichen
-  assert.equal(nameFit(w(18)), 'n1');
-  assert.equal(nameFit(w(19)), 'n2');
-  assert.equal(nameFit(w(27)), 'n2');
-  assert.equal(nameFit(w(28)), 'n3');
-  assert.equal(nameFit(w(33)), 'n3');
-  assert.equal(nameFit(w(34)), 'n4');
-  assert.equal(nameFit(w(80)), 'n4');
-  assert.equal(nameFit('😀😀😀😀 😀😀😀😀 😀😀😀😀'), 'n1');
-  // längstes Wort: bis 9 Zeichen 11 pt, länger 10 pt mit Trennung (Ziel ≥ 10 pt)
-  assert.equal(nameFit('Rösti'), 'n1');
-  assert.equal(nameFit('Pfannkuchen'), 'n2');
-  assert.equal(nameFit('Älplermagronen'), 'n2');
-  assert.equal(nameFit('Gemischter Salat'), 'n2');
-  assert.equal(nameFit('Spaghetti Bolognese'), 'n2');
-  assert.equal(nameFit('Pizza'), 'n1');
+test('nameFit (Iteration 5): längstes Wort ungetrennt, 11 → 9 pt, ≤ 3 Zeilen; sehr lange Namen 8 pt mit «…»; overviewFontPt', () => {
+  // Schätzung ohne Canvas (Node); im Browser misst nameFit mit der echten Schrift (F19)
+  for (const n of ['Pizza', 'Älplermagronen', 'Gschwellti mit Käse', 'Chili sin Carne', 'Spaghetti Bolognese', 'Salzkartoffeln']) {
+    const f = nameFit(n);
+    assert.ok(f.pt >= 9 && !f.hyphen && !f.cut && f.lines.length <= 3, n + ' ' + JSON.stringify(f));
+    assert.equal(f.lines.join(' ').replace(/- /g, '-'), n, n + ': Wörter ganz');
+  }
+  assert.equal(nameFit('Pizza').pt, 11);
+  const long = nameFit('Hörnli mit Ghackets und Apfelmus nach Grossmutters Rezept aus dem Emmental, extra lang und fein');
+  assert.deepEqual([long.pt, long.cut, long.lines.length], [8, true, 4]);
+  assert.ok(long.lines[3].endsWith('…'));
+  const comp = nameFit('Donaudampfschifffahrtsgesellschaftskapitän');
+  assert.ok(comp.hyphen && comp.lines[0].endsWith('\u0000')); // harte Trennung, Strich per CSS
+  assert.ok(cardHtml({ card: 1, name: 'Donaudampfschifffahrtsgesellschaftskapitän', cat: 'haupt' }, 0, 0).includes('l br'));
   assert.deepEqual([1, 4, 5, 6, 7, 8, 20].map(overviewFontPt), [10, 10, 9, 8, 7, 7, 7]);
 });
 

@@ -56,17 +56,18 @@ export const RASTER = {
 };
 RASTER.colW = (RASTER.gridRight - RASTER.gridX) / 7;
 
-// Kärtchen 35 × 22 mm (Druckvariante B): Code 13 mm links, vertikal mittig unter dem Farbstreifen
+// Kärtchen 35 × 22 mm (Druckvariante B). Iteration 5, Lesbarkeit: Name oben über die volle Breite (1. Zeile), weitere
+// Zeilen rechts neben dem Code; Code 13 mm unten links (≥ 0,8 mm zur Schnittkante), «Nr.» und Symbol unten rechts.
 export const CARD = {
   w: 35,
   h: 22,
   band: 1.8,
   marker: 13,
   markerX: 0.9,
-  markerY: 5.4,
-  name: { x: 14.7, y: 2.4, w: 19.6, h: 15.6 },
-  no: { x: 14.7, y: 18.4, w: 19.4, h: 3 },
-  line: { x: 14.9, y: 14.5, w: 19 },
+  markerY: 8.2,
+  name: { x: 1.2, y: 2.1, w: 33.5, h: 16.3, indent: 13.0 }, // Folgezeilen ab x 14,2 (rechts vom Code inkl. Ruhezone)
+  no: { x: 14.2, y: 18.6, w: 20.4, h: 2.8 },
+  line: { x: 14.2, y: 15.8, w: 20.2 },
   glyph: 3,
 };
 

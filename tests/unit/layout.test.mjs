@@ -17,8 +17,11 @@ test('Masse US-16/17 und L-01 (Iteration 5: Druckvariante B)', () => {
   assert.equal(SHEET.w, 297);
   assert.equal(SHEET.x0, 8.5);
   assert.equal(SHEET.y0 + SHEET.rows * CARD.h, 190);
-  assert.ok(Math.abs(CARD_MARKER_CENTER.x - 7.4) < 1e-9 && Math.abs(CARD_MARKER_CENTER.y - 11.9) < 1e-9);
-  assert.ok(Math.abs(CARD_CENTER_FROM_MARKER.dx - 10.1) < 1e-9 && Math.abs(CARD_CENTER_FROM_MARKER.dy + 0.9) < 1e-9);
+  // Iteration 5 (Lesbarkeit): Code unten links, Name oben über die volle Breite
+  assert.ok(Math.abs(CARD_MARKER_CENTER.x - 7.4) < 1e-9 && Math.abs(CARD_MARKER_CENTER.y - 14.7) < 1e-9);
+  assert.ok(Math.abs(CARD_CENTER_FROM_MARKER.dx - 10.1) < 1e-9 && Math.abs(CARD_CENTER_FROM_MARKER.dy + 3.7) < 1e-9);
+  assert.ok(CARD.name.y + 4.3 <= CARD.markerY, 'Zeile 1 (11 pt) über dem Code');
+  assert.ok(CARD.name.x + CARD.name.indent >= CARD.markerX + CARD.marker, 'Folgezeilen rechts vom Code inkl. Ruhezone');
   assert.ok(Math.abs(MARKER_BLACK.card - 10.4) < 1e-9 && Math.abs(MARKER_BLACK.corner - 12.8) < 1e-9);
   // 3 Kärtchen pro Feld mit Luft, unten ≥ 4 mm frei für die Start-/Ende-Marke
   const last = cardSlotPosition(0, 'M', RASTER.perField - 1);

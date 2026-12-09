@@ -281,7 +281,7 @@ Allgemein: Druck über den Systemdruckdialog (`window.print()`); vorher eine Dru
 - AK1: Auswahl über die Anzahl Exemplare pro Gericht (US-41); ein Gericht mit Anzahl 0 wird nicht gedruckt. Die bisherigen Auswahlen sind als Komfortfunktionen abgedeckt: «Alle Gerichte» = «Alle auf 1», «Gerichte der angezeigten Woche» = «Anzahl aus Woche oder Vorlage übernehmen». (geändert: Mehrfachdruck)
 - AK2: entfällt, ersetzt durch US-41 (Anzahl pro Gericht statt einer Kopienzahl für die ganze Auswahl). (geändert: Mehrfachdruck)
 - AK3: A4 quer (wie alle Druckarten), 8 Spalten × 8 Zeilen = 64 Kärtchen pro Bogen, weitere Bögen automatisch, Seitenzahl im Kopf; ≥ 8 mm Rand, genau eine Seite pro Bogen. (geändert: Iteration 5)
-- AK4: Jedes Kärtchen 35 × 22 mm: Farbstreifen der Kategorie (1,8 mm), Code 13 mm, Name 11/10 pt (lange Namen 9/8 pt, Umbruch mit Trennung, ab 4 Zeilen gekürzt mit «…»), Kategorie-Symbol, «Nr. X» 7 pt, gestrichelte Schnittlinien. (geändert: Iteration 5)
+- AK4: Jedes Kärtchen 35 × 22 mm: Farbstreifen der Kategorie (1,8 mm), Code 13 mm unten links, Name oben über die volle Breite und daneben rechts vom Code, 11 → 9 pt so gross, dass das längste Wort ungetrennt passt (keine automatische Silbentrennung; nur überlange Einzelwörter getrennt, sehr lange Namen 8 pt mit «…»), Kategorie-Symbol und «Nr. X» 7 pt unten rechts, gestrichelte Schnittlinien. (geändert: Iteration 5)
 - AK5: Gerichte «ohne Nr.» sind nicht wählbar (mit Hinweis).
 - AK6: Anzeige vor dem Druck: «n Kärtchen auf m Bögen» (live, US-41 AK5).
 

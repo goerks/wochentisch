@@ -226,17 +226,91 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = 
   return h + `</section>`;
 }
 
-/** Schriftgrössenklasse für Kärtchen-Namen (P-05): n1 8 pt (≤ 14 Zeichen), n2 7 pt (≤ 24), n3 6 pt. */
+/** Textbreite in mm (fett, Schrift der Druckseite). Im Browser mit OffscreenCanvas gemessen, sonst geschätzt (Unit-Tests). */
+const FONT = '-apple-system, system-ui, "Helvetica Neue", Arial, sans-serif';
+let ctx2d;
+function textMm(text, pt) {
+  if (ctx2d === undefined) {
+    try {
+      // OffscreenCanvas (kein DOM-Zugriff, Architektur 1.2); ohne (Node, alte Browser) geschätzt
+      ctx2d = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1).getContext('2d') : null;
+    } catch {
+      ctx2d = null;
+    }
+  }
+  if (ctx2d) {
+    ctx2d.font = `700 ${pt}pt ${FONT}`;
+    return (ctx2d.measureText(text).width * 25.4) / 96;
+  }
+  let em = 0;
+  for (const ch of text) em += /[iljtfrI.,'!|:;]/.test(ch) ? 0.3 : /[mwMW]/.test(ch) ? 0.88 : /[A-ZÄÖÜ]/.test(ch) ? 0.7 : ch === ' ' ? 0.28 : 0.58;
+  return em * pt * 0.3528;
+}
+
+/** Wort hart trennen (nur wenn es auch bei 9 pt nicht in eine Zeile passt): so viele Zeichen wie passen + «-». */
+function splitWord(w, pt, width) {
+  const ch = Array.from(w);
+  let k = ch.length - 1;
+  while (k > 2 && textMm(ch.slice(0, k).join('') + '-', pt) > width) k--; // Platz für den Trennstrich
+  return [ch.slice(0, k).join('') + '\u0000', ch.slice(k).join('')]; // \u0000 = harte Trennung (Strich per CSS)
+}
+
+/**
+ * Umbruch in Zeilen: Zeile 1 über die volle Breite, Folgezeilen rechts vom Code (schmaler). Umbruch nur an Leerzeichen
+ * und nach «-»/«/»; ohne hard = null, wenn ein Wort nicht in seine Zeile passt. → string[] (alle Zeilen, ungekürzt)
+ */
+function wrapName(name, pt, hard = false) {
+  const N = CARD.name;
+  const widthOf = (i) => (i === 0 ? N.w : N.w - N.indent) * 0.97;
+  const words = String(name).trim().split(/\s+/).flatMap((w) => w.split(/(?<=[-/])/)).filter(Boolean);
+  const lines = [];
+  let cur = '';
+  const sep = (prev) => (prev && !/[-/]$/.test(prev) ? ' ' : '');
+  for (let k = 0; k < words.length; k++) {
+    const w = words[k];
+    const cand = cur + sep(cur) + w;
+    if (textMm(cand, pt) <= widthOf(lines.length)) {
+      cur = cand;
+      continue;
+    }
+    if (cur) {
+      lines.push(cur);
+      cur = '';
+      k--;
+      continue;
+    }
+    if (!hard) return null;
+    const [a, b] = splitWord(w, pt, widthOf(lines.length));
+    lines.push(a);
+    words.splice(k + 1, 0, b);
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+/**
+ * Schrift und Zeilen für Kärtchen-Namen (Iteration 5, Lesbarkeit): grösste Stufe 11 → 9 pt (0,5-pt-Schritte), bei der
+ * jedes Wort ungetrennt in seine Zeile passt und höchstens 3 Zeilen nötig sind. Passt ein Wort auch bei 9 pt nicht,
+ * wird es hart getrennt (hyphen). Sehr lange Namen: 8 pt, 4 Zeilen, danach «…». → { pt, lines: string[], hyphen, cut }
+ */
 export function nameFit(name) {
-  const str = String(name);
-  const n = Array.from(str).length;
-  // Iteration 5 (Kärtchen 35 × 22 mm, Namensfeld 19,6 × 15,6 mm): so gross wie möglich, Ziel ≥ 10 pt.
-  // n1 11 pt (≈ 9 Zeichen je Zeile), n2 10 pt (≈ 10), n3 9 pt (≈ 11), n4 8 pt (≈ 12, bis 4 Zeilen, danach gekürzt).
-  // Wörter über 9 Zeichen werden bei 10 pt getrennt (hyphens: auto, de-CH) statt kleiner gesetzt.
-  const word = Math.max(0, ...str.split(/[\s\-\/]+/).map((w) => Array.from(w).length));
-  const byLen = n <= 18 ? 1 : n <= 27 ? 2 : n <= 33 ? 3 : 4;
-  const byWord = word <= 9 ? 1 : 2; // längere Wörter: 10 pt mit Trennung (lesbarer als kleiner)
-  return 'n' + Math.max(byLen, byWord);
+  for (const pt of [11, 10.5, 10, 9.5, 9]) {
+    const l = wrapName(name, pt);
+    if (l && l.length <= 3) return { pt, lines: l, hyphen: false, cut: false };
+  }
+  const nine = wrapName(name, 9);
+  if (!nine) {
+    const l = wrapName(name, 9, true);
+    if (l.length <= 3) return { pt: 9, lines: l, hyphen: true, cut: false };
+  }
+  const all = wrapName(name, 8, true);
+  if (all.length <= 4) return { pt: 8, lines: all, hyphen: !wrapName(name, 8), cut: false };
+  const lines = all.slice(0, 4);
+  const W = (CARD.name.w - CARD.name.indent) * 0.97;
+  let last = lines[3].replace(/\u0000$/, '');
+  while (last.length > 1 && textMm(last + '…', 8) > W) last = last.slice(0, -1).trimEnd();
+  lines[3] = last + '…';
+  return { pt: 8, lines, hyphen: false, cut: true };
 }
 
 /**
@@ -252,7 +326,18 @@ export function cardHtml(item, x, y, cls = '') {
   if (item.blank) {
     h += `<div class="ab c-line" style="${at(C.line.x, C.line.y, C.line.w, 0)}"></div>`;
   } else {
-    h += `<div class="ab c-name ${nameFit(item.name)}" lang="de-CH" style="${at(C.name.x, C.name.y, C.name.w, C.name.h)}"><span>${esc(item.name)}</span></div>`;
+    const f = nameFit(item.name);
+    // Zeilen als Blöcke; dazwischen ein Leerzeichen (nicht nach «-»/«/»), damit der Text des Kärtchens der Name bleibt
+    // harte Trennung (\u0000): Strich nur per CSS, damit der Text des Kärtchens der Name bleibt
+    const lines = f.lines
+      .map((l, i) => {
+        const prev = f.lines[i - 1] || '';
+        const gap = i && !/[-/\u0000]$/.test(prev) ? ' ' : '';
+        const br = l.endsWith('\u0000');
+        return gap + `<span class="${i ? 'l s' : 'l'}${br ? ' br' : ''}"${i ? ` style="padding-left:${CARD.name.indent}mm"` : ''}>${esc(br ? l.slice(0, -1) : l)}</span>`;
+      })
+      .join('');
+    h += `<div class="ab c-name${f.hyphen ? ' hy' : ''}${f.cut ? ' cut' : ''}" lang="de-CH" style="${at(C.name.x, C.name.y, C.name.w, C.name.h)};font-size:${f.pt}pt">${lines}</div>`;
   }
   h += `<div class="ab c-no" style="${at(C.no.x, C.no.y, C.no.w, C.no.h)}"><span>Nr. ${Number(item.card)}</span>${item.blank ? '' : glyph(c.key, 'gl c-gl')}</div>`;
   return h + `</div>`;

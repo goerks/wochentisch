@@ -194,9 +194,15 @@ test('Feinschliff Iteration 4: B-06 Tipp im Foto zeigt den Namen, B-10 eindeutig
   const ipad = await openApp(V.V2);
   await ipad.goto();
   await seedState(ipad.page, [['template', 'Beispielwoche', '2026-12-07']]);
-  const cls = await ipad.page.locator('.grid .chip .nm').evaluateAll((els) => els.map((e) => [e.textContent, e.className, getComputedStyle(e).hyphens]));
-  for (const [name, c, h] of cls) if (Math.max(...name.split(/[\s\-/]+/).map((w) => w.length)) <= 15) assert.equal(h, 'manual', `${name} (${c}) nicht getrennt`);
-  assert.ok(cls.some(([n, c]) => n === 'Älplermagronen' && c.includes('r4')));
+  // Iteration 5: keine Trennung, längstes Wort passt (Schrift angepasst, min. 11 px)
+  const cls = await ipad.page.locator('.grid .chip .nm').evaluateAll((els) => els.map((e) => ({ n: e.textContent, hy: e.classList.contains('hy'), h: getComputedStyle(e).hyphens, fits: e.scrollWidth <= e.clientWidth + 1, px: parseFloat(getComputedStyle(e).fontSize) })));
+  assert.ok(cls.length >= 20);
+  for (const c of cls) {
+    assert.equal(c.hy, false, c.n + ' nicht getrennt');
+    assert.equal(c.h, 'manual');
+    assert.ok(c.fits && c.px >= 11, c.n + ' passt ' + c.px);
+  }
+  assert.ok(cls.some((c) => c.n === 'Älplermagronen'));
   await ipad.finish();
 });
 

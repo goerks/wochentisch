@@ -68,12 +68,6 @@ export function wordClass(name) {
   return w <= 10 ? 'w1' : w <= 13 ? 'w2' : 'w3';
 }
 
-/** B-12: Raster iPad – Schrift nach dem längsten Wort; Trennung erst ab 16 Zeichen (kurze Namen nie getrennt). */
-export function rasterWordClass(name) {
-  const w = Math.max(0, ...String(name).split(/[\s\-/]+/).map((x) => Array.from(x).length));
-  return w <= 9 ? 'r1' : w <= 11 ? 'r2' : w <= 13 ? 'r3' : w <= 15 ? 'r4' : 'r5';
-}
-
 function chipList(date, meal, ids, raster) {
   const len = ids.length;
   return ids.map((id, i) => {
@@ -84,7 +78,7 @@ function chipList(date, meal, ids, raster) {
     if (raster) {
       const sel = app.ui.selected && app.ui.selected.date === date && app.ui.selected.meal === meal && app.ui.selected.index === i;
       return html`<li class="chip${sel ? ' sel' : ''}" data-cat="${d.cat}" data-drag="1" data-date="${date}" data-meal="${meal}" data-index="${i}">
-        <button type="button" class="chip-sel" aria-expanded="${!!sel}" aria-label="${T.move(d.name)}" data-action="select" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'sel-' + k + '-' + i}">${glyph(d.cat, 'xs')}<span class="${'nm ' + rasterWordClass(d.name)}" lang="de-CH">${d.name}</span></button>
+        <button type="button" class="chip-sel" aria-expanded="${!!sel}" aria-label="${T.move(d.name)}" data-action="select" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'sel-' + k + '-' + i}">${glyph(d.cat, 'xs')}<span class="nm" lang="de-CH">${d.name}</span></button>
         <button type="button" class="rm" aria-label="${T.remove(d.name)}" data-action="remove" data-date="${date}" data-meal="${meal}" data-index="${i}" data-focus-key="${'rm-' + k + '-' + i}">${ic('i-x', 's')}</button>
         ${
           sel
@@ -377,8 +371,33 @@ function enableWeekSwipe() {
   wrap.addEventListener('pointercancel', () => (s = null));
 }
 
+/**
+ * Iteration 5 (Lesbarkeit): Namen im iPad-Raster ohne automatische Trennung; passt das längste Wort nicht in die
+ * Kärtchenbreite, wird die Schrift in 0,5-px-Schritten bis 11 px kleiner; erst dann darf getrennt werden (hy).
+ */
+function fitRasterNames() {
+  const shrink = (el) => {
+    el.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 0.5 && px > 11) {
+      px -= 0.5;
+      el.style.fontSize = px + 'px';
+    }
+    return el.scrollWidth <= el.clientWidth + 0.5;
+  };
+  for (const el of document.querySelectorAll('#main .grid .chip .nm')) {
+    el.classList.remove('hy');
+    el.parentElement.classList.remove('wide');
+    if (shrink(el)) continue;
+    // noch zu breit: Kategorie-Symbol weglassen (Farbstreifen bleibt), dann erst trennen
+    el.parentElement.classList.add('wide');
+    if (!shrink(el)) el.classList.add('hy');
+  }
+}
+
 export function afterRender({ routeChanged }) {
   enableWeekSwipe();
+  if (app.ui.layout === 'raster') fitRasterNames();
   // Heute nach oben scrollen (nur aktuelle Woche, Liste)
   const start = app.ui.start;
   if (app.ui.layout !== 'raster' && start === currentStart() && scrolledFor !== start + app.ui.layout) {
