@@ -168,10 +168,11 @@ async function f4(a) {
       await r.press('Tab');
       await p.getByRole('checkbox', { name: 'Leere Kärtchen' }).check();
       const l = p.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen' });
-      await l.fill('60');
+      // (Entwicklung, Iteration 5) Druckvariante B, ganze Breite: höchstens 56 leere Kärtchen (1 Bogen) → 36 + 19 + 56 = 111
+      await l.fill('56');
       await l.press('Tab');
       await p.waitForTimeout(100);
-      check(/115 Kärtchen auf 2 Bögen/.test(await p.locator('#main').innerText()), '3b: «115 Kärtchen auf 2 Bögen»');
+      check(/111 Kärtchen auf 2 Bögen/.test(await p.locator('#main').innerText()), '3b: «111 Kärtchen auf 2 Bögen»');
       const pdf = await printPdf(a, 'zwei-boegen');
       eq(pdf.pages, 2, '3b: 2 Seiten');
       check(/Seite 1/.test(pdf.text) && /Seite 2/.test(pdf.text), '3b: Kopf «Seite 1» / «Seite 2»', pdf.text.match(/Seite \d[^\n]*/g));
@@ -185,7 +186,7 @@ async function f4(a) {
       eq(await r.inputValue(), '0', 'US-41 AK1: Mindestwert 0 (-3 → 0)');
       await l.fill('200');
       await l.press('Tab');
-      eq(await l.inputValue(), '64', 'US-18 AK1: leere Kärtchen max 64'); // (Entwicklung, Iteration 5) Druckvariante B, Bogen A4 quer: 64 pro Bogen
+      eq(await l.inputValue(), '56', 'US-18 AK1: leere Kärtchen max 56'); // (Entwicklung, Iteration 5) Druckvariante B, ganze Breite: 56 pro Bogen (7 × 8)
     });
     await step('3c', async () => {
       await p.getByRole('checkbox', { name: 'Leere Kärtchen' }).uncheck();

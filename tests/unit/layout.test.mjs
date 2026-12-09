@@ -2,31 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CARD, CARD_CENTER_FROM_MARKER, CARD_MARKER_CENTER, CONTROL, MARKER_BLACK, OVERVIEW, RASTER, SHEET, cellAt, cardSlotPosition } from '../../js/layout.js';
 
-test('Masse US-16/17 und L-01 (Iteration 5: Druckvariante B)', () => {
-  assert.deepEqual(RASTER.corners, [{ x: 16, y: 16 }, { x: 281, y: 16 }, { x: 16, y: 194 }, { x: 281, y: 194 }]);
+test('Masse US-16/17 und L-01 (Iteration 5: Druckvariante B, ganze Breite)', () => {
+  assert.deepEqual(RASTER.corners, [{ x: 16, y: 16 }, { x: 281, y: 16 }, { x: 16, y: 192 }, { x: 281, y: 192 }]);
   assert.equal(RASTER.marker, 16);
-  assert.equal(RASTER.rowH, 73.5);
-  assert.equal(RASTER.gridX, 19);
-  assert.ok(Math.abs(RASTER.colW - 269 / 7) < 1e-9);
-  assert.ok(Math.abs(RASTER.colW - RASTER.gap - 36.93) < 0.01, 'Feld ≈ 36,9 mm breit');
-  assert.ok(RASTER.colW - RASTER.gap - CARD.w >= 1.5, 'Luft im Feld');
-  assert.equal(CARD.w, 35);
+  assert.ok(RASTER.corners[2].y + RASTER.marker / 2 <= 200, 'untere Marker ≥ 10 mm vom Rand (iOS-Fusszeile)');
+  assert.equal(RASTER.gridRight, 289, 'bis 8 mm vor den rechten Rand');
+  assert.ok(RASTER.gridX - RASTER.labelX <= 6.5, 'Beschriftungsspalte schmal');
+  assert.ok(RASTER.colW >= 39, 'Spaltenbreite ≥ 39 mm: ' + RASTER.colW);
+  assert.ok(Math.abs(RASTER.colW - RASTER.gap - 2 * 0.8 - CARD.w) < 0.05, 'Kärtchen = Feld − 2 × 0,8 mm');
+  // Raster unter/über den Ruhezonen der Eckmarker (Marker liegen in Kopf- und Fusszone)
+  assert.ok(RASTER.headTop >= RASTER.corners[0].y + 8 + 3);
+  assert.ok(RASTER.rowTop[1] + RASTER.rowH <= RASTER.corners[2].y - 8 - 3);
   assert.equal(CARD.h, 22);
   assert.equal(CARD.marker, 13);
-  assert.equal(SHEET.rows * SHEET.cols, 64); // Nachtrag Iteration 5: Bogen A4 quer 8 × 8
+  assert.equal(SHEET.cols, 7);
+  assert.equal(SHEET.rows * SHEET.cols, 56);
   assert.equal(SHEET.w, 297);
-  assert.equal(SHEET.x0, 8.5);
-  assert.equal(SHEET.y0 + SHEET.rows * CARD.h, 190);
-  // Iteration 5 (Lesbarkeit): Code unten links, Name oben über die volle Breite
+  assert.ok(SHEET.x0 >= 8 && SHEET.y0 + SHEET.rows * CARD.h <= 190.01);
   assert.ok(Math.abs(CARD_MARKER_CENTER.x - 7.4) < 1e-9 && Math.abs(CARD_MARKER_CENTER.y - 14.7) < 1e-9);
-  assert.ok(Math.abs(CARD_CENTER_FROM_MARKER.dx - 10.1) < 1e-9 && Math.abs(CARD_CENTER_FROM_MARKER.dy + 3.7) < 1e-9);
+  assert.ok(Math.abs(CARD_CENTER_FROM_MARKER.dx - (CARD.w / 2 - 7.4)) < 1e-9 && Math.abs(CARD_CENTER_FROM_MARKER.dy + 3.7) < 1e-9);
   assert.ok(CARD.name.y + 4.3 <= CARD.markerY, 'Zeile 1 (11 pt) über dem Code');
   assert.ok(CARD.name.x + CARD.name.indent >= CARD.markerX + CARD.marker, 'Folgezeilen rechts vom Code inkl. Ruhezone');
   assert.ok(Math.abs(MARKER_BLACK.card - 10.4) < 1e-9 && Math.abs(MARKER_BLACK.corner - 12.8) < 1e-9);
-  // 3 Kärtchen pro Feld mit Luft, unten ≥ 4 mm frei für die Start-/Ende-Marke
   const last = cardSlotPosition(0, 'M', RASTER.perField - 1);
-  assert.ok(RASTER.rowTop[0] + RASTER.rowH - (last.y + CARD.h) >= 4);
-  // Code mit ≥ 0,8 mm Abstand zur Schnittkante
+  assert.ok(RASTER.rowTop[0] + RASTER.rowH - (last.y + CARD.h) >= 4, 'unten ≥ 4 mm für die Start-/Ende-Marke');
   assert.ok(CARD.markerX >= 0.8 && CARD.markerY + CARD.marker <= CARD.h - 0.8);
 });
 
@@ -81,7 +80,7 @@ test('cellAt: Spalten, Zeilen, Toleranz, Zeilensplit (L-02)', () => {
 test('cardSlotPosition liegt mittig im Feld, 3 Plätze', () => {
   const p = cardSlotPosition(0, 'M', 0);
   assert.ok(Math.abs(p.x + CARD.w / 2 - (RASTER.gridX + RASTER.colW / 2)) < 1e-9);
-  assert.equal(p.y, RASTER.rowTop[0] + 1);
+  assert.equal(p.y, RASTER.rowTop[0] + RASTER.slotTop);
   const q = cardSlotPosition(6, 'A', 2);
   assert.deepEqual(cellAt(q.x + CARD.w / 2, q.y + CARD.h / 2, 0), { day: 6, meal: 'A' });
 });

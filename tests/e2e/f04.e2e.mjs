@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ALL, V, setup, teardown, openApp, btn, dialog, seedState, nav, touchTargets, screenshot, OUT, noHorizontalScroll } from './helpers.mjs';
-import { RASTER } from '../../js/layout.js';
+import { CARD, RASTER } from '../../js/layout.js';
 
 before(setup);
 after(teardown);
@@ -136,8 +136,8 @@ for (const vp of ALL) {
     near(r.pdf.w, 297, 0.5, 'Breite quer');
     near(r.pdf.h, 210, 0.5, 'Höhe quer');
     for (const c of r.geo.cards) {
-      near(c.w / MM, 35, 0.2, 'Kärtchen-Breite');
-      near(c.h / MM, 22, 0.2, 'Kärtchen-Höhe');
+      near(c.w / MM, CARD.w, 0.2, 'Kärtchen-Breite'); // Iteration 5: 36,4 × 22 mm
+      near(c.h / MM, CARD.h, 0.2, 'Kärtchen-Höhe');
     }
     for (const m of r.geo.cardMarkers) near(m.w / MM, 13, 0.2, 'Kärtchen-Marker');
     for (let i = 0; i <= 41; i++) assert.ok(r.geo.text.includes(`Nr. ${i}`), 'Nr. ' + i);
@@ -161,16 +161,16 @@ for (const vp of ALL) {
     await nav(page, 'Gerichte');
     for (let n = 36; n <= 41; n++) await btn(page, `Nr. ${n} freigeben`).waitFor();
 
-    // 3b/3c (V2): Reis 20, 60 leere → 115 Kärtchen auf 2 Bögen; Anzahl aus Vorlage
+    // 3b/3c (V2): Reis 20, 56 leere (Höchstwert, 1 Bogen) → 111 Kärtchen auf 2 Bögen (Iteration 5: 56 pro Bogen); Anzahl aus Vorlage
     if (vp.key === 'V2') {
       await nav(page, 'Drucken');
       await page.getByRole('radio', { name: 'Kärtchen' }).click();
       await btn(page, 'Alle auf 1').click();
       await page.getByRole('spinbutton', { name: 'Anzahl Reis', exact: true }).fill('20');
       await page.getByRole('spinbutton', { name: 'Anzahl Reis', exact: true }).press('Tab');
-      await page.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen', exact: true }).fill('60');
+      await page.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen', exact: true }).fill('56');
       await page.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen', exact: true }).press('Tab');
-      await page.getByText('115 Kärtchen auf 2 Bögen').waitFor();
+      await page.getByText('111 Kärtchen auf 2 Bögen').waitFor();
       await page.getByText('Bogen 1 von 2').waitFor();
       r = await printAndPdf(page, 'f04-V2-zwei-boegen');
       assert.equal(r.pdf.pages, 2);

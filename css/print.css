@@ -31,7 +31,7 @@
 .pg .r-week { display: flex; align-items: flex-end; justify-content: flex-end; font-size: 10pt; }
 .pg .r-day { display: flex; align-items: center; justify-content: center; font-size: 11pt; font-weight: 700; }
 .pg .r-meal { display: flex; align-items: center; justify-content: center; }
-.pg .r-meal span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11pt; font-weight: 700; letter-spacing: 0.1em; }
+.pg .r-meal span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10pt; font-weight: 700; letter-spacing: 0.1em; }
 .pg .r-cell { border: 0.3mm solid #000; border-radius: 1.5mm; }
 .pg .r-guide { border-top: 0.15mm dotted #9a9a9a; }
 .pg .r-legend { display: flex; align-items: center; gap: 3.5mm; font-size: 8pt; white-space: nowrap; }
@@ -48,6 +48,7 @@
 /* Iteration 5 (Lesbarkeit): Zeilen aus nameFit (keine automatische Silbentrennung): Zeile 1 volle Breite, weitere rechts vom Code */
 .pg .c-name .l { display: inline-block; width: 100%; vertical-align: top; white-space: nowrap; overflow: hidden; } /* inline-block: innerText bleibt der Name (Leerzeichen statt Zeilenumbruch) */
 .pg .c-name .l.br::after { content: "-"; }
+.pg .c-name .l.ell { text-overflow: ellipsis; }
 .pg .c-no { display: flex; align-items: center; justify-content: space-between; font-size: 7pt; font-variant-numeric: tabular-nums; }
 .pg .c-gl { width: 3mm; height: 3mm; stroke-width: 2.2; }
 .pg .c-line { border-top: 0.15mm solid #000; }

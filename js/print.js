@@ -305,11 +305,9 @@ export function nameFit(name) {
   }
   const all = wrapName(name, 8, true);
   if (all.length <= 4) return { pt: 8, lines: all, hyphen: !wrapName(name, 8), cut: false };
-  const lines = all.slice(0, 4);
-  const W = (CARD.name.w - CARD.name.indent) * 0.97;
-  let last = lines[3].replace(/\u0000$/, '');
-  while (last.length > 1 && textMm(last + '…', 8) > W) last = last.slice(0, -1).trimEnd();
-  lines[3] = last + '…';
+  // Rest in der 4. Zeile; sichtbar mit «…» gekürzt (text-overflow), der Text des Kärtchens bleibt der ganze Name
+  const join = (arr) => arr.reduce((acc, l, i) => (i === 0 ? l : acc.endsWith('\u0000') ? acc.slice(0, -1) + l : /[-/]$/.test(acc) ? acc + l : acc + ' ' + l), '');
+  const lines = [...all.slice(0, 3), join(all.slice(3))];
   return { pt: 8, lines, hyphen: false, cut: true };
 }
 
@@ -334,7 +332,8 @@ export function cardHtml(item, x, y, cls = '') {
         const prev = f.lines[i - 1] || '';
         const gap = i && !/[-/\u0000]$/.test(prev) ? ' ' : '';
         const br = l.endsWith('\u0000');
-        return gap + `<span class="${i ? 'l s' : 'l'}${br ? ' br' : ''}"${i ? ` style="padding-left:${CARD.name.indent}mm"` : ''}>${esc(br ? l.slice(0, -1) : l)}</span>`;
+        const ell = f.cut && i === f.lines.length - 1;
+        return gap + `<span class="${i ? 'l s' : 'l'}${br ? ' br' : ''}${ell ? ' ell' : ''}"${i ? ` style="padding-left:${CARD.name.indent}mm"` : ''}>${esc(br ? l.slice(0, -1) : l)}</span>`;
       })
       .join('');
     h += `<div class="ab c-name${f.hyphen ? ' hy' : ''}${f.cut ? ' cut' : ''}" lang="de-CH" style="${at(C.name.x, C.name.y, C.name.w, C.name.h)};font-size:${f.pt}pt">${lines}</div>`;

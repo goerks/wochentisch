@@ -203,3 +203,4 @@ QA-Suite des Testers: `node tests/run-all.mjs --qa` (siehe README); Anpassungen 
 | Kärtchen 35 × 22 mm, Code 13 mm, Name ≥ 10 pt | ✅ (E-D59) | F19, F4 |
 | Erkennung neu: 362/362, Tönung 192/192, Abstand bis 80 cm 42/42 | ✅ (E-D60) | `scan-set.e2e.mjs` |
 | Alte Kärtchen auf neuem Raster | dokumentiert: 21/21 (vorher 17/21), 0 falsch, Codegrösse an der Toleranzgrenze → nicht verwenden | `scan-set.e2e.mjs` «Fotoabstand» |
+| Ganze Breite: Spalte 39,2 mm, Kärtchen 36,4 × 22 mm, 56 pro Bogen, Marker in Kopf/Fuss | ✅ (E-D62) | Unit `layout`, F19, F4, `scan-set` |

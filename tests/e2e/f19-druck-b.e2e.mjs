@@ -60,7 +60,7 @@ async function insideSafeArea(page) {
 }
 
 for (const [label, ops] of [['mo-mittag', []], ['fr-abend', [['setting', 'weekStart', { day: 4, meal: 'A' }]]]]) {
-  test(`F19 Raster ${label}: Eckmarker, Felder 36,9 × 73,5 mm, eine Seite auch mit Kopf-/Fusszeilen`, async () => {
+  test(`F19 Raster ${label}: Eckmarker, Felder 38,0 × 73,75 mm (ganze Breite), eine Seite auch mit Kopf-/Fusszeilen`, async () => {
     const app = await openApp(V.V2);
     const { page } = app;
     await app.goto();
@@ -87,8 +87,9 @@ for (const [label, ops] of [['mo-mittag', []], ['fr-abend', [['setting', 'weekSt
       near(m.w / MM, 16, 0.2, 'Marker 16 mm');
     });
     for (const c of g.cells) {
-      near(c.w / MM, 36.93, 0.2, 'Feldbreite');
-      near(c.h / MM, 73.5, 0.2, 'Feldhöhe');
+      near(c.w / MM, RASTER.colW - RASTER.gap, 0.2, 'Feldbreite'); // 38,0 mm
+      near(c.h / MM, RASTER.rowH, 0.2, 'Feldhöhe'); // 73,75 mm
+      assert.ok(c.w / MM >= 37.9);
     }
     await insideSafeArea(page);
     await onePage(page, 'raster-' + label);
@@ -96,7 +97,7 @@ for (const [label, ops] of [['mo-mittag', []], ['fr-abend', [['setting', 'weekSt
   });
 }
 
-test('F19 Kärtchen 35 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zeichen gekürzt, eine Seite; Erklärblatt eine Seite', async () => {
+test('F19 Kärtchen 36,4 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zeichen gekürzt, eine Seite; Erklärblatt eine Seite', async () => {
   const app = await openApp(V.V2);
   const { page } = app;
   await app.goto();
@@ -120,7 +121,8 @@ test('F19 Kärtchen 35 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zeich
         text: lines.map((l) => l.textContent),
         hyphen: n ? n.classList.contains('hy') : false,
         cut: n ? n.classList.contains('cut') : false,
-        over: lines.some((l) => l.scrollWidth > l.clientWidth + 1), // Zeile ragt nicht hinaus (nowrap)
+        over: lines.some((l) => !l.classList.contains('ell') && l.scrollWidth > l.clientWidth + 1), // Zeile ragt nicht hinaus (nowrap)
+        ellipsis: lines.some((l) => l.classList.contains('ell') && getComputedStyle(l).textOverflow === 'ellipsis' && l.scrollWidth > l.clientWidth),
         css: n ? getComputedStyle(n).hyphens : '',
       });
     }
@@ -147,7 +149,7 @@ test('F19 Kärtchen 35 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zeich
   }
   assert.ok(sample.filter((c) => c.pt >= 10).length >= 30, 'meist ≥ 10 pt');
   const longest = named.find((c) => c.cut);
-  assert.ok(longest && longest.pt >= 7.99 && longest.text.length === 4 && longest.text[3].endsWith('…'), '80 Zeichen sauber gekürzt');
+  assert.ok(longest && longest.pt >= 7.99 && longest.text.length === 4 && longest.ellipsis, '80 Zeichen sauber gekürzt (4 Zeilen, «…»)');
   assert.ok(named.every((c) => c.css === 'manual'), 'hyphens: manual');
   await insideSafeArea(page);
   await onePage(page, 'kaertchen');
