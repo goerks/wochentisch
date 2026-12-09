@@ -122,3 +122,5 @@
 .pg .g-shop { display: flex; align-items: center; gap: 4mm; }
 .pg .g-bag { width: 9mm; height: 9mm; }
 .pg .g-foot { display: flex; justify-content: space-between; font-size: 8pt; }
+.pg .g-box.g-small p { font-size: 10pt; }
+.pg .g-box.g-small h3 { font-size: 12pt; margin-bottom: 1.5mm; }

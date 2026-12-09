@@ -182,17 +182,18 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = 
   const tag = WEEKDAYS[setting.day];
   const last = WEEKDAYS[(setting.day + 6) % 7];
   const short = WEEKDAYS_SHORT[setting.day];
-  // A4 quer: links Schema und die drei Schritte, rechts Kärtchen und Einkauf, unten «Welcher Freitag …»; alles ≥ 8 mm vom Rand
+  // A4 quer: links Schema und die drei Schritte, rechts Kärtchen und Einkauf, unten «Welcher Freitag …»;
+  // Ränder wie das Raster (≥ 12 mm seitlich/oben, unten ≥ 20 mm frei)
   const X = 14;
   const W = 269;
-  const LW = 166; // linke Spalte
+  const LW = 150; // linke Spalte
   const RX = X + LW + 5;
   const RW = W - LW - 5;
   let h = `<section class="pg land guide">`;
-  h += `<div class="ab g-title" style="${at(X, 11, W, 10)}">${esc(T.gTitle)}</div>`;
-  h += `<p class="ab g-intro" style="${at(X, 22, W, 7)}">${rich(T.gIntro(weekStartLabel(setting), evening ? T.gEndNext(tag) : `${last} Abend`))}</p>`;
-  h += `<div class="ab" style="${at(X, 32, LW, 62)}">${guideSchema(setting, LW)}</div>`;
-  if (evening) h += `<p class="ab g-cap" style="${at(X, 94, LW, 5)}">${esc(T.gBack(WEEKDAYS[(setting.day + 6) % 7], tag))}</p>`;
+  h += `<div class="ab g-title" style="${at(X, 12, W, 9)}">${esc(T.gTitle)}</div>`;
+  h += `<p class="ab g-intro" style="${at(X, 22, W, 6)}">${rich(T.gIntro(weekStartLabel(setting), evening ? T.gEndNext(tag) : `${last} Abend`))}</p>`;
+  h += `<div class="ab" style="${at(X, 30, LW, 56)}">${guideSchema(setting, LW)}</div>`;
+  if (evening) h += `<p class="ab g-cap" style="${at(X, 86, LW, 4.5)}">${esc(T.gBack(WEEKDAYS[(setting.day + 6) % 7], tag))}</p>`;
   const bw = (LW - 8) / 3;
   const boxes = [
     [1, T.gStartT, evening ? T.gStartEvening(tag) : T.gStartLunch(tag)],
@@ -200,16 +201,16 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = 
     [14, T.gEndT, evening ? T.gEndEvening(tag) : T.gEndLunch(last)],
   ];
   boxes.forEach(([n, t, body], i) => {
-    h += `<div class="ab g-box" style="${at(X + i * (bw + 4), 101, bw, 37)}"><h3><i class="g-n${n === 2 ? '' : ' f'}">${n}</i>${esc(t)}</h3><p>${rich(body)}</p></div>`;
+    h += `<div class="ab g-box g-small" style="${at(X + i * (bw + 4), 92, bw, 36)}"><h3><i class="g-n${n === 2 ? '' : ' f'}">${n}</i>${esc(t)}</h3><p>${rich(body)}</p></div>`;
   });
   // rechts: Kärtchen, Einkauf
-  const ch = shop ? 64 : 106;
-  h += `<div class="ab g-box g-cards" style="${at(RX, 32, RW, ch)}"><h3>${esc(T.gCardsT)}</h3>`;
+  const ch = shop ? 60 : 98;
+  h += `<div class="ab g-box g-cards" style="${at(RX, 30, RW, ch)}"><h3>${esc(T.gCardsT)}</h3>`;
   h += cardHtml(sample && Number.isInteger(sample.card) ? sample : { card: 4, name: T.gSample, cat: 'haupt' }, 4, 11, 'g-card'); // U-21
-  h += `<ul style="left:42mm;top:11mm;font-size:10pt">${T.gCards.map((c) => `<li>${rich(c)}</li>`).join('')}</ul></div>`;
-  if (shop) h += `<div class="ab g-box g-shop" style="${at(RX, 100, RW, 38)}">${bagSvg('gl g-bag')}<div><h3>${esc(T.gShopT)}</h3><p>${rich(T.gShop(shop))}</p></div></div>`;
+  h += `<ul style="left:4mm;top:35mm;font-size:10pt">${T.gCards.map((c) => `<li>${rich(c)}</li>`).join('')}</ul></div>`;
+  if (shop) h += `<div class="ab g-box g-shop" style="${at(RX, 94, RW, 34)}">${bagSvg('gl g-bag')}<div><h3>${esc(T.gShopT)}</h3><p>${rich(T.gShop(shop))}</p></div></div>`;
   // unten: Welcher Freitag ist welcher? bzw. Wann kommt das neue Blatt?
-  h += `<div class="ab g-box" style="${at(X, 143, W, evening ? 39 : 22)}">`;
+  h += `<div class="ab g-box" style="${at(X, 132, W, evening ? 36 : 20)}">`;
   if (evening) {
     h += `<h3>${esc(T.gWhichT(tag))}</h3><div class="g-strip">`;
     const cells = [[short, T.gOnlyEvening, 'start']];
@@ -221,8 +222,8 @@ export function guidePage(setting = DEFAULT_WEEK_START, { shop = null, sample = 
     h += `<h3>${esc(T.gNewT)}</h3><p>${esc(T.gNew(last, tag))}</p>`;
   }
   h += `</div>`;
-  h += `<div class="ab g-foot" style="${at(X, 186, W, 5)}"><span>${esc(T.gFootL(weekStartLabel(setting)))}</span><span>${esc(T.gFootR)}</span></div>`;
-  h += controlLine('land');
+  h += `<div class="ab g-foot" style="${at(X, 172, W, 5)}"><span>${esc(T.gFootL(weekStartLabel(setting)))}</span><span>${esc(T.gFootR)}</span></div>`;
+  h += controlLine({ x: X, y: 180 });
   return h + `</section>`;
 }
 

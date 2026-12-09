@@ -3,7 +3,7 @@
 // Aufruf: node tests/tools/make-scenes.mjs
 // Schreibt zusätzlich scenes-toenung.json: Prüfsatz «getöntes Ende-Feld» (visuelle-hilfen.md § 1.6), Ausgabe tests/fixtures/toenung/.
 import fs from 'node:fs';
-import { cardSlotPosition, cellAt, CARD } from '../../js/layout.js';
+import { cardSlotPosition, cellAt, CARD, RASTER } from '../../js/layout.js';
 import { SAMPLE } from '../../js/model.js';
 
 const NAMES = Object.entries(SAMPLE).flatMap(([cat, names]) => names.map((name) => ({ name, cat })));
@@ -24,16 +24,23 @@ const F5 = [
   at(32, 6, 'A', 0, { rot: 180 }),
   { id: 25, x: 160, y: 1, ...dish(25) }, // ausserhalb der Felder (Iteration 5: im Kopf zwischen den Eckmarkern)
 ];
+/** weisse Scheibe über Eckmarker i (Mittelpunkt aus layout.js) */
+const corner = (i) => ({ x: RASTER.corners[i].x - 13, y: RASTER.corners[i].y - 13, w: 26, h: 26, color: '#ffffff' });
 const F5_EXPECT = { '0M': [0, 22], '1A': [10, 21], '2M': [7, 17, 23], '3M': [36], '4A': [3], '5M': [200], '6A': [32] };
 
 const scenes = [
   { name: 'scan-schraeg', tilt: 25, rotate: 10, width: 70, outsideCount: 1, seed: 11, cards: F5, expect: F5_EXPECT },
   { name: 'scan-hochkant-exif', size: [3000, 4000], width: 92, rotate: 100, tilt: 20, exifOrientation: 6, outsideCount: 1, seed: 12, cards: F5, expect: F5_EXPECT },
   { name: 'scan-grau', tilt: 20, rotate: -6, width: 72, gray: true, outsideCount: 1, seed: 13, cards: F5, expect: F5_EXPECT },
-  { name: 'scan-ecke-fehlt', tilt: 20, rotate: -5, width: 70, missingCorners: [243], seed: 14, occlude: [{ x: 262, y: 175, w: 32, h: 32 }], cards: F5 },
-  { name: 'scan-zwei-ecken', tilt: 15, rotate: 3, width: 80, crop: [0, 1500, 4000, 1500], missingCorners: [240, 241], seed: 15, cards: F5 },
+  // Iteration 5 (robuster Scan): Eckmarker «nicht gedruckt» = weisse Scheibe über dem Marker (Drucker-Rand, iOS-Fusszeile).
+  // Ab 2 Eckmarkern wird ausgewertet; scan-ecke-fehlt hat nur noch 1 Eckmarker (Fehler mit Ecken-Skizze).
+  { name: 'scan-ecke-fehlt', tilt: 20, rotate: -5, width: 70, missingCorners: [244, 245, 247], seed: 14, occlude: [corner(0), corner(1), corner(3)], cards: F5 },
+  { name: 'scan-zwei-ecken', tilt: 15, rotate: 3, width: 80, missingCorners: [246, 247], seed: 15, occlude: [corner(2), corner(3)], cards: F5, expect: F5_EXPECT },
+  { name: 'scan-unten-ab-25', tilt: 25, rotate: 9, width: 74, missingCorners: [246, 247], seed: 19, occlude: [corner(2), corner(3)], cards: F5, expect: F5_EXPECT },
+  { name: 'scan-drei-ecken-25', tilt: 25, rotate: -12, width: 72, missingCorners: [247], seed: 21, occlude: [corner(3)], cards: F5, expect: F5_EXPECT },
+  { name: 'scan-zwei-ecken-grau', tilt: 22, rotate: 4, width: 76, gray: true, missingCorners: [246, 247], seed: 22, occlude: [corner(2), corner(3)], cards: F5, expect: F5_EXPECT },
   {
-    name: 'scan-ohne-raster', noRaster: true, tilt: 15, rotate: 8, width: 70, seed: 16, missingCorners: [240, 241, 242, 243],
+    name: 'scan-ohne-raster', noRaster: true, tilt: 15, rotate: 8, width: 70, seed: 16, missingCorners: [244, 245, 246, 247],
     cards: [at(0, 1, 'M', 0), at(3, 2, 'M', 1), at(7, 3, 'A', 0), at(10, 4, 'M', 2), at(22, 5, 'A', 1), at(28, 2, 'A', 0)],
   },
   { name: 'scan-leer', tilt: 18, rotate: 4, width: 75, seed: 17, cards: [] },

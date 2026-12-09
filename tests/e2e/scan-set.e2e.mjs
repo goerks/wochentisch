@@ -147,3 +147,31 @@ test('Fotoabstand: alle 42 Codes bis 60 cm; alte kleine Kärtchen auf dem neuen 
   assert.deepEqual(sc.wrong, [], 'alte Kärtchen: keine Falschzuordnung');
   await app.finish();
 });
+
+// Iteration 5 (Gerätetest: untere Eckmarker abgeschnitten): Homographie aus allen Eckpunkten, ab 2 Eckmarkern
+test('Fehlende Eckmarker: 2 bzw. 3 Ecken (auch 25° geneigt, Graustufen) → alle Kärtchen im richtigen Feld, Hinweis', async () => {
+  const app = await openApp(V.V2);
+  const { page } = app;
+  await app.goto();
+  const log = [];
+  for (const n of ['scan-zwei-ecken', 'scan-unten-ab-25', 'scan-drei-ecken-25', 'scan-zwei-ecken-grau']) {
+    const t = JSON.parse(fs.readFileSync(path.join(FIXTURES, n + '.truth.json'), 'utf8'));
+    const r = await page.evaluate(async (n) => {
+      const { scanFile } = await import('/js/ui/scan-client.js');
+      const L = await import('/js/scan-logic.js');
+      const blob = await (await fetch('/tests/fixtures/' + n + '.jpg')).blob();
+      const res = await scanFile(blob);
+      res.display?.close?.();
+      const a = L.analyze(L.mergeDetections(res.levels), res);
+      return { ok: a.ok, code: a.code, slots: a.slots || {}, missing: a.missing, resid: a.residualMm };
+    }, n);
+    assert.ok(r.ok, n + ': ' + r.code);
+    assert.deepEqual(r.missing, t.missingCorners, n + ': fehlende Ecken gemeldet');
+    const sc = score(t.expect, r.slots);
+    log.push(`${n}: ${sc.found}/${sc.expected}, Rest ${r.resid.toFixed(2)} mm`);
+    assert.deepEqual(sc.wrong, [], n + ': keine Falschzuordnung');
+    assert.equal(sc.found, sc.expected, n + ': alle Kärtchen');
+  }
+  console.log('Fehlende Ecken: ' + log.join(' · '));
+  await app.finish();
+});

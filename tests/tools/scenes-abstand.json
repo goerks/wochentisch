@@ -16,294 +16,294 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 1,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemüsecurry",
     "cat": "haupt"
    },
    {
     "id": 2,
     "x": 15.91,
-    "y": 78.4,
+    "y": 80,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 3,
     "x": 15.91,
-    "y": 108.05,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 4,
     "x": 15.91,
-    "y": 130.85,
+    "y": 126.9,
     "name": "Gemüsewähe",
     "cat": "haupt"
    },
    {
     "id": 5,
     "x": 15.91,
-    "y": 153.65,
+    "y": 149.7,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 6,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 7,
-    "x": 55.12,
-    "y": 55.6,
+    "x": 54.84,
+    "y": 57.2,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 8,
-    "x": 55.12,
-    "y": 78.4,
+    "x": 54.84,
+    "y": 80,
     "name": "Linsen-Dal",
     "cat": "haupt"
    },
    {
     "id": 9,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 11,
-    "x": 55.12,
-    "y": 153.65,
+    "x": 54.84,
+    "y": 149.7,
     "name": "Wraps",
     "cat": "haupt"
    },
    {
     "id": 12,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 13,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Chili sin Carne",
     "cat": "haupt"
    },
    {
     "id": 14,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Pfannkuchen",
     "cat": "haupt"
    },
    {
     "id": 15,
-    "x": 94.34,
-    "y": 108.05,
+    "x": 93.77,
+    "y": 104.1,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
    },
    {
     "id": 16,
-    "x": 94.34,
-    "y": 130.85,
+    "x": 93.77,
+    "y": 126.9,
     "name": "Reis",
     "cat": "beilage"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 153.65,
+    "x": 93.77,
+    "y": 149.7,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 18,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 19,
-    "x": 133.55,
-    "y": 55.6,
+    "x": 132.7,
+    "y": 57.2,
     "name": "Couscous",
     "cat": "beilage"
    },
    {
     "id": 20,
-    "x": 133.55,
-    "y": 78.4,
+    "x": 132.7,
+    "y": 80,
     "name": "Polenta",
     "cat": "beilage"
    },
    {
     "id": 21,
-    "x": 133.55,
-    "y": 108.05,
+    "x": 132.7,
+    "y": 104.1,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 130.85,
+    "x": 132.7,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 23,
-    "x": 133.55,
-    "y": 153.65,
+    "x": 132.7,
+    "y": 149.7,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 24,
-    "x": 172.76,
-    "y": 32.8,
+    "x": 171.63,
+    "y": 34.4,
     "name": "Rüebli",
     "cat": "gemuese"
    },
    {
     "id": 25,
-    "x": 172.76,
-    "y": 55.6,
+    "x": 171.63,
+    "y": 57.2,
     "name": "Gurkensalat",
     "cat": "gemuese"
    },
    {
     "id": 26,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Erbsen",
     "cat": "gemuese"
    },
    {
     "id": 27,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 28,
-    "x": 172.76,
-    "y": 130.85,
+    "x": 171.63,
+    "y": 126.9,
     "name": "Brot & Käse",
     "cat": "kalt"
    },
    {
     "id": 29,
-    "x": 172.76,
-    "y": 153.65,
+    "x": 171.63,
+    "y": 149.7,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 30,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 31,
-    "x": 211.98,
-    "y": 55.6,
+    "x": 210.56,
+    "y": 57.2,
     "name": "Sandwiches",
     "cat": "kalt"
    },
    {
     "id": 32,
-    "x": 211.98,
-    "y": 78.4,
+    "x": 210.56,
+    "y": 80,
     "name": "Resteessen",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 211.98,
-    "y": 108.05,
+    "x": 210.56,
+    "y": 104.1,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 34,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Bestellen",
     "cat": "spezial"
    },
    {
     "id": 35,
-    "x": 211.98,
-    "y": 153.65,
+    "x": 210.56,
+    "y": 149.7,
     "name": "Freie Wahl",
     "cat": "spezial"
    },
    {
     "id": 36,
-    "x": 251.19,
-    "y": 32.8,
+    "x": 249.49,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial"
    },
    {
     "id": 37,
-    "x": 251.19,
-    "y": 55.6,
+    "x": 249.49,
+    "y": 57.2,
     "name": "Gericht 37",
     "cat": "spezial"
    },
    {
     "id": 38,
-    "x": 251.19,
-    "y": 78.4,
+    "x": 249.49,
+    "y": 80,
     "name": "Gericht 38",
     "cat": "spezial"
    },
    {
     "id": 39,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Gericht 39",
     "cat": "spezial"
    },
    {
     "id": 40,
-    "x": 251.19,
-    "y": 130.85,
+    "x": 249.49,
+    "y": 126.9,
     "name": "Gericht 40",
     "cat": "spezial"
    },
    {
     "id": 41,
-    "x": 251.19,
-    "y": 153.65,
+    "x": 249.49,
+    "y": 149.7,
     "name": "Gericht 41",
     "cat": "spezial"
    }
@@ -398,294 +398,294 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 1,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemüsecurry",
     "cat": "haupt"
    },
    {
     "id": 2,
     "x": 15.91,
-    "y": 78.4,
+    "y": 80,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 3,
     "x": 15.91,
-    "y": 108.05,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 4,
     "x": 15.91,
-    "y": 130.85,
+    "y": 126.9,
     "name": "Gemüsewähe",
     "cat": "haupt"
    },
    {
     "id": 5,
     "x": 15.91,
-    "y": 153.65,
+    "y": 149.7,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 6,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 7,
-    "x": 55.12,
-    "y": 55.6,
+    "x": 54.84,
+    "y": 57.2,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 8,
-    "x": 55.12,
-    "y": 78.4,
+    "x": 54.84,
+    "y": 80,
     "name": "Linsen-Dal",
     "cat": "haupt"
    },
    {
     "id": 9,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 11,
-    "x": 55.12,
-    "y": 153.65,
+    "x": 54.84,
+    "y": 149.7,
     "name": "Wraps",
     "cat": "haupt"
    },
    {
     "id": 12,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 13,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Chili sin Carne",
     "cat": "haupt"
    },
    {
     "id": 14,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Pfannkuchen",
     "cat": "haupt"
    },
    {
     "id": 15,
-    "x": 94.34,
-    "y": 108.05,
+    "x": 93.77,
+    "y": 104.1,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
    },
    {
     "id": 16,
-    "x": 94.34,
-    "y": 130.85,
+    "x": 93.77,
+    "y": 126.9,
     "name": "Reis",
     "cat": "beilage"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 153.65,
+    "x": 93.77,
+    "y": 149.7,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 18,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 19,
-    "x": 133.55,
-    "y": 55.6,
+    "x": 132.7,
+    "y": 57.2,
     "name": "Couscous",
     "cat": "beilage"
    },
    {
     "id": 20,
-    "x": 133.55,
-    "y": 78.4,
+    "x": 132.7,
+    "y": 80,
     "name": "Polenta",
     "cat": "beilage"
    },
    {
     "id": 21,
-    "x": 133.55,
-    "y": 108.05,
+    "x": 132.7,
+    "y": 104.1,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 130.85,
+    "x": 132.7,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 23,
-    "x": 133.55,
-    "y": 153.65,
+    "x": 132.7,
+    "y": 149.7,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 24,
-    "x": 172.76,
-    "y": 32.8,
+    "x": 171.63,
+    "y": 34.4,
     "name": "Rüebli",
     "cat": "gemuese"
    },
    {
     "id": 25,
-    "x": 172.76,
-    "y": 55.6,
+    "x": 171.63,
+    "y": 57.2,
     "name": "Gurkensalat",
     "cat": "gemuese"
    },
    {
     "id": 26,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Erbsen",
     "cat": "gemuese"
    },
    {
     "id": 27,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 28,
-    "x": 172.76,
-    "y": 130.85,
+    "x": 171.63,
+    "y": 126.9,
     "name": "Brot & Käse",
     "cat": "kalt"
    },
    {
     "id": 29,
-    "x": 172.76,
-    "y": 153.65,
+    "x": 171.63,
+    "y": 149.7,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 30,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 31,
-    "x": 211.98,
-    "y": 55.6,
+    "x": 210.56,
+    "y": 57.2,
     "name": "Sandwiches",
     "cat": "kalt"
    },
    {
     "id": 32,
-    "x": 211.98,
-    "y": 78.4,
+    "x": 210.56,
+    "y": 80,
     "name": "Resteessen",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 211.98,
-    "y": 108.05,
+    "x": 210.56,
+    "y": 104.1,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 34,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Bestellen",
     "cat": "spezial"
    },
    {
     "id": 35,
-    "x": 211.98,
-    "y": 153.65,
+    "x": 210.56,
+    "y": 149.7,
     "name": "Freie Wahl",
     "cat": "spezial"
    },
    {
     "id": 36,
-    "x": 251.19,
-    "y": 32.8,
+    "x": 249.49,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial"
    },
    {
     "id": 37,
-    "x": 251.19,
-    "y": 55.6,
+    "x": 249.49,
+    "y": 57.2,
     "name": "Gericht 37",
     "cat": "spezial"
    },
    {
     "id": 38,
-    "x": 251.19,
-    "y": 78.4,
+    "x": 249.49,
+    "y": 80,
     "name": "Gericht 38",
     "cat": "spezial"
    },
    {
     "id": 39,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Gericht 39",
     "cat": "spezial"
    },
    {
     "id": 40,
-    "x": 251.19,
-    "y": 130.85,
+    "x": 249.49,
+    "y": 126.9,
     "name": "Gericht 40",
     "cat": "spezial"
    },
    {
     "id": 41,
-    "x": 251.19,
-    "y": 153.65,
+    "x": 249.49,
+    "y": 149.7,
     "name": "Gericht 41",
     "cat": "spezial"
    }
@@ -780,294 +780,294 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 1,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemüsecurry",
     "cat": "haupt"
    },
    {
     "id": 2,
     "x": 15.91,
-    "y": 78.4,
+    "y": 80,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 3,
     "x": 15.91,
-    "y": 108.05,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 4,
     "x": 15.91,
-    "y": 130.85,
+    "y": 126.9,
     "name": "Gemüsewähe",
     "cat": "haupt"
    },
    {
     "id": 5,
     "x": 15.91,
-    "y": 153.65,
+    "y": 149.7,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 6,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 7,
-    "x": 55.12,
-    "y": 55.6,
+    "x": 54.84,
+    "y": 57.2,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 8,
-    "x": 55.12,
-    "y": 78.4,
+    "x": 54.84,
+    "y": 80,
     "name": "Linsen-Dal",
     "cat": "haupt"
    },
    {
     "id": 9,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 11,
-    "x": 55.12,
-    "y": 153.65,
+    "x": 54.84,
+    "y": 149.7,
     "name": "Wraps",
     "cat": "haupt"
    },
    {
     "id": 12,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 13,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Chili sin Carne",
     "cat": "haupt"
    },
    {
     "id": 14,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Pfannkuchen",
     "cat": "haupt"
    },
    {
     "id": 15,
-    "x": 94.34,
-    "y": 108.05,
+    "x": 93.77,
+    "y": 104.1,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
    },
    {
     "id": 16,
-    "x": 94.34,
-    "y": 130.85,
+    "x": 93.77,
+    "y": 126.9,
     "name": "Reis",
     "cat": "beilage"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 153.65,
+    "x": 93.77,
+    "y": 149.7,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 18,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 19,
-    "x": 133.55,
-    "y": 55.6,
+    "x": 132.7,
+    "y": 57.2,
     "name": "Couscous",
     "cat": "beilage"
    },
    {
     "id": 20,
-    "x": 133.55,
-    "y": 78.4,
+    "x": 132.7,
+    "y": 80,
     "name": "Polenta",
     "cat": "beilage"
    },
    {
     "id": 21,
-    "x": 133.55,
-    "y": 108.05,
+    "x": 132.7,
+    "y": 104.1,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 130.85,
+    "x": 132.7,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 23,
-    "x": 133.55,
-    "y": 153.65,
+    "x": 132.7,
+    "y": 149.7,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 24,
-    "x": 172.76,
-    "y": 32.8,
+    "x": 171.63,
+    "y": 34.4,
     "name": "Rüebli",
     "cat": "gemuese"
    },
    {
     "id": 25,
-    "x": 172.76,
-    "y": 55.6,
+    "x": 171.63,
+    "y": 57.2,
     "name": "Gurkensalat",
     "cat": "gemuese"
    },
    {
     "id": 26,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Erbsen",
     "cat": "gemuese"
    },
    {
     "id": 27,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 28,
-    "x": 172.76,
-    "y": 130.85,
+    "x": 171.63,
+    "y": 126.9,
     "name": "Brot & Käse",
     "cat": "kalt"
    },
    {
     "id": 29,
-    "x": 172.76,
-    "y": 153.65,
+    "x": 171.63,
+    "y": 149.7,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 30,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 31,
-    "x": 211.98,
-    "y": 55.6,
+    "x": 210.56,
+    "y": 57.2,
     "name": "Sandwiches",
     "cat": "kalt"
    },
    {
     "id": 32,
-    "x": 211.98,
-    "y": 78.4,
+    "x": 210.56,
+    "y": 80,
     "name": "Resteessen",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 211.98,
-    "y": 108.05,
+    "x": 210.56,
+    "y": 104.1,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 34,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Bestellen",
     "cat": "spezial"
    },
    {
     "id": 35,
-    "x": 211.98,
-    "y": 153.65,
+    "x": 210.56,
+    "y": 149.7,
     "name": "Freie Wahl",
     "cat": "spezial"
    },
    {
     "id": 36,
-    "x": 251.19,
-    "y": 32.8,
+    "x": 249.49,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial"
    },
    {
     "id": 37,
-    "x": 251.19,
-    "y": 55.6,
+    "x": 249.49,
+    "y": 57.2,
     "name": "Gericht 37",
     "cat": "spezial"
    },
    {
     "id": 38,
-    "x": 251.19,
-    "y": 78.4,
+    "x": 249.49,
+    "y": 80,
     "name": "Gericht 38",
     "cat": "spezial"
    },
    {
     "id": 39,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Gericht 39",
     "cat": "spezial"
    },
    {
     "id": 40,
-    "x": 251.19,
-    "y": 130.85,
+    "x": 249.49,
+    "y": 126.9,
     "name": "Gericht 40",
     "cat": "spezial"
    },
    {
     "id": 41,
-    "x": 251.19,
-    "y": 153.65,
+    "x": 249.49,
+    "y": 149.7,
     "name": "Gericht 41",
     "cat": "spezial"
    }
@@ -1162,294 +1162,294 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 1,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemüsecurry",
     "cat": "haupt"
    },
    {
     "id": 2,
     "x": 15.91,
-    "y": 78.4,
+    "y": 80,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 3,
     "x": 15.91,
-    "y": 108.05,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 4,
     "x": 15.91,
-    "y": 130.85,
+    "y": 126.9,
     "name": "Gemüsewähe",
     "cat": "haupt"
    },
    {
     "id": 5,
     "x": 15.91,
-    "y": 153.65,
+    "y": 149.7,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 6,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 7,
-    "x": 55.12,
-    "y": 55.6,
+    "x": 54.84,
+    "y": 57.2,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 8,
-    "x": 55.12,
-    "y": 78.4,
+    "x": 54.84,
+    "y": 80,
     "name": "Linsen-Dal",
     "cat": "haupt"
    },
    {
     "id": 9,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 11,
-    "x": 55.12,
-    "y": 153.65,
+    "x": 54.84,
+    "y": 149.7,
     "name": "Wraps",
     "cat": "haupt"
    },
    {
     "id": 12,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 13,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Chili sin Carne",
     "cat": "haupt"
    },
    {
     "id": 14,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Pfannkuchen",
     "cat": "haupt"
    },
    {
     "id": 15,
-    "x": 94.34,
-    "y": 108.05,
+    "x": 93.77,
+    "y": 104.1,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
    },
    {
     "id": 16,
-    "x": 94.34,
-    "y": 130.85,
+    "x": 93.77,
+    "y": 126.9,
     "name": "Reis",
     "cat": "beilage"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 153.65,
+    "x": 93.77,
+    "y": 149.7,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 18,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 19,
-    "x": 133.55,
-    "y": 55.6,
+    "x": 132.7,
+    "y": 57.2,
     "name": "Couscous",
     "cat": "beilage"
    },
    {
     "id": 20,
-    "x": 133.55,
-    "y": 78.4,
+    "x": 132.7,
+    "y": 80,
     "name": "Polenta",
     "cat": "beilage"
    },
    {
     "id": 21,
-    "x": 133.55,
-    "y": 108.05,
+    "x": 132.7,
+    "y": 104.1,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 130.85,
+    "x": 132.7,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 23,
-    "x": 133.55,
-    "y": 153.65,
+    "x": 132.7,
+    "y": 149.7,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 24,
-    "x": 172.76,
-    "y": 32.8,
+    "x": 171.63,
+    "y": 34.4,
     "name": "Rüebli",
     "cat": "gemuese"
    },
    {
     "id": 25,
-    "x": 172.76,
-    "y": 55.6,
+    "x": 171.63,
+    "y": 57.2,
     "name": "Gurkensalat",
     "cat": "gemuese"
    },
    {
     "id": 26,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Erbsen",
     "cat": "gemuese"
    },
    {
     "id": 27,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 28,
-    "x": 172.76,
-    "y": 130.85,
+    "x": 171.63,
+    "y": 126.9,
     "name": "Brot & Käse",
     "cat": "kalt"
    },
    {
     "id": 29,
-    "x": 172.76,
-    "y": 153.65,
+    "x": 171.63,
+    "y": 149.7,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 30,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 31,
-    "x": 211.98,
-    "y": 55.6,
+    "x": 210.56,
+    "y": 57.2,
     "name": "Sandwiches",
     "cat": "kalt"
    },
    {
     "id": 32,
-    "x": 211.98,
-    "y": 78.4,
+    "x": 210.56,
+    "y": 80,
     "name": "Resteessen",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 211.98,
-    "y": 108.05,
+    "x": 210.56,
+    "y": 104.1,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 34,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Bestellen",
     "cat": "spezial"
    },
    {
     "id": 35,
-    "x": 211.98,
-    "y": 153.65,
+    "x": 210.56,
+    "y": 149.7,
     "name": "Freie Wahl",
     "cat": "spezial"
    },
    {
     "id": 36,
-    "x": 251.19,
-    "y": 32.8,
+    "x": 249.49,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial"
    },
    {
     "id": 37,
-    "x": 251.19,
-    "y": 55.6,
+    "x": 249.49,
+    "y": 57.2,
     "name": "Gericht 37",
     "cat": "spezial"
    },
    {
     "id": 38,
-    "x": 251.19,
-    "y": 78.4,
+    "x": 249.49,
+    "y": 80,
     "name": "Gericht 38",
     "cat": "spezial"
    },
    {
     "id": 39,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Gericht 39",
     "cat": "spezial"
    },
    {
     "id": 40,
-    "x": 251.19,
-    "y": 130.85,
+    "x": 249.49,
+    "y": 126.9,
     "name": "Gericht 40",
     "cat": "spezial"
    },
    {
     "id": 41,
-    "x": 251.19,
-    "y": 153.65,
+    "x": 249.49,
+    "y": 149.7,
     "name": "Gericht 41",
     "cat": "spezial"
    }
@@ -1544,294 +1544,294 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 1,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemüsecurry",
     "cat": "haupt"
    },
    {
     "id": 2,
     "x": 15.91,
-    "y": 78.4,
+    "y": 80,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 3,
     "x": 15.91,
-    "y": 108.05,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 4,
     "x": 15.91,
-    "y": 130.85,
+    "y": 126.9,
     "name": "Gemüsewähe",
     "cat": "haupt"
    },
    {
     "id": 5,
     "x": 15.91,
-    "y": 153.65,
+    "y": 149.7,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 6,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 7,
-    "x": 55.12,
-    "y": 55.6,
+    "x": 54.84,
+    "y": 57.2,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 8,
-    "x": 55.12,
-    "y": 78.4,
+    "x": 54.84,
+    "y": 80,
     "name": "Linsen-Dal",
     "cat": "haupt"
    },
    {
     "id": 9,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 11,
-    "x": 55.12,
-    "y": 153.65,
+    "x": 54.84,
+    "y": 149.7,
     "name": "Wraps",
     "cat": "haupt"
    },
    {
     "id": 12,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 13,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Chili sin Carne",
     "cat": "haupt"
    },
    {
     "id": 14,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Pfannkuchen",
     "cat": "haupt"
    },
    {
     "id": 15,
-    "x": 94.34,
-    "y": 108.05,
+    "x": 93.77,
+    "y": 104.1,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
    },
    {
     "id": 16,
-    "x": 94.34,
-    "y": 130.85,
+    "x": 93.77,
+    "y": 126.9,
     "name": "Reis",
     "cat": "beilage"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 153.65,
+    "x": 93.77,
+    "y": 149.7,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 18,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 19,
-    "x": 133.55,
-    "y": 55.6,
+    "x": 132.7,
+    "y": 57.2,
     "name": "Couscous",
     "cat": "beilage"
    },
    {
     "id": 20,
-    "x": 133.55,
-    "y": 78.4,
+    "x": 132.7,
+    "y": 80,
     "name": "Polenta",
     "cat": "beilage"
    },
    {
     "id": 21,
-    "x": 133.55,
-    "y": 108.05,
+    "x": 132.7,
+    "y": 104.1,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 130.85,
+    "x": 132.7,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 23,
-    "x": 133.55,
-    "y": 153.65,
+    "x": 132.7,
+    "y": 149.7,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 24,
-    "x": 172.76,
-    "y": 32.8,
+    "x": 171.63,
+    "y": 34.4,
     "name": "Rüebli",
     "cat": "gemuese"
    },
    {
     "id": 25,
-    "x": 172.76,
-    "y": 55.6,
+    "x": 171.63,
+    "y": 57.2,
     "name": "Gurkensalat",
     "cat": "gemuese"
    },
    {
     "id": 26,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Erbsen",
     "cat": "gemuese"
    },
    {
     "id": 27,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 28,
-    "x": 172.76,
-    "y": 130.85,
+    "x": 171.63,
+    "y": 126.9,
     "name": "Brot & Käse",
     "cat": "kalt"
    },
    {
     "id": 29,
-    "x": 172.76,
-    "y": 153.65,
+    "x": 171.63,
+    "y": 149.7,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 30,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 31,
-    "x": 211.98,
-    "y": 55.6,
+    "x": 210.56,
+    "y": 57.2,
     "name": "Sandwiches",
     "cat": "kalt"
    },
    {
     "id": 32,
-    "x": 211.98,
-    "y": 78.4,
+    "x": 210.56,
+    "y": 80,
     "name": "Resteessen",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 211.98,
-    "y": 108.05,
+    "x": 210.56,
+    "y": 104.1,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 34,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Bestellen",
     "cat": "spezial"
    },
    {
     "id": 35,
-    "x": 211.98,
-    "y": 153.65,
+    "x": 210.56,
+    "y": 149.7,
     "name": "Freie Wahl",
     "cat": "spezial"
    },
    {
     "id": 36,
-    "x": 251.19,
-    "y": 32.8,
+    "x": 249.49,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial"
    },
    {
     "id": 37,
-    "x": 251.19,
-    "y": 55.6,
+    "x": 249.49,
+    "y": 57.2,
     "name": "Gericht 37",
     "cat": "spezial"
    },
    {
     "id": 38,
-    "x": 251.19,
-    "y": 78.4,
+    "x": 249.49,
+    "y": 80,
     "name": "Gericht 38",
     "cat": "spezial"
    },
    {
     "id": 39,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Gericht 39",
     "cat": "spezial"
    },
    {
     "id": 40,
-    "x": 251.19,
-    "y": 130.85,
+    "x": 249.49,
+    "y": 126.9,
     "name": "Gericht 40",
     "cat": "spezial"
    },
    {
     "id": 41,
-    "x": 251.19,
-    "y": 153.65,
+    "x": 249.49,
+    "y": 149.7,
     "name": "Gericht 41",
     "cat": "spezial"
    }
@@ -1926,294 +1926,294 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 1,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemüsecurry",
     "cat": "haupt"
    },
    {
     "id": 2,
     "x": 15.91,
-    "y": 78.4,
+    "y": 80,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 3,
     "x": 15.91,
-    "y": 108.05,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 4,
     "x": 15.91,
-    "y": 130.85,
+    "y": 126.9,
     "name": "Gemüsewähe",
     "cat": "haupt"
    },
    {
     "id": 5,
     "x": 15.91,
-    "y": 153.65,
+    "y": 149.7,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 6,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 7,
-    "x": 55.12,
-    "y": 55.6,
+    "x": 54.84,
+    "y": 57.2,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 8,
-    "x": 55.12,
-    "y": 78.4,
+    "x": 54.84,
+    "y": 80,
     "name": "Linsen-Dal",
     "cat": "haupt"
    },
    {
     "id": 9,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 11,
-    "x": 55.12,
-    "y": 153.65,
+    "x": 54.84,
+    "y": 149.7,
     "name": "Wraps",
     "cat": "haupt"
    },
    {
     "id": 12,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 13,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Chili sin Carne",
     "cat": "haupt"
    },
    {
     "id": 14,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Pfannkuchen",
     "cat": "haupt"
    },
    {
     "id": 15,
-    "x": 94.34,
-    "y": 108.05,
+    "x": 93.77,
+    "y": 104.1,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
    },
    {
     "id": 16,
-    "x": 94.34,
-    "y": 130.85,
+    "x": 93.77,
+    "y": 126.9,
     "name": "Reis",
     "cat": "beilage"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 153.65,
+    "x": 93.77,
+    "y": 149.7,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 18,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 19,
-    "x": 133.55,
-    "y": 55.6,
+    "x": 132.7,
+    "y": 57.2,
     "name": "Couscous",
     "cat": "beilage"
    },
    {
     "id": 20,
-    "x": 133.55,
-    "y": 78.4,
+    "x": 132.7,
+    "y": 80,
     "name": "Polenta",
     "cat": "beilage"
    },
    {
     "id": 21,
-    "x": 133.55,
-    "y": 108.05,
+    "x": 132.7,
+    "y": 104.1,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 130.85,
+    "x": 132.7,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 23,
-    "x": 133.55,
-    "y": 153.65,
+    "x": 132.7,
+    "y": 149.7,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 24,
-    "x": 172.76,
-    "y": 32.8,
+    "x": 171.63,
+    "y": 34.4,
     "name": "Rüebli",
     "cat": "gemuese"
    },
    {
     "id": 25,
-    "x": 172.76,
-    "y": 55.6,
+    "x": 171.63,
+    "y": 57.2,
     "name": "Gurkensalat",
     "cat": "gemuese"
    },
    {
     "id": 26,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Erbsen",
     "cat": "gemuese"
    },
    {
     "id": 27,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 28,
-    "x": 172.76,
-    "y": 130.85,
+    "x": 171.63,
+    "y": 126.9,
     "name": "Brot & Käse",
     "cat": "kalt"
    },
    {
     "id": 29,
-    "x": 172.76,
-    "y": 153.65,
+    "x": 171.63,
+    "y": 149.7,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 30,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 31,
-    "x": 211.98,
-    "y": 55.6,
+    "x": 210.56,
+    "y": 57.2,
     "name": "Sandwiches",
     "cat": "kalt"
    },
    {
     "id": 32,
-    "x": 211.98,
-    "y": 78.4,
+    "x": 210.56,
+    "y": 80,
     "name": "Resteessen",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 211.98,
-    "y": 108.05,
+    "x": 210.56,
+    "y": 104.1,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 34,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Bestellen",
     "cat": "spezial"
    },
    {
     "id": 35,
-    "x": 211.98,
-    "y": 153.65,
+    "x": 210.56,
+    "y": 149.7,
     "name": "Freie Wahl",
     "cat": "spezial"
    },
    {
     "id": 36,
-    "x": 251.19,
-    "y": 32.8,
+    "x": 249.49,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial"
    },
    {
     "id": 37,
-    "x": 251.19,
-    "y": 55.6,
+    "x": 249.49,
+    "y": 57.2,
     "name": "Gericht 37",
     "cat": "spezial"
    },
    {
     "id": 38,
-    "x": 251.19,
-    "y": 78.4,
+    "x": 249.49,
+    "y": 80,
     "name": "Gericht 38",
     "cat": "spezial"
    },
    {
     "id": 39,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Gericht 39",
     "cat": "spezial"
    },
    {
     "id": 40,
-    "x": 251.19,
-    "y": 130.85,
+    "x": 249.49,
+    "y": 126.9,
     "name": "Gericht 40",
     "cat": "spezial"
    },
    {
     "id": 41,
-    "x": 251.19,
-    "y": 153.65,
+    "x": 249.49,
+    "y": 149.7,
     "name": "Gericht 41",
     "cat": "spezial"
    }
@@ -2306,7 +2306,7 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt",
     "scale": 0.7692307692307693
@@ -2314,7 +2314,7 @@
    {
     "id": 2,
     "x": 15.91,
-    "y": 78.4,
+    "y": 80,
     "name": "Älplermagronen",
     "cat": "haupt",
     "scale": 0.7692307692307693
@@ -2322,151 +2322,151 @@
    {
     "id": 4,
     "x": 15.91,
-    "y": 130.85,
+    "y": 126.9,
     "name": "Gemüsewähe",
     "cat": "haupt",
     "scale": 0.7692307692307693
    },
    {
     "id": 6,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Fischfilet",
     "cat": "haupt",
     "scale": 0.7692307692307693
    },
    {
     "id": 8,
-    "x": 55.12,
-    "y": 78.4,
+    "x": 54.84,
+    "y": 80,
     "name": "Linsen-Dal",
     "cat": "haupt",
     "scale": 0.7692307692307693
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Tomatensuppe",
     "cat": "haupt",
     "scale": 0.7692307692307693
    },
    {
     "id": 12,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Lasagne",
     "cat": "haupt",
     "scale": 0.7692307692307693
    },
    {
     "id": 14,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Pfannkuchen",
     "cat": "haupt",
     "scale": 0.7692307692307693
    },
    {
     "id": 16,
-    "x": 94.34,
-    "y": 130.85,
+    "x": 93.77,
+    "y": 126.9,
     "name": "Reis",
     "cat": "beilage",
     "scale": 0.7692307692307693
    },
    {
     "id": 18,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Nudeln",
     "cat": "beilage",
     "scale": 0.7692307692307693
    },
    {
     "id": 20,
-    "x": 133.55,
-    "y": 78.4,
+    "x": 132.7,
+    "y": 80,
     "name": "Polenta",
     "cat": "beilage",
     "scale": 0.7692307692307693
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 130.85,
+    "x": 132.7,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese",
     "scale": 0.7692307692307693
    },
    {
     "id": 24,
-    "x": 172.76,
-    "y": 32.8,
+    "x": 171.63,
+    "y": 34.4,
     "name": "Rüebli",
     "cat": "gemuese",
     "scale": 0.7692307692307693
    },
    {
     "id": 26,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Erbsen",
     "cat": "gemuese",
     "scale": 0.7692307692307693
    },
    {
     "id": 28,
-    "x": 172.76,
-    "y": 130.85,
+    "x": 171.63,
+    "y": 126.9,
     "name": "Brot & Käse",
     "cat": "kalt",
     "scale": 0.7692307692307693
    },
    {
     "id": 30,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Joghurt & Früchte",
     "cat": "kalt",
     "scale": 0.7692307692307693
    },
    {
     "id": 32,
-    "x": 211.98,
-    "y": 78.4,
+    "x": 210.56,
+    "y": 80,
     "name": "Resteessen",
     "cat": "spezial",
     "scale": 0.7692307692307693
    },
    {
     "id": 34,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Bestellen",
     "cat": "spezial",
     "scale": 0.7692307692307693
    },
    {
     "id": 36,
-    "x": 251.19,
-    "y": 32.8,
+    "x": 249.49,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial",
     "scale": 0.7692307692307693
    },
    {
     "id": 38,
-    "x": 251.19,
-    "y": 78.4,
+    "x": 249.49,
+    "y": 80,
     "name": "Gericht 38",
     "cat": "spezial",
     "scale": 0.7692307692307693
    },
    {
     "id": 40,
-    "x": 251.19,
-    "y": 130.85,
+    "x": 249.49,
+    "y": 126.9,
     "name": "Gericht 40",
     "cat": "spezial",
     "scale": 0.7692307692307693

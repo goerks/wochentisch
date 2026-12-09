@@ -161,16 +161,16 @@ for (const vp of ALL) {
     await nav(page, 'Gerichte');
     for (let n = 36; n <= 41; n++) await btn(page, `Nr. ${n} freigeben`).waitFor();
 
-    // 3b/3c (V2): Reis 20, 56 leere (Höchstwert, 1 Bogen) → 111 Kärtchen auf 2 Bögen (Iteration 5: 56 pro Bogen); Anzahl aus Vorlage
+    // 3b/3c (V2): Reis 20, 30 leere → 85 Kärtchen auf 2 Bögen (Iteration 5: 49 pro Bogen); Anzahl aus Vorlage
     if (vp.key === 'V2') {
       await nav(page, 'Drucken');
       await page.getByRole('radio', { name: 'Kärtchen' }).click();
       await btn(page, 'Alle auf 1').click();
       await page.getByRole('spinbutton', { name: 'Anzahl Reis', exact: true }).fill('20');
       await page.getByRole('spinbutton', { name: 'Anzahl Reis', exact: true }).press('Tab');
-      await page.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen', exact: true }).fill('56');
+      await page.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen', exact: true }).fill('30');
       await page.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen', exact: true }).press('Tab');
-      await page.getByText('111 Kärtchen auf 2 Bögen').waitFor();
+      await page.getByText('85 Kärtchen auf 2 Bögen').waitFor();
       await page.getByText('Bogen 1 von 2').waitFor();
       r = await printAndPdf(page, 'f04-V2-zwei-boegen');
       assert.equal(r.pdf.pages, 2);

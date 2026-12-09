@@ -10,78 +10,78 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 36,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial",
     "blank": true
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 200,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Gemüsestrudel",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -138,78 +138,78 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 36,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial",
     "blank": true
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 200,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Gemüsestrudel",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -262,78 +262,78 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 36,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial",
     "blank": true
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 200,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Gemüsestrudel",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -380,93 +380,110 @@
   "rotate": -5,
   "width": 70,
   "missingCorners": [
-   243
+   244,
+   245,
+   247
   ],
   "seed": 14,
   "occlude": [
    {
-    "x": 262,
-    "y": 175,
-    "w": 32,
-    "h": 32
+    "x": 7,
+    "y": 7,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   },
+   {
+    "x": 264,
+    "y": 7,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   },
+   {
+    "x": 264,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
    }
   ],
   "cards": [
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 36,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial",
     "blank": true
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 200,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Gemüsestrudel",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -485,93 +502,103 @@
   "tilt": 15,
   "rotate": 3,
   "width": 80,
-  "crop": [
-   0,
-   1500,
-   4000,
-   1500
-  ],
   "missingCorners": [
-   240,
-   241
+   246,
+   247
   ],
   "seed": 15,
+  "occlude": [
+   {
+    "x": 7,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   },
+   {
+    "x": 264,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   }
+  ],
   "cards": [
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 36,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Gericht 36",
     "cat": "spezial",
     "blank": true
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 200,
-    "x": 211.98,
-    "y": 32.8,
+    "x": 210.56,
+    "y": 34.4,
     "name": "Gemüsestrudel",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -583,7 +610,453 @@
     "name": "Gurkensalat",
     "cat": "gemuese"
    }
-  ]
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "3M": [
+    36
+   ],
+   "4A": [
+    3
+   ],
+   "5M": [
+    200
+   ],
+   "6A": [
+    32
+   ]
+  }
+ },
+ {
+  "name": "scan-unten-ab-25",
+  "tilt": 25,
+  "rotate": 9,
+  "width": 74,
+  "missingCorners": [
+   246,
+   247
+  ],
+  "seed": 19,
+  "occlude": [
+   {
+    "x": 7,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   },
+   {
+    "x": 264,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   }
+  ],
+  "cards": [
+   {
+    "id": 0,
+    "x": 15.91,
+    "y": 34.4,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 15.91,
+    "y": 57.2,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 54.84,
+    "y": 104.1,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 54.84,
+    "y": 126.9,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 93.77,
+    "y": 34.4,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 93.77,
+    "y": 57.2,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 93.77,
+    "y": 80,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 36,
+    "x": 132.7,
+    "y": 34.4,
+    "name": "Gericht 36",
+    "cat": "spezial",
+    "blank": true
+   },
+   {
+    "id": 3,
+    "x": 171.63,
+    "y": 104.1,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 200,
+    "x": 210.56,
+    "y": 34.4,
+    "name": "Gemüsestrudel",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 249.49,
+    "y": 104.1,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   },
+   {
+    "id": 25,
+    "x": 160,
+    "y": 1,
+    "name": "Gurkensalat",
+    "cat": "gemuese"
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "3M": [
+    36
+   ],
+   "4A": [
+    3
+   ],
+   "5M": [
+    200
+   ],
+   "6A": [
+    32
+   ]
+  }
+ },
+ {
+  "name": "scan-drei-ecken-25",
+  "tilt": 25,
+  "rotate": -12,
+  "width": 72,
+  "missingCorners": [
+   247
+  ],
+  "seed": 21,
+  "occlude": [
+   {
+    "x": 264,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   }
+  ],
+  "cards": [
+   {
+    "id": 0,
+    "x": 15.91,
+    "y": 34.4,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 15.91,
+    "y": 57.2,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 54.84,
+    "y": 104.1,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 54.84,
+    "y": 126.9,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 93.77,
+    "y": 34.4,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 93.77,
+    "y": 57.2,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 93.77,
+    "y": 80,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 36,
+    "x": 132.7,
+    "y": 34.4,
+    "name": "Gericht 36",
+    "cat": "spezial",
+    "blank": true
+   },
+   {
+    "id": 3,
+    "x": 171.63,
+    "y": 104.1,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 200,
+    "x": 210.56,
+    "y": 34.4,
+    "name": "Gemüsestrudel",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 249.49,
+    "y": 104.1,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   },
+   {
+    "id": 25,
+    "x": 160,
+    "y": 1,
+    "name": "Gurkensalat",
+    "cat": "gemuese"
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "3M": [
+    36
+   ],
+   "4A": [
+    3
+   ],
+   "5M": [
+    200
+   ],
+   "6A": [
+    32
+   ]
+  }
+ },
+ {
+  "name": "scan-zwei-ecken-grau",
+  "tilt": 22,
+  "rotate": 4,
+  "width": 76,
+  "gray": true,
+  "missingCorners": [
+   246,
+   247
+  ],
+  "seed": 22,
+  "occlude": [
+   {
+    "x": 7,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   },
+   {
+    "x": 264,
+    "y": 169,
+    "w": 26,
+    "h": 26,
+    "color": "#ffffff"
+   }
+  ],
+  "cards": [
+   {
+    "id": 0,
+    "x": 15.91,
+    "y": 34.4,
+    "name": "Spaghetti Bolognese",
+    "cat": "haupt"
+   },
+   {
+    "id": 22,
+    "x": 15.91,
+    "y": 57.2,
+    "name": "Gemischter Salat",
+    "cat": "gemuese"
+   },
+   {
+    "id": 10,
+    "x": 54.84,
+    "y": 104.1,
+    "name": "Tomatensuppe",
+    "cat": "haupt"
+   },
+   {
+    "id": 21,
+    "x": 54.84,
+    "y": 126.9,
+    "name": "Brot",
+    "cat": "beilage"
+   },
+   {
+    "id": 7,
+    "x": 93.77,
+    "y": 34.4,
+    "name": "Ofenpoulet",
+    "cat": "haupt"
+   },
+   {
+    "id": 17,
+    "x": 93.77,
+    "y": 57.2,
+    "name": "Salzkartoffeln",
+    "cat": "beilage"
+   },
+   {
+    "id": 23,
+    "x": 93.77,
+    "y": 80,
+    "name": "Ofengemüse",
+    "cat": "gemuese"
+   },
+   {
+    "id": 36,
+    "x": 132.7,
+    "y": 34.4,
+    "name": "Gericht 36",
+    "cat": "spezial",
+    "blank": true
+   },
+   {
+    "id": 3,
+    "x": 171.63,
+    "y": 104.1,
+    "name": "Pizza",
+    "cat": "haupt"
+   },
+   {
+    "id": 200,
+    "x": 210.56,
+    "y": 34.4,
+    "name": "Gemüsestrudel",
+    "cat": "haupt"
+   },
+   {
+    "id": 32,
+    "x": 249.49,
+    "y": 104.1,
+    "name": "Resteessen",
+    "cat": "spezial",
+    "rot": 180
+   },
+   {
+    "id": 25,
+    "x": 160,
+    "y": 1,
+    "name": "Gurkensalat",
+    "cat": "gemuese"
+   }
+  ],
+  "expect": {
+   "0M": [
+    0,
+    22
+   ],
+   "1A": [
+    10,
+    21
+   ],
+   "2M": [
+    7,
+    17,
+    23
+   ],
+   "3M": [
+    36
+   ],
+   "4A": [
+    3
+   ],
+   "5M": [
+    200
+   ],
+   "6A": [
+    32
+   ]
+  }
  },
  {
   "name": "scan-ohne-raster",
@@ -593,51 +1066,51 @@
   "width": 70,
   "seed": 16,
   "missingCorners": [
-   240,
-   241,
-   242,
-   243
+   244,
+   245,
+   246,
+   247
   ],
   "cards": [
    {
     "id": 0,
-    "x": 55.12,
-    "y": 32.8,
+    "x": 54.84,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 3,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 7,
-    "x": 133.55,
-    "y": 108.05,
+    "x": 132.7,
+    "y": 104.1,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 10,
-    "x": 172.76,
-    "y": 78.4,
+    "x": 171.63,
+    "y": 80,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 211.98,
-    "y": 130.85,
+    "x": 210.56,
+    "y": 126.9,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 28,
-    "x": 94.34,
-    "y": 108.05,
+    "x": 93.77,
+    "y": 104.1,
     "name": "Brot & Käse",
     "cat": "kalt"
    }
@@ -670,35 +1143,35 @@
    {
     "id": 3,
     "x": 15.91,
-    "y": 108.05,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 0,
-    "x": 133.55,
-    "y": 32.8,
+    "x": 132.7,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 133.55,
-    "y": 55.6,
+    "x": 132.7,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 22,
-    "x": 211.98,
-    "y": 108.05,
+    "x": 210.56,
+    "y": 104.1,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Tomatensuppe",
     "cat": "haupt"
    }
@@ -736,88 +1209,88 @@
   "cards": [
    {
     "id": 45,
-    "x": 132.68,
-    "y": 33.98,
+    "x": 131.83,
+    "y": 35.58,
     "rot": 2.02,
     "name": "Gericht 45",
     "cat": "spezial"
    },
    {
     "id": 5,
-    "x": 250.93,
-    "y": 153.39,
+    "x": 249.22,
+    "y": 149.44,
     "rot": -4,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 57,
-    "x": 55.65,
-    "y": 107.75,
+    "x": 55.37,
+    "y": 103.8,
     "rot": 1.64,
     "name": "Gericht 57",
     "cat": "spezial"
    },
    {
     "id": 164,
-    "x": 172.46,
-    "y": 109.72,
+    "x": 171.33,
+    "y": 105.77,
     "rot": -5.26,
     "name": "Gericht 164",
     "cat": "spezial"
    },
    {
     "id": 220,
-    "x": 252.21,
-    "y": 78.15,
+    "x": 250.5,
+    "y": 79.75,
     "rot": -7.74,
     "name": "Gericht 220",
     "cat": "spezial"
    },
    {
     "id": 155,
-    "x": 249.25,
-    "y": 109.48,
+    "x": 247.55,
+    "y": 105.53,
     "rot": 2.07,
     "name": "Gericht 155",
     "cat": "spezial"
    },
    {
     "id": 112,
-    "x": 96.32,
-    "y": 106.41,
+    "x": 95.76,
+    "y": 102.46,
     "rot": -0.45,
     "name": "Gericht 112",
     "cat": "spezial"
    },
    {
     "id": 93,
-    "x": 56.17,
-    "y": 153.18,
+    "x": 55.89,
+    "y": 149.23,
     "rot": 183.53,
     "name": "Gericht 93",
     "cat": "spezial"
    },
    {
     "id": 92,
-    "x": 171.13,
-    "y": 33.09,
+    "x": 170,
+    "y": 34.69,
     "rot": -7.33,
     "name": "Gericht 92",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 15.76,
-    "y": 151.7,
+    "x": 15.77,
+    "y": 147.75,
     "rot": 170.59,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 47,
-    "x": 14.07,
-    "y": 32,
+    "x": 14.08,
+    "y": 33.6,
     "rot": 7.28,
     "name": "Gericht 47",
     "cat": "spezial"
@@ -825,23 +1298,23 @@
    {
     "id": 81,
     "x": 15.51,
-    "y": 77.28,
+    "y": 78.88,
     "rot": 7.42,
     "name": "Gericht 81",
     "cat": "spezial"
    },
    {
     "id": 61,
-    "x": 56.67,
-    "y": 31.57,
+    "x": 56.39,
+    "y": 33.17,
     "rot": -4.51,
     "name": "Gericht 61",
     "cat": "spezial"
    },
    {
     "id": 110,
-    "x": 174.4,
-    "y": 153.78,
+    "x": 173.27,
+    "y": 149.83,
     "rot": 178.36,
     "name": "Gericht 110",
     "cat": "spezial"
@@ -901,64 +1374,64 @@
   "cards": [
    {
     "id": 171,
-    "x": 94.72,
-    "y": 79.06,
+    "x": 94.16,
+    "y": 80.66,
     "rot": -9.05,
     "name": "Gericht 171",
     "cat": "spezial"
    },
    {
     "id": 143,
-    "x": 172.87,
-    "y": 154.97,
+    "x": 171.73,
+    "y": 151.02,
     "rot": -3.48,
     "name": "Gericht 143",
     "cat": "spezial"
    },
    {
     "id": 125,
-    "x": 211.64,
-    "y": 31.46,
+    "x": 210.21,
+    "y": 33.06,
     "rot": 1.65,
     "name": "Gericht 125",
     "cat": "spezial"
    },
    {
     "id": 95,
-    "x": 135.29,
-    "y": 154.57,
+    "x": 134.44,
+    "y": 150.62,
     "rot": -7.21,
     "name": "Gericht 95",
     "cat": "spezial"
    },
    {
     "id": 102,
-    "x": 135.08,
-    "y": 32.52,
+    "x": 134.23,
+    "y": 34.12,
     "rot": 2.47,
     "name": "Gericht 102",
     "cat": "spezial"
    },
    {
     "id": 137,
-    "x": 55.71,
-    "y": 34.31,
+    "x": 55.43,
+    "y": 35.91,
     "rot": 8.57,
     "name": "Gericht 137",
     "cat": "spezial"
    },
    {
     "id": 77,
-    "x": 171.84,
-    "y": 108.34,
+    "x": 170.71,
+    "y": 104.39,
     "rot": -0.09,
     "name": "Gericht 77",
     "cat": "spezial"
    },
    {
     "id": 12,
-    "x": 132.59,
-    "y": 76.53,
+    "x": 131.74,
+    "y": 78.13,
     "rot": 175.71,
     "name": "Lasagne",
     "cat": "haupt"
@@ -966,39 +1439,39 @@
    {
     "id": 80,
     "x": 16.09,
-    "y": 78.91,
+    "y": 80.51,
     "rot": 179.89,
     "name": "Gericht 80",
     "cat": "spezial"
    },
    {
     "id": 180,
-    "x": 94.88,
-    "y": 34.58,
+    "x": 94.31,
+    "y": 36.18,
     "rot": -3.28,
     "name": "Gericht 180",
     "cat": "spezial"
    },
    {
     "id": 103,
-    "x": 53.46,
-    "y": 79.67,
+    "x": 53.18,
+    "y": 81.27,
     "rot": -4.83,
     "name": "Gericht 103",
     "cat": "spezial"
    },
    {
     "id": 238,
-    "x": 16.96,
-    "y": 107.32,
+    "x": 16.97,
+    "y": 103.37,
     "rot": 8.3,
     "name": "Gericht 238",
     "cat": "spezial"
    },
    {
     "id": 28,
-    "x": 210.58,
-    "y": 108.25,
+    "x": 209.15,
+    "y": 104.3,
     "rot": 186.1,
     "name": "Brot & Käse",
     "cat": "kalt"
@@ -1055,104 +1528,104 @@
   "cards": [
    {
     "id": 50,
-    "x": 213.22,
-    "y": 79.11,
+    "x": 211.8,
+    "y": 80.71,
     "rot": 9.22,
     "name": "Gericht 50",
     "cat": "spezial"
    },
    {
     "id": 145,
-    "x": 132.53,
-    "y": 34.71,
+    "x": 131.68,
+    "y": 36.31,
     "rot": -4.02,
     "name": "Gericht 145",
     "cat": "spezial"
    },
    {
     "id": 34,
-    "x": 251.62,
-    "y": 78.77,
+    "x": 249.91,
+    "y": 80.37,
     "rot": 2.2,
     "name": "Bestellen",
     "cat": "spezial"
    },
    {
     "id": 96,
-    "x": 135.04,
-    "y": 79.12,
+    "x": 134.19,
+    "y": 80.72,
     "rot": 7.3,
     "name": "Gericht 96",
     "cat": "spezial"
    },
    {
     "id": 184,
-    "x": 95.42,
-    "y": 154.96,
+    "x": 94.86,
+    "y": 151.01,
     "rot": 5.15,
     "name": "Gericht 184",
     "cat": "spezial"
    },
    {
     "id": 104,
-    "x": 15.6,
-    "y": 106.36,
+    "x": 15.61,
+    "y": 102.41,
     "rot": -0.79,
     "name": "Gericht 104",
     "cat": "spezial"
    },
    {
     "id": 126,
-    "x": 56.9,
-    "y": 76.43,
+    "x": 56.62,
+    "y": 78.03,
     "rot": 8.61,
     "name": "Gericht 126",
     "cat": "spezial"
    },
    {
     "id": 177,
-    "x": 173.22,
-    "y": 31.63,
+    "x": 172.09,
+    "y": 33.23,
     "rot": 4.49,
     "name": "Gericht 177",
     "cat": "spezial"
    },
    {
     "id": 10,
-    "x": 173.31,
-    "y": 109.16,
+    "x": 172.17,
+    "y": 105.21,
     "rot": -5.51,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 238,
-    "x": 55.16,
-    "y": 155.52,
+    "x": 54.88,
+    "y": 151.57,
     "rot": -5.06,
     "name": "Gericht 238",
     "cat": "spezial"
    },
    {
     "id": 30,
-    "x": 172.2,
-    "y": 80.04,
+    "x": 171.06,
+    "y": 81.64,
     "rot": -1.2,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 150,
-    "x": 95.56,
-    "y": 77.12,
+    "x": 95,
+    "y": 78.72,
     "rot": 171.13,
     "name": "Gericht 150",
     "cat": "spezial"
    },
    {
     "id": 61,
-    "x": 251.58,
-    "y": 153.32,
+    "x": 249.87,
+    "y": 149.37,
     "rot": 7.61,
     "name": "Gericht 61",
     "cat": "spezial"
@@ -1213,72 +1686,72 @@
   "cards": [
    {
     "id": 152,
-    "x": 17.42,
-    "y": 108.09,
+    "x": 17.43,
+    "y": 104.14,
     "rot": -6.8,
     "name": "Gericht 152",
     "cat": "spezial"
    },
    {
     "id": 166,
-    "x": 251.44,
-    "y": 34.44,
+    "x": 249.73,
+    "y": 36.04,
     "rot": 3.01,
     "name": "Gericht 166",
     "cat": "spezial"
    },
    {
     "id": 91,
-    "x": 250.13,
-    "y": 77.36,
+    "x": 248.42,
+    "y": 78.96,
     "rot": 5.68,
     "name": "Gericht 91",
     "cat": "spezial"
    },
    {
     "id": 142,
-    "x": 55.32,
-    "y": 107.74,
+    "x": 55.05,
+    "y": 103.79,
     "rot": 189.82,
     "name": "Gericht 142",
     "cat": "spezial"
    },
    {
     "id": 46,
-    "x": 133.36,
-    "y": 78.09,
+    "x": 132.51,
+    "y": 79.69,
     "rot": 186.41,
     "name": "Gericht 46",
     "cat": "spezial"
    },
    {
     "id": 185,
-    "x": 56.26,
-    "y": 76.81,
+    "x": 55.98,
+    "y": 78.41,
     "rot": -2.91,
     "name": "Gericht 185",
     "cat": "spezial"
    },
    {
     "id": 53,
-    "x": 171.25,
-    "y": 106.13,
+    "x": 170.12,
+    "y": 102.18,
     "rot": 182.56,
     "name": "Gericht 53",
     "cat": "spezial"
    },
    {
     "id": 162,
-    "x": 172.6,
-    "y": 31.21,
+    "x": 171.46,
+    "y": 32.81,
     "rot": 0.67,
     "name": "Gericht 162",
     "cat": "spezial"
    },
    {
     "id": 42,
-    "x": 95.37,
-    "y": 79.96,
+    "x": 94.81,
+    "y": 81.56,
     "rot": 0.79,
     "name": "Gericht 42",
     "cat": "spezial"
@@ -1286,39 +1759,39 @@
    {
     "id": 82,
     "x": 14.44,
-    "y": 76.8,
+    "y": 78.4,
     "rot": 9.04,
     "name": "Gericht 82",
     "cat": "spezial"
    },
    {
     "id": 136,
-    "x": 212.1,
-    "y": 152.69,
+    "x": 210.68,
+    "y": 148.74,
     "rot": 6.82,
     "name": "Gericht 136",
     "cat": "spezial"
    },
    {
     "id": 194,
-    "x": 95.47,
-    "y": 34.78,
+    "x": 94.91,
+    "y": 36.38,
     "rot": -2.35,
     "name": "Gericht 194",
     "cat": "spezial"
    },
    {
     "id": 202,
-    "x": 94.63,
-    "y": 106.9,
+    "x": 94.07,
+    "y": 102.95,
     "rot": 8.24,
     "name": "Gericht 202",
     "cat": "spezial"
    },
    {
     "id": 85,
-    "x": 174.47,
-    "y": 79.99,
+    "x": 173.33,
+    "y": 81.59,
     "rot": -4.88,
     "name": "Gericht 85",
     "cat": "spezial"
@@ -1380,56 +1853,56 @@
   "cards": [
    {
     "id": 138,
-    "x": 250.13,
-    "y": 108.16,
+    "x": 248.42,
+    "y": 104.21,
     "rot": 188.64,
     "name": "Gericht 138",
     "cat": "spezial"
    },
    {
     "id": 126,
-    "x": 93.52,
-    "y": 109.24,
+    "x": 92.96,
+    "y": 105.29,
     "rot": 8.9,
     "name": "Gericht 126",
     "cat": "spezial"
    },
    {
     "id": 44,
-    "x": 212.79,
-    "y": 152.58,
+    "x": 211.37,
+    "y": 148.63,
     "rot": 1.55,
     "name": "Gericht 44",
     "cat": "spezial"
    },
    {
     "id": 48,
-    "x": 132.65,
-    "y": 107.79,
+    "x": 131.8,
+    "y": 103.84,
     "rot": 0.19,
     "name": "Gericht 48",
     "cat": "spezial"
    },
    {
     "id": 80,
-    "x": 212.61,
-    "y": 32.33,
+    "x": 211.19,
+    "y": 33.93,
     "rot": -6.07,
     "name": "Gericht 80",
     "cat": "spezial"
    },
    {
     "id": 83,
-    "x": 132.63,
-    "y": 79.13,
+    "x": 131.78,
+    "y": 80.73,
     "rot": -5.64,
     "name": "Gericht 83",
     "cat": "spezial"
    },
    {
     "id": 26,
-    "x": 211.97,
-    "y": 78.31,
+    "x": 210.55,
+    "y": 79.91,
     "rot": 8.38,
     "name": "Erbsen",
     "cat": "gemuese"
@@ -1437,31 +1910,31 @@
    {
     "id": 163,
     "x": 15.81,
-    "y": 76.58,
+    "y": 78.18,
     "rot": -4.53,
     "name": "Gericht 163",
     "cat": "spezial"
    },
    {
     "id": 183,
-    "x": 53.21,
-    "y": 78.66,
+    "x": 52.93,
+    "y": 80.26,
     "rot": -3.2,
     "name": "Gericht 183",
     "cat": "spezial"
    },
    {
     "id": 19,
-    "x": 250.88,
-    "y": 32.72,
+    "x": 249.17,
+    "y": 34.32,
     "rot": 2.9,
     "name": "Couscous",
     "cat": "beilage"
    },
    {
     "id": 111,
-    "x": 14.07,
-    "y": 153.48,
+    "x": 14.08,
+    "y": 149.53,
     "rot": 7.11,
     "name": "Gericht 111",
     "cat": "spezial"
@@ -1469,15 +1942,15 @@
    {
     "id": 231,
     "x": 17.73,
-    "y": 107.56,
+    "y": 103.61,
     "rot": -3.06,
     "name": "Gericht 231",
     "cat": "spezial"
    },
    {
     "id": 203,
-    "x": 93.18,
-    "y": 154.8,
+    "x": 92.61,
+    "y": 150.85,
     "rot": 183.07,
     "name": "Gericht 203",
     "cat": "spezial"
@@ -1485,23 +1958,23 @@
    {
     "id": 106,
     "x": 17.28,
-    "y": 33.72,
+    "y": 35.32,
     "rot": 0.7,
     "name": "Gericht 106",
     "cat": "spezial"
    },
    {
     "id": 227,
-    "x": 131.86,
-    "y": 152.97,
+    "x": 131.01,
+    "y": 149.02,
     "rot": 171.34,
     "name": "Gericht 227",
     "cat": "spezial"
    },
    {
     "id": 72,
-    "x": 173.76,
-    "y": 80.31,
+    "x": 172.62,
+    "y": 81.91,
     "rot": -2.4,
     "name": "Gericht 72",
     "cat": "spezial"
@@ -1565,96 +2038,96 @@
   "cards": [
    {
     "id": 202,
-    "x": 213.19,
-    "y": 76.62,
+    "x": 211.77,
+    "y": 78.22,
     "rot": 8.47,
     "name": "Gericht 202",
     "cat": "spezial"
    },
    {
     "id": 122,
-    "x": 210.49,
-    "y": 152.06,
+    "x": 209.07,
+    "y": 148.11,
     "rot": 5.36,
     "name": "Gericht 122",
     "cat": "spezial"
    },
    {
     "id": 84,
-    "x": 132.97,
-    "y": 32.22,
+    "x": 132.12,
+    "y": 33.82,
     "rot": 4.6,
     "name": "Gericht 84",
     "cat": "spezial"
    },
    {
     "id": 140,
-    "x": 14.22,
-    "y": 78.65,
+    "x": 14.23,
+    "y": 80.25,
     "rot": -8.57,
     "name": "Gericht 140",
     "cat": "spezial"
    },
    {
     "id": 163,
-    "x": 131.7,
-    "y": 79.87,
+    "x": 130.85,
+    "y": 81.47,
     "rot": 2.57,
     "name": "Gericht 163",
     "cat": "spezial"
    },
    {
     "id": 104,
-    "x": 94.86,
-    "y": 77.94,
+    "x": 94.29,
+    "y": 79.54,
     "rot": -8.57,
     "name": "Gericht 104",
     "cat": "spezial"
    },
    {
     "id": 150,
-    "x": 94.65,
-    "y": 106.87,
+    "x": 94.09,
+    "y": 102.92,
     "rot": 9.1,
     "name": "Gericht 150",
     "cat": "spezial"
    },
    {
     "id": 76,
-    "x": 56.7,
-    "y": 34.15,
+    "x": 56.42,
+    "y": 35.75,
     "rot": -8.22,
     "name": "Gericht 76",
     "cat": "spezial"
    },
    {
     "id": 157,
-    "x": 14.93,
-    "y": 106.78,
+    "x": 14.94,
+    "y": 102.83,
     "rot": -4.03,
     "name": "Gericht 157",
     "cat": "spezial"
    },
    {
     "id": 164,
-    "x": 174.19,
-    "y": 109.01,
+    "x": 173.06,
+    "y": 105.06,
     "rot": 4.97,
     "name": "Gericht 164",
     "cat": "spezial"
    },
    {
     "id": 22,
-    "x": 253.13,
-    "y": 106.76,
+    "x": 251.43,
+    "y": 102.81,
     "rot": 0.85,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 143,
-    "x": 133.58,
-    "y": 153.95,
+    "x": 132.73,
+    "y": 150,
     "rot": 185.14,
     "name": "Gericht 143",
     "cat": "spezial"
@@ -1714,128 +2187,128 @@
   "cards": [
    {
     "id": 159,
-    "x": 210.63,
-    "y": 155.27,
+    "x": 209.21,
+    "y": 151.32,
     "rot": -2.54,
     "name": "Gericht 159",
     "cat": "spezial"
    },
    {
     "id": 229,
-    "x": 210.92,
-    "y": 108.88,
+    "x": 209.49,
+    "y": 104.93,
     "rot": -5.94,
     "name": "Gericht 229",
     "cat": "spezial"
    },
    {
     "id": 27,
-    "x": 56.55,
-    "y": 79.11,
+    "x": 56.28,
+    "y": 80.71,
     "rot": 1.05,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 88,
-    "x": 16.37,
-    "y": 108.8,
+    "x": 16.38,
+    "y": 104.85,
     "rot": 3.65,
     "name": "Gericht 88",
     "cat": "spezial"
    },
    {
     "id": 1,
-    "x": 174.19,
-    "y": 78.5,
+    "x": 173.05,
+    "y": 80.1,
     "rot": 3.32,
     "name": "Gemüsecurry",
     "cat": "haupt"
    },
    {
     "id": 99,
-    "x": 17.56,
-    "y": 32.52,
+    "x": 17.57,
+    "y": 34.12,
     "rot": -7.18,
     "name": "Gericht 99",
     "cat": "spezial"
    },
    {
     "id": 138,
-    "x": 55.1,
-    "y": 32.42,
+    "x": 54.82,
+    "y": 34.02,
     "rot": -7.93,
     "name": "Gericht 138",
     "cat": "spezial"
    },
    {
     "id": 6,
-    "x": 53.61,
-    "y": 154.89,
+    "x": 53.34,
+    "y": 150.94,
     "rot": -6.8,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 205,
-    "x": 92.52,
-    "y": 78.23,
+    "x": 91.95,
+    "y": 79.83,
     "rot": 3.84,
     "name": "Gericht 205",
     "cat": "spezial"
    },
    {
     "id": 233,
-    "x": 213.97,
-    "y": 34.63,
+    "x": 212.55,
+    "y": 36.23,
     "rot": 0.29,
     "name": "Gericht 233",
     "cat": "spezial"
    },
    {
     "id": 228,
-    "x": 172.97,
-    "y": 108.29,
+    "x": 171.83,
+    "y": 104.34,
     "rot": -8.82,
     "name": "Gericht 228",
     "cat": "spezial"
    },
    {
     "id": 122,
-    "x": 173.56,
-    "y": 32.31,
+    "x": 172.43,
+    "y": 33.91,
     "rot": 5.07,
     "name": "Gericht 122",
     "cat": "spezial"
    },
    {
     "id": 157,
-    "x": 132.02,
-    "y": 108.12,
+    "x": 131.17,
+    "y": 104.17,
     "rot": -2.76,
     "name": "Gericht 157",
     "cat": "spezial"
    },
    {
     "id": 0,
-    "x": 213.75,
-    "y": 78.29,
+    "x": 212.32,
+    "y": 79.89,
     "rot": 7.88,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 64,
-    "x": 135.27,
-    "y": 153.6,
+    "x": 134.42,
+    "y": 149.65,
     "rot": 175.55,
     "name": "Gericht 64",
     "cat": "spezial"
    },
    {
     "id": 179,
-    "x": 17.1,
-    "y": 153.99,
+    "x": 17.11,
+    "y": 150.04,
     "rot": 9.84,
     "name": "Gericht 179",
     "cat": "spezial"
@@ -1897,8 +2370,8 @@
   "cards": [
    {
     "id": 152,
-    "x": 54.27,
-    "y": 79.82,
+    "x": 53.99,
+    "y": 81.42,
     "rot": 9.26,
     "name": "Gericht 152",
     "cat": "spezial"
@@ -1906,87 +2379,87 @@
    {
     "id": 170,
     "x": 16.24,
-    "y": 109.08,
+    "y": 105.13,
     "rot": 184.04,
     "name": "Gericht 170",
     "cat": "spezial"
    },
    {
     "id": 35,
-    "x": 212.25,
-    "y": 107.42,
+    "x": 210.83,
+    "y": 103.47,
     "rot": -3.48,
     "name": "Freie Wahl",
     "cat": "spezial"
    },
    {
     "id": 124,
-    "x": 53.83,
-    "y": 153.72,
+    "x": 53.55,
+    "y": 149.77,
     "rot": 183.09,
     "name": "Gericht 124",
     "cat": "spezial"
    },
    {
     "id": 67,
-    "x": 15.43,
-    "y": 77.95,
+    "x": 15.44,
+    "y": 79.55,
     "rot": -6.56,
     "name": "Gericht 67",
     "cat": "spezial"
    },
    {
     "id": 220,
-    "x": 172.99,
-    "y": 153.99,
+    "x": 171.86,
+    "y": 150.04,
     "rot": 4.61,
     "name": "Gericht 220",
     "cat": "spezial"
    },
    {
     "id": 53,
-    "x": 172.42,
-    "y": 31.62,
+    "x": 171.29,
+    "y": 33.22,
     "rot": -1.99,
     "name": "Gericht 53",
     "cat": "spezial"
    },
    {
     "id": 90,
-    "x": 93.91,
-    "y": 108.02,
+    "x": 93.34,
+    "y": 104.07,
     "rot": -2.19,
     "name": "Gericht 90",
     "cat": "spezial"
    },
    {
     "id": 51,
-    "x": 173.35,
-    "y": 109.46,
+    "x": 172.22,
+    "y": 105.51,
     "rot": -3.82,
     "name": "Gericht 51",
     "cat": "spezial"
    },
    {
     "id": 22,
-    "x": 250.52,
-    "y": 153.67,
+    "x": 248.82,
+    "y": 149.72,
     "rot": -6.96,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 216,
-    "x": 249.83,
-    "y": 77.11,
+    "x": 248.12,
+    "y": 78.71,
     "rot": 171.86,
     "name": "Gericht 216",
     "cat": "spezial"
    },
    {
     "id": 150,
-    "x": 174.04,
-    "y": 77.75,
+    "x": 172.91,
+    "y": 79.35,
     "rot": 6.6,
     "name": "Gericht 150",
     "cat": "spezial"
@@ -2044,128 +2517,128 @@
   "cards": [
    {
     "id": 146,
-    "x": 174.31,
-    "y": 78.52,
+    "x": 173.17,
+    "y": 80.12,
     "rot": 0.68,
     "name": "Gericht 146",
     "cat": "spezial"
    },
    {
     "id": 123,
-    "x": 172.47,
-    "y": 154.72,
+    "x": 171.33,
+    "y": 150.77,
     "rot": 0.76,
     "name": "Gericht 123",
     "cat": "spezial"
    },
    {
     "id": 57,
-    "x": 92.91,
-    "y": 107.1,
+    "x": 92.35,
+    "y": 103.15,
     "rot": 174.95,
     "name": "Gericht 57",
     "cat": "spezial"
    },
    {
     "id": 88,
-    "x": 251.01,
-    "y": 33.03,
+    "x": 249.31,
+    "y": 34.63,
     "rot": 8.95,
     "name": "Gericht 88",
     "cat": "spezial"
    },
    {
     "id": 207,
-    "x": 54.88,
-    "y": 32.72,
+    "x": 54.6,
+    "y": 34.32,
     "rot": -2.4,
     "name": "Gericht 207",
     "cat": "spezial"
    },
    {
     "id": 43,
-    "x": 174.13,
-    "y": 106.69,
+    "x": 172.99,
+    "y": 102.74,
     "rot": 2.96,
     "name": "Gericht 43",
     "cat": "spezial"
    },
    {
     "id": 75,
-    "x": 213.74,
-    "y": 33.64,
+    "x": 212.32,
+    "y": 35.24,
     "rot": 7.56,
     "name": "Gericht 75",
     "cat": "spezial"
    },
    {
     "id": 105,
-    "x": 134.85,
-    "y": 108.61,
+    "x": 134,
+    "y": 104.66,
     "rot": 7.16,
     "name": "Gericht 105",
     "cat": "spezial"
    },
    {
     "id": 92,
-    "x": 249.9,
-    "y": 108.4,
+    "x": 248.19,
+    "y": 104.45,
     "rot": -0.84,
     "name": "Gericht 92",
     "cat": "spezial"
    },
    {
     "id": 192,
-    "x": 54.41,
-    "y": 107.78,
+    "x": 54.13,
+    "y": 103.83,
     "rot": 5.83,
     "name": "Gericht 192",
     "cat": "spezial"
    },
    {
     "id": 58,
-    "x": 14.75,
-    "y": 30.85,
+    "x": 14.76,
+    "y": 32.45,
     "rot": 6.31,
     "name": "Gericht 58",
     "cat": "spezial"
    },
    {
     "id": 161,
-    "x": 15.18,
-    "y": 80.2,
+    "x": 15.19,
+    "y": 81.8,
     "rot": -9.08,
     "name": "Gericht 161",
     "cat": "spezial"
    },
    {
     "id": 167,
-    "x": 250.45,
-    "y": 155.01,
+    "x": 248.74,
+    "y": 151.06,
     "rot": -2.68,
     "name": "Gericht 167",
     "cat": "spezial"
    },
    {
     "id": 136,
-    "x": 55.27,
-    "y": 78.17,
+    "x": 54.99,
+    "y": 79.77,
     "rot": -5.93,
     "name": "Gericht 136",
     "cat": "spezial"
    },
    {
     "id": 51,
-    "x": 94.67,
-    "y": 77.15,
+    "x": 94.11,
+    "y": 78.75,
     "rot": 7.23,
     "name": "Gericht 51",
     "cat": "spezial"
    },
    {
     "id": 9,
-    "x": 250.46,
-    "y": 77.02,
+    "x": 248.76,
+    "y": 78.62,
     "rot": -5.43,
     "name": "Omelette",
     "cat": "haupt"
@@ -2229,88 +2702,88 @@
   "cards": [
    {
     "id": 23,
-    "x": 133.3,
-    "y": 32.08,
+    "x": 132.45,
+    "y": 33.68,
     "rot": 9.46,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 234,
-    "x": 249.99,
-    "y": 34.09,
+    "x": 248.28,
+    "y": 35.69,
     "rot": -5.47,
     "name": "Gericht 234",
     "cat": "spezial"
    },
    {
     "id": 109,
-    "x": 133.07,
-    "y": 78.18,
+    "x": 132.22,
+    "y": 79.78,
     "rot": 172.37,
     "name": "Gericht 109",
     "cat": "spezial"
    },
    {
     "id": 224,
-    "x": 133.37,
-    "y": 107.36,
+    "x": 132.52,
+    "y": 103.41,
     "rot": 5.59,
     "name": "Gericht 224",
     "cat": "spezial"
    },
    {
     "id": 40,
-    "x": 132.88,
-    "y": 154.31,
+    "x": 132.03,
+    "y": 150.36,
     "rot": 0.19,
     "name": "Gericht 40",
     "cat": "spezial"
    },
    {
     "id": 229,
-    "x": 212.47,
-    "y": 106.5,
+    "x": 211.05,
+    "y": 102.55,
     "rot": 6.74,
     "name": "Gericht 229",
     "cat": "spezial"
    },
    {
     "id": 38,
-    "x": 172.92,
-    "y": 108.26,
+    "x": 171.78,
+    "y": 104.31,
     "rot": 4.51,
     "name": "Gericht 38",
     "cat": "spezial"
    },
    {
     "id": 150,
-    "x": 94.55,
-    "y": 32.37,
+    "x": 93.98,
+    "y": 33.97,
     "rot": 2.34,
     "name": "Gericht 150",
     "cat": "spezial"
    },
    {
     "id": 186,
-    "x": 211.5,
-    "y": 31.13,
+    "x": 210.08,
+    "y": 32.73,
     "rot": 185.66,
     "name": "Gericht 186",
     "cat": "spezial"
    },
    {
     "id": 166,
-    "x": 249.89,
-    "y": 152.71,
+    "x": 248.18,
+    "y": 148.76,
     "rot": -3.36,
     "name": "Gericht 166",
     "cat": "spezial"
    },
    {
     "id": 171,
-    "x": 174.76,
-    "y": 34.19,
+    "x": 173.63,
+    "y": 35.79,
     "rot": -6.79,
     "name": "Gericht 171",
     "cat": "spezial"
@@ -2318,7 +2791,7 @@
    {
     "id": 154,
     "x": 14.94,
-    "y": 109.92,
+    "y": 105.97,
     "rot": 186.18,
     "name": "Gericht 154",
     "cat": "spezial"
@@ -2326,15 +2799,15 @@
    {
     "id": 131,
     "x": 15.59,
-    "y": 154.63,
+    "y": 150.68,
     "rot": -7.28,
     "name": "Gericht 131",
     "cat": "spezial"
    },
    {
     "id": 49,
-    "x": 171.33,
-    "y": 77.47,
+    "x": 170.19,
+    "y": 79.07,
     "rot": 183.6,
     "name": "Gericht 49",
     "cat": "spezial"
@@ -2394,120 +2867,120 @@
   "cards": [
    {
     "id": 173,
-    "x": 250.92,
-    "y": 32.82,
+    "x": 249.21,
+    "y": 34.42,
     "rot": 183.25,
     "name": "Gericht 173",
     "cat": "spezial"
    },
    {
     "id": 228,
-    "x": 94.4,
-    "y": 77.55,
+    "x": 93.83,
+    "y": 79.15,
     "rot": -9.64,
     "name": "Gericht 228",
     "cat": "spezial"
    },
    {
     "id": 47,
-    "x": 173.09,
-    "y": 34.31,
+    "x": 171.95,
+    "y": 35.91,
     "rot": -4.26,
     "name": "Gericht 47",
     "cat": "spezial"
    },
    {
     "id": 212,
-    "x": 250.87,
-    "y": 79.91,
+    "x": 249.16,
+    "y": 81.51,
     "rot": 185.59,
     "name": "Gericht 212",
     "cat": "spezial"
    },
    {
     "id": 190,
-    "x": 135.19,
-    "y": 32.05,
+    "x": 134.34,
+    "y": 33.65,
     "rot": -6.29,
     "name": "Gericht 190",
     "cat": "spezial"
    },
    {
     "id": 6,
-    "x": 172.04,
-    "y": 77.65,
+    "x": 170.91,
+    "y": 79.25,
     "rot": -5.46,
     "name": "Fischfilet",
     "cat": "haupt"
    },
    {
     "id": 200,
-    "x": 55.65,
-    "y": 155.01,
+    "x": 55.37,
+    "y": 151.06,
     "rot": 186.24,
     "name": "Gericht 200",
     "cat": "spezial"
    },
    {
     "id": 31,
-    "x": 16.18,
-    "y": 153.31,
+    "x": 16.19,
+    "y": 149.36,
     "rot": 2.23,
     "name": "Sandwiches",
     "cat": "kalt"
    },
    {
     "id": 216,
-    "x": 55.78,
-    "y": 109.46,
+    "x": 55.5,
+    "y": 105.51,
     "rot": -9.59,
     "name": "Gericht 216",
     "cat": "spezial"
    },
    {
     "id": 70,
-    "x": 249.86,
-    "y": 152.28,
+    "x": 248.15,
+    "y": 148.33,
     "rot": 176.98,
     "name": "Gericht 70",
     "cat": "spezial"
    },
    {
     "id": 143,
-    "x": 54.79,
-    "y": 78.16,
+    "x": 54.51,
+    "y": 79.76,
     "rot": -4.57,
     "name": "Gericht 143",
     "cat": "spezial"
    },
    {
     "id": 2,
-    "x": 211.21,
-    "y": 78.39,
+    "x": 209.79,
+    "y": 79.99,
     "rot": 7.91,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 231,
-    "x": 135.25,
-    "y": 76.45,
+    "x": 134.4,
+    "y": 78.05,
     "rot": -7.53,
     "name": "Gericht 231",
     "cat": "spezial"
    },
    {
     "id": 157,
-    "x": 172.18,
-    "y": 152.81,
+    "x": 171.05,
+    "y": 148.86,
     "rot": 2.7,
     "name": "Gericht 157",
     "cat": "spezial"
    },
    {
     "id": 82,
-    "x": 173.57,
-    "y": 109.87,
+    "x": 172.43,
+    "y": 105.92,
     "rot": -2.14,
     "name": "Gericht 82",
     "cat": "spezial"
@@ -2568,16 +3041,16 @@
   "cards": [
    {
     "id": 118,
-    "x": 249.74,
-    "y": 108.75,
+    "x": 248.03,
+    "y": 104.8,
     "rot": 8.33,
     "name": "Gericht 118",
     "cat": "spezial"
    },
    {
     "id": 15,
-    "x": 54.21,
-    "y": 153.97,
+    "x": 53.93,
+    "y": 150.02,
     "rot": -1.57,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
@@ -2585,79 +3058,79 @@
    {
     "id": 87,
     "x": 14.75,
-    "y": 108.17,
+    "y": 104.22,
     "rot": -8.9,
     "name": "Gericht 87",
     "cat": "spezial"
    },
    {
     "id": 153,
-    "x": 174.51,
-    "y": 109.11,
+    "x": 173.38,
+    "y": 105.16,
     "rot": -3.58,
     "name": "Gericht 153",
     "cat": "spezial"
    },
    {
     "id": 101,
-    "x": 95.7,
-    "y": 31.26,
+    "x": 95.13,
+    "y": 32.86,
     "rot": -5.3,
     "name": "Gericht 101",
     "cat": "spezial"
    },
    {
     "id": 185,
-    "x": 251.35,
-    "y": 155.52,
+    "x": 249.64,
+    "y": 151.57,
     "rot": -2.56,
     "name": "Gericht 185",
     "cat": "spezial"
    },
    {
     "id": 32,
-    "x": 56.29,
-    "y": 31.98,
+    "x": 56.01,
+    "y": 33.58,
     "rot": -2.65,
     "name": "Resteessen",
     "cat": "spezial"
    },
    {
     "id": 142,
-    "x": 174.54,
-    "y": 77.27,
+    "x": 173.41,
+    "y": 78.87,
     "rot": -0.39,
     "name": "Gericht 142",
     "cat": "spezial"
    },
    {
     "id": 172,
-    "x": 56.3,
-    "y": 78.05,
+    "x": 56.03,
+    "y": 79.65,
     "rot": 6.83,
     "name": "Gericht 172",
     "cat": "spezial"
    },
    {
     "id": 113,
-    "x": 251.16,
-    "y": 30.96,
+    "x": 249.45,
+    "y": 32.56,
     "rot": -5.4,
     "name": "Gericht 113",
     "cat": "spezial"
    },
    {
     "id": 93,
-    "x": 210.63,
-    "y": 77.99,
+    "x": 209.21,
+    "y": 79.59,
     "rot": -9.48,
     "name": "Gericht 93",
     "cat": "spezial"
    },
    {
     "id": 42,
-    "x": 132.56,
-    "y": 154.02,
+    "x": 131.71,
+    "y": 150.07,
     "rot": -0.27,
     "name": "Gericht 42",
     "cat": "spezial"
@@ -2715,8 +3188,8 @@
   "cards": [
    {
     "id": 135,
-    "x": 171.18,
-    "y": 153.73,
+    "x": 170.04,
+    "y": 149.78,
     "rot": 188.33,
     "name": "Gericht 135",
     "cat": "spezial"
@@ -2724,15 +3197,15 @@
    {
     "id": 211,
     "x": 13.96,
-    "y": 32.08,
+    "y": 33.68,
     "rot": -8.8,
     "name": "Gericht 211",
     "cat": "spezial"
    },
    {
     "id": 165,
-    "x": 174.35,
-    "y": 106.49,
+    "x": 173.21,
+    "y": 102.54,
     "rot": 1.84,
     "name": "Gericht 165",
     "cat": "spezial"
@@ -2740,71 +3213,71 @@
    {
     "id": 201,
     "x": 16.82,
-    "y": 152.19,
+    "y": 148.24,
     "rot": 176.86,
     "name": "Gericht 201",
     "cat": "spezial"
    },
    {
     "id": 173,
-    "x": 212.67,
-    "y": 79.02,
+    "x": 211.25,
+    "y": 80.62,
     "rot": 7.7,
     "name": "Gericht 173",
     "cat": "spezial"
    },
    {
     "id": 29,
-    "x": 131.61,
-    "y": 76.82,
+    "x": 130.76,
+    "y": 78.42,
     "rot": -5.79,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 15,
-    "x": 210.32,
-    "y": 33.09,
+    "x": 208.9,
+    "y": 34.69,
     "rot": 4.74,
     "name": "Gschwellti mit Käse",
     "cat": "haupt"
    },
    {
     "id": 41,
-    "x": 54.33,
-    "y": 76.84,
+    "x": 54.05,
+    "y": 78.44,
     "rot": 8.28,
     "name": "Gericht 41",
     "cat": "spezial"
    },
    {
     "id": 71,
-    "x": 56.7,
-    "y": 32.7,
+    "x": 56.42,
+    "y": 34.3,
     "rot": 178.47,
     "name": "Gericht 71",
     "cat": "spezial"
    },
    {
     "id": 65,
-    "x": 249.77,
-    "y": 78.14,
+    "x": 248.07,
+    "y": 79.74,
     "rot": -9.07,
     "name": "Gericht 65",
     "cat": "spezial"
    },
    {
     "id": 69,
-    "x": 134.54,
-    "y": 106.88,
+    "x": 133.69,
+    "y": 102.93,
     "rot": -2.42,
     "name": "Gericht 69",
     "cat": "spezial"
    },
    {
     "id": 205,
-    "x": 171.58,
-    "y": 77.1,
+    "x": 170.44,
+    "y": 78.7,
     "rot": 179.16,
     "name": "Gericht 205",
     "cat": "spezial"
@@ -2860,96 +3333,96 @@
   "cards": [
    {
     "id": 201,
-    "x": 55.7,
-    "y": 152.56,
+    "x": 55.42,
+    "y": 148.61,
     "rot": -0.99,
     "name": "Gericht 201",
     "cat": "spezial"
    },
    {
     "id": 142,
-    "x": 213.2,
-    "y": 108.37,
+    "x": 211.78,
+    "y": 104.42,
     "rot": 8.56,
     "name": "Gericht 142",
     "cat": "spezial"
    },
    {
     "id": 9,
-    "x": 95.45,
-    "y": 31.3,
+    "x": 94.88,
+    "y": 32.9,
     "rot": 3.23,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 5,
-    "x": 249.65,
-    "y": 106.76,
+    "x": 247.94,
+    "y": 102.81,
     "rot": 172.33,
     "name": "Pilzrisotto",
     "cat": "haupt"
    },
    {
     "id": 180,
-    "x": 132.67,
-    "y": 33.44,
+    "x": 131.82,
+    "y": 35.04,
     "rot": -6.33,
     "name": "Gericht 180",
     "cat": "spezial"
    },
    {
     "id": 18,
-    "x": 17.43,
-    "y": 77.32,
+    "x": 17.44,
+    "y": 78.92,
     "rot": -9.69,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 100,
-    "x": 14.91,
-    "y": 155.63,
+    "x": 14.92,
+    "y": 151.68,
     "rot": 9.41,
     "name": "Gericht 100",
     "cat": "spezial"
    },
    {
     "id": 178,
-    "x": 252.32,
-    "y": 154.8,
+    "x": 250.62,
+    "y": 150.85,
     "rot": 180.08,
     "name": "Gericht 178",
     "cat": "spezial"
    },
    {
     "id": 136,
-    "x": 54.24,
-    "y": 109.82,
+    "x": 53.96,
+    "y": 105.87,
     "rot": 181.35,
     "name": "Gericht 136",
     "cat": "spezial"
    },
    {
     "id": 214,
-    "x": 172.05,
-    "y": 153.49,
+    "x": 170.92,
+    "y": 149.54,
     "rot": 2.38,
     "name": "Gericht 214",
     "cat": "spezial"
    },
    {
     "id": 50,
-    "x": 174.64,
-    "y": 80.23,
+    "x": 173.5,
+    "y": 81.83,
     "rot": -8.63,
     "name": "Gericht 50",
     "cat": "spezial"
    },
    {
     "id": 89,
-    "x": 133.39,
-    "y": 153.66,
+    "x": 132.54,
+    "y": 149.71,
     "rot": 170.72,
     "name": "Gericht 89",
     "cat": "spezial"
@@ -3007,120 +3480,120 @@
   "cards": [
    {
     "id": 158,
-    "x": 171.01,
-    "y": 78.98,
+    "x": 169.87,
+    "y": 80.58,
     "rot": -1.13,
     "name": "Gericht 158",
     "cat": "spezial"
    },
    {
     "id": 104,
-    "x": 95,
-    "y": 151.86,
+    "x": 94.43,
+    "y": 147.91,
     "rot": -2.62,
     "name": "Gericht 104",
     "cat": "spezial"
    },
    {
     "id": 144,
-    "x": 210.01,
-    "y": 33.03,
+    "x": 208.59,
+    "y": 34.63,
     "rot": 6.9,
     "name": "Gericht 144",
     "cat": "spezial"
    },
    {
     "id": 205,
-    "x": 134.23,
-    "y": 32.93,
+    "x": 133.38,
+    "y": 34.53,
     "rot": -1.91,
     "name": "Gericht 205",
     "cat": "spezial"
    },
    {
     "id": 133,
-    "x": 172.62,
-    "y": 151.96,
+    "x": 171.48,
+    "y": 148.01,
     "rot": -2.99,
     "name": "Gericht 133",
     "cat": "spezial"
    },
    {
     "id": 48,
-    "x": 54.62,
-    "y": 154.79,
+    "x": 54.34,
+    "y": 150.84,
     "rot": 1.36,
     "name": "Gericht 48",
     "cat": "spezial"
    },
    {
     "id": 141,
-    "x": 173.87,
-    "y": 107.08,
+    "x": 172.73,
+    "y": 103.13,
     "rot": -7.81,
     "name": "Gericht 141",
     "cat": "spezial"
    },
    {
     "id": 79,
-    "x": 53.24,
-    "y": 79.79,
+    "x": 52.96,
+    "y": 81.39,
     "rot": 6.45,
     "name": "Gericht 79",
     "cat": "spezial"
    },
    {
     "id": 130,
-    "x": 252.81,
-    "y": 33.15,
+    "x": 251.1,
+    "y": 34.75,
     "rot": -1.71,
     "name": "Gericht 130",
     "cat": "spezial"
    },
    {
     "id": 151,
-    "x": 55.79,
-    "y": 107.04,
+    "x": 55.51,
+    "y": 103.09,
     "rot": 171.84,
     "name": "Gericht 151",
     "cat": "spezial"
    },
    {
     "id": 95,
-    "x": 249.2,
-    "y": 78.48,
+    "x": 247.5,
+    "y": 80.08,
     "rot": 177.44,
     "name": "Gericht 95",
     "cat": "spezial"
    },
    {
     "id": 230,
-    "x": 16.84,
-    "y": 77.54,
+    "x": 16.85,
+    "y": 79.14,
     "rot": -8.34,
     "name": "Gericht 230",
     "cat": "spezial"
    },
    {
     "id": 189,
-    "x": 134.28,
-    "y": 106.35,
+    "x": 133.43,
+    "y": 102.4,
     "rot": -5.52,
     "name": "Gericht 189",
     "cat": "spezial"
    },
    {
     "id": 148,
-    "x": 56.88,
-    "y": 31.95,
+    "x": 56.6,
+    "y": 33.55,
     "rot": 8.87,
     "name": "Gericht 148",
     "cat": "spezial"
    },
    {
     "id": 211,
-    "x": 212.02,
-    "y": 79.53,
+    "x": 210.6,
+    "y": 81.13,
     "rot": -6.51,
     "name": "Gericht 211",
     "cat": "spezial"
@@ -3181,56 +3654,56 @@
   "cards": [
    {
     "id": 194,
-    "x": 17.38,
-    "y": 108.26,
+    "x": 17.39,
+    "y": 104.31,
     "rot": 178.12,
     "name": "Gericht 194",
     "cat": "spezial"
    },
    {
     "id": 231,
-    "x": 55.43,
-    "y": 77.88,
+    "x": 55.16,
+    "y": 79.48,
     "rot": -0.37,
     "name": "Gericht 231",
     "cat": "spezial"
    },
    {
     "id": 97,
-    "x": 94.09,
-    "y": 152.35,
+    "x": 93.52,
+    "y": 148.4,
     "rot": -6.77,
     "name": "Gericht 97",
     "cat": "spezial"
    },
    {
     "id": 134,
-    "x": 252.78,
-    "y": 109.71,
+    "x": 251.07,
+    "y": 105.76,
     "rot": 8.2,
     "name": "Gericht 134",
     "cat": "spezial"
    },
    {
     "id": 23,
-    "x": 211.09,
-    "y": 109.91,
+    "x": 209.66,
+    "y": 105.96,
     "rot": -8.36,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 216,
-    "x": 133.64,
-    "y": 34.08,
+    "x": 132.79,
+    "y": 35.68,
     "rot": -9.42,
     "name": "Gericht 216",
     "cat": "spezial"
    },
    {
     "id": 227,
-    "x": 134.53,
-    "y": 78.56,
+    "x": 133.68,
+    "y": 80.16,
     "rot": 171.13,
     "name": "Gericht 227",
     "cat": "spezial"
@@ -3238,71 +3711,71 @@
    {
     "id": 100,
     "x": 16.98,
-    "y": 31.31,
+    "y": 32.91,
     "rot": -9.58,
     "name": "Gericht 100",
     "cat": "spezial"
    },
    {
     "id": 150,
-    "x": 170.8,
-    "y": 152.63,
+    "x": 169.66,
+    "y": 148.68,
     "rot": 8.91,
     "name": "Gericht 150",
     "cat": "spezial"
    },
    {
     "id": 77,
-    "x": 170.95,
-    "y": 108.21,
+    "x": 169.81,
+    "y": 104.26,
     "rot": -4.22,
     "name": "Gericht 77",
     "cat": "spezial"
    },
    {
     "id": 119,
-    "x": 251.06,
-    "y": 33.53,
+    "x": 249.35,
+    "y": 35.13,
     "rot": 172.86,
     "name": "Gericht 119",
     "cat": "spezial"
    },
    {
     "id": 18,
-    "x": 135.2,
-    "y": 154.85,
+    "x": 134.35,
+    "y": 150.9,
     "rot": 2.62,
     "name": "Nudeln",
     "cat": "beilage"
    },
    {
     "id": 232,
-    "x": 250.26,
-    "y": 78.11,
+    "x": 248.55,
+    "y": 79.71,
     "rot": -8.67,
     "name": "Gericht 232",
     "cat": "spezial"
    },
    {
     "id": 149,
-    "x": 173.78,
-    "y": 78.35,
+    "x": 172.65,
+    "y": 79.95,
     "rot": -0.87,
     "name": "Gericht 149",
     "cat": "spezial"
    },
    {
     "id": 161,
-    "x": 14.91,
-    "y": 154.98,
+    "x": 14.92,
+    "y": 151.03,
     "rot": 173.76,
     "name": "Gericht 161",
     "cat": "spezial"
    },
    {
     "id": 44,
-    "x": 210.15,
-    "y": 76.63,
+    "x": 208.73,
+    "y": 78.23,
     "rot": 185.65,
     "name": "Gericht 44",
     "cat": "spezial"
@@ -3368,120 +3841,120 @@
   "cards": [
    {
     "id": 187,
-    "x": 210.15,
-    "y": 79.56,
+    "x": 208.73,
+    "y": 81.16,
     "rot": 170.33,
     "name": "Gericht 187",
     "cat": "spezial"
    },
    {
     "id": 85,
-    "x": 171,
-    "y": 80.18,
+    "x": 169.86,
+    "y": 81.78,
     "rot": 179.58,
     "name": "Gericht 85",
     "cat": "spezial"
    },
    {
     "id": 208,
-    "x": 55.83,
-    "y": 78.52,
+    "x": 55.55,
+    "y": 80.12,
     "rot": -1.21,
     "name": "Gericht 208",
     "cat": "spezial"
    },
    {
     "id": 42,
-    "x": 133.42,
-    "y": 107.47,
+    "x": 132.57,
+    "y": 103.52,
     "rot": 174.18,
     "name": "Gericht 42",
     "cat": "spezial"
    },
    {
     "id": 116,
-    "x": 94.86,
-    "y": 31.36,
+    "x": 94.3,
+    "y": 32.96,
     "rot": -9.06,
     "name": "Gericht 116",
     "cat": "spezial"
    },
    {
     "id": 198,
-    "x": 211.17,
-    "y": 109.16,
+    "x": 209.75,
+    "y": 105.21,
     "rot": 170.63,
     "name": "Gericht 198",
     "cat": "spezial"
    },
    {
     "id": 215,
-    "x": 213.31,
-    "y": 153.38,
+    "x": 211.89,
+    "y": 149.43,
     "rot": 173.11,
     "name": "Gericht 215",
     "cat": "spezial"
    },
    {
     "id": 20,
-    "x": 253.13,
-    "y": 153.15,
+    "x": 251.42,
+    "y": 149.2,
     "rot": 9.91,
     "name": "Polenta",
     "cat": "beilage"
    },
    {
     "id": 130,
-    "x": 92.98,
-    "y": 107.89,
+    "x": 92.41,
+    "y": 103.94,
     "rot": -4.17,
     "name": "Gericht 130",
     "cat": "spezial"
    },
    {
     "id": 138,
-    "x": 15.48,
-    "y": 106.48,
+    "x": 15.49,
+    "y": 102.53,
     "rot": -4.32,
     "name": "Gericht 138",
     "cat": "spezial"
    },
    {
     "id": 36,
-    "x": 173.46,
-    "y": 107.98,
+    "x": 172.32,
+    "y": 104.03,
     "rot": -2.91,
     "name": "Gericht 36",
     "cat": "spezial"
    },
    {
     "id": 99,
-    "x": 56.68,
-    "y": 108.98,
+    "x": 56.41,
+    "y": 105.03,
     "rot": 186.48,
     "name": "Gericht 99",
     "cat": "spezial"
    },
    {
     "id": 166,
-    "x": 15.41,
-    "y": 78.12,
+    "x": 15.42,
+    "y": 79.72,
     "rot": 189.99,
     "name": "Gericht 166",
     "cat": "spezial"
    },
    {
     "id": 206,
-    "x": 54.58,
-    "y": 153.59,
+    "x": 54.3,
+    "y": 149.64,
     "rot": 184.54,
     "name": "Gericht 206",
     "cat": "spezial"
    },
    {
     "id": 95,
-    "x": 172.69,
-    "y": 153.98,
+    "x": 171.56,
+    "y": 150.03,
     "rot": 7.73,
     "name": "Gericht 95",
     "cat": "spezial"
@@ -3546,96 +4019,96 @@
   "cards": [
    {
     "id": 149,
-    "x": 16.61,
-    "y": 154.32,
+    "x": 16.62,
+    "y": 150.37,
     "rot": -0.83,
     "name": "Gericht 149",
     "cat": "spezial"
    },
    {
     "id": 184,
-    "x": 95.44,
-    "y": 152.85,
+    "x": 94.88,
+    "y": 148.9,
     "rot": 4.89,
     "name": "Gericht 184",
     "cat": "spezial"
    },
    {
     "id": 52,
-    "x": 213.58,
-    "y": 31.58,
+    "x": 212.16,
+    "y": 33.18,
     "rot": 1.34,
     "name": "Gericht 52",
     "cat": "spezial"
    },
    {
     "id": 196,
-    "x": 211.46,
-    "y": 79.85,
+    "x": 210.03,
+    "y": 81.45,
     "rot": 175.91,
     "name": "Gericht 196",
     "cat": "spezial"
    },
    {
     "id": 182,
-    "x": 251.12,
-    "y": 107.09,
+    "x": 249.42,
+    "y": 103.14,
     "rot": 176.27,
     "name": "Gericht 182",
     "cat": "spezial"
    },
    {
     "id": 61,
-    "x": 16.78,
-    "y": 34.06,
+    "x": 16.79,
+    "y": 35.66,
     "rot": 5.54,
     "name": "Gericht 61",
     "cat": "spezial"
    },
    {
     "id": 163,
-    "x": 94.93,
-    "y": 33.21,
+    "x": 94.37,
+    "y": 34.81,
     "rot": 6.54,
     "name": "Gericht 163",
     "cat": "spezial"
    },
    {
     "id": 168,
-    "x": 252.03,
-    "y": 153.79,
+    "x": 250.33,
+    "y": 149.84,
     "rot": 1.28,
     "name": "Gericht 168",
     "cat": "spezial"
    },
    {
     "id": 132,
-    "x": 134.23,
-    "y": 108.32,
+    "x": 133.38,
+    "y": 104.37,
     "rot": -4.23,
     "name": "Gericht 132",
     "cat": "spezial"
    },
    {
     "id": 190,
-    "x": 252.38,
-    "y": 79.25,
+    "x": 250.67,
+    "y": 80.85,
     "rot": -9.91,
     "name": "Gericht 190",
     "cat": "spezial"
    },
    {
     "id": 33,
-    "x": 95.31,
-    "y": 108.48,
+    "x": 94.74,
+    "y": 104.53,
     "rot": -5.02,
     "name": "Auswärts",
     "cat": "spezial"
    },
    {
     "id": 191,
-    "x": 172.29,
-    "y": 109.99,
+    "x": 171.16,
+    "y": 106.04,
     "rot": 185.22,
     "name": "Gericht 191",
     "cat": "spezial"
@@ -3691,104 +4164,104 @@
   "cards": [
    {
     "id": 66,
-    "x": 55.37,
-    "y": 80.22,
+    "x": 55.09,
+    "y": 81.82,
     "rot": 9.04,
     "name": "Gericht 66",
     "cat": "spezial"
    },
    {
     "id": 53,
-    "x": 95.61,
-    "y": 78.14,
+    "x": 95.04,
+    "y": 79.74,
     "rot": 173.24,
     "name": "Gericht 53",
     "cat": "spezial"
    },
    {
     "id": 50,
-    "x": 15.68,
-    "y": 79.91,
+    "x": 15.69,
+    "y": 81.51,
     "rot": -7.84,
     "name": "Gericht 50",
     "cat": "spezial"
    },
    {
     "id": 235,
-    "x": 17.39,
-    "y": 107.31,
+    "x": 17.4,
+    "y": 103.36,
     "rot": -6.79,
     "name": "Gericht 235",
     "cat": "spezial"
    },
    {
     "id": 76,
-    "x": 212.98,
-    "y": 31.34,
+    "x": 211.56,
+    "y": 32.94,
     "rot": 174.98,
     "name": "Gericht 76",
     "cat": "spezial"
    },
    {
     "id": 182,
-    "x": 250.63,
-    "y": 30.98,
+    "x": 248.92,
+    "y": 32.58,
     "rot": 7.89,
     "name": "Gericht 182",
     "cat": "spezial"
    },
    {
     "id": 110,
-    "x": 133.91,
-    "y": 76.45,
+    "x": 133.06,
+    "y": 78.05,
     "rot": 7.42,
     "name": "Gericht 110",
     "cat": "spezial"
    },
    {
     "id": 232,
-    "x": 55.91,
-    "y": 30.96,
+    "x": 55.63,
+    "y": 32.56,
     "rot": 183.87,
     "name": "Gericht 232",
     "cat": "spezial"
    },
    {
     "id": 3,
-    "x": 174.05,
-    "y": 155.61,
+    "x": 172.91,
+    "y": 151.66,
     "rot": 5.28,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 29,
-    "x": 211.15,
-    "y": 152.8,
+    "x": 209.72,
+    "y": 148.85,
     "rot": -1.18,
     "name": "Birchermüesli",
     "cat": "kalt"
    },
    {
     "id": 111,
-    "x": 54.39,
-    "y": 153.5,
+    "x": 54.11,
+    "y": 149.55,
     "rot": 3.1,
     "name": "Gericht 111",
     "cat": "spezial"
    },
    {
     "id": 198,
-    "x": 17.77,
-    "y": 33.77,
+    "x": 17.78,
+    "y": 35.37,
     "rot": -3.04,
     "name": "Gericht 198",
     "cat": "spezial"
    },
    {
     "id": 224,
-    "x": 134.67,
-    "y": 31.06,
+    "x": 133.82,
+    "y": 32.66,
     "rot": -6.54,
     "name": "Gericht 224",
     "cat": "spezial"
@@ -3847,80 +4320,80 @@
   "cards": [
    {
     "id": 47,
-    "x": 54.07,
-    "y": 77,
+    "x": 53.79,
+    "y": 78.6,
     "rot": 6.44,
     "name": "Gericht 47",
     "cat": "spezial"
    },
    {
     "id": 207,
-    "x": 15.35,
-    "y": 107.82,
+    "x": 15.36,
+    "y": 103.87,
     "rot": 5.88,
     "name": "Gericht 207",
     "cat": "spezial"
    },
    {
     "id": 26,
-    "x": 132.64,
-    "y": 109.86,
+    "x": 131.79,
+    "y": 105.91,
     "rot": -9.83,
     "name": "Erbsen",
     "cat": "gemuese"
    },
    {
     "id": 82,
-    "x": 14.33,
-    "y": 151.66,
+    "x": 14.34,
+    "y": 147.71,
     "rot": 6.8,
     "name": "Gericht 82",
     "cat": "spezial"
    },
    {
     "id": 84,
-    "x": 131.71,
-    "y": 34.29,
+    "x": 130.86,
+    "y": 35.89,
     "rot": 180,
     "name": "Gericht 84",
     "cat": "spezial"
    },
    {
     "id": 94,
-    "x": 95.26,
-    "y": 34.11,
+    "x": 94.69,
+    "y": 35.71,
     "rot": 8.63,
     "name": "Gericht 94",
     "cat": "spezial"
    },
    {
     "id": 133,
-    "x": 56.89,
-    "y": 153.78,
+    "x": 56.61,
+    "y": 149.83,
     "rot": -4.11,
     "name": "Gericht 133",
     "cat": "spezial"
    },
    {
     "id": 24,
-    "x": 250.21,
-    "y": 153.63,
+    "x": 248.5,
+    "y": 149.68,
     "rot": -2.4,
     "name": "Rüebli",
     "cat": "gemuese"
    },
    {
     "id": 172,
-    "x": 252.02,
-    "y": 107.17,
+    "x": 250.31,
+    "y": 103.22,
     "rot": 0.79,
     "name": "Gericht 172",
     "cat": "spezial"
    },
    {
     "id": 8,
-    "x": 55.82,
-    "y": 109.21,
+    "x": 55.55,
+    "y": 105.26,
     "rot": -7.14,
     "name": "Linsen-Dal",
     "cat": "haupt"
@@ -3928,31 +4401,31 @@
    {
     "id": 9,
     "x": 15.7,
-    "y": 79.94,
+    "y": 81.54,
     "rot": 187.18,
     "name": "Omelette",
     "cat": "haupt"
    },
    {
     "id": 225,
-    "x": 173.02,
-    "y": 79.08,
+    "x": 171.88,
+    "y": 80.68,
     "rot": -9.14,
     "name": "Gericht 225",
     "cat": "spezial"
    },
    {
     "id": 61,
-    "x": 251.9,
-    "y": 33.01,
+    "x": 250.19,
+    "y": 34.61,
     "rot": 7.7,
     "name": "Gericht 61",
     "cat": "spezial"
    },
    {
     "id": 176,
-    "x": 249.3,
-    "y": 77.87,
+    "x": 247.59,
+    "y": 79.47,
     "rot": 179.76,
     "name": "Gericht 176",
     "cat": "spezial"
@@ -4012,56 +4485,56 @@
   "cards": [
    {
     "id": 57,
-    "x": 55.69,
-    "y": 77.54,
+    "x": 55.41,
+    "y": 79.14,
     "rot": 6.83,
     "name": "Gericht 57",
     "cat": "spezial"
    },
    {
     "id": 74,
-    "x": 132.3,
-    "y": 151.99,
+    "x": 131.45,
+    "y": 148.04,
     "rot": -5.5,
     "name": "Gericht 74",
     "cat": "spezial"
    },
    {
     "id": 2,
-    "x": 94.69,
-    "y": 33.15,
+    "x": 94.12,
+    "y": 34.75,
     "rot": -9.61,
     "name": "Älplermagronen",
     "cat": "haupt"
    },
    {
     "id": 227,
-    "x": 93.12,
-    "y": 152.86,
+    "x": 92.56,
+    "y": 148.91,
     "rot": -5.86,
     "name": "Gericht 227",
     "cat": "spezial"
    },
    {
     "id": 151,
-    "x": 211.02,
-    "y": 155.33,
+    "x": 209.6,
+    "y": 151.38,
     "rot": -9.65,
     "name": "Gericht 151",
     "cat": "spezial"
    },
    {
     "id": 138,
-    "x": 15.72,
-    "y": 153.76,
+    "x": 15.73,
+    "y": 149.81,
     "rot": 1.34,
     "name": "Gericht 138",
     "cat": "spezial"
    },
    {
     "id": 48,
-    "x": 251.86,
-    "y": 154.28,
+    "x": 250.15,
+    "y": 150.33,
     "rot": -4.53,
     "name": "Gericht 48",
     "cat": "spezial"
@@ -4069,39 +4542,39 @@
    {
     "id": 192,
     "x": 16.07,
-    "y": 78.52,
+    "y": 80.12,
     "rot": -6.49,
     "name": "Gericht 192",
     "cat": "spezial"
    },
    {
     "id": 200,
-    "x": 55.93,
-    "y": 33.35,
+    "x": 55.65,
+    "y": 34.95,
     "rot": 6.68,
     "name": "Gericht 200",
     "cat": "spezial"
    },
    {
     "id": 55,
-    "x": 133.49,
-    "y": 80.01,
+    "x": 132.64,
+    "y": 81.61,
     "rot": -1.28,
     "name": "Gericht 55",
     "cat": "spezial"
    },
    {
     "id": 213,
-    "x": 17.34,
-    "y": 31.87,
+    "x": 17.35,
+    "y": 33.47,
     "rot": 8.47,
     "name": "Gericht 213",
     "cat": "spezial"
    },
    {
     "id": 79,
-    "x": 213.46,
-    "y": 76.72,
+    "x": 212.03,
+    "y": 78.32,
     "rot": -3.32,
     "name": "Gericht 79",
     "cat": "spezial"
@@ -4159,112 +4632,112 @@
   "cards": [
    {
     "id": 72,
-    "x": 15.81,
-    "y": 78.57,
+    "x": 15.82,
+    "y": 80.17,
     "rot": 184.39,
     "name": "Gericht 72",
     "cat": "spezial"
    },
    {
     "id": 165,
-    "x": 94.46,
-    "y": 32.3,
+    "x": 93.89,
+    "y": 33.9,
     "rot": -7.95,
     "name": "Gericht 165",
     "cat": "spezial"
    },
    {
     "id": 122,
-    "x": 15.56,
-    "y": 108.06,
+    "x": 15.57,
+    "y": 104.11,
     "rot": 6.84,
     "name": "Gericht 122",
     "cat": "spezial"
    },
    {
     "id": 103,
-    "x": 210.95,
-    "y": 76.83,
+    "x": 209.53,
+    "y": 78.43,
     "rot": -6.91,
     "name": "Gericht 103",
     "cat": "spezial"
    },
    {
     "id": 234,
-    "x": 210.87,
-    "y": 108.4,
+    "x": 209.45,
+    "y": 104.45,
     "rot": 178.93,
     "name": "Gericht 234",
     "cat": "spezial"
    },
    {
     "id": 70,
-    "x": 250.25,
-    "y": 152.49,
+    "x": 248.54,
+    "y": 148.54,
     "rot": 1.44,
     "name": "Gericht 70",
     "cat": "spezial"
    },
    {
     "id": 217,
-    "x": 251.69,
-    "y": 76.57,
+    "x": 249.99,
+    "y": 78.17,
     "rot": 171.37,
     "name": "Gericht 217",
     "cat": "spezial"
    },
    {
     "id": 30,
-    "x": 134.59,
-    "y": 153.01,
+    "x": 133.74,
+    "y": 149.06,
     "rot": -5.67,
     "name": "Joghurt & Früchte",
     "cat": "kalt"
    },
    {
     "id": 206,
-    "x": 249.87,
-    "y": 31.85,
+    "x": 248.17,
+    "y": 33.45,
     "rot": 183.47,
     "name": "Gericht 206",
     "cat": "spezial"
    },
    {
     "id": 146,
-    "x": 171.41,
-    "y": 32.72,
+    "x": 170.28,
+    "y": 34.32,
     "rot": -2.08,
     "name": "Gericht 146",
     "cat": "spezial"
    },
    {
     "id": 189,
-    "x": 252.51,
-    "y": 109.89,
+    "x": 250.8,
+    "y": 105.94,
     "rot": 172.66,
     "name": "Gericht 189",
     "cat": "spezial"
    },
    {
     "id": 117,
-    "x": 95.48,
-    "y": 153.07,
+    "x": 94.91,
+    "y": 149.12,
     "rot": 1.54,
     "name": "Gericht 117",
     "cat": "spezial"
    },
    {
     "id": 208,
-    "x": 171.52,
-    "y": 78.59,
+    "x": 170.38,
+    "y": 80.19,
     "rot": 2.74,
     "name": "Gericht 208",
     "cat": "spezial"
    },
    {
     "id": 143,
-    "x": 92.39,
-    "y": 108.55,
+    "x": 91.83,
+    "y": 104.6,
     "rot": -1.86,
     "name": "Gericht 143",
     "cat": "spezial"
@@ -4324,48 +4797,48 @@
   "cards": [
    {
     "id": 21,
-    "x": 135.16,
-    "y": 31.27,
+    "x": 134.31,
+    "y": 32.87,
     "rot": 172.27,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 129,
-    "x": 56.42,
-    "y": 108.09,
+    "x": 56.14,
+    "y": 104.14,
     "rot": 172.45,
     "name": "Gericht 129",
     "cat": "spezial"
    },
    {
     "id": 187,
-    "x": 54.98,
-    "y": 79.37,
+    "x": 54.7,
+    "y": 80.97,
     "rot": 173.07,
     "name": "Gericht 187",
     "cat": "spezial"
    },
    {
     "id": 87,
-    "x": 173.84,
-    "y": 34.72,
+    "x": 172.7,
+    "y": 36.32,
     "rot": -0.45,
     "name": "Gericht 87",
     "cat": "spezial"
    },
    {
     "id": 27,
-    "x": 95.82,
-    "y": 107.83,
+    "x": 95.25,
+    "y": 103.88,
     "rot": -8.17,
     "name": "Blattspinat",
     "cat": "gemuese"
    },
    {
     "id": 230,
-    "x": 210.27,
-    "y": 34.25,
+    "x": 208.85,
+    "y": 35.85,
     "rot": 5.91,
     "name": "Gericht 230",
     "cat": "spezial"
@@ -4373,47 +4846,47 @@
    {
     "id": 183,
     "x": 17.28,
-    "y": 152.28,
+    "y": 148.33,
     "rot": 4.99,
     "name": "Gericht 183",
     "cat": "spezial"
    },
    {
     "id": 152,
-    "x": 212.8,
-    "y": 153.4,
+    "x": 211.38,
+    "y": 149.45,
     "rot": -4.39,
     "name": "Gericht 152",
     "cat": "spezial"
    },
    {
     "id": 12,
-    "x": 15.93,
-    "y": 77.46,
+    "x": 15.94,
+    "y": 79.06,
     "rot": 0.3,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 11,
-    "x": 250.63,
-    "y": 108.48,
+    "x": 248.92,
+    "y": 104.53,
     "rot": 175.17,
     "name": "Wraps",
     "cat": "haupt"
    },
    {
     "id": 0,
-    "x": 251.04,
-    "y": 78.05,
+    "x": 249.34,
+    "y": 79.65,
     "rot": 5.95,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
-    "x": 251.76,
-    "y": 153.24,
+    "x": 250.05,
+    "y": 149.29,
     "rot": -6.81,
     "name": "Gemischter Salat",
     "cat": "gemuese"
@@ -4473,120 +4946,120 @@
   "cards": [
    {
     "id": 13,
-    "x": 212.14,
-    "y": 80.16,
+    "x": 210.71,
+    "y": 81.76,
     "rot": -0.16,
     "name": "Chili sin Carne",
     "cat": "haupt"
    },
    {
     "id": 167,
-    "x": 173.84,
-    "y": 155.59,
+    "x": 172.7,
+    "y": 151.64,
     "rot": -8.83,
     "name": "Gericht 167",
     "cat": "spezial"
    },
    {
     "id": 122,
-    "x": 17.82,
-    "y": 78.79,
+    "x": 17.83,
+    "y": 80.39,
     "rot": -7.11,
     "name": "Gericht 122",
     "cat": "spezial"
    },
    {
     "id": 181,
-    "x": 56.76,
-    "y": 33.07,
+    "x": 56.48,
+    "y": 34.67,
     "rot": 171.64,
     "name": "Gericht 181",
     "cat": "spezial"
    },
    {
     "id": 111,
-    "x": 93.82,
-    "y": 76.67,
+    "x": 93.26,
+    "y": 78.27,
     "rot": 7.26,
     "name": "Gericht 111",
     "cat": "spezial"
    },
    {
     "id": 0,
-    "x": 92.58,
-    "y": 108.96,
+    "x": 92.02,
+    "y": 105.01,
     "rot": -8.42,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 78,
-    "x": 171.72,
-    "y": 109.36,
+    "x": 170.59,
+    "y": 105.41,
     "rot": 186.93,
     "name": "Gericht 78",
     "cat": "spezial"
    },
    {
     "id": 59,
-    "x": 249.63,
-    "y": 33.2,
+    "x": 247.92,
+    "y": 34.8,
     "rot": -7.68,
     "name": "Gericht 59",
     "cat": "spezial"
    },
    {
     "id": 160,
-    "x": 253.19,
-    "y": 106.35,
+    "x": 251.48,
+    "y": 102.4,
     "rot": -0.73,
     "name": "Gericht 160",
     "cat": "spezial"
    },
    {
     "id": 119,
-    "x": 251.69,
-    "y": 152.87,
+    "x": 249.98,
+    "y": 148.92,
     "rot": -7.74,
     "name": "Gericht 119",
     "cat": "spezial"
    },
    {
     "id": 208,
-    "x": 134.16,
-    "y": 31.02,
+    "x": 133.31,
+    "y": 32.62,
     "rot": -2.88,
     "name": "Gericht 208",
     "cat": "spezial"
    },
    {
     "id": 3,
-    "x": 213.17,
-    "y": 154.67,
+    "x": 211.75,
+    "y": 150.72,
     "rot": 7.78,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 49,
-    "x": 135.39,
-    "y": 106.62,
+    "x": 134.54,
+    "y": 102.67,
     "rot": -5.6,
     "name": "Gericht 49",
     "cat": "spezial"
    },
    {
     "id": 129,
-    "x": 133.31,
-    "y": 78.51,
+    "x": 132.46,
+    "y": 80.11,
     "rot": 5.62,
     "name": "Gericht 129",
     "cat": "spezial"
    },
    {
     "id": 88,
-    "x": 93.99,
-    "y": 155.28,
+    "x": 93.42,
+    "y": 151.33,
     "rot": -5.37,
     "name": "Gericht 88",
     "cat": "spezial"

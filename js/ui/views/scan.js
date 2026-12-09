@@ -5,7 +5,7 @@ import { CORNER_IDS, RASTER } from '../../layout.js';
 import { analyze, applyReview, buildReview, errorMessage, mergeDetections, resolutionComplete, toResolveOf } from '../../scan-logic.js';
 import { dishByCard, dishById, filledCount, getPeriodItems } from '../../store.js';
 import { addPeriods, alignStart, currentPeriodStart, periodRangeShort, periodShort, cellToMeal, columnWeekdays, isDefaultWeekStart, MEAL_LABEL, mealLongDate, periodLabel, periodSpan, WEEKDAYS_SHORT } from '../../planweek.js';
-import { T, CORNER_LABELS } from '../../texts.js';
+import { T, CORNER_LABELS, cornerList } from '../../texts.js';
 import { platform } from '../../platform.js';
 import { app, commit, requestRender } from '../state.js';
 import { scanFile } from '../scan-client.js';
@@ -308,7 +308,7 @@ function panel() {
   const filled = filledCount(getPeriodItems(app.state, start));
   const compact = app.ui.layout === 'compact';
   return html`
-    ${compact ? '' : html`<div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${T.cornersOk}</p></div>`}
+    ${compact ? '' : html`<div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${cornersLine()}</p>${cornersWarn()}</div>`}
     ${toName.length ? html`<h2 class="sec-t">${T.toName}</h2>${toName.map(resolveCard)}` : ''}
     <h2 class="sec-t">${T.recognizedWeek}</h2>
     <p class="hint span-l">${periodSpan(start, ws())}</p>
@@ -325,6 +325,16 @@ function panel() {
 }
 
 /** iPhone (V-14): feste Aktionsleiste mit Ziel-Woche in einer Zeile und «Übernehmen» in voller Breite. */
+/** Iteration 5: ab 2 Eckmarkern wird ausgewertet; fehlen welche, Hinweis in der Prüfansicht. */
+function cornersLine() {
+  const miss = sc().analysis?.missing || [];
+  return miss.length ? T.cornersSome(4 - miss.length) : T.cornersOk;
+}
+function cornersWarn() {
+  const miss = sc().analysis?.missing || [];
+  return miss.length ? html`<p class="note warn corners-warn">${ic('i-warn', 's')}<span><b>${T.cornersCheck}</b> ${T.cornersCheckText(cornerList(miss))}</span></p>` : '';
+}
+
 function reviewBar() {
   const s = sc();
   const start = targetStart();
@@ -426,7 +436,7 @@ function reviewView() {
     return html`<div class="scan-review compact">
       <div class="result-card">
         <canvas id="scan-canvas" class="thumb" role="img" aria-label="${T.overlayLabel(n + nOut, nOut)}"></canvas>
-        <div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${T.cornersOk}</p>
+        <div class="summary" role="status"><b>${T.recognized(total, toName.length)}</b><p>${rv.outsideCount ? T.outside(rv.outsideCount) + ' · ' : ''}${cornersLine()}</p>${cornersWarn()}
           <button type="button" class="link-btn" data-action="photo" data-focus-key="photo">${T.viewPhoto}</button></div>
       </div>
       <div class="panel">${panel()}</div>

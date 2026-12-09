@@ -38,6 +38,50 @@ export function homography(src, dst) {
   return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
 }
 
+/** Normalisierung (Hartley): Schwerpunkt 0, mittlerer Abstand √2. → { T, pts } */
+function normalize(pts) {
+  const n = pts.length;
+  const cx = pts.reduce((a, p) => a + p.x, 0) / n;
+  const cy = pts.reduce((a, p) => a + p.y, 0) / n;
+  const d = pts.reduce((a, p) => a + Math.hypot(p.x - cx, p.y - cy), 0) / n || 1;
+  const k = Math.SQRT2 / d;
+  return { T: [k, 0, -k * cx, 0, k, -k * cy, 0, 0, 1], pts: pts.map((p) => ({ x: k * (p.x - cx), y: k * (p.y - cy) })) };
+}
+
+const mul3 = (A, B) => [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c]));
+
+/**
+ * Homographie aus n ≥ 4 Punktpaaren (Iteration 5, robuster Scan): normalisierte DLT mit kleinsten Quadraten
+ * (h33 = 1, Normalgleichungen). Mit genau 4 Paaren identisch mit homography(). → H (src → dst) oder null.
+ */
+export function homographyLS(src, dst) {
+  if (src.length < 4 || src.length !== dst.length) return null;
+  const a = normalize(src);
+  const b = normalize(dst);
+  const N = Array.from({ length: 8 }, () => new Array(8).fill(0));
+  const r = new Array(8).fill(0);
+  const add = (row, val) => {
+    for (let i = 0; i < 8; i++) {
+      r[i] += row[i] * val;
+      for (let j = 0; j < 8; j++) N[i][j] += row[i] * row[j];
+    }
+  };
+  for (let i = 0; i < src.length; i++) {
+    const { x, y } = a.pts[i];
+    const { x: u, y: v } = b.pts[i];
+    add([x, y, 1, 0, 0, 0, -u * x, -u * y], u);
+    add([0, 0, 0, x, y, 1, -v * x, -v * y], v);
+  }
+  const h = solve(N, r);
+  if (!h) return null;
+  const Hn = [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+  const Tbi = invert(b.T);
+  if (!Tbi) return null;
+  const H = mul3(Tbi, mul3(Hn, a.T));
+  if (!H.every(Number.isFinite) || Math.abs(H[8]) < 1e-15) return null;
+  return H.map((v) => v / H[8]);
+}
+
 /** Inverse einer Homographie (G-07), normiert auf h33 = 1; null bei Singularität. */
 export function invert(H) {
   const [a, b, c, d, e, f, g, h, i] = H;

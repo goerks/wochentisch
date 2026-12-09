@@ -830,7 +830,7 @@ Einleitung: So druckst du Raster und Kärtchen, damit die App sie sicher erkennt
 1. **Papier fürs Raster** – Normales Papier mit 80–100 g/m² reicht. Dickeres mit 120–160 g/m² liegt flacher und hält länger.
 2. **Papier für die Kärtchen** – Nimm dünnen Karton mit 160–250 g/m², matt und nicht glänzend. Schau nach, wie dick dein Drucker schafft.
 3. **Grösse 100 %, eine Seite** – Wähle im Druckdialog «Tatsächliche Grösse» bzw. 100 %, nie «An Seite anpassen». Schalte Spar- und Entwurfsmodus aus. Mac: «Kopf- und Fusszeilen» abschalten (Safari: «Details einblenden»). Auf iPhone/iPad lässt sich die Fusszeile nicht abschalten – sie fällt in den freien Rand, alles bleibt auf einer Seite. (geändert: Iteration 5, Entwicklung)
-4. **Nachmessen** – Miss die Linie «100 mm» auf dem Blatt mit einem Lineal. Ist sie nicht genau 10 cm lang, druck nochmals mit 100 %.
+4. **Nachmessen und Ecken prüfen** (geändert: Iteration 5) – Miss die Linie «100 mm» … Alle vier Ecken-Codes müssen ganz auf dem Blatt sein; fehlt einer, nicht «An Seite anpassen», sondern Rand «Minimal»/«Ohne» oder anderer Drucker. Die App liest das Raster auch mit zwei Ecken-Codes (Hinweis in der Prüfansicht). Bisher: **Nachmessen** – Miss die Linie «100 mm» auf dem Blatt mit einem Lineal. Ist sie nicht genau 10 cm lang, druck nochmals mit 100 %.
 5. **Farbe oder Schwarzweiss** – Farbe zeigt die Kategorien. Schwarzweiss funktioniert für die Erkennung genauso gut.
 6. **Ausschneiden** – Schneide die Kärtchen genau auf der gestrichelten Linie aus. Lass den weissen Rand um den Code stehen.
 7. **Codes schonen** – Code nicht knicken, nicht bemalen, nicht überkleben. Leere Kärtchen beschriftest du nur auf der Linie neben dem Code.

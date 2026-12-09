@@ -2,6 +2,8 @@
   "expect": null,
   "outside": 0,
   "missingCorners": [
-    243
+    244,
+    245,
+    247
   ]
 }

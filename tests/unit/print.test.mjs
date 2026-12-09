@@ -106,11 +106,11 @@ test('nameFit (Iteration 5): längstes Wort ungetrennt, 11 → 9 pt, ≤ 3 Zeile
   assert.deepEqual([1, 4, 5, 6, 7, 8, 20].map(overviewFontPt), [10, 10, 9, 8, 7, 7, 7]);
 });
 
-test('cardPages: 56 pro Seite (Iteration 5, A4 quer, ganze Breite), «Seite 2», leer → [] (P-07), XSS escaped', () => {
-  const items = Array.from({ length: 62 }, (_, i) => (i < 56 ? { card: i % 36, name: 'G' + i, cat: 'haupt' } : { card: 36 + i - 56, blank: true }));
+test('cardPages: 49 pro Seite (Iteration 5, A4 quer, sichere Ränder), «Seite 2», leer → [] (P-07), XSS escaped', () => {
+  const items = Array.from({ length: 55 }, (_, i) => (i < 49 ? { card: i % 36, name: 'G' + i, cat: 'haupt' } : { card: 36 + i - 49, blank: true }));
   const pages = cardPages(items);
   assert.equal(pages.length, 2);
-  assert.equal((pages[0].match(/class="ab card/g) || []).length, 56);
+  assert.equal((pages[0].match(/class="ab card/g) || []).length, 49);
   assert.ok(pages[0].startsWith('<section class="pg land sheet">'));
   assert.ok(pages[0].includes('Entlang der Linien ausschneiden'));
   assert.equal((pages[1].match(/class="ab card/g) || []).length, 6);
@@ -155,19 +155,19 @@ test('R-01 overviewColumns: Spalten nur aus gridCells (Fr Abend ab 4.12.2026)', 
 });
 
 test('R-08 cardPages({ only }): nur die sichtbare Seite wird erzeugt', async () => {
-  // Iteration 5: 56 Kärtchen pro Bogen → 4800 Kärtchen = 86 Bögen
+  // Iteration 5: 49 Kärtchen pro Bogen → 4800 Kärtchen = 98 Bögen
   const { cardPageCount } = await import('../../js/print.js');
   const items = Array.from({ length: 240 * 20 }, (_, i) => ({ card: i % 240, name: 'Gericht ' + (i % 240), cat: 'haupt' }));
-  assert.equal(cardPageCount(items.length), 86);
+  assert.equal(cardPageCount(items.length), 98);
   const t0 = performance.now();
   const one = printJob('cards', { items, only: 3 });
   const ms = performance.now() - t0;
-  assert.equal(one.pages.length, 86);
+  assert.equal(one.pages.length, 98);
   assert.equal(one.pages.filter(Boolean).length, 1);
   assert.ok(one.pages[3].includes('Seite 4'));
   assert.equal(one.count, 4800);
   assert.ok(ms < 40, 'Vorschau ' + ms + ' ms');
-  assert.equal(printJob('cards', { items }).pages.filter(Boolean).length, 86);
+  assert.equal(printJob('cards', { items }).pages.filter(Boolean).length, 98);
 });
 
 test('R-09 Symbole: unbekannte Kategorie → «haupt», Werte escaped', async () => {

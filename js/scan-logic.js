@@ -1,7 +1,7 @@
 // Auswertung der Marker-Erkennung (Architektur 3.10): Zusammenführen, Raster finden, Kärtchen zuordnen,
 // Prüfansicht aufbauen und übernehmen. Rein, ohne DOM.
 import { CARD, CARD_ID_MAX, CORNER_IDS, MARKER_BLACK, OLD_CORNER_IDS, RASTER, VALID_ID_MAX, cellAt, slotKey } from './layout.js';
-import { cardCenter, homography, invert, isConvexClockwise, markerFrame, polygonArea, quadCenter, quadSide } from './geometry.js';
+import { cardCenter, homographyLS, invert, isConvexClockwise, markerFrame, polygonArea, project, quadCenter, quadSide } from './geometry.js';
 import { T, cornerList } from './texts.js';
 import { assignCard, createDish, dishByCard, dishById, findDishByName, nameBlank, setPeriodItems } from './store.js';
 import { cellToMeal, PERIOD_LENGTH } from './planweek.js';
@@ -10,7 +10,8 @@ export const SCAN_LEVELS = [1600, 2400, 1100]; // lange Bildseite in px; 1100 nu
 export const DISPLAY_MAX = 1600;
 export const SIZE_TOL = 0.25; // Markerkante ± 25 %
 export const ANGLE_TOL = 15; // Grad
-export const MIN_AREA = 0.02; // Anteil der Bildfläche
+export const MIN_AREA = 0.02; // Anteil der Bildfläche (ganzes Blatt)
+export const MIN_CORNERS = 2; // Iteration 5: ab 2 erkannten Eckmarkern auswerten (8 Punkte)
 
 /**
  * levels: [{ level, markers: [{ id, corners (Originalpixel), hammingDistance }] }]
@@ -54,26 +55,49 @@ export function locateGrid(markers, size = null) {
   // Iteration 5: Raster mit den Eck-Nummern bis Iteration 4 (240–243) → «veraltet, bitte neu drucken»
   if (missing.length === 4 && markers.some((m) => OLD_CORNER_IDS.includes(m.id))) return { ok: false, code: 'old-grid', missing, cardsSeen };
   if (missing.length === 4) return { ok: false, code: 'no-grid', missing, cardsSeen };
-  if (missing.length) return { ok: false, code: 'missing-corners', missing, cardsSeen };
+  // Iteration 5 (robuster Scan): ab 2 Eckmarkern auswerten; Homographie aus allen Eckpunkten aller Eckmarker
+  if (missing.length > 4 - MIN_CORNERS) return { ok: false, code: 'missing-corners', missing, cardsSeen };
   if (ambiguous) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
 
-  const cornerQuads = CORNER_IDS.map((id) => byId.get(id).corners);
-  const centers = cornerQuads.map(quadCenter);
-  // Reihenfolge TL, TR, BR, BL (CORNER_IDS: TL, TR, BL, BR)
-  const ring = [centers[0], centers[1], centers[3], centers[2]];
-  const area = polygonArea(ring);
-  const minArea = size ? MIN_AREA * size.width * size.height : 0;
-  if (!isConvexClockwise(ring) || area < minArea) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
-  const H = homography(centers, RASTER.corners);
+  const found = CORNER_IDS.map((id, i) => ({ id, i, m: byId.get(id) })).filter((f) => f.m);
+  const cornerQuads = found.map((f) => f.m.corners);
+  // jeder Eckmarker muss im Bild im Uhrzeigersinn liegen (gespiegelt/verdreht → degenerate, G-03)
+  if (!cornerQuads.every((q) => isConvexClockwise(q))) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
+  if (found.length === 4) {
+    const centers = cornerQuads.map(quadCenter);
+    // Reihenfolge TL, TR, BR, BL (CORNER_IDS: TL, TR, BL, BR)
+    if (!isConvexClockwise([centers[0], centers[1], centers[3], centers[2]])) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
+  }
+  const img = [];
+  const mm = [];
+  for (const f of found) {
+    const c = RASTER.corners[f.i];
+    const h = MARKER_BLACK.corner / 2;
+    const sq = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([dx, dy]) => ({ x: c.x + dx, y: c.y + dy }));
+    f.m.corners.forEach((p, k) => {
+      img.push(p);
+      mm.push(sq[k]);
+    });
+  }
+  const H = homographyLS(img, mm);
   const Hinv = H && invert(H);
   if (!H || !Hinv) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
+  // Passgenauigkeit: Eckpunkte zurückprojiziert höchstens 1,5 mm daneben (vertauschte Ecken → degenerate)
+  const resid = Math.sqrt(img.reduce((a, p, k) => {
+    const q = project(H, p);
+    return a + (q.x - mm[k].x) ** 2 + (q.y - mm[k].y) ** 2;
+  }, 0) / img.length);
+  if (!(resid <= 1.5)) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
+  // Mindestgrösse: das ganze Blatt im Bild ≥ MIN_AREA der Bildfläche
+  const sheet = [{ x: 0, y: 0 }, { x: RASTER.w, y: 0 }, { x: RASTER.w, y: RASTER.h }, { x: 0, y: RASTER.h }].map((p) => project(Hinv, p));
+  if (size && Math.abs(polygonArea(sheet)) < MIN_AREA * size.width * size.height) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
   for (const q of cornerQuads) {
     const f = markerFrame(H, q, MARKER_BLACK.corner);
     const okSide = Math.abs(f.side / MARKER_BLACK.corner - 1) <= SIZE_TOL;
     const okAngle = f.angles.every((a) => Math.abs(a - 90) <= ANGLE_TOL);
     if (!okSide || !okAngle) return { ok: false, code: 'degenerate', missing: [], cardsSeen };
   }
-  return { ok: true, H, Hinv, cornerQuads, cardsSeen };
+  return { ok: true, H, Hinv, cornerQuads, cardsSeen, missing, residualMm: resid };
 }
 
 /** Kärtchen zuordnen (E-05): → { placed, outside, rejected } */

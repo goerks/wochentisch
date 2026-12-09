@@ -2,39 +2,39 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CARD, CARD_CENTER_FROM_MARKER, CARD_MARKER_CENTER, CONTROL, MARKER_BLACK, OVERVIEW, RASTER, SHEET, cellAt, cardSlotPosition } from '../../js/layout.js';
 
-test('Masse US-16/17 und L-01 (Iteration 5: Druckvariante B, ganze Breite)', () => {
-  assert.deepEqual(RASTER.corners, [{ x: 16, y: 16 }, { x: 281, y: 16 }, { x: 16, y: 192 }, { x: 281, y: 192 }]);
+test('Masse US-16/17 und L-01 (Iteration 5: sichere Ränder nach Gerätetest)', () => {
+  assert.deepEqual(RASTER.corners, [{ x: 20, y: 20 }, { x: 277, y: 20 }, { x: 20, y: 182 }, { x: 277, y: 182 }]);
   assert.equal(RASTER.marker, 16);
-  assert.ok(RASTER.corners[2].y + RASTER.marker / 2 <= 200, 'untere Marker ≥ 10 mm vom Rand (iOS-Fusszeile)');
-  assert.equal(RASTER.gridRight, 289, 'bis 8 mm vor den rechten Rand');
-  assert.ok(RASTER.gridX - RASTER.labelX <= 6.5, 'Beschriftungsspalte schmal');
-  assert.ok(RASTER.colW >= 39, 'Spaltenbreite ≥ 39 mm: ' + RASTER.colW);
+  for (const c of RASTER.corners) {
+    assert.ok(c.x - 8 >= 12 && c.x + 8 <= 297 - 12 && c.y - 8 >= 12, 'Eckmarker ≥ 12 mm von links/rechts/oben');
+    assert.ok(c.y + 8 <= 210 - 20, 'Eckmarker ≥ 20 mm vom unteren Rand');
+  }
+  assert.ok(RASTER.colW >= 38.9, 'Spaltenbreite ' + RASTER.colW);
+  assert.ok(RASTER.rowH >= 68, 'Feldhöhe ≥ 68 mm');
   assert.ok(Math.abs(RASTER.colW - RASTER.gap - 2 * 0.8 - CARD.w) < 0.05, 'Kärtchen = Feld − 2 × 0,8 mm');
-  // Raster unter/über den Ruhezonen der Eckmarker (Marker liegen in Kopf- und Fusszone)
-  assert.ok(RASTER.headTop >= RASTER.corners[0].y + 8 + 3);
-  assert.ok(RASTER.rowTop[1] + RASTER.rowH <= RASTER.corners[2].y - 8 - 3);
+  assert.ok(CARD.w >= 35);
+  const last = cardSlotPosition(0, 'M', RASTER.perField - 1);
+  assert.ok(last.y + CARD.h <= RASTER.rowTop[0] + RASTER.rowH, '3 Kärtchen passen ins Feld');
   assert.equal(CARD.h, 22);
   assert.equal(CARD.marker, 13);
-  assert.equal(SHEET.cols, 7);
-  assert.equal(SHEET.rows * SHEET.cols, 56);
-  assert.equal(SHEET.w, 297);
-  assert.ok(SHEET.x0 >= 8 && SHEET.y0 + SHEET.rows * CARD.h <= 190.01);
+  assert.equal(SHEET.cols * SHEET.rows, 49);
+  assert.ok(SHEET.x0 >= 12 && SHEET.y0 - SHEET.head >= 12 && SHEET.y0 + SHEET.rows * CARD.h <= 190, 'Bogen: Kärtchen ≥ 20 mm über dem unteren Rand');
+  assert.ok(CONTROL.sheet.y + CONTROL.h <= 198 && CONTROL.land.y + CONTROL.h <= 198, 'Kontrolllinie ≥ 12 mm über dem unteren Rand');
   assert.ok(Math.abs(CARD_MARKER_CENTER.x - 7.4) < 1e-9 && Math.abs(CARD_MARKER_CENTER.y - 14.7) < 1e-9);
   assert.ok(Math.abs(CARD_CENTER_FROM_MARKER.dx - (CARD.w / 2 - 7.4)) < 1e-9 && Math.abs(CARD_CENTER_FROM_MARKER.dy + 3.7) < 1e-9);
   assert.ok(CARD.name.y + 4.3 <= CARD.markerY, 'Zeile 1 (11 pt) über dem Code');
   assert.ok(CARD.name.x + CARD.name.indent >= CARD.markerX + CARD.marker, 'Folgezeilen rechts vom Code inkl. Ruhezone');
   assert.ok(Math.abs(MARKER_BLACK.card - 10.4) < 1e-9 && Math.abs(MARKER_BLACK.corner - 12.8) < 1e-9);
-  const last = cardSlotPosition(0, 'M', RASTER.perField - 1);
-  assert.ok(RASTER.rowTop[0] + RASTER.rowH - (last.y + CARD.h) >= 4, 'unten ≥ 4 mm für die Start-/Ende-Marke');
   assert.ok(CARD.markerX >= 0.8 && CARD.markerY + CARD.marker <= CARD.h - 0.8);
 });
 
 const box = (x, y, w, h) => ({ x, y, w, h });
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-test('kein Element näher als 8 mm am Rand (Iteration 5), keine Überlappung mit Eckmarkern (inkl. 3 mm Ruhezone)', () => {
+test('kein Element näher als 8 mm seitlich/oben bzw. 12 mm unten (Iteration 5), keine Überlappung mit Eckmarkern (inkl. 1,5 mm Ruhezone)', () => {
   const R = RASTER;
-  const markers = R.corners.map((c) => box(c.x - 8 - 3, c.y - 8 - 3, 22, 22));
+  // Eckmarker tragen 1,6 mm weissen Rand im Code; zusätzlich 1,5 mm frei (Platz für 3 Kärtchen bei 20 mm unterem Rand)
+  const markers = R.corners.map((c) => box(c.x - 8 - 1.5, c.y - 8 - 1.5, 19, 19));
   const elems = {
     title: box(R.title.x, R.title.y, R.title.w, R.title.h),
     week: box(R.weekField.x, R.weekField.y, R.weekField.w, R.weekField.h),
@@ -46,7 +46,7 @@ test('kein Element näher als 8 mm am Rand (Iteration 5), keine Überlappung mit
     control: box(CONTROL.land.x, CONTROL.land.y, CONTROL.len + 60, CONTROL.h),
   };
   for (const [n, e] of Object.entries(elems)) {
-    assert.ok(e.x >= 8 && e.y >= 8 && e.x + e.w <= 289 && e.y + e.h <= 202, n + ' im Sicherheitsrand 8 mm (E-D58)');
+    assert.ok(e.x >= 8 && e.y >= 8 && e.x + e.w <= 289 && e.y + e.h <= 198, n + ' im Sicherheitsrand (E-D63)');
     for (const m of markers) assert.ok(!overlap(e, m), n + ' überlappt Eckmarker-Zone');
   }
   for (const c of R.corners) assert.ok(c.x - 8 >= 5 && c.y - 8 >= 5 && c.x + 8 <= 292 && c.y + 8 <= 205);

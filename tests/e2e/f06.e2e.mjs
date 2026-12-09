@@ -25,13 +25,18 @@ for (const vp of ALL) {
     const before = JSON.stringify(await stored(page));
     await nav(page, 'Scannen');
 
+    // Iteration 5 (robuster Scan): erst unter 2 Eckmarkern ein Fehler mit Ecken-Skizze
     await chooseFile(page, 'Aus Fotos wählen', fixture('scan-ecke-fehlt.jpg'));
-    await expectError(page, ['Ecke unten rechts nicht gefunden', 'Ecken nicht abdecken']);
-    await page.getByRole('img', { name: 'Ecken: 3 von 4 gefunden' }).waitFor();
+    await expectError(page, ['Ecken oben links, oben rechts und unten rechts nicht gefunden', 'Ecken nicht abdecken']);
+    await page.getByRole('img', { name: 'Ecken: 1 von 4 gefunden' }).waitFor();
     await screenshot(page, `f06-${vp.key}-ecke`);
 
+    // 2 Eckmarker (untere nicht gedruckt): Prüfansicht mit Hinweis, Felder richtig
     await chooseFile(page, 'Neues Foto', fixture('scan-zwei-ecken.jpg'));
-    await expectError(page, ['oben links', 'oben rechts']);
+    await page.waitForSelector('body[data-scan-state="review"]', { timeout: 20000 });
+    await page.getByText('Nicht alle Ecken erkannt – bitte Zuordnung prüfen.').waitFor();
+    assert.ok((await page.locator('#main').innerText()).includes('2 von 4 Ecken gefunden'));
+    await screenshot(page, `f06-${vp.key}-zwei-ecken`);
 
     await chooseFile(page, 'Neues Foto', fixture('scan-ohne-raster.jpg'));
     await expectError(page, ['Kein Wochenraster gefunden', 'Es wurden Kärtchen erkannt, aber kein Raster.']);

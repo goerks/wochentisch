@@ -5,6 +5,7 @@ import { cardSlotPosition, OLD_CORNER_IDS, RASTER } from '../../js/layout.js';
 import { sampleState } from '../../js/model.js';
 import * as St from '../../js/store.js';
 import { camera, cornerMarkers, cardMarker } from './_scene.mjs';
+import { project } from '../../js/geometry.js';
 import { checkInvariants } from './_invariants.mjs';
 
 const H = camera({ persp: 0.001, rot: 0.17 });
@@ -41,16 +42,47 @@ test('mergeDetections: Doppelte über Stufen, Kopien bleiben, IDs > 247 verworfe
   assert.equal(out2[0].level, 2400); // bei Gleichstand höhere Stufe
 });
 
-test('locateGrid: fehlende Ecken einzeln, zwei, alle (+ cardsSeen)', () => {
+test('locateGrid (Iteration 5): ab 2 Eckmarkern auswerten, missing gemeldet; 1 → missing-corners; 0 → no-grid', () => {
   const cards = [card(1, 0, 'M', 0), card(2, 1, 'M', 0)];
   let r = locateGrid([...cornerMarkers(H, [244, 245, 246]), ...cards]);
-  assert.deepEqual([r.ok, r.code, r.missing], [false, 'missing-corners', [247]]);
-  r = locateGrid([...cornerMarkers(H, [246, 247]), ...cards]);
-  assert.deepEqual(r.missing, [244, 245]);
+  assert.deepEqual([r.ok, r.missing], [true, [247]]);
+  r = locateGrid([...cornerMarkers(H, [244, 245]), ...cards]);
+  assert.deepEqual([r.ok, r.missing], [true, [246, 247]]);
+  r = locateGrid([...cornerMarkers(H, [246]), ...cards]);
+  assert.deepEqual([r.ok, r.code, r.missing], [false, 'missing-corners', [244, 245, 247]]);
   r = locateGrid(cards);
   assert.deepEqual([r.code, r.cardsSeen], ['no-grid', 2]);
   assert.equal(locateGrid([]).cardsSeen, 0);
-  assert.equal(locateGrid(cornerMarkers(H)).ok, true);
+  assert.deepEqual(locateGrid(cornerMarkers(H)).missing, []);
+});
+
+test('Homographie aus allen Eckpunkten: Fehler < 1 mm im Rasterbereich bei 25° Neigung mit 2, 3 und 4 Markern', () => {
+  const tilt = camera({ persp: 0.0025, rot: 0.44 }); // starke Perspektive (≈ 25° geneigt) und gedreht
+  const pts = [];
+  for (let x = RASTER.gridX; x <= RASTER.gridRight; x += 20) for (let y = RASTER.rowTop[0]; y <= RASTER.rowTop[1] + RASTER.rowH; y += 15) pts.push({ x, y });
+  for (const ids of [[244, 245, 246, 247], [244, 245, 246], [244, 245], [246, 247], [244, 247]]) {
+    const g = locateGrid(cornerMarkers(tilt, ids));
+    assert.ok(g.ok, ids.join(','));
+    let max = 0;
+    for (const p of pts) {
+      const q = project(g.H, project(tilt, p));
+      max = Math.max(max, Math.hypot(q.x - p.x, q.y - p.y));
+    }
+    assert.ok(max < 1, `${ids.length} Marker (${ids}): max. Fehler ${max.toFixed(3)} mm`);
+  }
+  // mit Eckpunkt-Rauschen (±0,3 px) bleibt der Fehler mit 4 Markern klein, mit 2 benachbarten ≤ 1,5 mm
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff - 0.5) * 0.6;
+  const noisy = (ms) => ms.map((m) => ({ ...m, corners: m.corners.map((p) => ({ x: p.x + rnd(), y: p.y + rnd() })) }));
+  for (const [ids, lim] of [[[244, 245, 246, 247], 0.6], [[244, 245], 1.5]]) {
+    const g = locateGrid(noisy(cornerMarkers(tilt, ids)));
+    let max = 0;
+    for (const p of pts) {
+      const q = project(g.H, project(tilt, p));
+      max = Math.max(max, Math.hypot(q.x - p.x, q.y - p.y));
+    }
+    assert.ok(max < lim, `Rauschen, ${ids.length} Marker: ${max.toFixed(2)} mm`);
+  }
 });
 
 test('locateGrid: vertauschte Ecken / gespiegelt / zu klein → degenerate (G-03)', () => {

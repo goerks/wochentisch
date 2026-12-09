@@ -18,58 +18,57 @@ export const OLD_CORNER_IDS = [240, 241, 242, 243];
 // Aufbau eines Markers als Anteil der Kantenlänge: 1/10 weisser Rand, 1/10 schwarzer Rahmen, 6×6 Bits.
 export const MARKER = { quiet: 0.1, border: 0.1, bits: 6 };
 
-// Raster: A4 quer, Druckvariante B, Iteration 5 «ganze Breite»: 7 Spalten von Sicherheitsrand zu Sicherheitsrand
-// (Beschriftungsspalte 4,5 mm + Felder bis 8 mm vor dem rechten Rand). Eckmarker in Kopf- und Fusszone, oben 8 mm,
-// unten 10 mm vom Papierrand (iOS-Fusszeile); Ruhezone 3 mm um jeden Marker bleibt frei.
+// Raster: A4 quer, Druckvariante B. Iteration 5 (Gerätetest: untere Marker abgeschnitten): Eckmarker inkl. weissem Rand
+// ≥ 12 mm von links/rechts/oben und ≥ 20 mm vom unteren Papierrand; unten nichts Wichtiges näher als 12 mm am Rand.
+// 7 Spalten über die Breite (Beschriftung 9–12,5 mm, Felder 14,5–287 mm), Felder zwischen Kopf- und Fussmarkern.
 export const RASTER = {
   w: 297,
   h: 210,
   marker: 16, // Kantenlänge eines Eckmarkers inkl. weissem Rand
-  // Mittelpunkte der Eckmarker (Reihenfolge wie CORNER_IDS); Box oben y 8–24, unten y 184–200 (10 mm Rand)
+  // Mittelpunkte der Eckmarker (Reihenfolge wie CORNER_IDS); Box oben y 12–28, unten y 174–190 (20 mm Rand)
   corners: [
-    { x: 16, y: 16 },
-    { x: 281, y: 16 },
-    { x: 16, y: 192 },
-    { x: 281, y: 192 },
+    { x: 20, y: 20 },
+    { x: 277, y: 20 },
+    { x: 20, y: 182 },
+    { x: 277, y: 182 },
   ],
-  labelX: 8, // Beschriftungsspalte Mittag/Abend (gedreht), 8–12,5 mm
+  labelX: 9, // Beschriftungsspalte Mittag/Abend (gedreht), 9–12,5 mm
   gridX: 14.5, // linke Kante der ersten Spalte
-  gridRight: 289, // rechte Kante der letzten Spalte (8 mm Rand)
-  headTop: 27, // Tagesnamen (unter der Ruhezone der oberen Marker)
-  headH: 4.5,
-  rowTop: [32, 107.25], // Mittag, Abend
-  rowH: 73.75, // Felder enden bei 181 (Ruhezone der unteren Marker ab 181)
+  gridRight: 287, // rechte Kante der letzten Spalte (10 mm Rand)
+  headTop: 29.5, // Tagesnamen (1,5 mm unter den oberen Markern)
+  headH: 4,
+  rowTop: [34, 103.7], // Mittag, Abend
+  rowH: 68.5, // 3 Kärtchen à 22 mm + Luft; Felder enden bei 172,2 (1,8 mm über den unteren Markern)
   gap: 1.2, // Abstand zwischen zwei Feldern
-  rowSplit: 106.5, // Trennlinie Mittag/Abend für die Zuordnung (Mitte der Lücke)
+  rowSplit: 103.1, // Trennlinie Mittag/Abend für die Zuordnung (Mitte der Lücke)
   tol: 4, // Toleranz der Zuordnung in mm
   perField: 3, // Kärtchen pro Feld
-  title: { x: 27, y: 8, w: 120, h: 10 },
-  weekField: { x: 150, y: 9.5, w: 120, h: 7 },
-  legend: { x: 27, y: 184.5, w: 243, h: 5 },
-  guides: [23.6, 46.4], // Legehilfen ab Feldoberkante (zwischen den drei Kärtchenplätzen)
+  title: { x: 31, y: 12, w: 115, h: 9 },
+  weekField: { x: 150, y: 13, w: 116, h: 7 },
+  legend: { x: 31, y: 174.5, w: 235, h: 5 },
+  guides: [23.2, 46.0], // Legehilfen ab Feldoberkante (zwischen den drei Kärtchenplätzen)
   guideInset: 2,
-  slotTop: 0.8, // erster Kärtchenplatz ab Feldoberkante
-  slotPitch: 22.8, // Kärtchenhöhe + 0,8 mm Abstand
+  slotTop: 0.4, // erster Kärtchenplatz ab Feldoberkante
+  slotPitch: 22.8, // Kärtchenhöhe + 0,8 mm Abstand → 3. Kärtchen endet 68 mm unter der Feldoberkante
   // Visuelle Hilfen (visuelle-hilfen.md § 1.6), nur bei Wochenbeginn ≠ Montag Mittag
-  cut: { y: 105.9, h: 1.2, arrow: { x: 12.3, y: 105.1 }, label: { x: 8, y: 91, w: 4.5, h: 31 } },
-  shop: { x: 150, y: 18, w: 120, h: 4.2 },
-  readHint: { x: 27, y: 189.8, w: 243, h: 4.2 },
+  cut: { y: 102.5, h: 1.2, arrow: { x: 12.3, y: 101.7 }, label: { x: 9, y: 87.5, w: 3.5, h: 31 } },
+  shop: { x: 150, y: 21, w: 116, h: 4.2 },
+  readHint: { x: 31, y: 180, w: 235, h: 4.2 },
 };
-RASTER.colW = (RASTER.gridRight - RASTER.gridX) / 7; // 39,21 mm
+RASTER.colW = (RASTER.gridRight - RASTER.gridX) / 7; // 38,93 mm
 
-// Kärtchen (Iteration 5, ganze Breite): Breite = Feld − 2 × 0,8 mm Luft, Höhe 22 mm (3 pro Feld + 4,6 mm für die
-// Start-/Ende-Marke). Name oben über die volle Breite (Zeile 1), weitere Zeilen rechts vom Code; Code 13 mm unten links
-// (≥ 0,8 mm zur Schnittkante), «Nr.» und Symbol unten rechts.
+// Kärtchen: Breite = Feld − 2 × 0,8 mm Luft, Höhe 22 mm (3 pro Feld). Name oben über die volle Breite (Zeile 1), weitere
+// Zeilen rechts vom Code; Code 13 mm unten links (≥ 0,8 mm zur Schnittkante), «Nr.» und Symbol unten rechts.
 export const CARD = {
-  w: 36.4,
+  w: 36.1,
   h: 22,
   band: 1.8,
   marker: 13,
   markerX: 0.9,
   markerY: 8.2,
-  name: { x: 1.2, y: 2.1, w: 34.9, h: 16.3, indent: 13.0 }, // Folgezeilen ab x 14,2 (rechts vom Code inkl. Ruhezone)
-  no: { x: 14.2, y: 18.6, w: 21.8, h: 2.8 },
-  line: { x: 14.2, y: 15.8, w: 21.6 },
+  name: { x: 1.2, y: 2.1, w: 34.6, h: 16.3, indent: 13.0 }, // Folgezeilen ab x 14,2 (rechts vom Code inkl. Ruhezone)
+  no: { x: 14.2, y: 18.6, w: 21.5, h: 2.8 },
+  line: { x: 14.2, y: 15.8, w: 21.3 },
   glyph: 3,
 };
 
@@ -84,14 +83,14 @@ export const CARD_CENTER_FROM_MARKER = {
   dy: CARD.h / 2 - CARD_MARKER_CENTER.y, // -0,9
 };
 
-// Kärtchen-Bogen: A4 quer, so viele Spalten wie in die Breite passen (7 × 36,4 = 254,8 mm), 8 Zeilen = 56 Kärtchen;
-// gleich grosse Kärtchen wie im Raster, Rest als Rand (≥ 8 mm)
-export const SHEET = { w: 297, h: 210, margin: 8, head: 6 };
+// Kärtchen-Bogen: A4 quer, gleiche Ränder wie das Raster (≥ 12 mm seitlich/oben, Kärtchen enden ≥ 20 mm über dem
+// unteren Rand): 7 × 7 = 49 Kärtchen in Rastergrösse, Rest als Rand
+export const SHEET = { w: 297, h: 210, margin: 12, head: 6, bottom: 20 };
 SHEET.cols = Math.floor((SHEET.w - 2 * SHEET.margin) / CARD.w); // 7
-SHEET.rows = Math.floor((SHEET.h - 2 * SHEET.margin - SHEET.head - 8) / CARD.h); // 8 (darunter Kontrolllinie)
-SHEET.x0 = (SHEET.w - SHEET.cols * CARD.w) / 2; // 21,1
-SHEET.y0 = SHEET.margin + SHEET.head; // 14 → Kärtchen bis y 190
-SHEET.perPage = SHEET.rows * SHEET.cols; // 56
+SHEET.rows = Math.floor((SHEET.h - SHEET.bottom - SHEET.margin - SHEET.head) / CARD.h); // 7
+SHEET.x0 = (SHEET.w - SHEET.cols * CARD.w) / 2; // 22,15
+SHEET.y0 = SHEET.margin + SHEET.head; // 18 → Kärtchen bis y 172, darunter Kontrolllinie
+SHEET.perPage = SHEET.rows * SHEET.cols; // 49
 SHEET.headBox = { x: SHEET.x0, y: SHEET.margin, w: SHEET.cols * CARD.w, h: 5 };
 
 // Wochenübersicht: A4 quer
@@ -99,10 +98,10 @@ export const OVERVIEW = { top: 12, side: 14, rowH: 70, labelW: 16 };
 
 // 100-mm-Kontrolllinie (NFR-20): linke obere Ecke der Linie
 export const CONTROL = {
-  land: { x: 27, y: 195.3 },
+  land: { x: 31, y: 186 }, // ≥ 20 mm über dem unteren Rand
   port: { x: 17.5, y: 283 },
-  sheet: { x: 21.1, y: 193 }, // Kärtchen-Bogen A4 quer
-  overview: { x: 14, y: 199 },
+  sheet: { x: 22.15, y: 176 }, // Kärtchen-Bogen A4 quer
+  overview: { x: 14, y: 188 },
   len: 100,
   h: 2,
 };

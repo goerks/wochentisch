@@ -168,11 +168,11 @@ async function f4(a) {
       await r.press('Tab');
       await p.getByRole('checkbox', { name: 'Leere Kärtchen' }).check();
       const l = p.getByRole('spinbutton', { name: 'Anzahl leere Kärtchen' });
-      // (Entwicklung, Iteration 5) Druckvariante B, ganze Breite: höchstens 56 leere Kärtchen (1 Bogen) → 36 + 19 + 56 = 111
-      await l.fill('56');
+      // (Entwicklung, Iteration 5) Druckvariante B, sichere Ränder: 49 Kärtchen pro Bogen → 30 leere: 36 + 19 + 30 = 85 auf 2 Bögen
+      await l.fill('30');
       await l.press('Tab');
       await p.waitForTimeout(100);
-      check(/111 Kärtchen auf 2 Bögen/.test(await p.locator('#main').innerText()), '3b: «111 Kärtchen auf 2 Bögen»');
+      check(/85 Kärtchen auf 2 Bögen/.test(await p.locator('#main').innerText()), '3b: «85 Kärtchen auf 2 Bögen»');
       const pdf = await printPdf(a, 'zwei-boegen');
       eq(pdf.pages, 2, '3b: 2 Seiten');
       check(/Seite 1/.test(pdf.text) && /Seite 2/.test(pdf.text), '3b: Kopf «Seite 1» / «Seite 2»', pdf.text.match(/Seite \d[^\n]*/g));
@@ -186,7 +186,7 @@ async function f4(a) {
       eq(await r.inputValue(), '0', 'US-41 AK1: Mindestwert 0 (-3 → 0)');
       await l.fill('200');
       await l.press('Tab');
-      eq(await l.inputValue(), '56', 'US-18 AK1: leere Kärtchen max 56'); // (Entwicklung, Iteration 5) Druckvariante B, ganze Breite: 56 pro Bogen (7 × 8)
+      eq(await l.inputValue(), '49', 'US-18 AK1: leere Kärtchen max 49'); // (Entwicklung, Iteration 5) Druckvariante B, sichere Ränder: 49 pro Bogen (7 × 7)
     });
     await step('3c', async () => {
       await p.getByRole('checkbox', { name: 'Leere Kärtchen' }).uncheck();
@@ -336,8 +336,9 @@ async function f6(a) {
   await L.seed(p, [['add', '2026-12-07', 'M', 'Pizza']]);
   const before = await L.stored(p);
   const cases = [
-    ['scan-ecke-fehlt.jpg', [/Ecke unten rechts nicht gefunden/, /Ecken nicht abdecken/], 'Schritt 1'],
-    ['scan-zwei-ecken.jpg', [/oben links/, /oben rechts/], 'Schritt 2'],
+    // (Entwicklung, Iteration 5, Entscheid PL «robuster Scan»): ausgewertet wird ab 2 Eckmarkern. scan-ecke-fehlt hat nur
+    // noch 1 Eckmarker (Fehler); scan-zwei-ecken (untere Marker nicht gedruckt) führt zur Prüfansicht mit Hinweis (Schritt 2 unten).
+    ['scan-ecke-fehlt.jpg', [/Ecken oben links, oben rechts und unten rechts nicht gefunden/, /Ecken nicht abdecken/], 'Schritt 1'],
     ['scan-ohne-raster.jpg', [/Kein Wochenraster gefunden/, /Es wurden Kärtchen erkannt, aber kein Raster\./], 'Schritt 3'],
     ['scan-leer.jpg', [/Keine Kärtchen im Raster erkannt\./], 'Schritt 4'],
     ['kein-bild.txt', [/Diese Datei ist kein Bild/], 'Schritt 5'],
@@ -361,6 +362,17 @@ async function f6(a) {
       await a.shot('f06-' + f.replace(/\..*/, ''));
     });
   }
+  await step('Schritt 2 (Iteration 5)', async () => {
+    await L.chooseFile(p, 'Neues Foto', L.FIX('scan-zwei-ecken.jpg'));
+    await p.waitForFunction(() => document.body.dataset.scanState === 'review', null, { timeout: 20000 });
+    const t = await p.locator('#main').innerText();
+    check(/Nicht alle Ecken erkannt – bitte Zuordnung prüfen\./.test(t), 'Schritt 2: Hinweis «Nicht alle Ecken erkannt»', t.slice(0, 200));
+    check(/2 von 4 Ecken gefunden/.test(t), 'Schritt 2: «2 von 4 Ecken gefunden»');
+    await p.locator('[data-action="cancel"]').first().click();
+    await p.waitForFunction(() => document.body.dataset.scanState === 'idle');
+    await L.chooseFile(p, 'Aus Fotos wählen', L.FIX('scan-ecke-fehlt.jpg'));
+    await p.waitForFunction(() => document.body.dataset.scanState === 'error', null, { timeout: 15000 });
+  });
   await step('Schritt 6', async () => {
     await B(p, 'Abbrechen').click();
     await navTo(p, 'Woche');

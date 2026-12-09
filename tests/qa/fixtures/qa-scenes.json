@@ -9,63 +9,63 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -92,7 +92,7 @@
     32
    ]
   },
-  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, ganze Breite): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, sichere Ränder): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
  },
  {
   "name": "qa-rot90",
@@ -104,63 +104,63 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -191,7 +191,7 @@
    4000,
    3000
   ],
-  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, ganze Breite): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, sichere Ränder): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
  },
  {
   "name": "qa-rot180",
@@ -203,63 +203,63 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -286,7 +286,7 @@
     32
    ]
   },
-  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, ganze Breite): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, sichere Ränder): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
  },
  {
   "name": "qa-unscharf",
@@ -298,63 +298,63 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -383,7 +383,7 @@
   },
   "blur": 3.2,
   "noise": 9,
-  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, ganze Breite): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, sichere Ränder): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
  },
  {
   "name": "qa-ecke-teilweise",
@@ -395,63 +395,63 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -480,13 +480,13 @@
   },
   "occlude": [
    {
-    "x": 281,
-    "y": 8,
+    "x": 277,
+    "y": 12,
     "w": 9,
     "h": 16
    }
   ],
-  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, ganze Breite): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, sichere Ränder): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
  },
  {
   "name": "qa-licht",
@@ -498,63 +498,63 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
@@ -581,7 +581,7 @@
     32
    ]
   },
-  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, ganze Breite): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, sichere Ränder): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
  },
  {
   "name": "qa-feldgrenze",
@@ -593,78 +593,78 @@
    {
     "id": 0,
     "x": 15.91,
-    "y": 32.8,
+    "y": 34.4,
     "name": "Spaghetti Bolognese",
     "cat": "haupt"
    },
    {
     "id": 22,
     "x": 15.91,
-    "y": 55.6,
+    "y": 57.2,
     "name": "Gemischter Salat",
     "cat": "gemuese"
    },
    {
     "id": 10,
-    "x": 55.12,
-    "y": 108.05,
+    "x": 54.84,
+    "y": 104.1,
     "name": "Tomatensuppe",
     "cat": "haupt"
    },
    {
     "id": 21,
-    "x": 55.12,
-    "y": 130.85,
+    "x": 54.84,
+    "y": 126.9,
     "name": "Brot",
     "cat": "beilage"
    },
    {
     "id": 7,
-    "x": 94.34,
-    "y": 32.8,
+    "x": 93.77,
+    "y": 34.4,
     "name": "Ofenpoulet",
     "cat": "haupt"
    },
    {
     "id": 17,
-    "x": 94.34,
-    "y": 55.6,
+    "x": 93.77,
+    "y": 57.2,
     "name": "Salzkartoffeln",
     "cat": "beilage"
    },
    {
     "id": 23,
-    "x": 94.34,
-    "y": 78.4,
+    "x": 93.77,
+    "y": 80,
     "name": "Ofengemüse",
     "cat": "gemuese"
    },
    {
     "id": 3,
-    "x": 172.76,
-    "y": 108.05,
+    "x": 171.63,
+    "y": 104.1,
     "name": "Pizza",
     "cat": "haupt"
    },
    {
     "id": 32,
-    "x": 251.19,
-    "y": 108.05,
+    "x": 249.49,
+    "y": 104.1,
     "name": "Resteessen",
     "cat": "spezial",
     "rot": 180
    },
    {
     "id": 12,
-    "x": 35.52,
-    "y": 78.4,
+    "x": 35.38,
+    "y": 80,
     "name": "Lasagne",
     "cat": "haupt"
    },
    {
     "id": 28,
-    "x": 38.52,
-    "y": 153.65,
+    "x": 38.38,
+    "y": 149.7,
     "name": "Brot & Käse",
     "cat": "kalt"
    }
@@ -691,6 +691,6 @@
     32
    ]
   },
-  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, ganze Breite): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
+  "_iteration5": "Entwicklung (Iteration 5, Druckvariante B, sichere Ränder): Kärtchen-Positionen auf die aktuelle Geometrie aus js/layout.js umgerechnet (gleicher Tag, Mahlzeit, Platz; Feldgrenz-Kärtchen mit gleichem Abstand zur Spaltengrenze). Erwartung unverändert."
  }
 ]

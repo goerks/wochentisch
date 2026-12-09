@@ -2,6 +2,7 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { V, setup, teardown, openApp, btn, seedState, nav, chooseFile, fixture, OUT } from './helpers.mjs';
 import { CARD, RASTER } from '../../js/layout.js';
@@ -38,8 +39,12 @@ async function onePage(page, name) {
   assert.deepEqual([pdfPages(a), pdfPages(b), pdfPages(c)], [1, 1, 1], name + ': immer eine Seite');
 }
 
-/** Alles im Druckbereich ≥ 8 mm vom Papierrand, nichts ragt über die Seite. */
+/**
+ * Iteration 5 (Gerätetest): Eckmarker ≥ 12 mm von links/rechts/oben, ≥ 20 mm von unten; übriger Inhalt ≥ 8 mm seitlich
+ * und oben, ≥ 12 mm unten.
+ */
 async function insideSafeArea(page) {
+  await page.emulateMedia({ media: 'print' });
   const bad = await page.evaluate((MM) => {
     const out = [];
     for (const pg of document.querySelectorAll('#print-root .pg')) {
@@ -51,16 +56,53 @@ async function insideSafeArea(page) {
         const t = (r.top - o.top) / MM;
         const rr = (o.right - r.right) / MM;
         const b = (o.bottom - r.bottom) / MM;
-        if (Math.min(l, t, rr, b) < 7.9) out.push(`${el.className}: ${[l, t, rr, b].map((x) => x.toFixed(1)).join('/')}`);
+        const mk = el.classList.contains('mkbox');
+        const [side, top, bottom] = mk ? [11.9, 11.9, 19.9] : [7.9, 7.9, 11.9];
+        if (l < side || rr < side || t < top || b < bottom) out.push(`${el.className}: ${[l, t, rr, b].map((x) => x.toFixed(1)).join('/')}`);
       }
     }
     return out;
   }, MM);
-  assert.deepEqual(bad, [], 'Sicherheitsrand 8 mm');
+  await page.emulateMedia({ media: 'screen' });
+  assert.deepEqual(bad, [], 'Sicherheitsrand');
+}
+
+/**
+ * Nicht bedruckbarer Rand simuliert: PDF gerendert (150 dpi), 5 mm rundum und 15 mm unten weiss überdeckt;
+ * danach müssen alle vier Eckmarker gefunden werden (OpenCV, ARUCO_MIP_36h12). → gefundene IDs
+ */
+function markersAfterCut(pdf) {
+  const py = `
+import sys, subprocess, tempfile, os, cv2
+d = tempfile.mkdtemp(); subprocess.run(['pdftoppm', '-r', '150', '-gray', '-png', sys.argv[1], os.path.join(d, 'p')], check=True)
+img = cv2.imread(os.path.join(d, sorted(os.listdir(d))[0]), cv2.IMREAD_GRAYSCALE); px = 150 / 25.4; h, w = img.shape
+m = int(5 * px); img[:m, :] = 255; img[:, :m] = 255; img[:, w - m:] = 255; img[h - int(15 * px):, :] = 255
+det = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_ARUCO_MIP_36h12), cv2.aruco.DetectorParameters())
+c, ids, _ = det.detectMarkers(img)
+print(','.join(str(int(i)) for i in sorted(ids.flatten())) if ids is not None else '')
+`;
+  const r = spawnSync('python3', ['-I', '-c', py, pdf], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.trim().split(',').filter(Boolean).map(Number);
+}
+
+/** Felder/Kärtchen vollständig innerhalb des simulierten druckbaren Bereichs (5 mm rundum, 15 mm unten). */
+async function insidePrintable(page, sel) {
+  await page.emulateMedia({ media: 'print' });
+  const bad = await page.evaluate(([MM, sel]) => {
+    const pg = document.querySelector('#print-root .pg');
+    const o = pg.getBoundingClientRect();
+    return [...pg.querySelectorAll(sel)].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return (r.left - o.left) / MM < 5 || (o.right - r.right) / MM < 5 || (r.top - o.top) / MM < 5 || (o.bottom - r.bottom) / MM < 15;
+    }).length;
+  }, [MM, sel]);
+  await page.emulateMedia({ media: 'screen' });
+  assert.equal(bad, 0, sel + ' im druckbaren Bereich');
 }
 
 for (const [label, ops] of [['mo-mittag', []], ['fr-abend', [['setting', 'weekStart', { day: 4, meal: 'A' }]]]]) {
-  test(`F19 Raster ${label}: Eckmarker, Felder 38,0 × 73,75 mm (ganze Breite), eine Seite auch mit Kopf-/Fusszeilen`, async () => {
+  test(`F19 Raster ${label}: Eckmarker, Felder 37,7 × 68,5 mm, sichere Ränder, eine Seite auch mit Kopf-/Fusszeilen`, async () => {
     const app = await openApp(V.V2);
     const { page } = app;
     await app.goto();
@@ -87,17 +129,19 @@ for (const [label, ops] of [['mo-mittag', []], ['fr-abend', [['setting', 'weekSt
       near(m.w / MM, 16, 0.2, 'Marker 16 mm');
     });
     for (const c of g.cells) {
-      near(c.w / MM, RASTER.colW - RASTER.gap, 0.2, 'Feldbreite'); // 38,0 mm
-      near(c.h / MM, RASTER.rowH, 0.2, 'Feldhöhe'); // 73,75 mm
-      assert.ok(c.w / MM >= 37.9);
+      near(c.w / MM, RASTER.colW - RASTER.gap, 0.2, 'Feldbreite'); // 37,7 mm
+      near(c.h / MM, RASTER.rowH, 0.2, 'Feldhöhe'); // 68,5 mm
+      assert.ok(c.h / MM >= 68);
     }
     await insideSafeArea(page);
+    await insidePrintable(page, '.r-cell, .mkbox, .r-legend, .ctrl');
     await onePage(page, 'raster-' + label);
+    assert.deepEqual(markersAfterCut(path.join(OUT, `f19-raster-${label}.pdf`)), [244, 245, 246, 247], 'alle 4 Eckmarker trotz Rand 5 mm + unten 15 mm');
     await app.finish();
   });
 }
 
-test('F19 Kärtchen 36,4 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zeichen gekürzt, eine Seite; Erklärblatt eine Seite', async () => {
+test('F19 Kärtchen 36,1 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zeichen gekürzt, eine Seite; Erklärblatt eine Seite', async () => {
   const app = await openApp(V.V2);
   const { page } = app;
   await app.goto();
@@ -152,6 +196,7 @@ test('F19 Kärtchen 36,4 × 22 mm, Code 13 mm, Namen ungetrennt ≥ 9 pt, 80 Zei
   assert.ok(longest && longest.pt >= 7.99 && longest.text.length === 4 && longest.ellipsis, '80 Zeichen sauber gekürzt (4 Zeilen, «…»)');
   assert.ok(named.every((c) => c.css === 'manual'), 'hyphens: manual');
   await insideSafeArea(page);
+  await insidePrintable(page, '.card, .ctrl');
   await onePage(page, 'kaertchen');
   await page.getByRole('radio', { name: 'Wochenraster' }).click();
   await btn(page, 'Erklärblatt drucken (A4 quer)').click();
