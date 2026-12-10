@@ -43,6 +43,8 @@ jobs:
       # nur Testwerkzeug (devDependency), die App selbst hat keine Abhängigkeiten
       - run: npm install --no-save --no-package-lock
       - run: test -x /usr/bin/google-chrome || npx playwright install --with-deps chromium
+      # F19 misst Eckmarker im gerenderten PDF mit OpenCV und Pillow
+      - run: python3 -m pip install --user --quiet opencv-python-headless pillow numpy
       - name: Versionen
         run: |
           google-chrome --version || true
