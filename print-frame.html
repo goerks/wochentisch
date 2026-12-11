@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<title>Wochentisch – Druck</title>
+<!-- Isolierter Druckrahmen (E-D64): die App schreibt Seiten und @page synchron hinein und ruft print() dieses Fensters auf. -->
+<link rel="stylesheet" href="css/print.css">
+<style id="page-rule">@page { size: A4 landscape; margin: 0 }</style>
+<style>html, body { margin: 0; padding: 0; background: #fff; }</style>
+</head>
+<body><div id="print-root"></div></body>
+</html>

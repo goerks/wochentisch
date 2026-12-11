@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wochentisch – Druckseite</title>
+<!-- Druckseite in eigenem Tab (E-D64): liest den letzten Druckauftrag aus localStorage und zeigt die Seiten in 100 %. -->
+<link rel="stylesheet" href="css/print.css">
+<style id="page-rule">@page { size: A4 landscape; margin: 0 }</style>
+<style>
+  html, body { margin: 0; background: #e9e6e1; font-family: -apple-system, system-ui, "Helvetica Neue", Arial, sans-serif; }
+  .tb { position: sticky; top: 0; z-index: 2; display: flex; gap: 16px; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #ccc; }
+  .tb button { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 0; background: #6b3f6e; color: #fff; cursor: pointer; }
+  .tb p { margin: 0; }
+  #print-root { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px; }
+  #print-root .pg { box-shadow: 0 1px 6px rgba(0, 0, 0, .3); }
+  .empty { padding: 40px; text-align: center; }
+  @media print { .tb, .empty { display: none !important; } #print-root { padding: 0; gap: 0; display: block !important; } }
+</style>
+</head>
+<body>
+<div class="tb"><button type="button" id="go">Drucken</button><p id="hint"></p></div>
+<div id="print-root"></div>
+<script type="module" src="js/print-page.js"></script>
+</body>
+</html>

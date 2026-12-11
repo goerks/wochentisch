@@ -846,7 +846,7 @@ import net from 'node:net';
 const require_net = () => net;
 
 if (want('update')) {
-  const { buildSite } = await import('../tools/build-site.mjs');
+  const { buildSite, SITE_FILES } = await import('../tools/build-site.mjs');
   for (const vp of ['V1', 'V3']) {
     L.begin('X-Update', vp);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-upd-'));
@@ -878,7 +878,8 @@ if (want('update')) {
       // neue Version: Kopie der Quelle mit geänderter CSS-Datei, BUILD = Inhalts-Hash (wie beim Deploy)
       const src2 = path.join(dir, 'src2');
       fs.mkdirSync(src2);
-      for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'vendor', 'icons', 'LICENSE']) fs.cpSync(path.join(L.ROOT, f), path.join(src2, f), { recursive: true });
+      // (Entwicklung, E-D64) Dateiliste der Seite aus build-site.mjs (neu: print-frame.html, print.html)
+      for (const f of SITE_FILES) fs.cpSync(path.join(L.ROOT, f), path.join(src2, f), { recursive: true });
       fs.appendFileSync(path.join(src2, 'css', 'tokens.css'), '\n/* QA neue Version */\n');
       b2 = buildSite(site, null, src2);
       check(b2 !== b1, 'geänderter Inhalt → neuer BUILD', [b1, b2]);

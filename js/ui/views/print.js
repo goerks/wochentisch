@@ -293,6 +293,7 @@ export function render(route) {
 export const regions = { counts: () => countsList(pu()) };
 
 export function afterRender() {
+  platform.preparePrint(); // E-D64: Druckrahmen (Desktop) bereitstellen, damit «Drucken» synchron im Klick druckt
   autoGuide('print');
   const stage = document.querySelector('.pv-stage');
   const page = stage?.querySelector('.pv-page');

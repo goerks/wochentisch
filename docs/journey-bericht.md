@@ -375,3 +375,5 @@ Zusätzlich am Gerät zu prüfen:
 - **M-17:** J-05, Tipp auf Beschriftungen in «Wochenbeginn», «Einkauf» und «Neues Gericht».
 - **M-18:** Druck Raster Fr Abend auf echtem Drucker: Ist die Tönung sichtbar und der «Wochenwechsel»-Text lesbar? Danach scannen.
 - **M-19:** B-06: Ist ein Kärtchen im Foto-Vollbild mit dem Finger sicher zu treffen?
+- **M-20 (ergänzt: Entwicklung, E-D58/E-D63):** iPhone/iPad: Raster drucken – Fusszeile aktiv, alle vier Ecken-Codes vollständig auf dem Blatt? Wird die Seite verkleinert (100-mm-Linie messen)?
+- **M-21 (ergänzt: Entwicklung, E-D64):** Edge und Chrome unter Windows: Raster, Kärtchen, Erklärblatt drucken – öffnet sich der Druckdialog ohne Absturz, Vorschau 1 Seite, nur die Druckseite (keine App-Oberfläche)? Danach «Probleme beim Ausdruck?» → «Druckseite in neuem Tab öffnen» → Strg+P.

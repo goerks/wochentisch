@@ -5,6 +5,9 @@ const CACHE = `wochentisch-${VERSION}-${BUILD}`;
 const PRECACHE = [
   './',
   './index.html',
+  './print-frame.html',
+  './print.html',
+  './js/print-page.js',
   './manifest.webmanifest',
   './LICENSE',
   './css/tokens.css',
@@ -87,7 +90,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    event.respondWith(caches.match('./index.html', { ignoreSearch: true }).then((r) => r || fetch(req)));
+    // Eigene Seiten (Druckrahmen, Druckseite, E-D64) direkt, sonst die App
+    const own = /\/(print-frame|print)\.html$/.test(url.pathname);
+    event.respondWith(caches.match(own ? req : './index.html', { ignoreSearch: true }).then((r) => r || fetch(req)));
     return;
   }
   event.respondWith(caches.match(req, { ignoreSearch: true }).then((r) => r || fetch(req)));

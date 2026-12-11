@@ -380,6 +380,11 @@ export const T = {
   printUnavailable: 'Drucken ist in diesem Browser nicht möglich.',
   // Druck-Ausweg (E-D51)
   printTrouble: 'Probleme beim Ausdruck?',
+  printPageOpen: 'Druckseite in neuem Tab öffnen',
+  printPageText: 'Öffnet die Seiten in einem eigenen Tab. Dort «Drucken» oder Strg+P (Mac: Cmd+P).',
+  printPageHint: (n) => `${n === 1 ? '1 Seite' : n + ' Seiten'} A4 · Drucken mit Strg+P (Mac: Cmd+P), Grösse 100 %, Kopf- und Fusszeilen aus.`,
+  printPageTitle: 'Wochentisch – Druckseite',
+  printPageEmpty: 'Kein Druckauftrag gefunden. Bitte in der App unter «Drucken» nochmals öffnen.',
   photoTapHint: 'Tippe auf ein Kärtchen, um den Namen zu sehen.',
   photoTapName: (no, name) => `Nr. ${no}: ${name}`,
   printGuideSheet: 'Erklärblatt drucken (A4 quer)',

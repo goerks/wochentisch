@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const SITE_FILES = ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'vendor', 'icons', 'LICENSE'];
+export const SITE_FILES = ['index.html', 'print-frame.html', 'print.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'vendor', 'icons', 'LICENSE'];
 const BUILD_LINE = "const BUILD = 'dev';";
 
 function walk(dir, base = dir) {

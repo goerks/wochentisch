@@ -25,12 +25,12 @@ async function onePage(page, name) {
     s.id = 'force-margin';
     s.textContent = '@page { margin: 12mm !important }';
     document.head.append(s);
-    for (const sh of document.adoptedStyleSheets) for (let i = sh.cssRules.length - 1; i >= 0; i--) if (sh.cssRules[i] instanceof CSSPageRule) sh.cssRules[i].style.setProperty('margin', '12mm');
+    for (const sh of document.styleSheets) for (let i = sh.cssRules.length - 1; i >= 0; i--) if (sh.cssRules[i] instanceof CSSPageRule) sh.cssRules[i].style.setProperty('margin', '12mm');
   });
   const c = await page.pdf({ preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true });
   await page.evaluate(() => {
     document.getElementById('force-margin')?.remove();
-    for (const sh of document.adoptedStyleSheets) for (let i = sh.cssRules.length - 1; i >= 0; i--) if (sh.cssRules[i] instanceof CSSPageRule) sh.cssRules[i].style.setProperty('margin', '0');
+    for (const sh of document.styleSheets) for (let i = sh.cssRules.length - 1; i >= 0; i--) if (sh.cssRules[i] instanceof CSSPageRule) sh.cssRules[i].style.setProperty('margin', '0');
   });
   await page.emulateMedia({ media: 'screen' });
   fs.mkdirSync(OUT, { recursive: true });

@@ -40,6 +40,19 @@ function download(file) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+// E-D64: Druckrahmen und @page als <style> (keine konstruierten Stylesheets)
+let printFrame = null;
+const PRINT_JOB_KEY = 'wochentisch:print-job';
+function setPageRule(doc, orientation) {
+  let st = doc.getElementById('page-rule');
+  if (!st) {
+    st = doc.createElement('style');
+    st.id = 'page-rule';
+    doc.head.append(st);
+  }
+  st.textContent = `@page { size: A4 ${orientation}; margin: 0 }`;
+}
+
 export const platform = {
   storage: makeStorage(),
 
@@ -105,19 +118,84 @@ export const platform = {
    * Druckt fertige Seiten (R-12). Web: füllt #print-root (Ausrichtung über print-run.js) und öffnet den Druckdialog.
    * Phase 2: ein Druck-Plugin erhält dasselbe HTML.
    */
-  print({ html, orientation }) {
+  /**
+   * E-D64: Auf Desktop-Browsern (Chromium/Edge/Chrome, Firefox) wird in einem unsichtbaren, gleich-originigen Rahmen
+   * (print-frame.html) gedruckt statt das ganze App-Dokument (Absturz von Edge unter Windows). iOS/iPadOS (alle
+   * Browser sind WebKit) druckt weiter das App-Dokument: dort druckt iframe.print() oft das Elterndokument.
+   */
+  usesPrintFrame() {
+    return !this.isIosDevice() && typeof window.print === 'function';
+  },
+
+  /** iPhone/iPad (auch iPadOS mit Desktop-UA), unabhängig vom Browser. */
+  isIosDevice() {
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  },
+
+  /** Druckrahmen vorbereiten (beim Öffnen von «Drucken»), damit der Druck später synchron im Klick möglich ist. */
+  preparePrint() {
+    if (!this.usesPrintFrame() || printFrame) return;
+    printFrame = document.createElement('iframe');
+    printFrame.id = 'print-frame';
+    printFrame.title = 'Druck';
+    printFrame.setAttribute('aria-hidden', 'true');
+    printFrame.tabIndex = -1;
+    Object.assign(printFrame.style, { position: 'fixed', left: '-10000px', top: '0', width: '1px', height: '1px', border: '0', opacity: '0', pointerEvents: 'none' });
+    printFrame.dataset.ready = '';
+    printFrame.addEventListener('load', () => {
+      if (printFrame) printFrame.dataset.ready = '1';
+    });
+    printFrame.src = 'print-frame.html';
+    document.body.append(printFrame);
+  },
+
+  /** Fenster, das gedruckt wird: bereiter Druckrahmen, sonst das App-Fenster. */
+  printWindow() {
+    const f = printFrame;
+    if (f && f.dataset.ready === '1' && f.contentWindow && f.contentDocument?.getElementById('print-root')) return f.contentWindow;
+    return window;
+  },
+
+  /**
+   * Druckt fertige Seiten (R-12). Füllt #print-root der App (Vorschau, Druckansicht, Ausweg) und, auf Desktop, den
+   * Druckrahmen; ruft dann print() des Zielfensters synchron auf (Nutzeraktivierung, E-D51). target aus printWindow().
+   */
+  print({ html, orientation, target = window }) {
     const root = document.getElementById('print-root');
     root.dataset.orientation = orientation;
     root.innerHTML = html; // nur Ausgabe von print.js (dort escaped)
-    // E-D51: synchron im Klick aufrufen (Safari verlangt die Nutzeraktivierung, kein await/rAF davor)
-    window.print();
+    setPageRule(document, orientation);
+    if (target !== window) {
+      const d = target.document;
+      d.getElementById('print-root').innerHTML = html;
+      setPageRule(d, orientation);
+    }
+    target.print();
     return true;
   },
 
-  /** Druckbereich leeren (R-08, E-D51: beim Verlassen von «Drucken», nicht bei afterprint). */
+  /** Druckbereich und Druckrahmen leeren (R-08, E-D51: beim Verlassen von «Drucken»; E-D64: Rahmen entfernen). */
   clearPrint() {
     const root = document.getElementById('print-root');
     if (root) root.innerHTML = '';
+    printFrame?.remove();
+    printFrame = null;
+    try {
+      localStorage.removeItem(PRINT_JOB_KEY); // Platz im Speicher freigeben (die Druckseite ist dann schon offen)
+    } catch {
+      /* */
+    }
+  },
+
+  /** E-D64: Druckseite in neuem Tab (gleicher Browser, Auftrag über localStorage). → true, wenn geöffnet. */
+  openPrintPage({ pages, orientation }) {
+    try {
+      localStorage.setItem(PRINT_JOB_KEY, JSON.stringify({ orientation, pages }));
+    } catch {
+      return false;
+    }
+    return !!window.open('print.html', '_blank');
   },
 
   async requestPersist() {

@@ -31,16 +31,26 @@ export function openPrintHelp({ getJob, printAgain }) {
         <p class="lead">${T.printFailLead}</p>
         <div class="guide-box"><h3>${T.printViewTitle}</h3><p class="hint">${T.printViewText}</p>
           <button type="button" class="btn primary block" data-action="ph-view">${T.printViewOpen}</button></div>
-        <div class="guide-box"><h3>${T.printSafariTitle}</h3>
+        ${
+          platform.usesPrintFrame()
+            ? html`<div class="guide-box"><h3>${T.printPageOpen}</h3><p class="hint">${T.printPageText}</p>
+                <button type="button" class="btn secondary block" data-action="ph-tab">${T.printPageOpen}</button></div>`
+            : ''
+        }
+                ${platform.usesPrintFrame() ? '' : html`<div class="guide-box"><h3>${T.printSafariTitle}</h3>
           <ol class="ph-steps"><li>${T.printSafari1}</li><li>${T.printSafari2}</li><li>${T.printSafari3}</li></ol>
           <p class="ph-url"><a href="${url}" target="_blank" rel="noopener">${url}</a></p>
           <button type="button" class="btn secondary block" data-action="ph-copy">${ic('i-kopieren', 's')}${T.printCopyLink}</button>
-          <p class="hint">${T.printSafariData}</p></div>
+          <p class="hint">${T.printSafariData}</p></div>`}
       </div>`,
     actions: {
       'ph-view': (el, ev, ctl) => {
         ctl.close('view');
         openPrintView({ getJob, printAgain });
+      },
+      'ph-tab': () => {
+        const job = getJob();
+        if (!platform.openPrintPage(job)) toast(T.printPageEmpty, { kind: 'error' });
       },
       'ph-copy': async () => {
         const ok = await platform.copyText(url);
